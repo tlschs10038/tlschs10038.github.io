@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="생활 계산기">
+  <rect width="32" height="32" rx="7" fill="#14573f"/>
+  <rect x="6.6" y="6.6" width="18.8" height="18.8" rx="3.2" fill="none" stroke="#fbf9f4" stroke-width="1.7"/>
+  <path d="M10.4 11.4h11.2M10.4 15.9h3.6M16.8 15.9h4.8M10.4 20.4h3.6M16.8 20.4h4.8"
+        fill="none" stroke="#fbf9f4" stroke-width="1.7" stroke-linecap="round"/>
+</svg>
