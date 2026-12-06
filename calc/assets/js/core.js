@@ -1,0 +1,441 @@
+/* ==========================================================================
+   생활 계산기 — 계산 로직
+   2026년 기준 요율. 외부 라이브러리 없음.
+   브라우저에서는 window.CalcCore, Node 에서는 require() 로 쓴다.
+   ========================================================================== */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.CalcCore = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  var RATES = {
+    year: 2026,
+    /* 근로자 부담률 (2026년) */
+    pension: 0.0475,            /* 국민연금 총 9.5% 의 절반 */
+    pensionMinBase: 410000,     /* 기준소득월액 하한 (2026.7~2027.6) */
+    pensionMaxBase: 6590000,    /* 기준소득월액 상한 (2026.7~2027.6) */
+    health: 0.03595,            /* 건강보험 총 7.19% 의 절반 */
+    ltcOfHealth: 0.1314,        /* 장기요양 = 건강보험료의 13.14% */
+    employment: 0.009,          /* 고용보험 실업급여분 총 1.8% 의 절반 */
+    localTax: 0.1,              /* 지방소득세 = 소득세의 10% */
+    taxFreeMealMax: 200000,     /* 식대 비과세 한도 (월) */
+    personalDeduction: 1500000, /* 인적공제 1인당 (연) */
+    standardCredit: 130000,     /* 표준세액공제 (연) */
+    minimumWage: 10320,         /* 2026년 최저임금 (시급) */
+    weeksPerMonth: 365 / 7 / 12
+  };
+
+  function num(v) {
+    var n = typeof v === 'string' ? Number(v.replace(/[^0-9.\-]/g, '')) : Number(v);
+    return isFinite(n) ? n : 0;
+  }
+  function floor10(v) { return Math.floor(v / 10 + 1e-9) * 10; }
+  function clamp(v, lo, hi) { return Math.min(hi, Math.max(lo, v)); }
+  function roundTo(v, unit) { return Math.round(v / unit) * unit; }
+
+  /* ---------- 근로소득공제 (소득세법 제47조) ---------- */
+  function earnedIncomeDeduction(gross) {
+    var g = Math.max(0, gross), d;
+    if (g <= 5000000) d = g * 0.7;
+    else if (g <= 15000000) d = 3500000 + (g - 5000000) * 0.4;
+    else if (g <= 45000000) d = 7500000 + (g - 15000000) * 0.15;
+    else if (g <= 100000000) d = 12000000 + (g - 45000000) * 0.05;
+    else d = 14750000 + (g - 100000000) * 0.02;
+    return Math.min(d, 20000000);
+  }
+
+  /* ---------- 기본세율 (2026년) ---------- */
+  var BRACKETS = [
+    [14000000, 0.06, 0],
+    [50000000, 0.15, 1260000],
+    [88000000, 0.24, 5760000],
+    [150000000, 0.35, 15440000],
+    [300000000, 0.38, 19940000],
+    [500000000, 0.40, 25940000],
+    [1000000000, 0.42, 35940000],
+    [Infinity, 0.45, 65940000]
+  ];
+
+  function basicTax(base) {
+    var b = Math.max(0, base);
+    for (var k = 0; k < BRACKETS.length; k++) {
+      if (b <= BRACKETS[k][0]) return b * BRACKETS[k][1] - BRACKETS[k][2];
+    }
+    return 0;
+  }
+
+  /* ---------- 근로소득세액공제 ---------- */
+  function wageTaxCredit(calculatedTax, grossAnnual) {
+    var c = Math.max(0, calculatedTax), credit;
+    if (c <= 1300000) credit = c * 0.55;
+    else credit = 715000 + (c - 1300000) * 0.3;
+    var cap;
+    if (grossAnnual <= 33000000) cap = 740000;
+    else if (grossAnnual <= 70000000) cap = 660000;
+    else if (grossAnnual <= 120000000) cap = 500000;
+    else cap = 200000;
+    return Math.min(credit, cap);
+  }
+
+  /* ---------- 4대보험 (근로자 부담분) ---------- */
+  function fourInsurance(taxableMonthly) {
+    var base = Math.max(0, num(taxableMonthly));
+    if (base === 0) {
+      return { pension: 0, health: 0, ltc: 0, employment: 0, total: 0 };
+    }
+    var pensionBase = clamp(base, RATES.pensionMinBase, RATES.pensionMaxBase);
+    var pension = floor10(pensionBase * RATES.pension);
+    var health = floor10(base * RATES.health);
+    var ltc = floor10(health * RATES.ltcOfHealth);
+    var employment = floor10(base * RATES.employment);
+    return {
+      pension: pension,
+      health: health,
+      ltc: ltc,
+      employment: employment,
+      total: pension + health + ltc + employment
+    };
+  }
+
+  /* ---------- 연봉·월급 실수령액 ---------- */
+  /* opts: gross(월 세전급여, 원), dependents(본인 포함 인원), meal(월 비과세 식대) */
+  function salary(opts) {
+    opts = opts || {};
+    var gross = Math.max(0, num(opts.gross));
+    var dependents = Math.max(1, Math.round(num(opts.dependents) || 1));
+    var meal = clamp(num(opts.meal), 0, RATES.taxFreeMealMax);
+    var taxable = Math.max(0, gross - meal);
+
+    var ins = fourInsurance(taxable);
+    var grossAnnual = taxable * 12;
+    var earnedDed = earnedIncomeDeduction(grossAnnual);
+    var earnedIncome = grossAnnual - earnedDed;
+    var pensionDed = ins.pension * 12;
+    var healthDed = (ins.health + ins.ltc) * 12;
+    var personalDed = dependents * RATES.personalDeduction;
+    var taxBase = Math.max(0, earnedIncome - personalDed - pensionDed - healthDed - RATES.standardCredit);
+
+    var calculated = basicTax(taxBase);
+    var credit = wageTaxCredit(calculated, grossAnnual);
+    var determined = Math.max(0, Math.floor(calculated - credit));
+    if (determined < 1000) determined = 0; /* 소액부징수 */
+
+    var localAnnual = Math.floor(determined * RATES.localTax);
+    var incomeMonthly = floor10(determined / 12);
+    var localMonthly = floor10(localAnnual / 12);
+
+    var totalDeduction = ins.total + incomeMonthly + localMonthly;
+    var net = Math.max(0, gross - totalDeduction);
+
+    return {
+      gross: gross,
+      taxable: taxable,
+      mealExempt: meal,
+      insurance: ins,
+      tax: {
+        base: taxBase,
+        calculated: calculated,
+        credit: credit,
+        determined: determined,
+        localAnnual: localAnnual,
+        incomeMonthly: incomeMonthly,
+        localMonthly: localMonthly,
+        totalMonthly: incomeMonthly + localMonthly
+      },
+      totalDeduction: totalDeduction,
+      net: net,
+      netAnnual: net * 12,
+      grossAnnual: gross * 12,
+      deductibleAnnual: taxable * 12
+    };
+  }
+
+  /* ---------- 대출 ---------- */
+  /* opts: principal(원), annualRate(%), months(개월), type: equal | principal | bullet */
+  function loan(opts) {
+    opts = opts || {};
+    var P = Math.max(0, num(opts.principal));
+    var rate = Math.max(0, num(opts.annualRate)) / 100;
+    var n = Math.max(1, Math.round(num(opts.months)));
+    var type = opts.type || 'equal';
+    var i = rate / 12;
+
+    var balance = P;
+    var totalInterest = 0;
+    var paidPrincipal = 0;
+    var first = 0;
+    var last = 0;
+    var yearly = [];
+    var year = { principal: 0, interest: 0, balance: P };
+
+    for (var m = 1; m <= n; m++) {
+      var interest = balance * i;
+      var principalPart = 0;
+      if (type === 'equal') {
+        var pay = i === 0 ? P / n : P * i / (1 - Math.pow(1 + i, -n));
+        principalPart = pay - interest;
+        if (m === n) principalPart = balance; /* 마지막 회차 잔액 정리 */
+      } else if (type === 'principal') {
+        principalPart = m === n ? balance : P / n;
+      } else {
+        principalPart = m === n ? balance : 0;
+      }
+      var payment = principalPart + interest;
+      if (m === 1) first = payment;
+      if (m === n) last = payment;
+
+      balance -= principalPart;
+      paidPrincipal += principalPart;
+      totalInterest += interest;
+
+      year.principal += principalPart;
+      year.interest += interest;
+      year.balance = Math.max(0, balance);
+
+      if (m % 12 === 0 || m === n) {
+        yearly.push({
+          year: Math.ceil(m / 12),
+          principal: year.principal,
+          interest: year.interest,
+          balance: Math.max(0, balance)
+        });
+        year = { principal: 0, interest: 0, balance: balance };
+      }
+    }
+
+    return {
+      type: type,
+      principal: P,
+      months: n,
+      annualRate: rate * 100,
+      monthlyFirst: first,
+      monthlyLast: last,
+      monthlyAverage: (paidPrincipal + totalInterest) / n,
+      totalInterest: totalInterest,
+      totalPayment: paidPrincipal + totalInterest,
+      schedule: yearly
+    };
+  }
+
+  /* ---------- 날짜 유틸 (UTC 기준, 시간대 영향 없음) ---------- */
+  function parseDay(s) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s || '').trim());
+    if (!m) return null;
+    var y = Number(m[1]), mo = Number(m[2]) - 1, d = Number(m[3]);
+    var t = Date.UTC(y, mo, d);
+    var chk = new Date(t);
+    if (chk.getUTCFullYear() !== y || chk.getUTCMonth() !== mo || chk.getUTCDate() !== d) return null;
+    return t;
+  }
+  function subMonthsUTC(t, months) {
+    var d = new Date(t);
+    var y = d.getUTCFullYear();
+    var m = d.getUTCMonth() - months;
+    var day = d.getUTCDate();
+    var target = new Date(Date.UTC(y, m, 1));
+    var lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+    target.setUTCDate(Math.min(day, lastDay));
+    return target.getTime();
+  }
+  var DAY = 86400000;
+
+  /* ---------- 퇴직금 ---------- */
+  /* opts: start, end ('YYYY-MM-DD'), monthlySalary(원), annualBonus(원) */
+  function severance(opts) {
+    opts = opts || {};
+    var start = parseDay(opts.start);
+    var end = parseDay(opts.end);
+    var monthly = Math.max(0, num(opts.monthlySalary));
+    var bonus = Math.max(0, num(opts.annualBonus));
+
+    if (start === null || end === null || end < start) {
+      return { valid: false, reason: 'date', pay: 0, tax: 0, localTax: 0, net: 0 };
+    }
+
+    var days = Math.round((end - start) / DAY) + 1;
+    var years = days / 365;
+
+    /* 퇴직일 직전 3개월의 달력 일수 */
+    var from3m = subMonthsUTC(end, 3);
+    var periodDays = Math.max(1, Math.round((end - from3m) / DAY));
+    var totalWage3m = monthly * 3 + bonus * (3 / 12);
+
+    var avgDaily = totalWage3m / periodDays;
+    var ordinaryMonthly = monthly;
+    var ordinaryDaily = ordinaryMonthly / 209 * 8; /* 주 40시간 기준 통상임금 일액 */
+    var appliedDaily = Math.max(avgDaily, ordinaryDaily);
+
+    var eligible = days >= 365;
+    var pay = eligible ? appliedDaily * 30 * (days / 365) : 0;
+
+    var result = {
+      valid: true,
+      days: days,
+      years: years,
+      periodDays: periodDays,
+      totalWage3m: totalWage3m,
+      avgDaily: avgDaily,
+      ordinaryDaily: ordinaryDaily,
+      appliedDaily: appliedDaily,
+      appliedIsOrdinary: ordinaryDaily > avgDaily,
+      eligible: eligible,
+      pay: pay,
+      taxDetail: null,
+      tax: 0,
+      localTax: 0,
+      net: pay
+    };
+
+    if (pay > 0) {
+      var t = severanceTax(pay, years);
+      result.taxDetail = t;
+      result.tax = t.incomeTax;
+      result.localTax = t.localTax;
+      result.net = pay - t.incomeTax - t.localTax;
+    }
+    return result;
+  }
+
+  /* 퇴직소득세: 근속연수공제 → 환산급여 → 환산급여공제 → 기본세율 */
+  function severanceTax(pay, years) {
+    var y = Math.max(0, years);
+    var deduction;
+    if (y <= 5) deduction = 1000000 * y;
+    else if (y <= 10) deduction = 5000000 + 2000000 * (y - 5);
+    else if (y <= 20) deduction = 15000000 + 2500000 * (y - 10);
+    else deduction = 40000000 + 3000000 * (y - 20);
+    deduction = Math.min(deduction, pay);
+
+    var converted = y > 0 ? (pay - deduction) / y * 12 : 0;
+    var convDed;
+    if (converted <= 8000000) convDed = converted;
+    else if (converted <= 70000000) convDed = 8000000 - (converted - 8000000) * 0.6;
+    else if (converted <= 100000000) convDed = 6300000 - (converted - 70000000) * 0.55;
+    else if (converted <= 300000000) convDed = 5200000 - (converted - 100000000) * 0.45;
+    else convDed = 1300000;
+    convDed = Math.max(0, Math.min(convDed, converted));
+
+    var base = Math.max(0, converted - convDed);
+    var convertedTax = basicTax(base);
+    var incomeTax = Math.floor(convertedTax / 12 * y);
+    var localTax = Math.floor(incomeTax * RATES.localTax);
+    return {
+      deduction: deduction,
+      converted: converted,
+      convertedDeduction: convDed,
+      base: base,
+      convertedTax: convertedTax,
+      incomeTax: incomeTax,
+      localTax: localTax
+    };
+  }
+
+  /* ---------- 예금·적금 ---------- */
+  /* opts: product('deposit'|'installment'), amount(원, 적금은 월납입), months, annualRate(%), compound(bool), taxable(bool) */
+  function savings(opts) {
+    opts = opts || {};
+    var product = opts.product === 'installment' ? 'installment' : 'deposit';
+    var amount = Math.max(0, num(opts.amount));
+    var months = Math.max(1, Math.round(num(opts.months)));
+    var rate = Math.max(0, num(opts.annualRate)) / 100;
+    var compound = !!opts.compound;
+    var taxable = opts.taxable !== false;
+    var i = rate / 12;
+
+    var principal, interest;
+    if (product === 'deposit') {
+      principal = amount;
+      interest = compound
+        ? amount * (Math.pow(1 + i, months) - 1)
+        : amount * rate * months / 12;
+    } else {
+      principal = amount * months;
+      interest = compound
+        ? amount * ((Math.pow(1 + i, months) - 1) / (i === 0 ? 1 : i)) - principal
+        : amount * i * months * (months + 1) / 2;
+    }
+    if (!isFinite(interest) || interest < 0) interest = 0;
+
+    var tax = taxable ? interest * 0.154 : 0;
+    var netInterest = interest - tax;
+
+    return {
+      product: product,
+      principal: principal,
+      interest: interest,
+      tax: tax,
+      netInterest: netInterest,
+      maturity: principal + netInterest,
+      months: months,
+      annualRate: rate * 100,
+      compound: compound,
+      taxable: taxable,
+      effectiveYield: principal > 0 ? netInterest / principal : 0
+    };
+  }
+
+  /* ---------- 시급·주휴수당 ---------- */
+  /* opts: wage(원), weeklyHours(주 소정근로시간) */
+  function hourly(opts) {
+    opts = opts || {};
+    var wage = Math.max(0, num(opts.wage));
+    var weeklyHours = clamp(num(opts.weeklyHours), 0, 52);
+    var eligible = weeklyHours >= 15;
+    var holidayHours = eligible ? Math.min(8, weeklyHours / 40 * 8) : 0;
+    var weeklyPay = wage * weeklyHours;
+    var weeklyHolidayPay = wage * holidayHours;
+    /* 급여 실무는 (주 소정 + 주휴) × 4.345 를 시간 단위로 반올림해 쓴다. 주 40시간이면 209시간. */
+    var monthlyHours = Math.round((weeklyHours + holidayHours) * RATES.weeksPerMonth);
+    var monthlyPay = wage * monthlyHours;
+
+    return {
+      wage: wage,
+      weeklyHours: weeklyHours,
+      eligible: eligible,
+      holidayHours: holidayHours,
+      weeklyPay: weeklyPay,
+      weeklyHolidayPay: weeklyHolidayPay,
+      weeklyTotal: weeklyPay + weeklyHolidayPay,
+      monthlyHours: monthlyHours,
+      monthlyPay: monthlyPay,
+      annualPay: monthlyPay * 12,
+      belowMinimum: wage > 0 && wage < RATES.minimumWage,
+      minimumWage: RATES.minimumWage
+    };
+  }
+
+  /* ---------- 표시용 서식 ---------- */
+  function comma(n) {
+    var v = Math.round(num(n));
+    return String(v).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+  function won(n) { return comma(n) + '원'; }
+  /* 만원 단위 (반올림) + 단위 표기 */
+  function manwon(n) {
+    var man = num(n) / 10000;
+    var fixed = Math.abs(man) >= 100 ? Math.round(man) : Math.round(man * 10) / 10;
+    return comma(fixed) + '만원';
+  }
+  function percent(n, digits) {
+    var d = digits === undefined ? 2 : digits;
+    var v = num(n);
+    return v.toFixed(d).replace(/\.0+$/, '').replace(/(\.\d*?)0+$/, '$1') + '%';
+  }
+
+  return {
+    RATES: RATES,
+    salary: salary,
+    fourInsurance: fourInsurance,
+    earnedIncomeDeduction: earnedIncomeDeduction,
+    basicTax: basicTax,
+    wageTaxCredit: wageTaxCredit,
+    loan: loan,
+    severance: severance,
+    severanceTax: severanceTax,
+    savings: savings,
+    hourly: hourly,
+    parseDay: parseDay,
+    format: { comma: comma, won: won, manwon: manwon, percent: percent }
+  };
+});

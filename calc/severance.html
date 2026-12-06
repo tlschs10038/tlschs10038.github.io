@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>퇴직금 계산기 — 평균임금·퇴직소득세 포함</title>
+<meta name="description" content="입사일·퇴사일·월급여·상여금으로 법정 퇴직금과 퇴직소득세, 지방소득세, 세후 실수령액을 계산합니다. 평균임금과 통상임금 비교까지 반영합니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/calc/severance.html">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="생활 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="퇴직금 계산기 — 평균임금·퇴직소득세 포함">
+<meta property="og:description" content="입사일·퇴사일·월급여·상여금으로 법정 퇴직금과 퇴직소득세, 지방소득세, 세후 실수령액을 계산합니다. 평균임금과 통상임금 비교까지 반영합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/calc/severance.html">
+<meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('calc.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "퇴직금은 어떻게 계산하나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "법정 퇴직금은 <strong>1일 평균임금 × 30일 × (근속일수 ÷ 365)</strong>입니다. 평균임금은 퇴직 직전 3개월 동안 받은 임금 총액을 그 기간의 달력 일수로 나눈 값입니다. 예를 들어 2019년 3월 2일 입사, 2026년 12월 31일 퇴사, 월급 350만원, 연 상여 700만원이면 세전 퇴직금은 약 3,151만원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "상여금도 퇴직금에 포함되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 퇴직 전 3개월 안에 지급된 상여금은 임금 총액에 들어갑니다. 계산기는 연간 상여금을 12로 나눈 뒤 3개월분을 더합니다. 실제로는 지급 시점과 산정 기간에 따라 달라지고, 연차수당처럼 3개월 밖에서 지급된 금액은 제외될 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "1년 미만으로 일하면 퇴직금이 없나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "법정 퇴직금은 계속근로기간이 1년 이상이어야 합니다. 1년 미만이면 퇴직금을 받을 수 없고, 계산기도 0원으로 표시합니다. 다만 근로계약이나 취업규칙에서 별도로 정한 경우는 그 기준을 따릅니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "퇴직소득세는 왜 떼나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "퇴직금도 소득이기 때문입니다. 근속연수공제와 환산급여공제로 세 부담을 낮춘 뒤 기본세율을 적용하고, 지방소득세 10%를 더합니다. 퇴직금을 IRP(개인형 퇴직연금)로 옮기면 세금을 바로 내지 않고 연금을 받을 때까지 미룰 수 있습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "근속연수는 어떻게 세나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "입사일부터 퇴사일까지의 기간입니다. 계산기는 퇴사일을 포함해 일수로 세고 365로 나눠 연수로 환산합니다. 퇴직소득세의 근속연수공제도 이 연수를 기준으로 계산합니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "평균임금보다 통상임금이 높으면 어떻게 되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "근로기준법 시행령은 평균임금이 통상임금보다 낮으면 통상임금을 평균임금으로 보도록 정하고 있습니다. 계산기는 월급여를 209시간으로 나눠 8시간을 곱한 값을 통상임금 일액으로 보고, 더 큰 쪽을 적용합니다. 상여금이 적은 달에 퇴사하면 이 경우가 생깁니다."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "생활 계산기",
+          "item": "https://tlschs10038.github.io/calc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "퇴직금 계산기",
+          "item": "https://tlschs10038.github.io/calc/severance.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="생활 계산기 홈">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3"/><path d="M8.2 7.2h7.6"/><path d="M8.4 11.6h2M8.4 15.6h2M13.6 11.6h2M13.6 15.6h2"/></svg>
+      <span>생활 <b>계산기</b></span>
+    </a>
+    <nav class="site-nav" aria-label="계산기 목록">
+      <a href="index.html">홈</a>
+      <a href="salary.html">실수령액</a>
+      <a href="loan.html">대출</a>
+      <a href="severance.html" aria-current="page">퇴직금</a>
+      <a href="savings.html">예금·적금</a>
+      <a href="hourly.html">시급·주휴</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="다크 모드로 보기" title="다크 모드로 보기">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>퇴직금 계산기</span></nav>
+    <h1>퇴직금 계산기</h1>
+    <p class="lede">근무 기간과 월급여, 상여금을 넣으면 평균임금으로 세전 퇴직금을 계산하고, 퇴직소득세까지 뺀 실수령액을 보여 줍니다.</p>
+    <p class="meta-line"><span>법정 퇴직금 기준</span><span class="dot" aria-hidden="true"></span><span>평균임금·통상임금 비교</span><span class="dot" aria-hidden="true"></span><span>2026년 세율</span></p>
+  </div>
+
+  <div class="wrap">
+    <form class="calc" data-calc="severance" aria-labelledby="calc-h">
+      <div class="calc-title">
+        <h2 id="calc-h">근무 조건 입력</h2>
+        <span class="hint">금액 단위: 만원</span>
+      </div>
+      <div class="fields">
+        <label class="field">
+          <span class="field-label">입사일</span>
+          <input type="date" name="start" required>
+        </label>
+        <label class="field">
+          <span class="field-label">퇴사일</span>
+          <input type="date" name="end" required>
+        </label>
+        <label class="field">
+          <span class="field-label">세전 월급여</span>
+          <span class="input-group">
+            <input type="text" name="salary" value="350" inputmode="numeric" data-num="int" autocomplete="off">
+            <span class="unit">만원</span>
+          </span>
+          <span class="hint">기본급과 매달 고정 수당을 포함한 금액</span>
+        </label>
+        <label class="field">
+          <span class="field-label">연간 상여금</span>
+          <span class="input-group">
+            <input type="text" name="bonus" value="700" inputmode="numeric" data-num="int" autocomplete="off">
+            <span class="unit">만원</span>
+          </span>
+          <span class="hint">1년 동안 받은 상여금 총액</span>
+        </label>
+      </div>
+
+      <div class="result" aria-live="polite" aria-atomic="true">
+        <div class="result-head">
+          <span class="eyebrow">계산 결과</span>
+          <span class="stamp">세전 퇴직금 기준</span>
+        </div>
+        <div class="result-main">
+          <span class="result-label" data-out="mainLabel">세전 퇴직금</span>
+          <strong class="result-value"><span data-out="main">0</span><span class="won">원</span></strong>
+        </div>
+        <p class="small muted" data-tax-note style="margin:0"></p>
+
+        <div class="sub-values">
+          <div>
+            <span class="eyebrow">세후 실수령액</span>
+            <span class="sub-value" data-out="net">—</span>
+          </div>
+          <div>
+            <span class="eyebrow">세금 합계</span>
+            <span class="sub-value" data-out="taxTotal">—</span>
+          </div>
+        </div>
+
+        <dl class="ledger">
+          <div><dt>근속일수</dt><dd data-out="days">—</dd></div>
+          <div><dt>근속연수</dt><dd data-out="years">—</dd></div>
+          <div><dt>퇴직 전 3개월 일수</dt><dd data-out="periodDays">—</dd></div>
+          <div><dt>1일 평균임금</dt><dd data-out="avgDaily">—</dd></div>
+          <div><dt>적용 1일 임금</dt><dd data-out="appliedDaily">—</dd></div>
+          <div><dt>퇴직소득세</dt><dd data-out="severanceTax">—</dd></div>
+          <div><dt>지방소득세</dt><dd data-out="localTax">—</dd></div>
+        </dl>
+
+        <div class="warn-box" data-warn hidden></div>
+      </div>
+    </form>
+
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">퇴직금 계산 순서</h2>
+        <span class="num">01</span>
+      </div>
+      <div class="prose">
+        <p>퇴직금은 근로자퇴직급여 보장법의 법정 퇴직금 기준입니다. 1년 이상 계속근로한 근로자에게 1년당 30일분 이상의 평균임금을 지급해야 합니다.</p>
+
+        <h3>1. 평균임금</h3>
+        <p>퇴직 직전 3개월 동안 받은 임금 총액을 그 기간의 달력 일수로 나눕니다. 계산기는 여기에 연간 상여금의 3개월분을 더합니다.</p>
+        <div class="formula">1일 평균임금 = (월급여 × 3 + 연간 상여금 × 3/12) ÷ 3개월 일수</div>
+
+        <h3>2. 통상임금과 비교</h3>
+        <p>평균임금이 통상임금보다 낮으면 통상임금을 평균임금으로 봅니다. 계산기는 월급여를 209시간으로 나눈 뒤 8시간을 곱해 1일 통상임금을 구합니다.</p>
+
+        <h3>3. 퇴직금</h3>
+        <div class="formula">퇴직금 = 1일 평균임금 × 30 × (근속일수 ÷ 365)</div>
+        <p>근속일수는 입사일부터 퇴사일까지를 일수로 셉니다. 3년 6개월을 일하면 3.5년분의 퇴직금이 쌓이는 구조입니다.</p>
+
+        <h3>4. 퇴직소득세</h3>
+        <p>퇴직금 전체에 세율을 바로 곱하지 않습니다. 근속연수공제로 오래 일한 사람의 부담을 덜어 주고, 남은 금액을 12개월분으로 환산해 환산급여공제를 적용한 뒤 기본세율을 매깁니다.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <caption>근속연수공제 (퇴직소득금액에서 차감)</caption>
+            <thead><tr><th scope="col">근속연수</th><th scope="col">공제액</th></tr></thead>
+            <tbody>
+              <tr><td>5년 이하</td><td>연 100만원</td></tr>
+              <tr><td>5~10년</td><td>500만원 + 5년 초과 연수 × 200만원</td></tr>
+              <tr><td>10~20년</td><td>1,500만원 + 10년 초과 연수 × 250만원</td></tr>
+              <tr><td>20년 초과</td><td>4,000만원 + 20년 초과 연수 × 300만원</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>환산급여는 <code>(퇴직금 − 근속연수공제) ÷ 근속연수 × 12</code>이고, 구간별 환산급여공제를 뺀 금액에 기본세율을 적용한 뒤 다시 <code>÷12 × 근속연수</code>로 되돌립니다. 여기에 지방소득세 10%가 붙습니다.</p>
+
+        <div class="note-box">
+          <strong>계산기가 반영하지 않는 것</strong>
+          <p>연차수당·성과급처럼 지급 시점이 불규칙한 임금, 퇴직금 중간정산 이력, IRP 이전에 따른 과세 이연, 근로자 퇴직연금(DC·DB) 운용수익은 넣지 않았습니다. 실제 퇴직금은 회사의 급여 규정과 퇴직연금 계약에 따라 달라질 수 있습니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="check-title">
+      <div class="section-head">
+        <h2 id="check-title">퇴직 전에 확인할 것</h2>
+        <span class="num">02</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>퇴직금 중간정산</strong>을 받았다면 그 이후 기간만 계산됩니다. 정산일을 입사일로 넣어 다시 계산해 보세요.</li>
+          <li><strong>퇴직연금 DC형</strong>은 회사가 매년 연봉의 1/12을 넣어 주는 방식이라 계산식이 다릅니다. 이 계산기는 법정 퇴직금(DB형·퇴직금제도) 기준입니다.</li>
+          <li><strong>퇴직소득세</strong>는 IRP로 옮기면 과세가 미뤄집니다. 당장 목돈이 필요하지 않다면 세액을 아끼는 방법이 됩니다.</li>
+          <li>퇴직일부터 14일 이내에 지급하는 것이 원칙입니다. 당사자 합의로 연장할 수 있고, 늦어지면 지연이자가 붙습니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="limit-title">
+      <div class="section-head">
+        <h2 id="limit-title">숫자가 실제와 다를 때</h2>
+        <span class="num">03</span>
+      </div>
+      <div class="prose">
+        <p>가장 흔한 차이는 상여금과 수당에서 생깁니다. 계산기는 연간 상여금을 고르게 3개월분으로 나누지만, 실제로는 퇴직 전 3개월에 지급된 금액만 들어갑니다. 또한 월급여에 식대·차량보조금 같은 비과세 항목이 포함되어 있다면 퇴직금 산정에서는 대부분 임금으로 보므로, 계산 결과가 오히려 실제보다 적을 수 있습니다.</p>
+        <p>정확한 금액은 회사의 퇴직금 산정서나 고용노동부의 퇴직금 계산기를 함께 확인해 보세요.</p>
+      </div>
+    </section>
+
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+        <span class="num">04</span>
+      </div>
+      <div class="prose">
+        <div class="faq">
+  <details>
+    <summary>퇴직금은 어떻게 계산하나요?</summary>
+    <p>법정 퇴직금은 <strong>1일 평균임금 × 30일 × (근속일수 ÷ 365)</strong>입니다. 평균임금은 퇴직 직전 3개월 동안 받은 임금 총액을 그 기간의 달력 일수로 나눈 값입니다. 예를 들어 2019년 3월 2일 입사, 2026년 12월 31일 퇴사, 월급 350만원, 연 상여 700만원이면 세전 퇴직금은 약 3,151만원입니다.</p>
+  </details>
+  <details>
+    <summary>상여금도 퇴직금에 포함되나요?</summary>
+    <p>네. 퇴직 전 3개월 안에 지급된 상여금은 임금 총액에 들어갑니다. 계산기는 연간 상여금을 12로 나눈 뒤 3개월분을 더합니다. 실제로는 지급 시점과 산정 기간에 따라 달라지고, 연차수당처럼 3개월 밖에서 지급된 금액은 제외될 수 있습니다.</p>
+  </details>
+  <details>
+    <summary>1년 미만으로 일하면 퇴직금이 없나요?</summary>
+    <p>법정 퇴직금은 계속근로기간이 1년 이상이어야 합니다. 1년 미만이면 퇴직금을 받을 수 없고, 계산기도 0원으로 표시합니다. 다만 근로계약이나 취업규칙에서 별도로 정한 경우는 그 기준을 따릅니다.</p>
+  </details>
+  <details>
+    <summary>퇴직소득세는 왜 떼나요?</summary>
+    <p>퇴직금도 소득이기 때문입니다. 근속연수공제와 환산급여공제로 세 부담을 낮춘 뒤 기본세율을 적용하고, 지방소득세 10%를 더합니다. 퇴직금을 IRP(개인형 퇴직연금)로 옮기면 세금을 바로 내지 않고 연금을 받을 때까지 미룰 수 있습니다.</p>
+  </details>
+  <details>
+    <summary>근속연수는 어떻게 세나요?</summary>
+    <p>입사일부터 퇴사일까지의 기간입니다. 계산기는 퇴사일을 포함해 일수로 세고 365로 나눠 연수로 환산합니다. 퇴직소득세의 근속연수공제도 이 연수를 기준으로 계산합니다.</p>
+  </details>
+  <details>
+    <summary>평균임금보다 통상임금이 높으면 어떻게 되나요?</summary>
+    <p>근로기준법 시행령은 평균임금이 통상임금보다 낮으면 통상임금을 평균임금으로 보도록 정하고 있습니다. 계산기는 월급여를 209시간으로 나눠 8시간을 곱한 값을 통상임금 일액으로 보고, 더 큰 쪽을 적용합니다. 상여금이 적은 달에 퇴사하면 이 경우가 생깁니다.</p>
+  </details>
+</div>
+
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="related-title">
+      <div class="section-head">
+        <h2 id="related-title">이어서 보기</h2>
+        <span class="num">05</span>
+      </div>
+      <ul class="related">
+      <li><a href="salary.html"><strong>연봉 실수령액</strong><span>재직 중 매달 받는 금액 확인</span></a></li>
+      <li><a href="savings.html"><strong>예금·적금 만기</strong><span>퇴직금을 예치했을 때 이자</span></a></li>
+      <li><a href="loan.html"><strong>대출 상환액</strong><span>퇴직금으로 원금을 갚는 경우</span></a></li>
+    </ul>
+
+    </section>
+
+    <aside class="ad-slot" aria-label="광고">
+  <span class="ad-label">Advertisement</span>
+  <span class="ad-note">광고 영역 · Google AdSense</span>
+</aside>
+
+    <section class="feedback" aria-labelledby="fb-title">
+  <h2 id="fb-title">계산 결과가 예상과 다른가요?</h2>
+  <p>계산식이 틀렸거나 설명이 부족한 부분을 알려 주세요. 입력한 값과 기대한 결과를 함께 적어 보내 주시면 확인 후 고치겠습니다. severance.html 관련 문의는 아래 주소로 받습니다.</p>
+  <div class="fb-actions">
+    <a class="btn" href="mailto:tlschs10038@gmail.com?subject=%5B%EC%83%9D%ED%99%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0%5D%20%ED%87%B4%EC%A7%81%EA%B8%88%20%EA%B3%84%EC%82%B0%EA%B8%B0&body=%ED%8E%98%EC%9D%B4%EC%A7%80%3A%20https%3A//tlschs10038.github.io/calc/severance.html%0A%0A%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%0A">메일로 보내기</a>
+    <button type="button" class="btn btn-ghost" data-copy-feedback>문의 양식 복사</button>
+  </div>
+  <p class="fb-note">이메일 tlschs10038@gmail.com · 평일 기준 2~3일 안에 답장드립니다. 사이트에는 입력값을 받는 서버가 없습니다.</p>
+</section>
+
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>생활 계산기</strong>
+      <p>급여·대출·퇴직금·예금·시급을 2026년 기준 요율로 계산합니다. 모든 계산은 방문자의 브라우저 안에서만 이루어지고, 입력한 값은 어디에도 저장되거나 전송되지 않습니다.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>계산기</h3>
+        <ul>
+          <li><a href="salary.html">연봉 실수령액</a></li>
+          <li><a href="loan.html">대출 이자·상환액</a></li>
+          <li><a href="severance.html">퇴직금</a></li>
+          <li><a href="savings.html">예금·적금 만기</a></li>
+          <li><a href="hourly.html">시급·주휴수당</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>안내</h3>
+        <ul>
+          <li><a href="about.html">사이트 소개</a></li>
+          <li><a href="contact.html">문의</a></li>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="terms.html">이용약관</a></li>
+          <li><a href="https://tlschs10038.github.io/">사이트 목록</a></li>
+          <li><a href="https://tlschs10038.github.io/Game/">데일리 아케이드</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span data-year>2026</span> 생활 계산기</span>
+    <span>참고용 추정치입니다. 세무·법률 자문이 아닙니다.</span>
+  </div>
+</footer>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>

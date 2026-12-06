@@ -1,0 +1,10 @@
+# tlschs10038.github.io
+User-agent: *
+Allow: /
+
+Disallow: /calc/404.html
+Disallow: /Game/404.html
+
+Sitemap: https://tlschs10038.github.io/sitemap.xml
+Sitemap: https://tlschs10038.github.io/calc/sitemap.xml
+Sitemap: https://tlschs10038.github.io/Game/sitemap.xml

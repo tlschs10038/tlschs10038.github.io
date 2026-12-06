@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>예금·적금 이자 계산기 — 세후 만기 수령액</title>
+<meta name="description" content="예금·적금의 단리·복리 이자와 이자소득세 15.4%, 비과세를 반영해 세후 만기 수령액을 계산합니다. 월납입 적금과 거치식 예금을 모두 지원합니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/calc/savings.html">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="생활 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="예금·적금 이자 계산기 — 세후 만기 수령액">
+<meta property="og:description" content="예금·적금의 단리·복리 이자와 이자소득세 15.4%, 비과세를 반영해 세후 만기 수령액을 계산합니다. 월납입 적금과 거치식 예금을 모두 지원합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/calc/savings.html">
+<meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('calc.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "단리와 복리는 어떻게 다른가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "단리는 원금에만 이자가 붙고, 복리는 붙은 이자에 다시 이자가 붙습니다. 1,000만원을 연 3.5%로 1년 맡기면 단리는 이자 35만원, 월복리는 약 35만 6,000원입니다. 기간이 길어질수록 차이가 벌어져 5년이면 16만원 안팎 차이가 납니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "이자소득세 15.4%는 어떻게 계산되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "이자에 소득세 14%와 지방소득세 1.4%를 합한 15.4%를 뗍니다. 이자가 35만원이면 세금 5만 3,900원을 빼고 29만 6,100원을 받습니다. 만기 수령액은 원금 1,000만원에 세후 이자를 더한 1,029만 6,100원입니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "적금 이자가 예금보다 적은 이유는 무엇인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "적금은 매달 나눠 넣기 때문에 먼저 넣은 돈만 오래 이자를 받습니다. 월 50만원씩 12개월, 연 3.5% 단리면 이자는 11만 3,750원입니다. 같은 600만원을 1년 예금으로 맡기면 21만원이 붙는 것과 비교됩니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "비과세 상품도 계산할 수 있나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "네. 과세 방식을 비과세로 고르면 세금을 0원으로 계산합니다. 비과세종합저축(만 65세 이상, 장애인 등), 조합원 예탁금, 일부 청년 우대 상품이 여기에 해당합니다. 가입 요건은 금융기관에서 확인하세요."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "복리는 월복리인가요, 연복리인가요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "계산기는 월복리로 계산합니다. 실제 상품은 연복리, 분기복리, 만기복리 등이 섞여 있어 결과가 조금 다를 수 있습니다. 정확한 만기 금액은 상품 설명서의 지급 예시를 확인하는 편이 좋습니다."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "우대금리나 세금우대는 반영되나요?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "아니요. 기본금리만 넣어 보수적으로 계산합니다. 우대금리는 조건을 채워야 붙기 때문에, 최고금리로 계산하면 실제보다 많은 금액이 나올 수 있습니다."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "생활 계산기",
+          "item": "https://tlschs10038.github.io/calc/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "예금·적금 만기 수령액 계산기",
+          "item": "https://tlschs10038.github.io/calc/savings.html"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="생활 계산기 홈">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="4.6" y="2.8" width="14.8" height="18.4" rx="3"/><path d="M8.2 7.2h7.6"/><path d="M8.4 11.6h2M8.4 15.6h2M13.6 11.6h2M13.6 15.6h2"/></svg>
+      <span>생활 <b>계산기</b></span>
+    </a>
+    <nav class="site-nav" aria-label="계산기 목록">
+      <a href="index.html">홈</a>
+      <a href="salary.html">실수령액</a>
+      <a href="loan.html">대출</a>
+      <a href="severance.html">퇴직금</a>
+      <a href="savings.html" aria-current="page">예금·적금</a>
+      <a href="hourly.html">시급·주휴</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="다크 모드로 보기" title="다크 모드로 보기">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>예금·적금 만기 수령액 계산기</span></nav>
+    <h1>예금·적금 만기 수령액 계산기</h1>
+    <p class="lede">예치 금액이나 월 납입액, 금리, 기간을 넣으면 단리·복리와 과세 방식을 반영한 세후 만기 수령액을 계산합니다.</p>
+    <p class="meta-line"><span>단리·복리 비교</span><span class="dot" aria-hidden="true"></span><span>이자소득세 15.4% / 비과세</span><span class="dot" aria-hidden="true"></span><span>만기 수령액 기준</span></p>
+  </div>
+
+  <div class="wrap">
+    <form class="calc" data-calc="savings" aria-labelledby="calc-h">
+      <div class="calc-title">
+        <h2 id="calc-h">상품 조건 입력</h2>
+        <span class="hint">금액 단위: 만원</span>
+      </div>
+      <div class="fields">
+        <div class="field field--wide">
+          <span class="field-label" id="product-label">상품 유형</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="product-label">
+            <label><input type="radio" name="product" value="deposit" checked><span>예금 (한 번에 맡김)</span></label>
+            <label><input type="radio" name="product" value="installment"><span>적금 (매달 납입)</span></label>
+          </div>
+        </div>
+        <label class="field">
+          <span class="field-label" data-out="amountLabel">예치 금액</span>
+          <span class="input-group">
+            <input type="text" name="amount" value="1000" inputmode="numeric" data-num="int" autocomplete="off">
+            <span class="unit">만원</span>
+          </span>
+          <span class="hint">적금은 매달 넣는 금액입니다.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">기간</span>
+          <span class="input-group">
+            <input type="text" name="months" value="12" inputmode="numeric" data-num="int" autocomplete="off">
+            <span class="unit">개월</span>
+          </span>
+          <span class="hint">1년은 12개월</span>
+        </label>
+        <label class="field">
+          <span class="field-label">연 이자율</span>
+          <span class="input-group">
+            <input type="text" name="rate" value="3.5" inputmode="decimal" data-num="decimal" autocomplete="off">
+            <span class="unit">%</span>
+          </span>
+          <span class="hint">기본금리 기준</span>
+        </label>
+        <div class="field">
+          <span class="field-label" id="compound-label">이자 방식</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="compound-label">
+            <label><input type="radio" name="compound" value="simple" checked><span>단리</span></label>
+            <label><input type="radio" name="compound" value="compound"><span>복리 (월복리)</span></label>
+          </div>
+        </div>
+        <div class="field field--wide">
+          <span class="field-label" id="tax-label">과세 방식</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="tax-label">
+            <label><input type="radio" name="tax" value="general" checked><span>일반과세 15.4%</span></label>
+            <label><input type="radio" name="tax" value="none"><span>비과세</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="result" aria-live="polite" aria-atomic="true">
+        <div class="result-head">
+          <span class="eyebrow">계산 결과</span>
+          <span class="stamp">세후 기준 · 참고용</span>
+        </div>
+        <div class="result-main">
+          <span class="result-label" data-out="mainLabel">만기 수령액 (세후)</span>
+          <strong class="result-value"><span data-out="main">0</span><span class="won">원</span></strong>
+        </div>
+        <p class="small muted" data-plan-note style="margin:0"></p>
+
+        <div class="sub-values">
+          <div>
+            <span class="eyebrow">세후 이자</span>
+            <span class="sub-value" data-out="netInterest">—</span>
+          </div>
+          <div>
+            <span class="eyebrow">세전 이자</span>
+            <span class="sub-value" data-out="interest">—</span>
+          </div>
+        </div>
+
+        <dl class="ledger">
+          <div><dt data-out="principalLabel">예치 원금</dt><dd data-out="principal">—</dd></div>
+          <div><dt>세전 이자</dt><dd data-out="interest">—</dd></div>
+          <div><dt>이자소득세 · 15.4%</dt><dd data-out="tax">—</dd></div>
+          <div><dt>세후 이자</dt><dd data-out="netInterest">—</dd></div>
+          <div class="is-total"><dt>세후 수익률</dt><dd data-out="yield">—</dd></div>
+        </dl>
+
+        <p class="result-note">세후 수익률은 원금 대비 세후 이자의 비율입니다. 연 수익률로 바꾸려면 기간으로 나눠 보세요.</p>
+      </div>
+    </form>
+
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">예금과 적금의 이자 계산</h2>
+        <span class="num">01</span>
+      </div>
+      <div class="prose">
+        <p>예금은 목돈을 한 번에 맡기고, 적금은 매달 나눠 넣습니다. 같은 금리라도 이자가 붙는 기간이 달라 결과가 크게 차이 납니다.</p>
+
+        <h3>예금 (거치식)</h3>
+        <div class="formula">단리: 이자 = 원금 × 연이율 × (개월 ÷ 12)
+  월복리: 이자 = 원금 × ((1 + 연이율÷12)^개월 − 1)</div>
+
+        <h3>적금 (적립식)</h3>
+        <div class="formula">단리: 이자 = 월납입액 × 월이율 × 개월 × (개월 + 1) ÷ 2
+  월복리: 이자 = 월납입액 × ((1 + 월이율)^개월 − 1) ÷ 월이율 − 월납입액 × 개월</div>
+        <p>적금의 단리 공식에서 <code>개월 × (개월 + 1) ÷ 2</code>는 각 회차가 이자를 받는 개월 수의 합입니다. 첫 달에 넣은 돈은 12개월, 마지막 달에 넣은 돈은 1개월분의 이자를 받습니다.</p>
+
+        <h3>세금</h3>
+        <p>이자소득에는 소득세 14%와 지방소득세 1.4%를 합한 15.4%가 붙습니다. 비과세 상품은 이 세금이 0원입니다. 세후 이자는 <code>이자 × (1 − 0.154)</code>입니다.</p>
+
+        <div class="table-wrap">
+          <table class="data">
+            <caption>1년 만기 예시 (연 3.5%, 일반과세)</caption>
+            <thead><tr><th scope="col">상품</th><th scope="col">원금</th><th scope="col">세전 이자</th><th scope="col">세후 이자</th></tr></thead>
+            <tbody>
+              <tr><td>예금 1,000만원 단리</td><td>10,000,000</td><td>350,000</td><td>296,100</td></tr>
+              <tr><td>예금 1,000만원 월복리</td><td>10,000,000</td><td>355,670</td><td>300,896</td></tr>
+              <tr><td>적금 월 50만원 단리</td><td>6,000,000</td><td>113,750</td><td>96,233</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="note-box">
+          <strong>실제 만기 금액과 다를 수 있는 이유</strong>
+          <p>금융기관은 이자를 10원 단위로 절사하거나, 월복리·분기복리·만기복리를 상품마다 다르게 적용합니다. 우대금리 조건(자동이체, 카드 실적)을 채우지 못하면 기본금리만 적용됩니다. 가입 전 상품 설명서의 만기 지급 예시를 확인하세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="read-title">
+      <div class="section-head">
+        <h2 id="read-title">결과를 읽는 법</h2>
+        <span class="num">02</span>
+      </div>
+      <div class="prose">
+        <ul>
+          <li><strong>세후 수익률</strong>은 원금 대비 세후 이자의 비율입니다. 1년 만기라면 연 수익률과 같고, 6개월이면 두 배로 환산해야 1년 수익률이 됩니다.</li>
+          <li><strong>적금의 원금</strong>은 월납입액 × 개월입니다. 50만원 × 12개월이면 600만원입니다.</li>
+          <li>금리가 0.1%포인트 차이 나면 1,000만원·1년에 이자가 1만원 차이입니다. 기간이 길수록 차이가 커집니다.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="tax-title">
+      <div class="section-head">
+        <h2 id="tax-title">세금을 줄이는 방법</h2>
+        <span class="num">03</span>
+      </div>
+      <div class="prose">
+        <p>이자소득세 15.4%는 금융소득이 연 2,000만원을 넘지 않으면 분리과세로 끝납니다. 비과세종합저축은 1인당 5,000만원까지 이자 비과세이고, 만 65세 이상·장애인·독립유공자 등이 가입할 수 있습니다. ISA는 계좌 안에서 발생한 이자·배당을 비과세 또는 9.9%로 낮춰 과세합니다.</p>
+        <p>이 계산기는 상품 하나만 계산합니다. 여러 상품을 비교할 때는 같은 기간·같은 과세 방식으로 각각 계산해 세후 금액을 나란히 놓고 보세요.</p>
+      </div>
+    </section>
+
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">자주 묻는 질문</h2>
+        <span class="num">04</span>
+      </div>
+      <div class="prose">
+        <div class="faq">
+  <details>
+    <summary>단리와 복리는 어떻게 다른가요?</summary>
+    <p>단리는 원금에만 이자가 붙고, 복리는 붙은 이자에 다시 이자가 붙습니다. 1,000만원을 연 3.5%로 1년 맡기면 단리는 이자 35만원, 월복리는 약 35만 6,000원입니다. 기간이 길어질수록 차이가 벌어져 5년이면 16만원 안팎 차이가 납니다.</p>
+  </details>
+  <details>
+    <summary>이자소득세 15.4%는 어떻게 계산되나요?</summary>
+    <p>이자에 소득세 14%와 지방소득세 1.4%를 합한 15.4%를 뗍니다. 이자가 35만원이면 세금 5만 3,900원을 빼고 29만 6,100원을 받습니다. 만기 수령액은 원금 1,000만원에 세후 이자를 더한 1,029만 6,100원입니다.</p>
+  </details>
+  <details>
+    <summary>적금 이자가 예금보다 적은 이유는 무엇인가요?</summary>
+    <p>적금은 매달 나눠 넣기 때문에 먼저 넣은 돈만 오래 이자를 받습니다. 월 50만원씩 12개월, 연 3.5% 단리면 이자는 11만 3,750원입니다. 같은 600만원을 1년 예금으로 맡기면 21만원이 붙는 것과 비교됩니다.</p>
+  </details>
+  <details>
+    <summary>비과세 상품도 계산할 수 있나요?</summary>
+    <p>네. 과세 방식을 비과세로 고르면 세금을 0원으로 계산합니다. 비과세종합저축(만 65세 이상, 장애인 등), 조합원 예탁금, 일부 청년 우대 상품이 여기에 해당합니다. 가입 요건은 금융기관에서 확인하세요.</p>
+  </details>
+  <details>
+    <summary>복리는 월복리인가요, 연복리인가요?</summary>
+    <p>계산기는 월복리로 계산합니다. 실제 상품은 연복리, 분기복리, 만기복리 등이 섞여 있어 결과가 조금 다를 수 있습니다. 정확한 만기 금액은 상품 설명서의 지급 예시를 확인하는 편이 좋습니다.</p>
+  </details>
+  <details>
+    <summary>우대금리나 세금우대는 반영되나요?</summary>
+    <p>아니요. 기본금리만 넣어 보수적으로 계산합니다. 우대금리는 조건을 채워야 붙기 때문에, 최고금리로 계산하면 실제보다 많은 금액이 나올 수 있습니다.</p>
+  </details>
+</div>
+
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="related-title">
+      <div class="section-head">
+        <h2 id="related-title">이어서 보기</h2>
+        <span class="num">05</span>
+      </div>
+      <ul class="related">
+      <li><a href="loan.html"><strong>대출 이자</strong><span>빌린 돈의 이자와 비교</span></a></li>
+      <li><a href="severance.html"><strong>퇴직금</strong><span>퇴직금을 예치했을 때</span></a></li>
+      <li><a href="salary.html"><strong>연봉 실수령액</strong><span>매달 모을 수 있는 금액 확인</span></a></li>
+    </ul>
+
+    </section>
+
+    <aside class="ad-slot" aria-label="광고">
+  <span class="ad-label">Advertisement</span>
+  <span class="ad-note">광고 영역 · Google AdSense</span>
+</aside>
+
+    <section class="feedback" aria-labelledby="fb-title">
+  <h2 id="fb-title">계산 결과가 예상과 다른가요?</h2>
+  <p>계산식이 틀렸거나 설명이 부족한 부분을 알려 주세요. 입력한 값과 기대한 결과를 함께 적어 보내 주시면 확인 후 고치겠습니다. savings.html 관련 문의는 아래 주소로 받습니다.</p>
+  <div class="fb-actions">
+    <a class="btn" href="mailto:tlschs10038@gmail.com?subject=%5B%EC%83%9D%ED%99%9C%20%EA%B3%84%EC%82%B0%EA%B8%B0%5D%20%EC%98%88%EA%B8%88%C2%B7%EC%A0%81%EA%B8%88%20%EB%A7%8C%EA%B8%B0%20%EC%88%98%EB%A0%B9%EC%95%A1%20%EA%B3%84%EC%82%B0%EA%B8%B0&body=%ED%8E%98%EC%9D%B4%EC%A7%80%3A%20https%3A//tlschs10038.github.io/calc/savings.html%0A%0A%EB%AC%B8%EC%9D%98%20%EB%82%B4%EC%9A%A9%3A%0A">메일로 보내기</a>
+    <button type="button" class="btn btn-ghost" data-copy-feedback>문의 양식 복사</button>
+  </div>
+  <p class="fb-note">이메일 tlschs10038@gmail.com · 평일 기준 2~3일 안에 답장드립니다. 사이트에는 입력값을 받는 서버가 없습니다.</p>
+</section>
+
+  </div>
+</main>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>생활 계산기</strong>
+      <p>급여·대출·퇴직금·예금·시급을 2026년 기준 요율로 계산합니다. 모든 계산은 방문자의 브라우저 안에서만 이루어지고, 입력한 값은 어디에도 저장되거나 전송되지 않습니다.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>계산기</h3>
+        <ul>
+          <li><a href="salary.html">연봉 실수령액</a></li>
+          <li><a href="loan.html">대출 이자·상환액</a></li>
+          <li><a href="severance.html">퇴직금</a></li>
+          <li><a href="savings.html">예금·적금 만기</a></li>
+          <li><a href="hourly.html">시급·주휴수당</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>안내</h3>
+        <ul>
+          <li><a href="about.html">사이트 소개</a></li>
+          <li><a href="contact.html">문의</a></li>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="terms.html">이용약관</a></li>
+          <li><a href="https://tlschs10038.github.io/">사이트 목록</a></li>
+          <li><a href="https://tlschs10038.github.io/Game/">데일리 아케이드</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span data-year>2026</span> 생활 계산기</span>
+    <span>참고용 추정치입니다. 세무·법률 자문이 아닙니다.</span>
+  </div>
+</footer>
+<script src="assets/js/core.js" defer></script>
+<script src="assets/js/app.js" defer></script>
+</body>
+</html>

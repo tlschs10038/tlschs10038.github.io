@@ -1,0 +1,8 @@
+# 생활 계산기 — robots.txt
+User-agent: *
+Allow: /
+
+# 검색 결과에 노출될 필요가 없는 페이지
+Disallow: /404.html
+
+Sitemap: https://tlschs10038.github.io/calc/sitemap.xml
