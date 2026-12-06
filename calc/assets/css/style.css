@@ -551,12 +551,14 @@ table.data td {
   padding: 7px 6px;
   border-bottom: 1px solid var(--line);
   text-align: right;
-  white-space: nowrap;
+  white-space: normal;
 }
+table.data.schedule th,
+table.data.schedule td { white-space: nowrap; }
 table.data th:first-child,
 table.data td:first-child { text-align: left; padding-left: 0; }
 table.data th:last-child,
-table.data td:last-child { padding-right: 0; }
+table.data td:last-child { padding-right: 6px; }
 table.data thead th {
   font-size: 0.72rem;
   letter-spacing: 0.04em;
