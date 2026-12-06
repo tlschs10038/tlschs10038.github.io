@@ -99,14 +99,14 @@
       setOut('mainLabel', '월 실수령액');
       setOut('main', F.comma(r.net));
       setOut('gross', F.won(r.gross));
-      setOut('pension', '- ' + F.won(insured.pension));
-      setOut('health', '- ' + F.won(insured.health));
-      setOut('ltc', '- ' + F.won(insured.ltc));
-      setOut('employment', '- ' + F.won(insured.employment));
-      setOut('incomeTax', '- ' + F.won(r.tax.incomeMonthly));
-      setOut('localTax', '- ' + F.won(r.tax.localMonthly));
-      setOut('insuranceTotal', '- ' + F.won(insured.total));
-      setOut('deductionTotal', '- ' + F.won(r.totalDeduction));
+      setOut('pension', '−' + F.won(insured.pension));
+      setOut('health', '−' + F.won(insured.health));
+      setOut('ltc', '−' + F.won(insured.ltc));
+      setOut('employment', '−' + F.won(insured.employment));
+      setOut('incomeTax', '−' + F.won(r.tax.incomeMonthly));
+      setOut('localTax', '−' + F.won(r.tax.localMonthly));
+      setOut('insuranceTotal', '−' + F.won(insured.total));
+      setOut('deductionTotal', '−' + F.won(r.totalDeduction));
       setOut('netAnnual', F.won(r.netAnnual));
       setOut('annualGross', F.won(r.grossAnnual));
       setOut('annualTax', F.won(r.tax.determined + r.tax.localAnnual));
@@ -189,8 +189,8 @@
       setOut('periodDays', r.periodDays + '일');
       setOut('avgDaily', F.won(r.avgDaily));
       setOut('appliedDaily', (r.appliedIsOrdinary ? '통상임금 ' : '평균임금 ') + F.won(r.appliedDaily));
-      setOut('severanceTax', '- ' + F.won(r.tax));
-      setOut('localTax', '- ' + F.won(r.localTax));
+      setOut('severanceTax', '−' + F.won(r.tax));
+      setOut('localTax', '−' + F.won(r.localTax));
       setOut('taxTotal', F.won(r.tax + r.localTax));
       setOut('net', F.won(r.net));
 
@@ -228,7 +228,7 @@
       setOut('main', F.comma(r.maturity));
       setOut('principal', F.won(r.principal));
       setOut('interest', F.won(r.interest));
-      setOut('tax', '- ' + F.won(r.tax));
+      setOut('tax', '−' + F.won(r.tax));
       setOut('netInterest', F.won(r.netInterest));
       setOut('yield', F.percent(r.effectiveYield * 100, 2));
       setOut('principalLabel', product === 'installment' ? '납입 원금 합계' : '예치 원금');
