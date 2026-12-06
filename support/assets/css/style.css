@@ -1120,6 +1120,7 @@ table.data.schedule td:last-child { width: 27%; }
 .chip:hover { border-color: var(--ink); color: var(--ink); text-decoration: none; }
 
 .arch-group { margin-top: 22px; scroll-margin-top: 16px; }
+.arch-list li { scroll-margin-top: 16px; }
 .arch-group h3 { display: flex; align-items: baseline; gap: 8px; font-size: 0.95rem; margin-bottom: 6px; }
 .arch-group h3 .num { color: var(--faint); }
 .arch-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
