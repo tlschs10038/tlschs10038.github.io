@@ -23,7 +23,13 @@
     personalDeduction: 1500000, /* 인적공제 1인당 (연) */
     standardCredit: 130000,     /* 표준세액공제 (연) */
     minimumWage: 10320,         /* 2026년 최저임금 (시급) */
-    weeksPerMonth: 365 / 7 / 12
+    weeksPerMonth: 365 / 7 / 12,
+    /* 2026년 구직급여(실업급여) — 2026.1.1 이후 이직자 기준 */
+    jobseekerCap: 68100,        /* 1일 상한액 (기초일액 상한 113,500원의 60%) */
+    jobseekerFloorRate: 0.8,    /* 하한액 = 최저임금 × 1일 소정근로시간 × 80% */
+    /* 2026-11-26 기준 한국은행 기준금리 (전월세 전환 상한) */
+    baseRate: 3.25,
+    rentCapRate: 2               /* 주택임대차보호법 시행령: 기준금리 + 2%p, 연 10% 중 낮은 값 */
   };
 
   function num(v) {
@@ -405,6 +411,129 @@
     };
   }
 
+  /* ---------- 실업급여(구직급여) ---------- */
+  /* opts: monthlyWage(퇴직 전 3개월 월평균 세전), dailyHours(1일 소정근로시간), age(만 나이), insuredYears(피보험기간 년) */
+  function unemployment(opts) {
+    opts = opts || {};
+    var monthlyWage = Math.max(0, num(opts.monthlyWage));
+    var hours = clamp(num(opts.dailyHours) || 8, 1, 8);
+    var age = Math.max(15, Math.round(num(opts.age) || 30));
+    var years = Math.max(0, num(opts.insuredYears));
+
+    /* 1일 평균임금 = 퇴직 전 3개월 임금총액 ÷ 3개월 총일수(92일) */
+    var dailyAvg = monthlyWage > 0 ? (monthlyWage * 3) / 92 : 0;
+    var sixty = dailyAvg * 0.6;
+    var floor = RATES.minimumWage * hours * RATES.jobseekerFloorRate;
+    var cap = RATES.jobseekerCap;
+    var daily = clamp(sixty, floor, cap);
+    var basis = daily >= cap ? '상한액' : (daily <= floor ? '하한액' : '평균임금의 60%');
+
+    var days;
+    if (years < 1) days = 120;
+    else if (years < 3) days = age >= 50 ? 180 : 150;
+    else if (years < 5) days = age >= 50 ? 210 : 180;
+    else if (years < 10) days = age >= 50 ? 240 : 210;
+    else days = age >= 50 ? 270 : 240;
+
+    return {
+      monthlyWage: monthlyWage,
+      dailyAvg: dailyAvg,
+      sixty: sixty,
+      floor: floor,
+      cap: cap,
+      dailyBenefit: daily,
+      basis: basis,
+      benefitDays: days,
+      total: daily * days,
+      monthly30: daily * 30,
+      hours: hours,
+      age: age,
+      insuredYears: years
+    };
+  }
+
+  /* ---------- 전월세 전환율 ---------- */
+  /* opts: deposit(전세보증금), keepDeposit(남길 보증금), monthlyRent(월세), rate(전환율 %) */
+  function rentConversion(opts) {
+    opts = opts || {};
+    var deposit = Math.max(0, num(opts.deposit));
+    var keep = Math.max(0, num(opts.keepDeposit));
+    var monthly = Math.max(0, num(opts.monthlyRent));
+    var rate = Math.max(0, num(opts.rate));
+    var legalCap = Math.min(10, RATES.baseRate + RATES.rentCapRate);
+
+    /* 전세 → 월세: (전세보증금 - 남길 보증금) × 전환율 ÷ 12 */
+    var gap = Math.max(0, deposit - keep);
+    var convertedMonthly = gap > 0 ? gap * (rate / 100) / 12 : 0;
+    /* 월세 → 전세: 보증금 + (월세 × 12 ÷ 전환율) */
+    var convertedDeposit = rate > 0 ? keep + (monthly * 12) / (rate / 100) : 0;
+
+    return {
+      deposit: deposit,
+      keepDeposit: keep,
+      monthlyRent: monthly,
+      rate: rate,
+      legalCap: legalCap,
+      overCap: rate > legalCap + 1e-9,
+      gap: gap,
+      convertedMonthly: convertedMonthly,
+      convertedDeposit: convertedDeposit,
+      annualInterest: gap * (rate / 100),
+      yearlyRent: convertedMonthly * 12
+    };
+  }
+
+  /* ---------- 부동산 중개보수(주택) ---------- */
+  /* opts: kind('sale'|'lease'), price(매매가), deposit, monthlyRent, rateOverride(%), vat(bool) */
+  function brokerage(opts) {
+    opts = opts || {};
+    var kind = opts.kind === 'lease' ? 'lease' : 'sale';
+    var price = Math.max(0, num(opts.price));
+    var deposit = Math.max(0, num(opts.deposit));
+    var monthly = Math.max(0, num(opts.monthlyRent));
+
+    var amount = price;
+    if (kind === 'lease') {
+      if (monthly > 0) {
+        amount = deposit + monthly * 100;
+        if (amount < 50000000) amount = deposit + monthly * 70;
+      } else {
+        amount = deposit;
+      }
+    }
+
+    /* [거래금액 상한, 요율, 한도액] — 공인중개사법 시행규칙 별표 1 */
+    var TABLE = kind === 'sale'
+      ? [[50000000, 0.006, 250000], [200000000, 0.005, 800000], [900000000, 0.004, 0], [1200000000, 0.005, 0], [1500000000, 0.006, 0], [Infinity, 0.007, 0]]
+      : [[50000000, 0.005, 200000], [100000000, 0.004, 300000], [600000000, 0.003, 0], [1200000000, 0.004, 0], [1500000000, 0.005, 0], [Infinity, 0.006, 0]];
+
+    var row = TABLE[TABLE.length - 1];
+    for (var i = 0; i < TABLE.length; i++) {
+      if (amount < TABLE[i][0]) { row = TABLE[i]; break; }
+    }
+    var ratePct = row[1] * 100;
+    var limit = row[2];
+    if (opts.rateOverride !== undefined && opts.rateOverride !== null && num(opts.rateOverride) > 0) {
+      ratePct = Math.min(num(opts.rateOverride), ratePct);
+    }
+    var fee = Math.floor(amount * (ratePct / 100));
+    var capped = limit > 0 && fee > limit;
+    if (capped) fee = limit;
+    var vat = opts.vat === false ? 0 : Math.floor(fee * 0.1);
+
+    return {
+      kind: kind,
+      amount: amount,
+      ratePct: ratePct,
+      tableRate: row[1] * 100,
+      limit: limit,
+      capped: capped,
+      fee: fee,
+      vat: vat,
+      total: fee + vat
+    };
+  }
+
   /* ---------- 표시용 서식 ---------- */
   function comma(n) {
     var v = Math.round(num(n));
@@ -435,6 +564,9 @@
     severanceTax: severanceTax,
     savings: savings,
     hourly: hourly,
+    unemployment: unemployment,
+    rentConversion: rentConversion,
+    brokerage: brokerage,
     parseDay: parseDay,
     format: { comma: comma, won: won, manwon: manwon, percent: percent }
   };

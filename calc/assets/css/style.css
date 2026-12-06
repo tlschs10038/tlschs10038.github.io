@@ -911,3 +911,6 @@ table.data.schedule td:last-child { width: 27%; }
   .site-header, .site-footer, .feedback, .ad-slot, .theme-btn { display: none; }
   body { background: #fff; color: #000; }
 }
+
+/* 거래 종류에 따라 숨기는 입력칸 (중개보수) */
+.field[hidden] { display: none; }

@@ -263,6 +263,82 @@
       if (!r.eligible) messages.push('주 소정근로시간이 15시간 미만이라 주휴수당이 없습니다.');
       if (r.belowMinimum) messages.push('2026년 최저임금 ' + F.won(r.minimumWage) + '보다 낮습니다. 근로계약서를 확인해 보세요.');
       warn(qs('[data-warn]'), messages.join(' '));
+    },
+
+    unemployment: function (form) {
+      var r = C.unemployment({
+        monthlyWage: manToWon(val(form, 'wage')),
+        dailyHours: toNumber(val(form, 'hours')),
+        age: toNumber(val(form, 'age')),
+        insuredYears: toNumber(val(form, 'years'))
+      });
+
+      setOut('mainLabel', '1일 구직급여');
+      setOut('main', F.comma(r.dailyBenefit));
+      setOut('days', r.benefitDays + '일');
+      setOut('total', F.won(r.total));
+      setOut('dailyAvg', F.won(r.dailyAvg));
+      setOut('sixty', F.won(r.sixty));
+      setOut('floor', F.won(r.floor));
+      setOut('cap', F.won(r.cap));
+      setOut('basis', r.basis);
+      setOut('monthly30', F.won(r.monthly30));
+
+      var messages = [];
+      if (!r.monthlyWage) messages.push('퇴직 전 월평균 임금을 입력하세요.');
+      if (r.hours < 8) messages.push('1일 소정근로시간이 8시간 미만이면 하한액도 그 비율만큼 낮아집니다.');
+      warn(qs('[data-warn]'), messages.join(' '));
+    },
+
+    jeonse: function (form) {
+      var r = C.rentConversion({
+        deposit: manToWon(val(form, 'deposit')),
+        keepDeposit: manToWon(val(form, 'keep')),
+        monthlyRent: manToWon(val(form, 'rent')),
+        rate: toNumber(val(form, 'rate'))
+      });
+
+      setOut('mainLabel', '전환 월세');
+      setOut('main', F.comma(Math.round(r.convertedMonthly)));
+      setOut('gap', F.won(r.gap));
+      setOut('rateShown', F.percent(r.rate, 2));
+      setOut('cap', F.percent(r.legalCap, 2));
+      setOut('annual', F.won(r.annualInterest));
+      setOut('yearlyRent', F.won(r.yearlyRent));
+      setOut('deposit', r.monthlyRent > 0 && r.rate > 0 ? F.won(r.convertedDeposit) : '—');
+
+      var messages = [];
+      if (r.overCap) messages.push('전환율이 법정 상한 ' + F.percent(r.legalCap, 2) + '를 넘습니다. 계속 사는 계약이라면 초과분은 효력이 없을 수 있습니다.');
+      if (r.keepDeposit > r.deposit) messages.push('남길 보증금이 전세보증금보다 큽니다. 금액을 확인하세요.');
+      warn(qs('[data-warn]'), messages.join(' '));
+    },
+
+    brokerage: function (form) {
+      var withVat = val(form, 'vat') !== 'no';
+      var r = C.brokerage({
+        kind: val(form, 'kind') || 'sale',
+        price: manToWon(val(form, 'price')),
+        deposit: manToWon(val(form, 'deposit')),
+        monthlyRent: manToWon(val(form, 'rent')),
+        rateOverride: toNumber(val(form, 'rate')),
+        vat: withVat
+      });
+
+      setOut('mainLabel', withVat ? '중개보수 상한 (부가세 포함)' : '중개보수 상한');
+      setOut('main', F.comma(withVat ? r.total : r.fee));
+      setOut('rateShown', F.percent(r.ratePct, 2));
+      setOut('amount', F.won(r.amount));
+      setOut('tableRate', F.percent(r.tableRate, 2));
+      setOut('limit', r.limit ? F.won(r.limit) : '없음');
+      setOut('fee', F.won(r.fee));
+      setOut('vat', F.won(r.vat));
+      setOut('total', F.won(r.total));
+
+      var messages = [];
+      if (!r.amount) messages.push('거래금액을 입력하세요.');
+      if (r.capped) messages.push('계산 금액이 한도액 ' + F.won(r.limit) + '을 넘어 한도액으로 맞췄습니다.');
+      if (r.ratePct < r.tableRate) messages.push('상한요율 ' + F.percent(r.tableRate, 2) + '보다 낮은 ' + F.percent(r.ratePct, 2) + '로 계산했습니다.');
+      warn(qs('[data-warn]'), messages.join(' '));
     }
   };
 
@@ -284,6 +360,18 @@
         s.setUTCFullYear(s.getUTCFullYear() - 5);
         startEl.value = isoDate(s);
       }
+    }
+
+    /* 거래 종류에 따라 보여 줄 입력칸 바꾸기 (중개보수) */
+    var kindSel = form.querySelector('[data-kind-select]');
+    if (kindSel) {
+      var syncKind = function () {
+        qsa('[data-kind-field]', form).forEach(function (el) {
+          el.hidden = el.getAttribute('data-kind-field') !== kindSel.value;
+        });
+      };
+      kindSel.addEventListener('change', syncKind);
+      syncKind();
     }
 
     var run = function () {
