@@ -4,80 +4,545 @@
 <meta charset="utf-8">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>tlschs10038 — 사이트 목록</title>
-<meta name="description" content="tlschs10038이 운영하는 웹사이트 목록입니다. 2026년 요율로 계산하는 생활 계산기 8종, 청년·생활 지원금 30초 필터, 전세 안전진단, 실손 환급 계산기, 연말정산 환급액 미리보기, 무료 브라우저 미니게임 '데일리 아케이드'를 만나 보세요.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>tlschs10038 — 무료 도구·지원금·마감 달력</title>
+<meta name="description" content="생활 계산기 8종, 청년·생활 지원금 30초 필터, 전세 안전진단, 실손 환급 계산기, 연말정산 미리보기, 무료 미니게임, 영어권용 세금 환급·사이즈·글자수 도구. 이번 주 마감되는 공모전과 12월 지원금도 한 화면에 정리했습니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tlschs10038">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="tlschs10038 — 무료 도구·지원금·마감 달력">
+<meta property="og:description" content="계산기·지원금·전세·실손·연말정산·게임·영어 도구를 한 화면에. 이번 주 마감 공모전과 12월 지원금도 함께 정리했습니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/">
 <style>
-  :root { color-scheme: dark; --bg:#0b0e14; --fg:#e8eef7; --muted:#93a1b5; --accent:#7cf7c4; --line:#212836; }
-  @media (prefers-color-scheme: light) {
-    :root { color-scheme: light; --bg:#f7f9fc; --fg:#12171f; --muted:#5b6879; --accent:#0d8a63; --line:#dde3ec; }
+  :root {
+    color-scheme: light;
+    --paper: #fbf9f4; --paper-sunk: #f4f1e8; --surface: #ffffff;
+    --ink: #191813; --ink-soft: #3c3a31; --muted: #6b6656; --faint: #8d8776;
+    --line: #e2dccd; --line-strong: #c9c2ae;
+    --accent: #14573f; --accent-soft: #e6efe8;
+    --warn: #8a4a12; --warn-soft: #f6ecdd;
+    --blue: #2c4a7c; --blue-soft: #e7ecf5;
+    --radius: 10px; --radius-sm: 7px; --wrap: 880px;
+    --font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Segoe UI", "Malgun Gothic",
+      Roboto, "Liberation Sans", "Noto Sans KR", "Noto Sans", sans-serif;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --paper: #151512; --paper-sunk: #1a1a16; --surface: #1e1e19;
+      --ink: #ece8dc; --ink-soft: #cfcabb; --muted: #a09a88; --faint: #837e6e;
+      --line: #33322b; --line-strong: #4a483d;
+      --accent: #8ed7b6; --accent-soft: #1d2a23;
+      --warn: #e2b07a; --warn-soft: #2a2118;
+      --blue: #a9c1e8; --blue-soft: #1c2433;
+    }
   }
   * { box-sizing: border-box; }
-  body { margin:0; min-height:100vh; background:var(--bg); color:var(--fg);
-         font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Malgun Gothic", Roboto, sans-serif;
-         display:grid; place-items:center; padding:24px; line-height:1.65; }
-  main { width:100%; max-width:560px; }
-  h1 { font-size:1.5rem; margin:0 0 4px; letter-spacing:-0.01em; }
-  p.lead { color:var(--muted); margin:0 0 24px; font-size:0.95rem; }
-  ul { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
-  li a { display:block; padding:16px 18px; border:1px solid var(--line); border-radius:14px;
-         text-decoration:none; color:inherit; transition:border-color .15s, transform .15s; }
-  li a:hover { border-color:var(--accent); transform:translateY(-1px); }
-  .name { font-weight:600; }
-  .desc { color:var(--muted); font-size:0.875rem; }
-  footer { margin-top:28px; color:var(--muted); font-size:0.8rem; display:flex; gap:14px; flex-wrap:wrap; }
-  footer a { color:inherit; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: var(--font); font-size: 16px; line-height: 1.68;
+    word-break: keep-all; -webkit-text-size-adjust: 100%;
+  }
+  .wrap { width: 100%; max-width: var(--wrap); margin: 0 auto; padding: 0 18px; }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+  h1, h2, h3 { margin: 0 0 0.5em; line-height: 1.32; letter-spacing: -0.022em; }
+  h1 { font-size: clamp(1.55rem, 4.6vw, 1.95rem); font-weight: 800; }
+  h2 { font-size: clamp(1.1rem, 3.8vw, 1.3rem); font-weight: 750; }
+  h3 { font-size: 0.98rem; font-weight: 700; }
+  p { margin: 0 0 1em; }
+  ul { margin: 0; padding: 0; list-style: none; }
+
+  .site-header { border-bottom: 1px solid var(--line); }
+  .head-inner {
+    display: flex; align-items: center; gap: 10px;
+    max-width: var(--wrap); margin: 0 auto; padding: 14px 18px;
+  }
+  .brand { font-weight: 800; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
+  .head-inner .updated { margin-left: auto; font-size: 0.76rem; color: var(--faint); }
+
+  .page-head { padding-top: 30px; }
+  .eyebrow {
+    display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em;
+    text-transform: uppercase; color: var(--faint); margin: 0 0 8px;
+  }
+  .lede { font-size: 1rem; color: var(--ink-soft); max-width: 60ch; }
+
+  .section { padding-top: 34px; }
+  .section-head {
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
+    border-top: 1px solid var(--ink); padding-top: 12px; margin-bottom: 14px;
+  }
+  .section-head h2 { margin: 0; }
+  .section-head .note { margin-left: auto; font-size: 0.78rem; color: var(--faint); }
+
+  /* summary numbers */
+  .summary {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px;
+    background: var(--line); border: 1px solid var(--line);
+    border-radius: var(--radius-sm); overflow: hidden; margin: 0 0 18px;
+  }
+  .summary div { background: var(--surface); padding: 12px 13px; }
+  .summary .k { display: block; font-size: 0.72rem; color: var(--faint); letter-spacing: 0.04em; }
+  .summary .v { display: block; font-size: 1.5rem; font-weight: 800; letter-spacing: -0.03em; line-height: 1.25; }
+  .summary .v small { font-size: 0.8rem; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+
+  /* deadline cards */
+  .deadlines { display: grid; gap: 8px; }
+  .deadline {
+    display: grid; grid-template-columns: 1fr auto; gap: 4px 14px;
+    padding: 13px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-sm);
+    background: var(--surface);
+  }
+  .deadline .row-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 8px; }
+  .tag {
+    display: inline-block; padding: 1px 7px; border-radius: 999px;
+    font-size: 0.68rem; font-weight: 700; letter-spacing: 0.02em;
+    background: var(--accent-soft); color: var(--accent);
+  }
+  .tag.is-contest { background: var(--blue-soft); color: var(--blue); }
+  .tag.is-prize { background: var(--warn-soft); color: var(--warn); }
+  .deadline .title { font-weight: 700; font-size: 0.97rem; letter-spacing: -0.015em; }
+  .deadline .title a { color: inherit; text-decoration: none; }
+  .deadline .title a:hover { text-decoration: underline; }
+  .deadline .meta { color: var(--muted); font-size: 0.84rem; line-height: 1.55; }
+  .deadline .meta span + span::before { content: " · "; color: var(--line-strong); }
+  .dday {
+    align-self: center; text-align: center; min-width: 62px;
+    font-variant-numeric: tabular-nums;
+  }
+  .dday b { display: block; font-size: 1.02rem; font-weight: 800; letter-spacing: -0.02em; }
+  .dday .date { font-size: 0.72rem; color: var(--faint); }
+  .deadline.is-soon .dday b { color: var(--warn); }
+  .deadline.is-past { display: none; }
+  .deadline[hidden] { display: none; }
+  .empty-note { color: var(--faint); font-size: 0.86rem; padding: 6px 2px; }
+
+  /* support table */
+  .table-wrap { overflow-x: auto; }
+  table.support {
+    width: 100%; border-collapse: collapse; font-size: 0.87rem;
+  }
+  table.support th, table.support td {
+    text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top;
+  }
+  table.support th:first-child, table.support td:first-child { padding-left: 0; }
+  table.support th:last-child, table.support td:last-child { padding-right: 0; text-align: right; white-space: nowrap; }
+  table.support thead th { font-size: 0.74rem; color: var(--faint); font-weight: 650; border-bottom-color: var(--line-strong); }
+  table.support td .name { font-weight: 700; display: block; }
+  table.support td .desc { color: var(--muted); font-size: 0.82rem; }
+  table.support .when { font-variant-numeric: tabular-nums; font-weight: 650; }
+  table.support tr.is-soon .when { color: var(--warn); }
+
+  @media (max-width: 600px) {
+    table.support thead { display: none; }
+    table.support, table.support tbody, table.support tr, table.support td { display: block; width: 100%; }
+    table.support tr { padding: 12px 0; border-bottom: 1px solid var(--line); }
+    table.support td { border: 0; padding: 2px 0; }
+    table.support td:last-child { text-align: left; padding-top: 4px; }
+    table.support td.when::before { content: "마감 "; color: var(--faint); font-weight: 400; }
+  }
+
+  /* site groups */
+  .group { margin-bottom: 22px; }
+  .group h3 { font-size: 0.74rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--faint); margin-bottom: 8px; }
+  .cards { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .card a {
+    display: block; padding: 13px 14px; border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm); color: inherit; text-decoration: none; background: var(--surface);
+  }
+  .card a:hover { border-color: var(--ink); background: var(--paper-sunk); }
+  .card .title { display: flex; align-items: baseline; gap: 8px; font-weight: 750; font-size: 0.97rem; }
+  .card .title .new {
+    font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em;
+    color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
+  }
+  .card .desc { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 3px; line-height: 1.6; }
+  .card .url { display: block; color: var(--faint); font-size: 0.76rem; margin-top: 5px; font-family: var(--mono); }
+
+  .note-box {
+    margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line-strong);
+    border-radius: var(--radius-sm); background: var(--paper-sunk);
+    font-size: 0.83rem; color: var(--ink-soft); line-height: 1.65;
+  }
+  .note-box strong { display: block; margin-bottom: 2px; }
+
+  .ad-slot {
+    margin: 26px 0 0; padding: 13px; border: 1px dashed var(--line-strong);
+    border-radius: var(--radius-sm); text-align: center; color: var(--faint);
+    font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
+  }
+
+  footer.site-footer { margin-top: 44px; border-top: 1px solid var(--ink); padding: 20px 0 36px; }
+  .foot-inner { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline; font-size: 0.82rem; color: var(--muted); }
+  .foot-inner a { color: var(--muted); text-decoration: none; }
+  .foot-inner a:hover { color: var(--ink); text-decoration: underline; }
+  .foot-inner .copy { margin-left: auto; color: var(--faint); font-size: 0.76rem; }
+
+  @media (min-width: 620px) {
+    .cards { grid-template-columns: 1fr 1fr; }
+    .summary { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media print {
+    .site-header, .ad-slot, footer.site-footer { display: none; }
+  }
 </style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "tlschs10038",
+  "url": "https://tlschs10038.github.io/",
+  "inLanguage": "ko",
+  "description": "생활 계산기, 청년·생활 지원금 필터, 전세 안전진단, 실손 환급, 연말정산 미리보기, 무료 미니게임, 영어권용 무료 도구를 모은 사이트 목록과 이번 주 마감 공모전·12월 지원금 달력."
+}
+</script>
 </head>
 <body>
-<main>
-  <h1>tlschs10038</h1>
-  <p class="lead">운영 중인 웹사이트 목록입니다.</p>
-  <ul>
-    <li>
-      <a href="/calc/">
-        <span class="name">생활 계산기</span><br>
-        <span class="desc">연봉 실수령액 · 대출 이자 · 퇴직금 · 예금·적금 · 시급·주휴 · 실업급여 · 전월세 · 중개보수 — 2026년 기준 무료 계산기 8종</span>
-      </a>
-    </li>
-    <li>
-      <a href="/support/">
-        <span class="name">청년·생활 지원금 필터</span><br>
-        <span class="desc">나이·신분·거주지·주거형태·소득 다섯 가지로 청년·생활 지원금 22개 중 내 조건에 맞는 제도만 — 로그인 없이 30초</span>
-      </a>
-    </li>
-    <li>
-      <a href="/lease-check/">
-        <span class="name">전세 안전진단</span><br>
-        <span class="desc">전세가율 · HUG 보증보험 126% · 최우선변제 · 중개보수와 이사비 — 계약 전 1분 점검</span>
-      </a>
-    </li>
-    <li>
-      <a href="/medical-refund/">
-        <span class="name">실손 환급 계산기</span><br>
-        <span class="desc">병원 등급별 본인부담과 1~5세대 실손 공제를 반영한 예상 환급금 · 최종 부담액</span>
-      </a>
-    </li>
-    <li>
-      <a href="/tax-refund/">
-        <span class="name">연말정산 환급액 미리보기</span><br>
-        <span class="desc">2026년 귀속 예상 환급액 · 신용카드 소득공제 · 월세 세액공제 15·17% · 연금저축·IRP — 12월 절세 체크리스트까지</span>
-      </a>
-    </li>
-    <li>
-      <a href="/Game/">
-        <span class="name">데일리 아케이드</span><br>
-        <span class="desc">숫자 퍼즐(2048) · 반응속도 · 기억력 · 숫자야구 — 가입 없이 즐기는 무료 브라우저 미니게임 4종</span>
-      </a>
-    </li>
-  </ul>
-  <footer>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="/">tlschs10038</a>
+    <span class="updated">마지막 확인 2026-12-08</span>
+  </div>
+</header>
+
+<main class="wrap page-head">
+  <p class="eyebrow">무료 도구 · 지원금 · 마감 달력</p>
+  <h1>필요할 때 바로 쓰는 것들</h1>
+  <p class="lede">돈이 오가는 계산, 받을 수 있는 지원금, 이번 주에 끝나는 공모전, 심심할 때 할 게임까지 한 화면에 모았습니다. 로그인도 앱 설치도 없이 브라우저에서 바로 열립니다.</p>
+
+  <section class="section" aria-labelledby="dash-title">
+    <div class="section-head">
+      <h2 id="dash-title">이번 주 마감</h2>
+      <span class="note">2026-12-08 확인 · 마감 지난 항목은 자동으로 빠집니다</span>
+    </div>
+
+    <div class="summary" aria-live="polite">
+      <div><span class="k">오늘 마감</span><span class="v" id="cnt-today">–</span></div>
+      <div><span class="k">7일 안에 마감</span><span class="v" id="cnt-week">–</span></div>
+      <div><span class="k">목록에 남은 전체</span><span class="v" id="cnt-all">–</span></div>
+    </div>
+
+    <ul class="deadlines" id="deadline-list">
+      <li class="deadline" data-deadline="2026-12-09" data-type="contest">
+        <div>
+          <div class="row-top">
+            <span class="tag is-contest">공모전</span>
+            <span class="title"><a href="https://scholar.yshme.com/lists/contests-closing-soon" rel="nofollow noopener" target="_blank">한국도로교통공단 친환경·탄소중립 아이디어 공모전</a></span>
+          </div>
+          <div class="meta"><span>한국도로교통공단</span><span>누구나</span><span>선정 1건 20만원 + 이사장상</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.09</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-10" data-type="contest">
+        <div>
+          <div class="row-top">
+            <span class="tag is-contest">공모전</span>
+            <span class="title"><a href="https://thinkyou.co.kr/contest/68296/" rel="nofollow noopener" target="_blank">AI·공공데이터·정보공개 대국민 혁신 아이디어 공모전</a></span>
+          </div>
+          <div class="meta"><span>국토안전관리원</span><span>대한민국 국민 누구나</span><span>총 90만원</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.10</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-13" data-type="prize">
+        <div>
+          <div class="row-top">
+            <span class="tag is-prize">경품</span>
+            <span class="title"><a href="https://ddalkak.work/events/opm-sns-survey-2612" rel="nofollow noopener" target="_blank">국무총리실 SNS 소통채널 만족도 조사</a></span>
+          </div>
+          <div class="meta"><span>국무총리실</span><span>누구나 · 로그인 없이</span><span>네이버페이 1만원 550명</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.13</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-13" data-type="prize">
+        <div>
+          <div class="row-top">
+            <span class="tag is-prize">경품</span>
+            <span class="title"><a href="https://ddalkak.work/events/gov-modu-card-video-survey-2612" rel="nofollow noopener" target="_blank">모두의 카드 영상 캠페인 설문조사</a></span>
+          </div>
+          <div class="meta"><span>대한민국 정부</span><span>누구나 · 로그인 없이</span><span>백화점 상품권 3만원 5명, 치킨 10명, 커피 85명</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.13</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-13" data-type="contest">
+        <div>
+          <div class="row-top">
+            <span class="tag is-contest">공모전</span>
+            <span class="title"><a href="https://linkareer.com/activity/365109" rel="nofollow noopener" target="_blank">2026 CAPTED 연안안전 아이디어 공모전</a></span>
+          </div>
+          <div class="meta"><span>해양경찰청</span><span>국민 누구나 (3인 이내 팀 가능)</span><span>상장 4매 + 120만원 상당 부상</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.13</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-14" data-type="contest">
+        <div>
+          <div class="row-top">
+            <span class="tag is-contest">공모전</span>
+            <span class="title"><a href="https://www.code-c.kr/newsroom/1680" rel="nofollow noopener" target="_blank">2026 국가시범도시 AI 아이디어·기술 공모전</a></span>
+          </div>
+          <div class="meta"><span>국토교통부</span><span>Track 01 국민 누구나</span><span>총상금 1,000만원 · 대상 100만원</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.14</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-14" data-type="prize">
+        <div>
+          <div class="row-top">
+            <span class="tag is-prize">경품</span>
+            <span class="title"><a href="https://ddalkak.work/events/nlk-today-library-quiz-2612" rel="nofollow noopener" target="_blank">「오늘의 도서관」 12월호 퀴즈</a></span>
+          </div>
+          <div class="meta"><span>국립중앙도서관</span><span>누구나 · 로그인 없이</span><span>커피 1만원 2명</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.14</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-16" data-type="prize">
+        <div>
+          <div class="row-top">
+            <span class="tag is-prize">경품</span>
+            <span class="title"><a href="https://ddalkak.work/events/gyeyang-tour-survey-quiz-2612" rel="nofollow noopener" target="_blank">함께 만드는 계양 관광 설문 이벤트</a></span>
+          </div>
+          <div class="meta"><span>인천광역시 계양구</span><span>누구나 · 로그인 없이</span><span>네이버페이 1만원 100명, 커피 200명</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.16</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-17" data-type="contest">
+        <div>
+          <div class="row-top">
+            <span class="tag is-contest">공모전</span>
+            <span class="title"><a href="https://scholar.yshme.com/lists/prize-contests" rel="nofollow noopener" target="_blank">제60회 단종문화제 슬로건 공모전</a></span>
+          </div>
+          <div class="meta"><span>영월문화관광재단</span><span>누구나</span><span>총 200만원 · 대상 100만원</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.17</span></div>
+      </li>
+      <li class="deadline" data-deadline="2026-12-20" data-type="prize">
+        <div>
+          <div class="row-top">
+            <span class="tag is-prize">경품</span>
+            <span class="title"><a href="https://ddalkak.work/events/junggu-sunsin-speech-bubble-2612" rel="nofollow noopener" target="_blank">충무로프렌즈 출시 기념 '순신의 동작에 한마디'</a></span>
+          </div>
+          <div class="meta"><span>서울 중구청</span><span>누구나 · 로그인 없이</span><span>투썸 아메리카노 500명</span></div>
+        </div>
+        <div class="dday"><b>–</b><span class="date">12.20</span></div>
+      </li>
+      <li class="deadline" id="deadline-empty" hidden>
+        <div class="empty-note">7일 안에 마감하는 항목이 없습니다. 아래 12월 지원금과 사이트 목록을 보세요.</div>
+      </li>
+    </ul>
+
+    <div class="note-box">
+      <strong>마감일은 옮겨 적은 값입니다</strong>
+      각 기관 공고를 정리한 목록에서 확인한 날짜이고, 접수 전에 기관 원문에서 한 번 더 확인하는 편이 안전합니다. 응모에 로그인이 필요한 곳은 목록에서 빼 두었습니다.
+    </div>
+  </section>
+
+  <aside class="ad-slot" aria-label="광고">Advertisement · Google AdSense</aside>
+
+  <section class="section" aria-labelledby="support-title">
+    <div class="section-head">
+      <h2 id="support-title">12월에 문이 닫히는 지원금</h2>
+      <span class="note">조건은 <a href="/support/">30초 필터</a>에서 내 나이·지역으로 확인</span>
+    </div>
+    <div class="table-wrap">
+      <table class="support">
+        <caption class="eyebrow" style="text-align:left;caption-side:top">2026-12-07 기준 확인</caption>
+        <thead>
+          <tr><th scope="col">제도</th><th scope="col">무엇을 주나</th><th scope="col">신청 마감</th></tr>
+        </thead>
+        <tbody>
+          <tr data-deadline="2026-12-31">
+            <td><span class="name">에너지바우처</span><span class="desc">기후에너지환경부</span></td>
+            <td><span class="desc">취약계층의 냉방·난방 에너지 비용을 여름·겨울에 나눠 지원</span></td>
+            <td class="when">12.31</td>
+          </tr>
+          <tr data-deadline="2026-12-31">
+            <td><span class="name">정신건강 심리상담 바우처</span><span class="desc">보건복지부 · 복지로</span></td>
+            <td><span class="desc">전문 상담을 바우처로 이용, 예산 소진 시까지 접수</span></td>
+            <td class="when">12.31</td>
+          </tr>
+          <tr data-deadline="2026-12-31">
+            <td><span class="name">K-패스 시차출퇴근 환급</span><span class="desc">국토교통부</span></td>
+            <td><span class="desc">출퇴근 시간대 대중교통 이용분 환급률 60% 한시 적용</span></td>
+            <td class="when">12.31</td>
+          </tr>
+          <tr data-deadline="2026-12-31">
+            <td><span class="name">청년도전지원사업</span><span class="desc">고용노동부 · 지역별 운영</span></td>
+            <td><span class="desc">구직단념 청년에게 프로그램과 최대 100만원 지원</span></td>
+            <td class="when">12.31 (지역별)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note-box" style="margin-top:14px">상시 접수 제도는 여기에 넣지 않았습니다. 국민취업지원제도, 국민내일배움카드, 햇살론유스처럼 언제든 신청할 수 있는 것은 <a href="/support/">지원금 필터</a>에서 조건을 걸러 보세요.</p>
+  </section>
+
+  <section class="section" aria-labelledby="sites-title">
+    <div class="section-head">
+      <h2 id="sites-title">사이트</h2>
+      <span class="note">전부 로그인 없이 씁니다</span>
+    </div>
+
+    <div class="group">
+      <h3>돈 계산</h3>
+      <div class="cards">
+        <div class="card">
+          <a href="/calc/">
+            <span class="title">생활 계산기 8종</span>
+            <span class="desc">연봉 실수령액, 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수 — 2026년 요율 기준.</span>
+            <span class="url">/calc/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/tax-refund/">
+            <span class="title">연말정산 환급액 미리보기</span>
+            <span class="desc">신용카드 소득공제와 월세 세액공제를 넣어 돌려받을 금액을 미리 계산하고, 12월에 할 일을 정리했습니다.</span>
+            <span class="url">/tax-refund/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/medical-refund/">
+            <span class="title">실손 환급 계산기</span>
+            <span class="desc">병원 등급별 본인부담과 1~5세대 실손 공제를 반영한 예상 환급금과 최종 부담액.</span>
+            <span class="url">/medical-refund/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/lease-check/">
+            <span class="title">전세 안전진단</span>
+            <span class="desc">전세가율, HUG 보증보험 126% 기준, 최우선변제, 중개보수와 이사비까지 계약 전 1분 점검.</span>
+            <span class="url">/lease-check/</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>받을 수 있는 돈</h3>
+      <div class="cards">
+        <div class="card">
+          <a href="/support/">
+            <span class="title">청년·생활 지원금 30초 필터</span>
+            <span class="desc">나이·신분·거주지·주거형태·소득 다섯 가지만 고르면 22개 제도 중 해당되는 것만 남습니다.</span>
+            <span class="url">/support/</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>영어권 방문자용</h3>
+      <div class="cards">
+        <div class="card">
+          <a href="/tools/kr-tax-refund/">
+            <span class="title">Korea tax refund calculator <span class="new">NEW</span></span>
+            <span class="desc">한국 사후면세 환급액을 영수증 단위로 계산하고 달러·유로·위안·엔·파운드로 환산합니다.</span>
+            <span class="url">/tools/kr-tax-refund/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/tools/kr-size-converter/">
+            <span class="title">Korean size converter <span class="new">NEW</span></span>
+            <span class="desc">한국 신발 mm와 의류 55·66·95·100을 US·UK·EU 사이즈로, 실측 치수와 함께.</span>
+            <span class="url">/tools/kr-size-converter/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/tools/word-counter/">
+            <span class="title">Word &amp; character counter <span class="new">NEW</span></span>
+            <span class="desc">글자·단어·문장 수와 읽는 시간, 대소문자 변환까지 브라우저에서 바로.</span>
+            <span class="url">/tools/word-counter/</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <div class="group">
+      <h3>게임</h3>
+      <div class="cards">
+        <div class="card">
+          <a href="/Game/">
+            <span class="title">데일리 아케이드</span>
+            <span class="desc">숫자 퍼즐(2048), 반응속도, 기억력, 숫자야구 — 가입 없이 즐기는 미니게임 4종.</span>
+            <span class="url">/Game/</span>
+          </a>
+        </div>
+        <div class="card">
+          <a href="/Game/possession/">
+            <span class="title">시대 빙의</span>
+            <span class="desc">매일 새로 바뀌는 시대·신분에서 하루를 버티는 텍스트 게임. 도감과 히든 엔딩.</span>
+            <span class="url">/Game/possession/</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
     <a href="/calc/privacy.html">개인정보처리방침</a>
     <a href="/calc/contact.html">문의</a>
-    <a href="/Game/">데일리 아케이드</a>
     <a href="/ads.txt">ads.txt</a>
-  </footer>
-</main>
+    <a href="/sitemap.xml">사이트맵</a>
+    <span class="copy">© 2026 tlschs10038 · 계산 결과는 참고용입니다</span>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+  var today = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+  var start = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+
+  function daysUntil(iso) {
+    var p = String(iso).split('-');
+    var d = new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+    return Math.round((d - start) / 86400000);
+  }
+
+  var todayCount = 0, weekCount = 0, left = 0;
+
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.deadline[data-deadline]'));
+  cards.forEach(function (el) {
+    var n = daysUntil(el.getAttribute('data-deadline'));
+    var b = el.querySelector('.dday b');
+    if (!b) return;
+    if (n < 0) {
+      el.classList.add('is-past');
+      return;
+    }
+    left++;
+    if (n === 0) { b.textContent = '오늘'; todayCount++; }
+    else b.textContent = 'D-' + n;
+    if (n <= 7) weekCount++;
+    if (n <= 2) el.classList.add('is-soon');
+  });
+
+  /* soonest first */
+  var list = document.getElementById('deadline-list');
+  if (list) {
+    cards.filter(function (el) { return !el.classList.contains('is-past'); })
+      .sort(function (a, b) {
+        return daysUntil(a.getAttribute('data-deadline')) - daysUntil(b.getAttribute('data-deadline'));
+      })
+      .forEach(function (el) { list.appendChild(el); });
+    var empty = document.getElementById('deadline-empty');
+    if (empty) empty.hidden = left > 0;
+  }
+
+  /* support rows: fade the ones that have closed */
+  Array.prototype.forEach.call(document.querySelectorAll('tr[data-deadline]'), function (tr) {
+    var n = daysUntil(tr.getAttribute('data-deadline'));
+    if (n < 0) tr.style.opacity = '0.45';
+    else if (n <= 7) tr.classList.add('is-soon');
+  });
+
+  var set = function (id, v) { var el = document.getElementById(id); if (el) el.textContent = v; };
+  set('cnt-today', todayCount ? todayCount + '건' : '없음');
+  set('cnt-week', weekCount + '건');
+  set('cnt-all', left + '건');
+})();
+</script>
 </body>
 </html>

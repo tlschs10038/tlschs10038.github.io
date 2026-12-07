@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>Word &amp; Character Counter — words, characters, reading time, case converter</title>
+<meta name="description" content="Count words and characters as you type, with sentences, paragraphs and reading time, and convert text to UPPER CASE, lower case, Title Case, camelCase, snake_case or kebab-case. Everything stays in your browser.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/word-counter/">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Word and Character Counter with case conversion">
+<meta property="og:description" content="Words, characters, sentences, paragraphs and reading time as you type — plus title case, camelCase, snake_case and the rest. Nothing is uploaded.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/word-counter/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('tools.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Word and Character Counter",
+      "url": "https://tlschs10038.github.io/tools/word-counter/",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Any browser",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Counts words, characters, sentences and paragraphs, estimates reading time, and converts text between upper case, lower case, title case, camelCase, snake_case and kebab-case."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does this counter decide what a word is?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A word is a run of characters between spaces that contains at least one letter or digit. So 'don't' and 'e-mail' count as one word each, a lone dash does not count, and a number like 2026 counts as a word. Different tools use slightly different rules, which is why two counters can differ by a few words on the same text."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is reading time calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At 200 words a minute, the usual figure for an adult reading English for comprehension. Speaking is estimated at 130 words a minute, closer to a measured presentation pace. Long words and unusual names slow a reader down, so treat a near-limit result with a margin."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the character count include spaces?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Both are shown: characters with spaces and without. Most forms that impose a limit count spaces, so use the first figure; tweet-style limits and some database fields count without them. Emoji and accented letters are counted as single characters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the text I paste uploaded anywhere?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The counting and the case conversion run in the page, on your device. Nothing is sent to a server, and nothing is saved when you close the tab. That makes the page usable for text you would rather not send to a website."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Word and character counter", "item": "https://tlschs10038.github.io/tools/word-counter/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-tool="word">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="../index.html" aria-label="Free browser tools home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h6.5V4H4z"/><path d="M13.5 20H20v-4.5h-6.5z"/><path d="M14 4.5h5.5"/><path d="M16.8 2v5"/><path d="M4.5 16.5h5.5"/><path d="M7.2 14v5"/></svg>
+      <span>Free browser <b>tools</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Tools">
+      <a href="../index.html">Home</a>
+      <a href="../kr-tax-refund/">Tax refund</a>
+      <a href="../kr-size-converter/">Sizes</a>
+      <a href="index.html" aria-current="page">Word counter</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="You are here"><a href="../index.html">Tools</a> <span aria-hidden="true">/</span> <span>Word and character counter</span></nav>
+    <h1>Word and character counter</h1>
+    <p class="lede">Type or paste text and the count follows you: words, characters, sentences, paragraphs and how long it will take to read. The same box converts case for titles, code and file names. Nothing leaves the browser.</p>
+    <p class="meta-line"><span>Counts as you type</span><span>Nothing uploaded</span><span>Works offline</span></p>
+  </div>
+
+  <div class="wrap">
+    <form class="calc" data-calc="word" aria-labelledby="calc-h">
+      <div class="calc-title">
+        <h2 id="calc-h">Your text</h2>
+        <span class="hint">Paste anything — drafts, emails, descriptions</span>
+      </div>
+
+      <label class="field field--wide">
+        <span class="field-label">Text</span>
+        <textarea class="textarea" name="text" rows="8" placeholder="Paste or type here. The numbers below update as you go." aria-describedby="word-hint"></textarea>
+        <span class="hint" id="word-hint">Nothing is saved. Closing the tab clears it.</span>
+      </label>
+
+      <div class="stat-grid" style="margin-top:14px" aria-live="polite">
+        <div class="stat"><span class="stat-label">Words</span><span class="stat-value" data-out="words">0</span></div>
+        <div class="stat"><span class="stat-label">Characters</span><span class="stat-value" data-out="chars">0</span><span class="stat-sub">with spaces</span></div>
+        <div class="stat"><span class="stat-label">Characters</span><span class="stat-value" data-out="charsNoSpaces">0</span><span class="stat-sub">without spaces</span></div>
+        <div class="stat"><span class="stat-label">Sentences</span><span class="stat-value" data-out="sentences">0</span></div>
+        <div class="stat"><span class="stat-label">Paragraphs</span><span class="stat-value" data-out="paragraphs">0</span></div>
+        <div class="stat"><span class="stat-label">Average word</span><span class="stat-value" data-out="avgWord">0</span><span class="stat-sub">characters</span></div>
+        <div class="stat"><span class="stat-label">Reading time</span><span class="stat-value" data-out="reading">0</span><span class="stat-sub">at 200 wpm</span></div>
+        <div class="stat"><span class="stat-label">Speaking time</span><span class="stat-value" data-out="speaking">0</span><span class="stat-sub">at 130 wpm</span></div>
+      </div>
+
+      <div class="calc-title" style="margin-top:26px;border-top:1px solid var(--line);padding-top:22px">
+        <h2 id="case-h">Change the case</h2>
+        <span class="hint">Pick one, then copy the result</span>
+      </div>
+
+      <div class="case-btns" role="group" aria-labelledby="case-h">
+        <button type="button" data-case="upper" aria-pressed="false">UPPER CASE</button>
+        <button type="button" data-case="lower" aria-pressed="false">lower case</button>
+        <button type="button" data-case="title" aria-pressed="false">Title Case</button>
+        <button type="button" data-case="sentence" aria-pressed="false">Sentence case</button>
+        <button type="button" data-case="camel" aria-pressed="false">camelCase</button>
+        <button type="button" data-case="pascal" aria-pressed="false">PascalCase</button>
+        <button type="button" data-case="snake" aria-pressed="false">snake_case</button>
+        <button type="button" data-case="kebab" aria-pressed="false">kebab-case</button>
+        <button type="button" data-case="constant" aria-pressed="false">CONSTANT_CASE</button>
+      </div>
+
+      <label class="field field--wide">
+        <span class="field-label">Result</span>
+        <textarea class="textarea" data-case-output rows="6" aria-label="Converted text" placeholder="Choose a case above and the converted text appears here."></textarea>
+      </label>
+      <div class="fb-actions">
+        <button type="button" class="btn" data-copy>Copy the result</button>
+        <button type="button" class="btn btn-ghost" name="clear">Clear everything</button>
+      </div>
+    </form>
+
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <span class="ad-note">Google AdSense</span>
+    </aside>
+
+    <section class="section" aria-labelledby="how-title">
+      <div class="section-head">
+        <h2 id="how-title">What the numbers mean</h2>
+        <span class="num">01</span>
+      </div>
+      <div class="prose">
+        <p>A word here is a run of characters between spaces that contains at least one letter or digit. “Don't” is one word, “e-mail” is one, a stray dash is none, and “2026” is one. Word processors count slightly differently — Word treats some hyphenated forms as two — so expect a difference of a few words on the same page.</p>
+        <p>A sentence ends at a full stop, question mark or exclamation mark, and a paragraph ends at a blank line. Abbreviations such as “e.g.” will inflate the sentence count, which matters only if you are checking average sentence length, not a total.</p>
+        <p>Reading time assumes 200 words a minute, the figure usually quoted for an adult reading English for comprehension. Speaking time assumes 130 words a minute, close to a measured presentation pace. Both assume ordinary prose; a page of figures or a list of names reads more slowly.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <caption>What a length looks like in practice</caption>
+            <thead><tr><th scope="col">Words</th><th scope="col">Reads in</th><th scope="col">Typical use</th></tr></thead>
+            <tbody>
+              <tr><td>50</td><td>15 sec</td><td>Product description, social post</td></tr>
+              <tr><td>150</td><td>45 sec</td><td>Email, meta description territory</td></tr>
+              <tr><td>300</td><td>1 min 30 sec</td><td>Short blog section, news brief</td></tr>
+              <tr><td>800</td><td>4 min</td><td>Standard article</td></tr>
+              <tr><td>2,000</td><td>10 min</td><td>Long read, essay, report</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="case-title">
+      <div class="section-head">
+        <h2 id="case-title">Which case to use where</h2>
+        <span class="num">02</span>
+      </div>
+      <div class="prose">
+        <div class="table-wrap">
+          <table class="data">
+            <caption>The same sentence in each style</caption>
+            <thead><tr><th scope="col">Style</th><th scope="col">Output</th><th scope="col">Used for</th></tr></thead>
+            <tbody>
+              <tr><td>UPPER</td><td>SEOUL SHOE SIZES EXPLAINED</td><td>Labels, warnings</td></tr>
+              <tr><td>lower</td><td>seoul shoe sizes explained</td><td>Email addresses, tags</td></tr>
+              <tr><td>Title</td><td>Seoul Shoe Sizes Explained</td><td>Headlines, page titles</td></tr>
+              <tr><td>Sentence</td><td>Seoul shoe sizes explained</td><td>Body copy, captions</td></tr>
+              <tr><td>camel</td><td>seoulShoeSizesExplained</td><td>JavaScript names</td></tr>
+              <tr><td>Pascal</td><td>SeoulShoeSizesExplained</td><td>Classes, components</td></tr>
+              <tr><td>snake</td><td>seoul_shoe_sizes_explained</td><td>Python, databases</td></tr>
+              <tr><td>kebab</td><td>seoul-shoe-sizes-explained</td><td>URLs, CSS classes</td></tr>
+              <tr><td>CONSTANT</td><td>SEOUL_SHOE_SIZES_EXPLAINED</td><td>Constants, env keys</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>Title case here capitalises every word, which suits headlines and navigation labels. If you write for a publication that follows a style guide — the Chicago Manual, APA or an in-house one — it will lowercase short articles and prepositions, and the guide wins over any converter.</p>
+        <p>The code-oriented styles split on spaces, hyphens and underscores, and treat a capital letter inside a word as a new start. That means “SEOUL shoe” becomes <code>seoulShoe</code> rather than <code>sEOULShoe</code>, which is what you want most of the time and easy to adjust by hand in the rare case it is not.</p>
+      </div>
+    </section>
+
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <span class="ad-note">Google AdSense</span>
+    </aside>
+
+    <section class="section" aria-labelledby="limits-title">
+      <div class="section-head">
+        <h2 id="limits-title">Limits worth knowing</h2>
+        <span class="num">03</span>
+      </div>
+      <div class="prose">
+        <p>Different places count different things, and most limits are character limits with spaces included.</p>
+        <ul>
+          <li><strong>Page titles</strong> are truncated in search results at roughly 60 characters, or 580 pixels; keep the important words in the first 50.</li>
+          <li><strong>Meta descriptions</strong> show about 155 to 160 characters on a desktop result and fewer on a phone.</li>
+          <li><strong>Posts and bios</strong> on social platforms are usually counted with spaces, and a link counts as a fixed 23 characters on some of them regardless of its real length.</li>
+          <li><strong>Subtitles and captions</strong> are limited by reading speed rather than length: two lines of about 42 characters each, on screen for at least a second and no longer than six.</li>
+        </ul>
+        <p>For any of those, the characters-with-spaces figure is the one that matters. If a form rejects a text that looked short enough, check whether it counts bytes rather than characters — an emoji or an accented letter can take two to four bytes where a plain letter takes one.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">Questions</h2>
+        <span class="num">04</span>
+      </div>
+      <div class="prose">
+        <div class="faq">
+          <details>
+            <summary>Why does another counter give a different word count?</summary>
+            <p>Because they define a word differently. Some split on hyphens, some ignore standalone numbers, some count CJK characters as one word each. The difference is usually under 2% on ordinary prose, and grows on lists, code and text with many dashes.</p>
+          </details>
+          <details>
+            <summary>How are emoji and non-English text counted?</summary>
+            <p>Characters are counted as what you see, not as bytes: an emoji is one character even though it may be several code units inside the file. Korean or Japanese text has no spaces between words, so the word count will understate the real reading effort; the character count is the useful figure there.</p>
+          </details>
+          <details>
+            <summary>Can I paste text I would not want to send to a website?</summary>
+            <p>Yes. The page never sends the text anywhere — the counting is done by JavaScript running on your device. If you want to be certain, disconnect from the network after the page has loaded and keep typing.</p>
+          </details>
+          <details>
+            <summary>Does the case converter keep line breaks?</summary>
+            <p>Yes. Paragraph structure and line breaks are preserved; only letters change, apart from the code styles, which join words with underscores, hyphens or capitals.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="feedback" aria-labelledby="fb-title">
+      <h2 id="fb-title">Missing a count you need?</h2>
+      <p>If a limit you work with is not covered — a platform's character rule, a subtitle timing check, a byte limit — say which one and it can be added.</p>
+      <div class="fb-actions">
+        <a class="btn" href="mailto:tlschs10038@gmail.com?subject=%5BTools%5D%20Word%20counter">Send an email</a>
+        <button type="button" class="btn btn-ghost" data-copy-feedback>Copy the reply template</button>
+      </div>
+      <p class="fb-note">tlschs10038@gmail.com · A reply usually takes two or three weekdays.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>Free browser tools</strong>
+      <p>Three utilities for travelling in Korea and for everyday writing. Everything is calculated in the browser; nothing you type is stored or sent.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>Tools</h3>
+        <ul>
+          <li><a href="../kr-tax-refund/">Korea tax refund</a></li>
+          <li><a href="../kr-size-converter/">Korean sizes</a></li>
+          <li><a href="index.html">Word counter</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="../privacy.html">Privacy</a></li>
+          <li><a href="../contact.html">Contact</a></li>
+          <li><a href="https://tlschs10038.github.io/">All sites</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span data-year>2026</span> tlschs10038 tools</span>
+    <span>Estimates for planning, not official advice.</span>
+  </div>
+</footer>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/app.js" defer></script>
+<script>document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>

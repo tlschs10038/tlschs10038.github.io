@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>Korea Tax Refund Calculator 2026 — VAT refund and currency conversion</title>
+<meta name="description" content="Work out the VAT refund on a purchase in Korea: the tax inside the price, the fee a refund operator keeps, what actually comes back, and what it is in dollars, euros, yuan, yen or pounds. Rules and the operator rate table, with sources.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/kr-tax-refund/">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Korea Tax Refund Calculator — what a VAT refund actually pays">
+<meta property="og:description" content="The tax inside a Korean price, the operator's fee, and the refund that reaches you — plus conversion to USD, EUR, CNY, JPY and GBP at rates you can edit.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/kr-tax-refund/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('tools.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Korea Tax Refund Calculator",
+      "url": "https://tlschs10038.github.io/tools/kr-tax-refund/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "Estimates the VAT refund on a purchase in Korea using the refund operator's published rate table, and converts the result to USD, EUR, CNY, JPY and GBP."
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is the Korea tax refund 10% of what I paid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Korean shelf prices already include VAT, so the tax inside a price is one eleventh of it — about 9.1%, not 10%. On top of that, the refund operator keeps a handling fee. What reaches you is usually 3% to 8% of the receipt: about ₩1,000 on a ₩15,000 purchase, ₩7,000 on ₩100,000, ₩35,000 on ₩500,000 and ₩75,000 on ₩1,000,000."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the minimum purchase for a tax refund in Korea?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "₩15,000 or more in one transaction, tax included, at a single tax-free shop. The figure comes from Article 2(1) of the enforcement rule of the special VAT rules for foreign tourists and has applied since 1 January 2024. Two receipts from the same street cannot be added together; the goods have to be rung up together."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I get the refund at the shop, or do I have to wait until the airport?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At the till, if the receipt is under ₩1,000,000 and your in-store refunds for the trip stay at ₩5,000,000 or less. Above that per-purchase limit, a downtown counter handles receipts up to ₩6,000,000, and the airport or port counter has no upper limit. In every case the goods have to leave Korea within three months and be shown to customs, or the money is taken back."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does the refund differ between shops?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Each shop works with one refund operator, and each operator publishes its own rate table, approved by the National Tax Service. Global Tax Free's table is used here because it is published. Another operator can pay a slightly different amount for the same receipt, and your slip shows which one the shop uses."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do hotels, meals and transport get a VAT refund?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. The scheme covers goods bought at designated tax-free shops and taken out of the country. Restaurant bills, hotel stays, taxi fares and train tickets are outside it, as are tobacco, firearms, cultural property, addictive medicines and goods whose sale is restricted."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Korea tax refund calculator", "item": "https://tlschs10038.github.io/tools/kr-tax-refund/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body data-tool="refund">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="../index.html" aria-label="Free browser tools home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8.5h6.5V4H4z"/><path d="M13.5 20H20v-4.5h-6.5z"/><path d="M14 4.5h5.5"/><path d="M16.8 2v5"/><path d="M4.5 16.5h5.5"/><path d="M7.2 14v5"/></svg>
+      <span>Free browser <b>tools</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Tools">
+      <a href="../index.html">Home</a>
+      <a href="index.html" aria-current="page">Tax refund</a>
+      <a href="../kr-size-converter/">Sizes</a>
+      <a href="../word-counter/">Word counter</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark theme">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <nav class="crumbs" aria-label="You are here"><a href="../index.html">Tools</a> <span aria-hidden="true">/</span> <span>Korea tax refund calculator</span></nav>
+    <h1>Korea tax refund calculator</h1>
+    <p class="lede">Korean shops print prices with VAT already inside. When you leave the country you can get part of that tax back, but never all of it: the operator that pays it keeps a handling fee. Enter a receipt to see what actually comes back.</p>
+    <p class="meta-line"><span>Rules in force since January 2024</span><span>Refund table: Global Tax Free</span><span>Rates: ECB, 7 Dec 2026</span></p>
+  </div>
+
+  <div class="wrap">
+    <form class="calc" data-calc="refund" aria-labelledby="calc-h">
+      <div class="calc-title">
+        <h2 id="calc-h">One receipt</h2>
+        <span class="hint">Tax included, as printed on the tag</span>
+      </div>
+      <div class="fields">
+        <label class="field field--wide">
+          <span class="field-label">What you paid</span>
+          <span class="input-group">
+            <input type="text" name="amount" value="150000" inputmode="numeric" autocomplete="off" aria-describedby="amount-hint">
+            <select name="unit" aria-label="Currency of the amount">
+              <option value="KRW" selected>KRW</option>
+              <option value="USD">USD</option>
+              <option value="EUR">EUR</option>
+              <option value="CNY">CNY</option>
+              <option value="JPY">JPY</option>
+              <option value="GBP">GBP</option>
+            </select>
+          </span>
+          <span class="hint" id="amount-hint">One transaction at one shop. Choose a currency first if you think in dollars or euros.</span>
+        </label>
+        <label class="field">
+          <span class="field-label">Already refunded in store this trip (optional)</span>
+          <span class="input-group">
+            <input type="text" name="already" value="" inputmode="numeric" placeholder="0" autocomplete="off">
+            <span class="unit">KRW</span>
+          </span>
+          <span class="hint">Only affects the ₩5,000,000 cap on refunds taken at the till. Duty-free purchases do not count.</span>
+        </label>
+      </div>
+
+      <div class="result">
+        <div class="result-head">
+          <span class="eyebrow">Refund</span>
+          <span class="stamp">Operator fee already deducted</span>
+        </div>        <div class="result-main" aria-live="polite" aria-atomic="true">
+          <span class="result-label">Back in your hand</span>
+          <strong class="result-value">₩<span data-out="refund">0</span></strong>
+        </div>
+        <div class="sub-values">
+          <div>
+            <span class="eyebrow">Share of the price</span>
+            <span class="sub-value" data-out="share">—</span>
+          </div>
+          <div>
+            <span class="eyebrow">Share of the VAT in it</span>
+            <span class="sub-value" data-out="vatShare">—</span>
+          </div>
+        </div>
+
+        <dl class="ledger">
+          <div><dt>Paid</dt><dd data-out="price">—</dd></div>
+          <div><dt>VAT inside the price (10 of every 110)</dt><dd data-out="vatIn">—</dd></div>
+          <div><dt>Operator's handling fee</dt><dd data-out="fee">—</dd></div>
+          <div class="is-total"><dt>Refund</dt><dd><span data-out="refundRow">—</span></dd></div>
+        </dl>
+
+        <div class="table-wrap narrow" style="margin-top:16px">
+          <table class="data">
+            <caption>In your own currency, at the rates below</caption>
+            <tbody>
+              <tr><td>US dollar</td><td data-out="fxUSD">—</td></tr>
+              <tr><td>Euro</td><td data-out="fxEUR">—</td></tr>
+              <tr><td>Chinese yuan</td><td data-out="fxCNY">—</td></tr>
+              <tr><td>Japanese yen</td><td data-out="fxJPY">—</td></tr>
+              <tr><td>Pound sterling</td><td data-out="fxGBP">—</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p class="result-note" data-out="route"></p>
+
+        <div class="warn-box" id="rf-warn" hidden></div>
+        <p class="tip-line" id="rf-tip" hidden></p>
+
+        <div class="rates">
+          <h3>Exchange rates</h3>
+          <p class="hint">Reference rates from the European Central Bank, 7 December 2026. A card, a bank or a refund counter gives you its own rate, so if you know the one you will get, type it in — each box takes the number of won to one unit.</p>
+          <div class="rate-rows">
+            <div class="rate-row"><span class="code">USD</span><input type="text" data-rate="USD" value="1312.31" inputmode="decimal" aria-label="Won per US dollar"><span class="per">KRW per $1</span></div>
+            <div class="rate-row"><span class="code">EUR</span><input type="text" data-rate="EUR" value="1425.84" inputmode="decimal" aria-label="Won per euro"><span class="per">KRW per €1</span></div>
+            <div class="rate-row"><span class="code">CNY</span><input type="text" data-rate="CNY" value="196.88" inputmode="decimal" aria-label="Won per Chinese yuan"><span class="per">KRW per ¥1</span></div>
+            <div class="rate-row"><span class="code">JPY</span><input type="text" data-rate="JPY" value="8.18" inputmode="decimal" aria-label="Won per Japanese yen"><span class="per">KRW per ¥1</span></div>
+            <div class="rate-row"><span class="code">GBP</span><input type="text" data-rate="GBP" value="1704.13" inputmode="decimal" aria-label="Won per pound sterling"><span class="per">KRW per £1</span></div>
+          </div>
+          <button type="button" class="btn btn-ghost" data-rate-reset style="margin-top:12px">Reset to reference rates</button>
+        </div>
+      </div>
+    </form>
+
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <span class="ad-note">Google AdSense</span>
+    </aside>
+
+    <section class="section" aria-labelledby="where-title">
+      <div class="section-head">
+        <h2 id="where-title">Where the money comes from</h2>
+        <span class="num">01</span>
+      </div>
+      <div class="prose">
+        <p>Korea charges 10% VAT on the price before tax. Shops print the price with tax included, so a ₩110,000 tag is ₩100,000 of goods and ₩10,000 of tax. Read the other way round, the tax inside any receipt is one eleventh of it — 9.09%, not 10%. That is the ceiling: no refund can be larger than the tax you paid.</p>
+        <p>The refund is not paid by the shop. It is paid by a refund operator — Global Tax Free, Global Blue, NICE, Korea Information &amp; Communications, Cube Refund and others — and the law lets the operator deduct a handling charge that the National Tax Service has approved. Operators publish their own tables, so the same receipt can pay a few hundred won more at one shop than at another. What reaches you is normally between 3% and 8% of the receipt, with the rate climbing as the receipt grows.</p>
+        <div class="note-box">
+          <strong>The fee bites hardest on small receipts</strong>
+          <p>A ₩15,000 purchase contains ₩1,364 of VAT, and the table pays back ₩1,000 of it — 6.7% of the price. At ₩29,999 it is still ₩1,000, which is 3.3%. One won more, at ₩30,000, doubles the refund to ₩2,000. If a basket lands just under a bracket line and you were going to buy something small anyway, add it and pay once.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="rules-title">
+      <div class="section-head">
+        <h2 id="rules-title">The numbers that decide it</h2>
+        <span class="num">02</span>
+      </div>
+      <div class="prose">
+        <p>Six figures govern a refund. They have not changed since 1 January 2024, and the caps are strict: a receipt of exactly ₩1,000,000 is not eligible for a refund at the till, because the rule says <em>under</em> one million.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <caption>Rules for foreign visitors, in force since 1 January 2024</caption>
+            <thead>
+              <tr><th scope="col">Rule</th><th scope="col">Amount</th><th scope="col">Set in</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Smallest purchase that qualifies</td><td>₩15,000 or more, one transaction</td><td>Enforcement Rule Art. 2(1)</td></tr>
+              <tr><td>Refund at the till, per purchase</td><td>under ₩1,000,000</td><td>Decree Art. 6(2)1</td></tr>
+              <tr><td>Refunds at the till, whole trip</td><td>₩5,000,000 or less</td><td>Decree Art. 6(2)2</td></tr>
+              <tr><td>Downtown counter, per purchase</td><td>₩6,000,000 or less</td><td>Decree Art. 10-4</td></tr>
+              <tr><td>Airport or port counter</td><td>no upper limit</td><td>Korea Customs Service</td></tr>
+              <tr><td>Time to take the goods out</td><td>3 months from purchase</td><td>Decree Art. 6(1)1</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>The ₩1,000,000 and ₩6,000,000 limits apply to the whole basket on one receipt, not to each item. And splitting one item across two receipts to stay under a limit is explicitly closed off: a shop that does it twice in a tax period can lose its tax-free status.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="brackets-title">
+      <div class="section-head">
+        <h2 id="brackets-title">What the brackets pay</h2>
+        <span class="num">03</span>
+      </div>
+      <div class="prose">
+        <p>The table is a staircase, not a percentage. Inside a bracket the refund is fixed however much more you spend, so the worst place to stop is one won below a line. These are the figures on Global Tax Free's published table; other operators are close but not identical.</p>
+        <div class="table-wrap">
+          <table class="data">
+            <caption>Global Tax Free refund amounts, read 8 December 2026</caption>
+            <thead><tr><th scope="col">Receipt</th><th scope="col">VAT inside</th><th scope="col">Refund</th><th scope="col">Share of price</th></tr></thead>
+            <tbody>
+              <tr><td>₩15,000</td><td>₩1,364</td><td>₩1,000</td><td>6.7%</td></tr>
+              <tr><td>₩30,000</td><td>₩2,727</td><td>₩2,000</td><td>6.7%</td></tr>
+              <tr><td>₩50,000</td><td>₩4,545</td><td>₩3,000</td><td>6.0%</td></tr>
+              <tr><td>₩75,000</td><td>₩6,818</td><td>₩5,000</td><td>6.7%</td></tr>
+              <tr><td>₩100,000</td><td>₩9,091</td><td>₩7,000</td><td>7.0%</td></tr>
+              <tr><td>₩200,000</td><td>₩18,182</td><td>₩12,000</td><td>6.0%</td></tr>
+              <tr><td>₩300,000</td><td>₩27,273</td><td>₩19,000</td><td>6.3%</td></tr>
+              <tr><td>₩500,000</td><td>₩45,455</td><td>₩35,000</td><td>7.0%</td></tr>
+              <tr><td>₩700,000</td><td>₩63,636</td><td>₩50,000</td><td>7.1%</td></tr>
+              <tr><td>₩1,000,000</td><td>₩90,909</td><td>₩75,000</td><td>7.5%</td></tr>
+              <tr><td>₩2,000,000</td><td>₩181,818</td><td>₩150,000</td><td>7.5%</td></tr>
+              <tr><td>₩3,000,000</td><td>₩272,727</td><td>₩225,000</td><td>7.5%</td></tr>
+              <tr><td>₩5,000,000</td><td>₩454,545</td><td>₩390,000</td><td>7.8%</td></tr>
+              <tr><td>₩6,000,000 and over</td><td>₩545,455</td><td>90% of the VAT</td><td>8.2%+</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>From ₩6,000,000 the table stops and a single rule takes over: 90% of the VAT, rounded down to the hundred. That is the highest share the scheme pays, and it is worth knowing if you are buying one expensive piece — a ₩999,999 receipt pays ₩68,000, while ₩1,000,000 pays ₩75,000 and leaves the till refund behind for the airport.</p>
+      </div>
+    </section>
+
+    <aside class="ad-slot" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <span class="ad-note">Google AdSense</span>
+    </aside>
+
+    <section class="section" aria-labelledby="routes-title">
+      <div class="section-head">
+        <h2 id="routes-title">Three places to claim it</h2>
+        <span class="num">04</span>
+      </div>
+      <div class="prose">
+        <h3>At the till</h3>
+        <p>Also called an immediate refund. Show your passport when you pay and the shop takes the tax off the bill then and there. It works while the receipt is under ₩1,000,000 and your total for the trip stays at ₩5,000,000 or less. You still have to show the goods and the slip to customs when you fly out; skip that and the amount is quietly charged back to your card.</p>
+        <h3>At a downtown counter</h3>
+        <p>Refund counters in shopping districts handle receipts up to ₩6,000,000 per transaction, which covers a till refund that was too large. Some counters hold 110% of the refund on your credit card until customs confirms the goods left the country, so take the receipt and the slip with you.</p>
+        <h3>At the airport or port</h3>
+        <p>The fallback, and the only route with no cap. If the goods are in a checked bag, tell the airline at check-in, let them tag it, and take the bag to the customs desk or kiosk before it disappears. If they are in your hand luggage, go through security first. Kiosks read the passport and the slip; a flagged slip means an officer wants to see the item, unopened. Cash and card payouts are at the counters past security, and the currency you are paid in may not be the one you spent.</p>
+        <div class="note-box">
+          <strong>Keep every slip until the money is in your hand</strong>
+          <p>A refund is only final once the goods are confirmed as exported. Missing confirmation is the most common reason a refund never arrives, and neither the shop nor the operator will chase it for you.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="who-title">
+      <div class="section-head">
+        <h2 id="who-title">Who qualifies, and what is left out</h2>
+        <span class="num">05</span>
+      </div>
+      <div class="prose">
+        <p>Nationality is not the test; residence is. A visitor who stays under six months and does not work in Korea qualifies, and so does a Korean who has lived abroad for two years or more and is back for three months or less. Anyone staying six months or longer, anyone employed in Korea, diplomats and foreign mission staff, and US and UN forces members do not. Purchases in a company's name or through an agent are also excluded.</p>
+        <p>Some goods never qualify: tobacco, firearms, blades and explosives, cultural and natural heritage, addictive medicines, and anything whose trade is restricted by law. Goods have to leave the country within three months of purchase, and a purchase that is shipped home rather than carried out needs the export confirmed by the post office or customs.</p>
+        <p>The scheme covers goods, not services. Hotel bills, restaurant tabs, taxi fares and train tickets carry VAT you cannot claim back. Duty-free shops are a separate thing altogether: there the tax is never charged, so there is nothing to refund.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="sources-title">
+      <div class="section-head">
+        <h2 id="sources-title">Sources</h2>
+        <span class="num">06</span>
+      </div>
+      <div class="prose">
+        <ul class="small">
+          <li>The presidential decree and enforcement rule: <a href="https://www.law.go.kr/%EB%B2%95%EB%A0%B9/%EC%99%B8%EA%B5%AD%EC%9D%B8%EA%B4%80%EA%B4%91%EA%B0%9D%EB%93%B1%EC%97%90%EB%8C%80%ED%95%9C%EB%B6%80%EA%B0%80%EA%B0%80%EC%B9%98%EC%84%B8%EB%B0%8F%EA%B0%9C%EB%B3%84%EC%86%8C%EB%B9%84%EC%84%B8%ED%8A%B9%EB%A1%80%EA%B7%9C%EC%A0%95" rel="nofollow noopener" target="_blank">외국인관광객 등에 대한 부가가치세 및 개별소비세 특례규정</a> (National Law Information Center, Korean). Limits read from Articles 3, 6 and 10-4.</li>
+          <li>The refund table: <a href="https://merchant.gtfetrs.com/serviceGuide/refund_table" rel="nofollow noopener" target="_blank">Global Tax Free 환급요율표</a>, read 8 December 2026. Bracket amounts and the 90% rule from ₩6,000,000.</li>
+          <li>Visit Korea, <a href="https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=248765" rel="nofollow noopener" target="_blank">Comprehensive Tax Refund Guide</a>, for the eligibility split and the airport procedure.</li>
+          <li>Exchange rates: European Central Bank reference rates of 7 December 2026, read through the Frankfurter API. Reference only; no card or counter uses exactly this rate.</li>
+        </ul>
+        <p class="small muted">This page is an estimate for planning. The refund operator and Korea Customs decide each claim, and the amount on your slip is the one that counts.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head">
+        <h2 id="faq-title">Questions people ask at the counter</h2>
+        <span class="num">07</span>
+      </div>
+      <div class="prose">
+        <div class="faq">
+          <details>
+            <summary>Is the refund 10% of what I paid?</summary>
+            <p>No. The 10% is charged on the price before tax, so the tax inside a tax-inclusive price is one eleventh — about 9.1%, and that is the most anyone could return. The operator's fee comes out of that, which is why ₩15,000 pays ₩1,000 and ₩100,000 pays ₩7,000.</p>
+          </details>
+          <details>
+            <summary>My receipt is ₩14,000. Can I add something to qualify?</summary>
+            <p>Yes, if it is rung up as one transaction. The minimum applies to the transaction, not to each item, so a ₩14,000 purchase plus a ₩1,500 one on the same receipt qualifies. Two separate receipts do not add up.</p>
+          </details>
+          <details>
+            <summary>Can I combine receipts from the same shop later?</summary>
+            <p>No. One transaction is one refund claim. Shops are also barred from splitting one item across two refund forms to stay under a cap, so a ₩1,200,000 coat cannot be rung up as two ₩600,000 sales.</p>
+          </details>
+          <details>
+            <summary>What happens if I forget the customs step?</summary>
+            <p>An immediate refund that was never confirmed as exported is charged back to your card, and a downtown refund held on your card is taken. At the airport there is no refund at all without confirmation. Nothing can be recovered after you have left.</p>
+          </details>
+          <details>
+            <summary>Can I take the refund in cash?</summary>
+            <p>Usually yes, at the airport counters, though card, Alipay and WeChat payouts are often offered and cash may be limited to smaller amounts. The payout currency is the counter's choice; it need not be the currency you paid in.</p>
+          </details>
+          <details>
+            <summary>Why is the amount here slightly different from my slip?</summary>
+            <p>Because the shop may use a different operator, and because operators update their tables. The figures here follow Global Tax Free's published table and the decree as it stands; your slip is computed by the operator that handles that shop.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="feedback" aria-labelledby="fb-title">
+      <h2 id="fb-title">Found a figure that does not match your slip?</h2>
+      <p>Send the receipt amount, the refund the counter gave you and the country you are from, and the table will be checked against the operator's current one. Corrections are welcome; guesses are not used.</p>
+      <div class="fb-actions">
+        <a class="btn" href="mailto:tlschs10038@gmail.com?subject=%5BTools%5D%20Korea%20tax%20refund">Send an email</a>
+        <button type="button" class="btn btn-ghost" data-copy-feedback>Copy the reply template</button>
+      </div>
+      <p class="fb-note">tlschs10038@gmail.com · A reply usually takes two or three weekdays.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>Free browser tools</strong>
+      <p>Three utilities for travelling in Korea and for everyday writing. Everything is calculated in the browser; nothing you type is stored or sent.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>Tools</h3>
+        <ul>
+          <li><a href="index.html">Korea tax refund</a></li>
+          <li><a href="../kr-size-converter/">Korean sizes</a></li>
+          <li><a href="../word-counter/">Word counter</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>Site</h3>
+        <ul>
+          <li><a href="../privacy.html">Privacy</a></li>
+          <li><a href="../contact.html">Contact</a></li>
+          <li><a href="https://tlschs10038.github.io/">All sites</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© <span data-year>2026</span> tlschs10038 tools</span>
+    <span>Estimates for planning, not official advice.</span>
+  </div>
+</footer>
+<script src="../assets/js/core.js" defer></script>
+<script src="../assets/js/app.js" defer></script>
+<script>document.querySelectorAll('[data-year]').forEach(function (e) { e.textContent = new Date().getFullYear(); });</script>
+</body>
+</html>
