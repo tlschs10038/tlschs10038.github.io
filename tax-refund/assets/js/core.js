@@ -68,7 +68,7 @@ export const CARD = {
 export const MARRIAGE_CREDIT = 500_000; // 혼인 세액공제 1회 50만 원 (2026.12.31. 이전 혼인신고)
 export const LOCAL_TAX_RATE = 0.1;
 
-const rateText = (r) => `${Math.round(r * 100)}%(${Math.round(r * 110)}% 지방세 포함)`;
+const rateText = (r) => `${Math.round(r * 100)}%(지방소득세 포함 ${(r * 110).toFixed(1)}%)`;
 
 const clampInt = (v, min, max) => {
   const n = Math.floor(Number(v) || 0);
