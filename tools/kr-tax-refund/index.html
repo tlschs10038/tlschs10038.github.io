@@ -136,10 +136,10 @@
         <span class="hint">Tax included, as printed on the tag</span>
       </div>
       <div class="fields">
-        <label class="field field--wide">
-          <span class="field-label">What you paid</span>
+        <div class="field field--wide">
+          <label class="field-label" for="rf-amount">What you paid</label>
           <span class="input-group">
-            <input type="text" name="amount" value="150000" inputmode="numeric" autocomplete="off" aria-describedby="amount-hint">
+            <input id="rf-amount" type="text" name="amount" value="150000" inputmode="numeric" autocomplete="off" aria-describedby="amount-hint">
             <select name="unit" aria-label="Currency of the amount">
               <option value="KRW" selected>KRW</option>
               <option value="USD">USD</option>
@@ -150,7 +150,7 @@
             </select>
           </span>
           <span class="hint" id="amount-hint">One transaction at one shop. Choose a currency first if you think in dollars or euros.</span>
-        </label>
+        </div>
         <label class="field">
           <span class="field-label">Already refunded in store this trip (optional)</span>
           <span class="input-group">
