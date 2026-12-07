@@ -97,7 +97,7 @@ function renderLedger(inp, r) {
 }
 
 function renderChecklist(inp) {
-  const actions = savingActions(inp);
+  const actions = savingActions(inp, new Date());
   checklist.textContent = '';
   for (const a of actions) {
     const li = document.createElement('li');

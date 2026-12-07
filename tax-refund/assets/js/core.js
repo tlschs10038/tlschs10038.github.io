@@ -347,7 +347,7 @@ const fillPension = (pension, irp, add) => {
   };
 };
 
-export function savingActions(input = {}, today = new Date('2026-12-07T00:00:00+09:00')) {
+export function savingActions(input = {}, today = new Date()) {
   const now = evaluate(input);
   const actions = [];
   const diffOf = (patch) => evaluate({ ...input, ...patch }).refundTotal - now.refundTotal;
@@ -520,6 +520,7 @@ export function savingActions(input = {}, today = new Date('2026-12-07T00:00:00+
     const gain = diffOf({ married: true });
     const end = new Date('2026-12-31T23:59:59+09:00');
     const days = Math.ceil((end - today) / 86_400_000);
+    const left = days >= 0 && days <= 60 ? ` 12월 31일까지 ${days}일 남았습니다.` : '';
     if (days >= 0) {
       actions.push({
         key: 'marriage',
@@ -528,8 +529,8 @@ export function savingActions(input = {}, today = new Date('2026-12-07T00:00:00+
         amount: gain,
         text:
         gain >= 549_000
-          ? `올해 안에 혼인신고를 하면 50만 원(지방소득세 포함 55만 원)을 한 번만 공제받습니다. 12월 31일까지 ${days}일 남았습니다.`
-          : `올해 안에 혼인신고를 하면 50만 원을 한 번만 공제받습니다. 다만 이미 산출세액 한도에 닿아 실제 환급 증가는 ${gain.toLocaleString('ko-KR')}원입니다. 12월 31일까지 ${days}일 남았습니다.`,
+          ? `올해 안에 혼인신고를 하면 50만 원(지방소득세 포함 55만 원)을 한 번만 공제받습니다.${left}`
+          : `올해 안에 혼인신고를 하면 50만 원을 한 번만 공제받습니다. 다만 이미 산출세액 한도에 닿아 실제 환급 증가는 ${gain.toLocaleString('ko-KR')}원입니다.${left}`,
         note: '2026년 12월 31일 이전 혼인신고분 · 조세특례제한법 제92조',
       });
     }
