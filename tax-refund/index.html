@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>2026 연말정산 환급액 미리보기 · 월세 세액공제 1분 계산</title>
+<meta name="description" content="총급여와 카드 사용액, 월세, 연금저축·IRP 납입액을 넣으면 2026년 귀속 연말정산 예상 환급액과 12월에 할 수 있는 절세 행동을 바로 계산합니다. 월세 세액공제 15·17%와 필요 서류도 함께 정리했습니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/tax-refund/">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="연말정산 미리보기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="2026 연말정산 환급액 미리보기">
+<meta property="og:description" content="카드·월세·연금저축을 넣으면 예상 환급액과 지금 할 수 있는 절세 행동을 계산합니다. 2026년 귀속 기준, 지방소득세 포함.">
+<meta property="og:url" content="https://tlschs10038.github.io/tax-refund/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('calc.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "2026 연말정산 환급액 미리보기",
+  "url": "https://tlschs10038.github.io/tax-refund/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "모든 웹 브라우저",
+  "inLanguage": "ko",
+  "description": "2026년 귀속 근로소득 연말정산의 예상 환급액과 월세 세액공제, 연금계좌 세액공제를 간이로 계산하는 무료 도구.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "생활 계산기" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "계산한 환급액과 실제 연말정산 결과가 다른 이유는 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이 계산기는 총급여, 부양가족 수, 카드 사용액, 월세, 연금계좌, 주택청약, 혼인신고만 반영합니다. 의료비·교육비·보장성보험료·기부금 세액공제와 자녀세액공제, 표준세액공제, 주택임차차입금 이자 공제는 넣지 않았습니다. 이 항목이 있으면 실제 환급액은 계산보다 커지는 경우가 많습니다. 회사가 중간에 정산한 금액이나 부양가족 변동도 결과를 바꿉니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "월세 세액공제는 누가 얼마나 받나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "2026년 12월 31일 현재 무주택 세대의 세대주(세대주가 주택 관련 공제를 받지 않으면 세대원)이고 총급여 8,000만 원 이하이면 받을 수 있습니다. 월세액 연 1,000만 원까지 총급여 5,500만 원 이하는 17%, 5,500만 원 초과 8,000만 원 이하는 15%를 세액공제합니다. 최대 공제액은 170만 원 또는 150만 원입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "부부가 따로 살면 월세 세액공제를 각각 받을 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "2026년 1월 1일 이후 지급한 월세부터 세대주가 공제를 받는 경우 요건을 갖춘 배우자도 따로 공제받을 수 있습니다. 배우자도 총급여 8,000만 원 이하 등 요건을 채우고, 주소지의 시·군·구가 세대주와 달라야 하며, 함께 사는 가족이 무주택이어야 합니다. 부부의 공제 대상 월세를 합쳐 연 1,000만 원이 한도입니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "12월에 연금저축이나 IRP에 넣으면 정말 환급되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "12월 31일까지 납입한 금액은 그해 연말정산에서 연금계좌 세액공제 대상이 됩니다. 연금저축 600만 원, IRP를 합쳐 900만 원까지이고 총급여 5,500만 원 이하는 15%, 초과는 12%(지방소득세 포함 16.5%·13.2%)를 세액에서 뺍니다. 다만 세액공제는 그해 산출세액까지만 받을 수 있고, 중도 해지하면 감면받은 세금을 토해내야 합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "신용카드 소득공제는 얼마부터 받나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "한 해 카드·현금영수증 사용액이 총급여의 25%를 넘어야 하고, 넘는 금액에만 공제율이 붙습니다. 25%는 공제율이 낮은 신용카드 사용액부터 채운 것으로 계산합니다. 공제율은 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%이고, 2026년 사용분부터 자녀 등 부양가족이 있으면 기본 한도가 300만 원에서 최대 400만 원으로 올라갑니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "작년 월세 세액공제를 놓쳤는데 지금도 받을 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "경정청구로 5년 안에 돌려받을 수 있습니다. 2026년 귀속분이면 2032년 2월까지 신청할 수 있습니다. 홈택스에서 경정청구를 신청하거나 회사에 수정 신고를 요청하면 되고, 주민등록등본·임대차계약서 사본·월세 이체 내역을 준비하면 됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "입력한 급여와 카드 사용액이 저장되나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "아니요. 모든 계산은 브라우저 안에서 끝나고 서버로 보내지 않습니다. 사이트가 기억하는 것은 화면 테마 하나뿐이며, 입력값은 새로 고침하면 사라집니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="연말정산 미리보기 홈">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.2h9.2L19 7v12.6a1.2 1.2 0 0 1-1.2 1.2H6a1.2 1.2 0 0 1-1.2-1.2V4.4A1.2 1.2 0 0 1 6 3.2Z"/><path d="M14.8 3.4V7.4H19"/><path d="M8 12.2h5.2M8 15.6h3.4"/><path d="m13.6 17.4 1.1 1.1 2.1-2.2"/></svg>
+      <span>연말정산 <b>미리보기</b></span>
+    </a>
+    <nav class="site-nav" aria-label="페이지 안내">
+      <a href="#calculator" aria-current="page">계산기</a>
+      <a href="#actions">12월 절세</a>
+      <a href="#rent">월세 공제</a>
+      <a href="#changes">2026년 변경</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="다크 모드로 보기" title="다크 모드로 보기">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">2026년 귀속 · 2027년 1~2월 정산</p>
+    <h1>올해 연말정산, 얼마나 돌려받을까</h1>
+    <p class="lede">총급여와 카드 사용액, 월세, 연금저축 납입액을 넣으면 예상 환급액과 12월에 더 할 수 있는 일을 계산합니다. 입력값은 저장하지 않습니다.</p>
+    <p class="meta-line"><span>지방소득세 10% 포함</span><span>월세 15·17% 반영</span><span>입력값 저장 없음</span></p>
+  </div>
+
+  <div class="wrap" id="calculator">
+    <form class="calc" id="tax-form" aria-labelledby="form-title" novalidate>
+      <div class="calc-title">
+        <h2 id="form-title">내 조건</h2>
+        <span class="hint">예시 값이 채워져 있습니다. 급여명세서를 보고 바꿔 보세요.</span>
+      </div>
+
+      <div class="tax-grid">
+        <div class="fblock">
+          <h3><span class="num">01</span> 소득과 가족</h3>
+          <div class="fields">
+            <label class="field">
+              <span class="field-label">총급여 (비과세 제외)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="gross" value="4500"><span class="unit">만 원</span></span>
+              <span class="hint">원천징수영수증의 총급여 칸. 연봉 계약서 금액이 아닙니다.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">부양가족 수 (본인 제외)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="dependents" value="0"><span class="unit">명</span></span>
+              <span class="hint">배우자·자녀·부모 등 기본공제 대상. 1명당 150만 원 공제.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">자녀 수 (신용카드 한도)</span>
+              <select name="children">
+                <option value="0" selected>없음</option>
+                <option value="1">1명</option>
+                <option value="2">2명 이상</option>
+              </select>
+              <span class="hint">2026년 사용분부터 자녀가 있으면 기본 한도가 50만~100만 원 늘어납니다.</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="fblock">
+          <h3><span class="num">02</span> 기납부세액</h3>
+          <div class="fields">
+            <div class="field">
+              <span class="field-label">어떻게 넣을까요</span>
+              <div class="segmented wide" role="radiogroup" aria-label="기납부세액 입력 방식">
+                <label><input type="radio" name="withhold-mode" value="auto" checked><span>자동 추정</span></label>
+                <label><input type="radio" name="withhold-mode" value="manual"><span>직접 입력</span></label>
+              </div>
+            </div>
+            <label class="field" id="withheld-field" hidden>
+              <span class="field-label">기납부 소득세 (지방소득세 제외)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="withheld" value="0" placeholder="0"><span class="unit">원</span></span>
+              <span class="hint">원천징수영수증의 기납부세액(소득세) 칸. 11월 급여명세서의 누계로도 확인할 수 있습니다.</span>
+            </label>
+            <span class="hint" id="auto-note">자동 추정은 회사가 특별공제 없이 원천징수했다고 보고 계산합니다. 조금 더 정확히 하려면 원천징수영수증의 기납부세액을 넣어 보세요.</span>
+          </div>
+        </div>
+
+        <div class="fblock is-wide">
+          <h3><span class="num">03</span> 올해 카드·현금영수증 사용액</h3>
+          <div class="fields">
+            <label class="field">
+              <span class="field-label">신용카드</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="credit" value="1800"><span class="unit">만 원</span></span>
+            </label>
+            <label class="field">
+              <span class="field-label">체크카드·현금영수증</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="debit" value="600"><span class="unit">만 원</span></span>
+            </label>
+            <label class="field">
+              <span class="field-label">대중교통</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="transit" value="60"><span class="unit">만 원</span></span>
+              <span class="hint">버스·지하철·기차. 결제 수단과 상관없이 40%.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">전통시장</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="market" value="30"><span class="unit">만 원</span></span>
+            </label>
+          </div>
+          <span class="hint">앱에 뜨는 1~12월 사용액 합계를 넣으면 됩니다. 대중교통·전통시장 사용분은 위 신용카드·체크카드 금액에서 빼고 따로 적어 주세요.</span>
+        </div>
+
+        <div class="fblock">
+          <h3><span class="num">04</span> 주거</h3>
+          <div class="fields">
+            <label class="field">
+              <span class="field-label">월세 (한 달)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="monthly" value="60"><span class="unit">만 원</span></span>
+            </label>
+            <label class="field">
+              <span class="field-label">월세를 낸 개월 수</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="months" value="12"><span class="unit">개월</span></span>
+            </label>
+            <label class="field field--wide">
+              <span class="field-label">주택청약저축 납입액 (연)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="savings" value="0"><span class="unit">만 원</span></span>
+              <span class="hint">연 300만 원까지 납입액의 40% 소득공제. 총급여 7,000만 원 이하 무주택 세대주만.</span>
+            </label>
+            <label class="checkline field--wide">
+              <input type="checkbox" name="homeless" checked>
+              <span>12월 31일 기준 무주택 세대주입니다 (배우자·같은 주소 가족 포함)</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="fblock">
+          <h3><span class="num">05</span> 연금과 혼인</h3>
+          <div class="fields">
+            <label class="field">
+              <span class="field-label">연금저축 납입액 (연)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="pension" value="0"><span class="unit">만 원</span></span>
+              <span class="hint">600만 원까지 공제 대상.</span>
+            </label>
+            <label class="field">
+              <span class="field-label">IRP 납입액 (연)</span>
+              <span class="input-group"><input type="text" inputmode="numeric" name="irp" value="0"><span class="unit">만 원</span></span>
+              <span class="hint">연금저축과 합쳐 900만 원까지.</span>
+            </label>
+            <label class="checkline field--wide">
+              <input type="checkbox" name="married">
+              <span>2026년 12월 31일까지 혼인신고했습니다(또는 합니다) — 50만 원 세액공제</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-foot" style="border-top:1px solid var(--line);margin-top:6px;padding-top:12px">
+        <p class="hint" style="margin:0">간이 계산입니다. 의료비·교육비·보장성보험료·기부금 공제는 넣지 않았습니다.</p>
+        <button type="button" class="btn btn-ghost" id="reset-form">예시 값으로 되돌리기</button>
+      </div>
+    </form>
+
+    <noscript>
+      <div class="wrap">
+        <div class="warn-box" style="margin-top:24px">이 계산기는 브라우저에서 계산하므로 자바스크립트가 필요합니다. 자바스크립트를 켜면 예상 환급액과 절세 체크리스트가 표시됩니다.</div>
+      </div>
+    </noscript>
+
+    <section class="section" id="result">
+      <div class="section-head">
+        <h2>예상 결과</h2>
+        <span class="num" id="stamp">2026년 귀속</span>
+      </div>
+
+      <div class="result">
+        <div class="result-hero">
+          <span class="result-label" id="refund-label">예상 환급액 (지방소득세 포함)</span>
+          <strong class="big" id="refund-total">0원</strong>
+          <span class="refund-badge" id="refund-badge">계산 중</span>
+        </div>
+
+        <div class="sub-values" id="sub-values">
+          <div class="sub-value">예상 결정세액<b id="sub-determined">0원</b></div>
+          <div class="sub-value" id="sub-withheld-box">예상 기납부세액<b id="sub-withheld">0원</b></div>
+          <div class="sub-value">과세표준<b id="sub-base">0원</b></div>
+        </div>
+
+        <div class="warn-box" id="cap-warn" hidden></div>
+        <div class="warn-box" id="zero-warn" hidden></div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data ledger-table" id="ledger">
+          <caption>소득공제 → 과세표준 → 세액공제 → 환급 순서</caption>
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">계산 근거</th><th scope="col">금액</th></tr>
+          </thead>
+          <tbody id="ledger-body"></tbody>
+        </table>
+      </div>
+      <p class="result-note">간이 시뮬레이션 추정치이며, 최종 세액은 국세청 간소화 자료와 회사의 연말정산으로 확정됩니다. 기납부세액이 추정값이면 환급액도 추정입니다.</p>
+    </section>
+
+    <section class="section" id="actions">
+      <div class="section-head">
+        <h2>12월 막판 절세 체크리스트</h2>
+        <span class="num">지금 입력값 기준</span>
+      </div>
+      <p class="section-sub">12월 31일이 지나면 올해 공제는 되돌릴 수 없습니다. 지금 조건에서 실제로 환급이 늘어나는 항목만 금액 순으로 보여 드립니다. 금액은 지방소득세를 포함한 예상 증가분입니다.</p>
+      <ul class="checklist" id="checklist"></ul>
+      <p class="hint">환급을 늘리려고 쓰지 않아도 될 돈을 쓰면 손해입니다. 이미 낼 돈을 앞당기거나, 공제율이 높은 수단으로 바꾸는 경우만 확인하세요.</p>
+    </section>
+
+    <section class="section" id="rent">
+      <div class="section-head">
+        <h2>월세 세액공제, 2026년 기준</h2>
+        <span class="num">조특법 §95의2</span>
+      </div>
+      <p class="section-sub">월세를 냈다고 자동으로 받는 공제가 아닙니다. 12월 31일 기준 무주택 세대주(또는 세대주가 받지 않는 세대원)이고 아래 요건을 채워야 하며, 회사에 서류를 내야 합니다.</p>
+
+      <div class="table-wrap">
+        <table class="data req-table">
+          <thead>
+            <tr><th scope="col">구분</th><th scope="col">2026년 귀속 기준</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>대상</td><td>12월 31일 현재 무주택 세대의 세대주. 세대주가 월세·주택자금 공제를 받지 않으면 세대원도 가능</td></tr>
+            <tr><td>총급여</td><td>8,000만 원 이하 (종합소득금액 7,000만 원 이하)</td></tr>
+            <tr><td>공제율</td><td>총급여 5,500만 원 이하 17%, 5,500만 원 초과 8,000만 원 이하 15%</td></tr>
+            <tr><td>한도</td><td>월세액 연 1,000만 원까지. 공제액은 최대 170만 원(17%) 또는 150만 원(15%)</td></tr>
+            <tr><td>주택</td><td>국민주택규모(85㎡) 이하 또는 기준시가 4억 원 이하. 주거용 오피스텔·고시원 포함</td></tr>
+            <tr><td>계약·주소</td><td>본인 또는 기본공제 대상자 명의 계약, 임대차계약서 주소와 주민등록등본 주소가 같아야 함</td></tr>
+            <tr><td>배우자</td><td>2026년 지급분부터 따로 사는 배우자도 각자 공제 가능. 부부 합산 연 1,000만 원 한도</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3 style="margin-top:24px">연말정산 때 낼 서류 3종</h3>
+      <ul class="doc-list">
+        <li><span>1</span><div><b>주민등록표등본</b>임대차계약서 주소와 같아야 합니다. 전입신고를 안 했다면 공제받을 수 없습니다.</div></li>
+        <li><span>2</span><div><b>임대차계약서 사본</b>계약자, 주소, 보증금·월세, 기간이 보여야 합니다. 계약 갱신 시 갱신된 계약서를 내세요.</div></li>
+        <li><span>3</span><div><b>월세 지급 증빙</b>계좌이체 영수증이나 무통장입금증. 현금으로 냈다면 임대인의 확인서가 필요할 수 있습니다.</div></li>
+      </ul>
+      <p class="hint">공공주택사업자에게 낸 월세는 국세청 간소화 자료로 자동 수집되지만, 개인 임대인에게 낸 월세는 서류를 직접 준비해야 합니다.</p>
+
+      <div class="note-box" style="margin-top:20px">
+        <strong>놓쳤다면 5년 안에 돌려받을 수 있습니다</strong>
+        <p>월세 세액공제를 신청하지 않고 지나간 해도 경정청구로 5년 안에 환급받을 수 있습니다. 2026년 귀속분은 2032년 2월까지 신청할 수 있고, 홈택스에서 경정청구를 하거나 회사에 수정 신고를 요청하면 됩니다. 2021년 귀속분처럼 기한이 가까운 해부터 확인하세요.</p>
+      </div>
+
+      <div class="warn-box">공제액은 그해 종합소득산출세액을 넘을 수 없습니다. 낼 세금이 적으면 월세 공제액 전부를 돌려받지 못할 수 있습니다.</div>
+    </section>
+
+    <section class="section" id="changes">
+      <div class="section-head">
+        <h2>2026년 귀속에 달라진 것</h2>
+        <span class="num">2027년 2월 정산</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data req-table">
+          <thead>
+            <tr><th scope="col">항목</th><th scope="col">2026년 귀속</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>월세 세액공제</td><td>따로 사는 배우자도 각자 공제. 부부 합산 월세 1,000만 원 한도</td></tr>
+            <tr><td>신용카드 한도</td><td>자녀 등 1명 350만 원, 2명 이상 400만 원 (총급여 7,000만 원 초과는 275만·300만 원)</td></tr>
+            <tr><td>자녀세액공제</td><td>대상이 9세 이상으로 조정. 2017년생은 2029년까지 대상에서 빠짐</td></tr>
+            <tr><td>혼인 세액공제</td><td>2026년 12월 31일 이전 혼인신고분 1회 50만 원</td></tr>
+            <tr><td>교육비</td><td>초등 1~2학년(9세 미만) 예체능 학원비도 공제, 대학생 자녀 소득 요건 폐지</td></tr>
+            <tr><td>고향사랑기부금</td><td>10만 원 초과 20만 원 이하 구간 공제율 40%</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint">기준일 2026년 12월 7일. 12월 국회에서 세법이 더 바뀔 수 있어, 정산 직전에 국세청 안내를 한 번 더 확인하세요.</p>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-head">
+        <h2>자주 묻는 질문</h2>
+        <span class="num">FAQ</span>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>계산한 환급액과 실제 결과가 다른 이유는 무엇인가요?</summary>
+          <p>이 계산기는 총급여, 부양가족 수, 카드 사용액, 월세, 연금계좌, 주택청약, 혼인신고만 반영합니다. 의료비·교육비·보장성보험료·기부금 세액공제와 자녀세액공제, 표준세액공제(13만 원), 주택임차차입금 이자 공제는 넣지 않았습니다. 이 항목이 있으면 실제 환급액은 계산보다 커지는 경우가 많습니다. 부양가족이 바뀌었거나 중간에 입사·퇴사했다면 차이가 더 커집니다.</p>
+        </details>
+        <details>
+          <summary>월세 세액공제는 누가 얼마나 받나요?</summary>
+          <p>12월 31일 현재 무주택 세대의 세대주이고 총급여 8,000만 원 이하면 받을 수 있습니다. 월세액 연 1,000만 원까지 총급여 5,500만 원 이하는 17%, 5,500만 원 초과 8,000만 원 이하는 15%를 세액에서 뺍니다. 최대 170만 원 또는 150만 원입니다. 1,000만 원은 공제액이 아니라 공제 대상 월세액의 한도입니다.</p>
+        </details>
+        <details>
+          <summary>부부가 따로 살면 각각 받을 수 있나요?</summary>
+          <p>2026년 지급분부터 가능합니다. 배우자도 총급여 8,000만 원 이하 등 요건을 채우고, 주소지의 시·군·구가 세대주와 달라야 하며, 배우자와 함께 사는 가족이 무주택이어야 합니다. 부부의 공제 대상 월세를 합쳐 1,000만 원이 한도이므로, 넘으면 배우자 월세에서 넘는 금액을 뺍니다.</p>
+        </details>
+        <details>
+          <summary>12월에 연금저축에 넣으면 정말 환급되나요?</summary>
+          <p>12월 31일까지 납입하면 그해 세액공제 대상입니다. 연금저축 600만 원, IRP와 합쳐 900만 원까지이고 총급여 5,500만 원 이하는 16.5%, 초과는 13.2%(지방소득세 포함)를 돌려받습니다. 다만 그해 산출세액보다 많이 공제받지는 못하고, 중도 해지하면 감면받은 세금을 추징합니다.</p>
+        </details>
+        <details>
+          <summary>카드 소득공제는 얼마부터 받나요?</summary>
+          <p>한 해 사용액이 총급여의 25%를 넘어야 하고, 넘는 금액에만 공제율이 붙습니다. 25%는 공제율이 낮은 신용카드 사용액부터 채운 것으로 봅니다. 공제율은 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%입니다. 2026년 사용분부터 자녀가 있으면 기본 한도가 50만~100만 원 늘어납니다.</p>
+        </details>
+        <details>
+          <summary>작년 월세 공제를 놓쳤는데 지금도 받을 수 있나요?</summary>
+          <p>경정청구로 5년 안에 돌려받을 수 있습니다. 2026년 귀속분은 2032년 2월까지 신청할 수 있습니다. 홈택스에서 경정청구를 하거나 회사에 수정 신고를 요청하고, 주민등록등본·임대차계약서 사본·월세 이체 내역을 준비하면 됩니다.</p>
+        </details>
+        <details>
+          <summary>입력한 급여와 카드 사용액이 저장되나요?</summary>
+          <p>아니요. 계산은 브라우저 안에서만 이루어지고 서버로 보내거나 저장하지 않습니다. 사이트가 기억하는 것은 화면 테마 하나뿐이고, 입력값은 새로 고침하면 사라집니다.</p>
+        </details>
+      </div>
+      <div class="warn-box">이 계산기는 참고용이며 세무 대리나 신고를 대신하지 않습니다. 최종 세액은 국세청 간소화 자료와 회사의 연말정산으로 확정됩니다.</div>
+    </section>
+
+    <section class="section" id="basis">
+      <div class="section-head">
+        <h2>계산 기준과 넣지 않은 것</h2>
+        <span class="num">2026.12.7</span>
+      </div>
+      <div class="split">
+        <div class="prose">
+          <p>근로소득공제는 소득세법 제47조, 기본세율은 제55조, 근로소득세액공제는 제59조를 따랐습니다. 신용카드 등 소득공제는 조세특례제한법 제126조의2의 2026년 사용분 기준(최저사용금액 25%, 신용 15%·체크·현금 30%·전통시장·대중교통 40%, 자녀 수별 기본한도)을 적용했습니다.</p>
+          <p>월세액 세액공제는 조특법 제95조의2(총급여 8,000만 원, 17%·15%, 연 1,000만 원), 연금계좌는 소득세법 제59조의3(600만·900만 원, 15%·12%), 주택청약종합저축은 조특법 제87조 제2항(연 300만 원의 40%), 혼인 세액공제는 조특법 제92조(2026년 12월 31일까지 50만 원)를 썼습니다.</p>
+          <h3>넣지 않은 항목</h3>
+          <ul>
+            <li>의료비·교육비·보장성보험료·기부금 세액공제와 자녀세액공제·출산입양 세액공제</li>
+            <li>표준세액공제 13만 원 (특별세액공제를 신청하지 않을 때 적용)</li>
+            <li>주택임차차입금 원리금 상환액, 장기주택저당차입금 이자, 문화체육 사용분</li>
+            <li>소득공제 종합한도 2,500만 원(카드·청약 공제가 이 한도에 닿는 경우는 드뭅니다)</li>
+            <li>4대보험료는 총급여의 9.72%로 어림했습니다. 실제 납부액과 조금 다를 수 있습니다.</li>
+          </ul>
+          <h3>기납부세액을 모를 때</h3>
+          <p>자동 추정은 회사가 특별공제 없이 원천징수했다고 보고, 같은 기준으로 기납부세액을 계산합니다. 그래서 자동 추정의 환급액은 “카드·월세·연금 공제로 줄어드는 세금”과 같습니다. 급여명세서나 원천징수영수증의 기납부세액을 직접 넣으면 실제 환급액에 더 가까워집니다.</p>
+        </div>
+        <aside class="panel">
+          <p class="panel-title">바로 가기</p>
+          <ul class="panel-links">
+            <li><a href="#calculator">계산기로 돌아가기</a></li>
+            <li><a href="#actions">12월 절세 체크리스트</a></li>
+            <li><a href="#rent">월세 공제 요건·서류</a></li>
+            <li><a href="#faq">자주 묻는 질문</a></li>
+          </ul>
+          <p class="panel-title">다른 계산기</p>
+          <ul class="panel-links">
+            <li><a href="/calc/">연봉 실수령액</a></li>
+            <li><a href="/support/">지원금 30초 필터</a></li>
+            <li><a href="/lease-check/">전세 안전진단</a></li>
+            <li><a href="/medical-refund/">실손 환급 계산기</a></li>
+          </ul>
+        </aside>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>연말정산 미리보기</strong>
+      <p>2026년 귀속 근로소득 연말정산의 예상 환급액과 12월 절세 항목을 계산합니다. 입력값은 저장하지 않습니다.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>사이트</h3>
+        <ul>
+          <li><a href="/calc/">생활 계산기</a></li>
+          <li><a href="/support/">지원금 필터</a></li>
+          <li><a href="/lease-check/">전세 안전진단</a></li>
+          <li><a href="/medical-refund/">실손 환급 계산기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>안내</h3>
+        <ul>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="contact.html">문의</a></li>
+          <li><a href="/ads.txt">ads.txt</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 연말정산 미리보기</span>
+    <span>기준일 2026. 12. 7.</span>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+<script>
+  (function () {
+    var b = document.querySelector('[data-theme-toggle]');
+    if (!b) return;
+    b.addEventListener('click', function () {
+      var cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      var next = cur === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('calc.theme', next); } catch (e) {}
+      b.setAttribute('aria-label', next === 'dark' ? '라이트 모드로 보기' : '다크 모드로 보기');
+    });
+  })();
+</script>
+</body>
+</html>
