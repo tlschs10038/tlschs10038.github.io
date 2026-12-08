@@ -1246,7 +1246,10 @@
         continue;
       }
       c.animT -= dt;
-      if (c.animT <= 0) {
+      if (c.animT <= 0 && c.perch && (zone === 'air' || zone === 'sky') && c.anim === 'fly') {
+        // 앉을 자리로 내려가는 중 — 도착할 때까지 목적지를 바꾸지 않습니다
+        c.animT = 0.6;
+      } else if (c.animT <= 0) {
         c.animT = (zone === 'under' || zone === 'deepwater' || zone === 'sky' || zone === 'canopy')
           ? rand(1.1, 2.8) : rand(1.6, 4.6);
         if (zone === 'sky' || zone === 'air') {
@@ -1315,7 +1318,7 @@
           if (Math.abs(tdy) > ARRIVE * 0.6) c.y += Math.sign(tdy) * Math.min(Math.abs(tdy), moveSpeed(c) * 0.34 * dt);
         }
       } else if (c.anim === 'fly' || c.anim === 'swim') {
-        var speed = c.anim === 'fly' ? 0.06 : 0.045;
+        var speed = c.anim === 'fly' ? (c.perch ? 0.17 : 0.06) : 0.045;
         c.x += (c.tx - c.x) * Math.min(1, dt * speed * 2);
         c.y += (c.ty - c.y) * Math.min(1, dt * speed * 2);
         if (Math.abs(c.tx - c.x) > 0.02) setDir(c, c.tx - c.x);
