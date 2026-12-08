@@ -267,7 +267,7 @@
     if (o.alpha != null) ctx.globalAlpha = o.alpha;
     ctx.translate(o.x || 0, o.y || 0);
     if (o.rot) ctx.rotate(o.rot);
-    ctx.scale(dir * s, s);
+    ctx.scale(dir * s * (o.sx || 1), s * (o.sy || 1));
     // 희귀 변종 — 그림 전체에 옅은 빛깔을 입힙니다
     if (o.variant) {
       var vf = {

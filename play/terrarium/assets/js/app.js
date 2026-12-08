@@ -1663,7 +1663,7 @@
     var body = I.t('guide.s4Body');
     var arr = function (v) { return Array.isArray(v) ? v : []; };
 
-    var html = '<div class="guide-banner" aria-hidden="true"><img src="assets/sprites/bg-jar-day.jpg" alt=""></div>';
+    var html = '<div class="guide-banner" aria-hidden="true"><img src="assets/sprites/pano-forest-day.jpg" alt=""></div>';
     html += '<div class="guide-hero"><span class="gi"><svg aria-hidden="true"><use href="#i-guide"/></svg></span>';
     html += '<div style="flex:1 1 auto;min-width:0"><h2>' + I.t('guide.title') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('guide.sub') + '</p></div>';
     html += '<span class="guide-lang">';
@@ -1873,7 +1873,7 @@
     if (state.tut.step !== 0 || state.tut.welcomed) return;
     state.tut.welcomed = true;
     persist();
-    var html = '<div class="guide-banner modal-banner" aria-hidden="true"><img src="assets/sprites/bg-jar-day.jpg" alt=""></div>';
+    var html = '<div class="guide-banner modal-banner" aria-hidden="true"><img src="assets/sprites/pano-forest-day.jpg" alt=""></div>';
     html += '<div class="offline-hero"><span class="offline-orb"><svg><use href="#i-jar"/></svg></span>';
     html += '<div><h2>' + I.t('ui.welcomeTitle') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('ui.welcomeBody') + '</p></div></div>';
     html += '<div class="modal-actions"><button class="btn" id="welcomeGo">' + I.t('ui.welcomeStart') + '</button></div>';
