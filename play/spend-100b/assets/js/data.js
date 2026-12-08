@@ -106,13 +106,13 @@ export const EVENTS = [
 
 export const MODES = [
   {
-    id: 'sprint', label: '3분 스피드런', seconds: 180, tag: '추천',
+    id: 'sprint', label: '3분 스피드런', seconds: 180, tag: '',
     desc: '3분 안에 100억을 다 써야 합니다. 숨 쉴 틈 없이.',
     firstEvent: 11000, gap: [15000, 24000]
   },
   {
-    id: 'classic', label: '5분 클래식', seconds: 300, tag: '',
-    desc: '원래 이름값을 하는 시간. 5분, 여유 있게.',
+    id: 'classic', label: '5분 클래식', seconds: 300, tag: '추천',
+    desc: '제목 그대로 5분. 고민할 틈은 주되, 숨은 모자랍니다.',
     firstEvent: 12000, gap: [17000, 26000]
   },
   {
@@ -143,18 +143,18 @@ export const GRADES = [
 /* 영수증 칭호 — 조건을 만족하면 등급 위에 한 줄로 찍힙니다.
  * test(stats) 는 순수 함수여야 합니다. */
 export const TITLES = [
-  { id: 'lotto',    label: '814만 분의 1',  test: s => s.qty('lotto') >= 1 },
-  { id: 'subway',   label: '지하철의 얼굴', test: s => s.qty('subwayads') >= 1 },
-  { id: 'taxi',     label: '거리의 이름',   test: s => s.qty('taxiads') >= 1 },
-  { id: 'space',    label: '무중력 시민',   test: s => s.qty('space') >= 1 },
-  { id: 'building', label: '성수동 사장님', test: s => s.qty('seongsu') >= 1 },
-  { id: 'home',     label: '동네 어른',     test: s => s.qty('hall') >= 1 },
-  { id: 'bungeo',   label: '붕어빵 공화국', test: s => s.qty('bungeoppang') >= 1000 },
-  { id: 'gold',     label: '골드바지기',    test: s => s.qty('goldbar') >= 10 },
-  { id: 'flex50',   label: '플렉스 황제',   test: s => s.share('flex') >= 0.5 },
-  { id: 'give50',   label: '조용한 기부왕', test: s => s.share('give') >= 0.5 },
-  { id: 'estate50', label: '건물주',        test: s => s.share('estate') >= 0.5 },
-  { id: 'small50',  label: '동네 큰손',     test: s => s.share('small') >= 0.5 }
+  { id: 'lotto',    label: '814만 분의 1',  hint: '로또 전량을 산다',              test: s => s.qty('lotto') >= 1 },
+  { id: 'subway',   label: '지하철의 얼굴', hint: '지하철 전 역 광고를 산다',        test: s => s.qty('subwayads') >= 1 },
+  { id: 'taxi',     label: '거리의 이름',   hint: '전국 택시 1만 대 랩핑을 한다',    test: s => s.qty('taxiads') >= 1 },
+  { id: 'space',    label: '무중력 시민',   hint: '우주여행 예약금을 낸다',          test: s => s.qty('space') >= 1 },
+  { id: 'building', label: '성수동 사장님', hint: '성수동 꼬마빌딩 상가를 산다',      test: s => s.qty('seongsu') >= 1 },
+  { id: 'home',     label: '동네 어른',     hint: '내 이름 딴 마을회관을 세운다',    test: s => s.qty('hall') >= 1 },
+  { id: 'bungeo',   label: '붕어빵 공화국', hint: '붕어빵을 1,000마리 산다',         test: s => s.qty('bungeoppang') >= 1000 },
+  { id: 'gold',     label: '골드바지기',    hint: '골드바를 10개 산다',              test: s => s.qty('goldbar') >= 10 },
+  { id: 'flex50',   label: '플렉스 황제',   hint: '쓴 돈의 절반을 플렉스에 쏟는다',  test: s => s.share('flex') >= 0.5 },
+  { id: 'give50',   label: '조용한 기부왕', hint: '쓴 돈의 절반을 기부에 쓴다',      test: s => s.share('give') >= 0.5 },
+  { id: 'estate50', label: '건물주',        hint: '쓴 돈의 절반을 부동산에 쓴다',    test: s => s.share('estate') >= 0.5 },
+  { id: 'small50',  label: '동네 큰손',     hint: '쓴 돈의 절반을 소소한 사치에 쓴다', test: s => s.share('small') >= 0.5 }
 ];
 
 /* 완주 후 한 줄 평 — 대표 성향별 */

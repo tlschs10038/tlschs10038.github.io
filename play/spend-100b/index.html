@@ -4,15 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>100억을 5분 안에 써라 — 한국 물가로 100억 쓰기 (무료 웹게임)</title>
-<meta name="description" content="100억 원을 3분 안에 다 쓰는 소비 시뮬레이터. 붕어빵 1천 원부터 성수동 꼬마빌딩 9억 5천, 지하철 전 역 내 얼굴 광고까지 한국 물가 그대로 57가지. 돌발 경제 이벤트와 0.01% 소비 영수증을 확인하세요. 가입·설치 없이 바로.">
+<meta name="description" content="100억 원을 5분 안에 다 쓰는 소비 시뮬레이터(3분 스피드런 모드 포함). 붕어빵 1천 원부터 성수동 꼬마빌딩 9억 5천, 지하철 전 역 내 얼굴 광고까지 한국 물가 그대로 57가지. 돌발 경제 이벤트와 0.01% 소비 영수증, 모으면 12가지 칭호. 가입·설치 없이 바로.">
 <meta name="theme-color" content="#08080a">
 <link rel="canonical" href="https://tlschs10038.github.io/play/spend-100b/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="100억을 5분 안에 써라">
-<meta property="og:description" content="잔고 100억, 시간 3분. 한국 물가 57가지로 다 써 보고 영수증을 받아 가세요.">
+<meta property="og:description" content="잔고 100억, 시간 5분. 한국 물가 57가지로 다 써 보고 영수증을 받아 가세요.">
 <meta property="og:url" content="https://tlschs10038.github.io/play/spend-100b/">
-<meta name="twitter:card" content="summary">
+<meta property="og:image" content="https://tlschs10038.github.io/play/spend-100b/assets/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="100억을 5분 안에 써라 — 대한민국 0.01% 소비 시뮬레이터">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://tlschs10038.github.io/play/spend-100b/assets/img/og.jpg">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' fill='%23f6f2ea' text-anchor='middle'%3E0.01%3C/text%3E%3C/svg%3E">
 <link rel="preload" href="assets/fonts/serif-Bold.woff2" as="font" type="font/woff2" crossorigin>
@@ -194,6 +199,7 @@
       <div class="gauge res-gauge" id="resTend"></div>
       <div class="res-top" id="resTop"></div>
       <p class="verdict" id="resVerdict"></p>
+      <div class="res-goal" id="resGoal" hidden></div>
       <div class="result-actions">
         <button class="btn primary" id="saveBtn" type="button">영수증 PNG 저장</button>
         <button class="btn" id="shareBtn" type="button">공유하기</button>
@@ -201,6 +207,17 @@
       </div>
       <p class="fine" id="resFine"></p>
       <button class="res-switch" id="resSwitch" type="button">모드 바꾸기</button>
+
+      <nav class="next-up" aria-label="다른 게임">
+        <p class="next-up__label">이어서 즐길 것</p>
+        <ul class="next-up__list">
+          <li><a href="../timeguess/"><b>지금 여긴 몇 년도?</b><span>옛 장면 다섯으로 연도 맞히기</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="../signup/"><b>절대 가입 못 하는 회원가입</b><span>12단계를 다 통과해야 가입됩니다</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/Game/possession/"><b>살아본 적 없는 오늘</b><span>매일 바뀌는 시대에서 하루 살아보기</span><i aria-hidden="true">→</i></a></li>
+          <li><a href="/Game/"><b>데일리 아케이드</b><span>숫자 퍼즐·기억력·반응속도</span><i aria-hidden="true">→</i></a></li>
+        </ul>
+        <a class="next-up__all" href="/">게임 전체 보기 <span aria-hidden="true">→</span></a>
+      </nav>
     </section>
     <section class="paper-wrap">
       <div class="printer" id="printer">

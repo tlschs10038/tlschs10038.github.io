@@ -8,6 +8,8 @@
 <title>tlschs10038 — 무료 도구·지원금·마감 달력</title>
 <meta name="description" content="생활 계산기 8종, 청년·생활 지원금 30초 필터, 전세 안전진단, 실손 환급 계산기, 연말정산 미리보기, 가입 퍼즐·100억 쓰기·연도 맞히기 같은 무료 웹게임, 영어권용 세금 환급·사이즈·글자수 도구. 이번 주 마감되는 공모전과 12월 지원금도 한 화면에 정리했습니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.svg">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="tlschs10038">
@@ -15,6 +17,14 @@
 <meta property="og:title" content="tlschs10038 — 무료 도구·지원금·마감 달력">
 <meta property="og:description" content="계산기·지원금·전세·실손·연말정산·게임·영어 도구를 한 화면에. 이번 주 마감 공모전과 12월 지원금도 함께 정리했습니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/">
+<meta property="og:image" content="https://tlschs10038.github.io/og-cover.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="생활 계산기·지원금 필터·무료 웹게임을 한 화면에 모은 tlschs10038">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="tlschs10038 — 무료 도구·지원금·마감 달력">
+<meta name="twitter:description" content="계산기·지원금·전세·실손·연말정산·게임·영어 도구를 한 화면에. 이번 주 마감 공모전과 12월 지원금도 함께.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/og-cover.png">
 <style>
   :root {
     color-scheme: light;
@@ -69,6 +79,26 @@
     text-transform: uppercase; color: var(--faint); margin: 0 0 8px;
   }
   .lede { font-size: 1rem; color: var(--ink-soft); max-width: 60ch; }
+
+  .quick { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 0; }
+  .quick a {
+    display: inline-flex; align-items: center; height: 34px; padding: 0 13px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    font-size: 0.82rem; font-weight: 650; color: var(--ink-soft); text-decoration: none;
+    background: var(--surface);
+  }
+  .quick a:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-sunk); }
+  @media (max-width: 600px) {
+    .quick {
+      flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+      margin-right: -18px; padding-right: 18px; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .quick::-webkit-scrollbar { display: none; }
+    .quick a { flex: 0 0 auto; }
+  }
+  .section[id] { scroll-margin-top: 12px; }
+  .group-note { margin: -2px 0 9px; font-size: 0.8rem; color: var(--faint); }
 
   .section { padding-top: 34px; }
   .section-head {
@@ -161,6 +191,22 @@
   }
   .card .desc { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 3px; line-height: 1.6; }
   .card .url { display: block; color: var(--faint); font-size: 0.76rem; margin-top: 5px; font-family: var(--mono); }
+  .card a.game-card {
+    display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; align-items: start;
+  }
+  .card a.game-card .thumb {
+    grid-column: 1; grid-row: 1 / span 3;
+    width: 84px; height: 54px; object-fit: cover;
+    border-radius: 5px; border: 1px solid var(--line); background: var(--paper-sunk);
+  }
+  .card a.game-card .title,
+  .card a.game-card .desc,
+  .card a.game-card .url { grid-column: 2; }
+  .card a.game-card .title { flex-wrap: wrap; }
+  @media (min-width: 620px) {
+    .card a.game-card { grid-template-columns: 96px minmax(0, 1fr); }
+    .card a.game-card .thumb { width: 96px; height: 62px; }
+  }
 
   .note-box {
     margin: 16px 0 0; padding: 12px 14px; border: 1px solid var(--line-strong);
@@ -213,7 +259,14 @@
   <h1>필요할 때 바로 쓰는 것들</h1>
   <p class="lede">돈이 오가는 계산, 받을 수 있는 지원금, 이번 주에 끝나는 공모전, 심심할 때 할 게임까지 한 화면에 모았습니다. 로그인도 앱 설치도 없이 브라우저에서 바로 열립니다.</p>
 
-  <section class="section" aria-labelledby="dash-title">
+  <nav class="quick" aria-label="바로 가기">
+    <a href="#games">무료 게임 6종</a>
+    <a href="#tools">계산·진단 도구</a>
+    <a href="#deadlines">이번 주 마감</a>
+    <a href="#support">12월 지원금</a>
+  </nav>
+
+  <section class="section" id="deadlines" aria-labelledby="dash-title">
     <div class="section-head">
       <h2 id="dash-title">이번 주 마감</h2>
       <span class="note">2026-12-08 확인 · 마감 지난 항목은 자동으로 빠집니다</span>
@@ -339,14 +392,14 @@
 
   <aside class="ad-slot" aria-label="광고">Advertisement · Google AdSense</aside>
 
-  <section class="section" aria-labelledby="support-title">
+  <section class="section" id="support" aria-labelledby="support-title">
     <div class="section-head">
       <h2 id="support-title">12월에 문이 닫히는 지원금</h2>
       <span class="note">조건은 <a href="/support/">30초 필터</a>에서 내 나이·지역으로 확인</span>
     </div>
     <div class="table-wrap">
       <table class="support">
-        <caption class="eyebrow" style="text-align:left;caption-side:top">2026-12-07 기준 확인</caption>
+        <caption class="eyebrow" style="text-align:left;caption-side:top">2026-12-08 기준 확인</caption>
         <thead>
           <tr><th scope="col">제도</th><th scope="col">무엇을 주나</th><th scope="col">신청 마감</th></tr>
         </thead>
@@ -377,7 +430,7 @@
     <p class="note-box" style="margin-top:14px">상시 접수 제도는 여기에 넣지 않았습니다. 국민취업지원제도, 국민내일배움카드, 햇살론유스처럼 언제든 신청할 수 있는 것은 <a href="/support/">지원금 필터</a>에서 조건을 걸러 보세요.</p>
   </section>
 
-  <section class="section" aria-labelledby="sites-title">
+  <section class="section" id="tools" aria-labelledby="sites-title">
     <div class="section-head">
       <h2 id="sites-title">사이트</h2>
       <span class="note">전부 로그인 없이 씁니다</span>
@@ -457,46 +510,53 @@
       </div>
     </div>
 
-    <div class="group">
+    <div class="group" id="games">
       <h3>게임</h3>
+      <p class="group-note">전부 3~5분, 앱 설치 없이 브라우저에서 끝납니다.</p>
       <div class="cards">
         <div class="card">
-          <a href="/play/signup/">
+          <a class="game-card" href="/play/signup/">
+            <img class="thumb" src="/thumbs/signup.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">절대 가입 못 하는 회원가입 <span class="new">NEW</span></span>
             <span class="desc">도망가는 '전체 동의', 로봇과의 가위바위보, 거꾸로 읽어도 같은 비밀번호 — 12단계를 다 통과해야 가입되는 가입창 퍼즐. 3~5분, 힌트는 언제든.</span>
             <span class="url">/play/signup/</span>
           </a>
         </div>
         <div class="card">
-          <a href="/play/spend-100b/">
+          <a class="game-card" href="/play/spend-100b/">
+            <img class="thumb" src="/thumbs/spend.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">100억을 5분 안에 써라 <span class="new">NEW</span></span>
             <span class="desc">붕어빵 1,000원부터 성수동 꼬마빌딩까지, 2026년 한국 물가로 100억을 다 쓰는 게임. 돌발 이벤트에 잔고가 흔들리고, 끝나면 감열지 영수증이 나옵니다.</span>
             <span class="url">/play/spend-100b/</span>
           </a>
         </div>
         <div class="card">
-          <a href="/play/timeguess/">
+          <a class="game-card" href="/play/timeguess/">
+            <img class="thumb" src="/thumbs/timeguess.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">지금 여긴 몇 년도? <span class="new">NEW</span></span>
             <span class="desc">1980~2024년 한국의 거리·시장·터미널 장면 다섯을 보고 연도와 지역을 맞히는 추리 게임. 간판·옷차림·값표가 단서입니다.</span>
             <span class="url">/play/timeguess/</span>
           </a>
         </div>
         <div class="card">
-          <a href="/play/terrarium/">
+          <a class="game-card" href="/play/terrarium/">
+            <img class="thumb" src="/thumbs/terrarium.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">작은 생태계 <span class="new">NEW</span></span>
             <span class="desc">유리병 하나에 한국 생물 53종을 모으는 힐링 테라리움. 날씨·소품·먹이를 맞추면 손님이 찾아오고, 분무기로 물을 뿌리며 관찰 일지를 채웁니다.</span>
             <span class="url">/play/terrarium/</span>
           </a>
         </div>
         <div class="card">
-          <a href="/Game/">
+          <a class="game-card" href="/Game/">
+            <img class="thumb" src="/thumbs/arcade.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">데일리 아케이드</span>
             <span class="desc">숫자 퍼즐(2048), 반응속도, 기억력, 숫자야구 — 가입 없이 즐기는 미니게임 4종.</span>
             <span class="url">/Game/</span>
           </a>
         </div>
         <div class="card">
-          <a href="/Game/possession/">
+          <a class="game-card" href="/Game/possession/">
+            <img class="thumb" src="/thumbs/possession.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">시대 빙의</span>
             <span class="desc">매일 새로 바뀌는 시대·신분에서 하루를 버티는 텍스트 게임. 도감과 히든 엔딩.</span>
             <span class="url">/Game/possession/</span>

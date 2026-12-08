@@ -25,7 +25,7 @@ const el = {
   intro: $('intro'), modes: $('modes'), startBtn: $('startBtn'),
   result: $('result'), resGrade: $('resGrade'), resTitles: $('resTitles'), resRatio: $('resRatio'),
   resStats: $('resStats'), resVerdict: $('resVerdict'), resFine: $('resFine'), paper: $('paper'),
-  resTend: $('resTend'), resTop: $('resTop'), resSwitch: $('resSwitch'), endLink: $('endLink'),
+  resTend: $('resTend'), resTop: $('resTop'), resGoal: $('resGoal'), resSwitch: $('resSwitch'), endLink: $('endLink'),
   saveBtn: $('saveBtn'), shareBtn: $('shareBtn'), againBtn: $('againBtn')
 };
 
@@ -33,7 +33,7 @@ const sfx = new Sfx();
 const G = {
   game: null, qty: 1, cat: CATS[0].id, shown: START_BALANCE,
   raf: 0, loop: 0, lastSecond: -1, ended: false,
-  result: null, mode: 'sprint', lastSale: -1, pendingDonate: 0, cardNodes: new Map()
+  result: null, mode: 'classic', lastSale: -1, pendingDonate: 0, cardNodes: new Map()
 };
 
 /* ── 시작 화면 ─────────────────────────────────────── */
@@ -491,6 +491,31 @@ function donate(btn) {
 el.railDonate.addEventListener('click', e => donate(e.currentTarget));
 el.dockDonate.addEventListener('click', e => donate(e.currentTarget));
 
+/* ── 기록 저장 ─────────────────────────────────────────
+   영수증은 어차피 이 브라우저에만 남는다. 최고 소진율과 모은 칭호를 남겨
+   다음 판에 목표를 준다. */
+const REC_KEY = 'spend100b.rec.v1';
+
+function readRec() {
+  try {
+    const raw = localStorage.getItem(REC_KEY);
+    const r = raw ? JSON.parse(raw) : null;
+    if (!r || typeof r !== 'object') return { plays: 0, best: null, titles: [] };
+    return {
+      plays: Number(r.plays) || 0,
+      best: r.best && typeof r.best.ratio === 'number' ? r.best : null,
+      titles: Array.isArray(r.titles) ? r.titles.filter(t => TITLES.some(x => x.id === t)) : []
+    };
+  } catch (e) {
+    return { plays: 0, best: null, titles: [] };
+  }
+}
+
+function writeRec(rec) {
+  try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) { /* 저장 불가 */ }
+  return rec;
+}
+
 /* ── 결과 ──────────────────────────────────────────── */
 
 function endGame(reason) {
@@ -515,6 +540,26 @@ function endGame(reason) {
     ['초당 지출', `${koMoney(r.perSecond)}`]
   ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
   el.resVerdict.textContent = `“${r.verdict}”`;
+
+  /* 이번 판을 기록에 얹고, 아직 못 모은 칭호를 다음 목표로 보여 준다. */
+  const rec = readRec();
+  const before = new Set(rec.titles);
+  const added = r.titles.filter(t => !before.has(t));
+  rec.plays += 1;
+  r.titles.forEach(id => { if (!rec.titles.includes(id)) rec.titles.push(id); });
+  if (added.length && el.resTitles.style.display !== 'none') {
+    el.resTitles.textContent += ` · 새 칭호 ${added.length}`;
+  } else if (added.length) {
+    el.resTitles.textContent = `새 칭호 ${added.length}`;
+    el.resTitles.style.display = '';
+  }
+  const isBest = !rec.best || r.ratio > rec.best.ratio + 1e-9;
+  if (isBest) rec.best = { ratio: r.ratio, grade: r.grade.title, mode: r.modeLabel, at: r.at };
+  writeRec(rec);
+  r.rec = rec;
+  r.addedTitles = added;
+  r.isBest = isBest;
+  renderGoal(rec, r);
   el.resTend.innerHTML = r.tendency.map(x => `
     <div class="g-row ${x.pct === Math.max(...r.tendency.map(t => t.pct)) && x.pct > 0 ? 'is-top' : ''}">
       <span class="g-label">${x.label}</span>
@@ -537,6 +582,30 @@ function endGame(reason) {
 
   sfx.fanfare(r.left === 0);
   setTimeout(() => sfx.print(), 380);
+}
+
+/** 결과 아래 — 최고 기록과 아직 못 받은 칭호(다음 판의 목표). */
+function renderGoal(rec, r) {
+  const box = $('resGoal');
+  if (!box) return;
+  const got = rec.titles.length;
+  const left = TITLES.filter(t => !rec.titles.includes(t));
+  const bestLine = r.isBest
+    ? (rec.plays > 1 ? '이번 판이 최고 기록입니다.' : '첫 기록입니다.')
+    : `최고 ${fmtPct(rec.best.ratio)}% · ${esc(rec.best.grade)}`;
+  const goals = left.slice(0, 3).map(t => `
+    <li><b>${esc(t.label)}</b><span>${esc(t.hint)}</span></li>`).join('');
+  box.innerHTML = `
+    <div class="goal-head">
+      <span class="goal-best">${r.isBest ? '★ ' : ''}${bestLine}</span>
+      <span class="goal-count">칭호 <b>${got}</b>/${TITLES.length}</span>
+    </div>
+    <div class="goal-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${TITLES.length}" aria-valuenow="${got}" aria-label="칭호 수집">
+      <i style="width:${Math.round((got / TITLES.length) * 100)}%"></i>
+    </div>
+    ${left.length ? `<p class="goal-label">${rec.plays > 1 ? '아직 못 받은 칭호' : '노려볼 만한 칭호'}</p>
+    <ul class="goal-list">${goals}</ul>` : '<p class="goal-label">칭호를 모두 모았습니다. 이제 시간을 줄여 보세요.</p>'}`;
+  box.hidden = false;
 }
 
 function printReceipt() {
@@ -751,9 +820,21 @@ $('taste').innerHTML = ['bungeoppang', 'chicken', 'seongsu', 'subwayads'].map(id
 paintOdometer(el.balance, START_BALANCE);
 el.walletKo.textContent = koMoney(START_BALANCE);
 paintGaugeInit();
+paintIntroRecord();
+
+/** 다시 온 사람에게는 지난 기록을 먼저 보여 준다 — 이어서 할 이유가 된다. */
+function paintIntroRecord() {
+  const rec = readRec();
+  const line = $('introRecord');
+  if (!line) return;
+  if (!rec.plays) { line.hidden = true; return; }
+  const best = rec.best ? `${fmtPct(rec.best.ratio)}%` : '—';
+  line.hidden = false;
+  line.innerHTML = `<b>${rec.plays}</b>판째 · 최고 소진 <b>${best}</b> · 칭호 <b>${rec.titles.length}</b>/${TITLES.length}`;
+}
 
 function paintGaugeInit() {
-  const t = tendency(createGame({ mode: 'sprint' }));
+  const t = tendency(createGame({ mode: 'classic' }));
   el.gauge.innerHTML = t.map(x => `
     <div class="g-row"><span class="g-label">${x.label}</span><span class="g-bar"><i style="width:0%"></i></span><b class="g-pct">0</b></div>`).join('');
 }

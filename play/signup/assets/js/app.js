@@ -885,9 +885,10 @@
     var html = '';
     ['normal', 'variants', 'hardcore'].forEach(function (m) {
       var on = m === state.mode;
-      html += '<button type="button" class="mbtn" data-mode="' + m + '">' +
-        '<b>' + M[m].name + ' ' + M[m].count + '단계</b>' +
-        '<span>' + (on ? '지금 모드로 다시' : M[m].desc) + '</span></button>';
+      html += '<button type="button" class="mbtn' + (on ? ' is-on' : '') + '" data-mode="' + m + '"' +
+        (on ? ' aria-current="true"' : '') + ' title="' + M[m].desc + '">' +
+        '<b>' + M[m].name + '</b>' +
+        '<span>' + M[m].count + '단계' + (on ? ' · 지금' : '') + '</span></button>';
     });
     el.ovModes.innerHTML = html;
     $$('.mbtn', el.ovModes).forEach(function (b) {

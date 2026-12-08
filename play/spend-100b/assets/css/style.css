@@ -547,6 +547,11 @@ h1, h2, h3 { margin: 0; }
 .start:hover { filter: brightness(1.06); transform: translateY(-1px); }
 .start:active { transform: none; }
 .intro-card .fine, .result .fine { font-size: 10px; color: var(--dim); margin: 14px 0 0; letter-spacing: .02em; }
+.intro-record {
+  margin: 10px 0 0; font-size: 10px; letter-spacing: .03em; color: var(--dim);
+  border-top: 1px dashed rgba(245,240,230,.1); padding-top: 8px;
+}
+.intro-record b { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
 .intro-meta {
   display: flex; justify-content: center; gap: 0; margin: 18px 0 0;
   font-family: var(--mono); font-size: 9.5px; color: var(--dim);
@@ -598,6 +603,18 @@ h1, h2, h3 { margin: 0; }
 .stats > div { display: flex; flex-direction: column; gap: 2px; }
 .stats dt { font-size: 9.5px; color: var(--dim); letter-spacing: .1em; }
 .stats dd { margin: 0; font-family: var(--mono); font-size: 12.5px; font-weight: 600; letter-spacing: -.01em; color: var(--ink-2); }
+.res-goal { margin-top: 16px; padding-top: 14px; border-top: 1px dashed rgba(245, 240, 230, .12); }
+.goal-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; }
+.goal-best { font-size: 10.5px; color: var(--gold); letter-spacing: .02em; }
+.goal-count { font-size: 10px; color: var(--dim); }
+.goal-count b { color: var(--ink-2); font-weight: 600; }
+.goal-bar { height: 3px; margin-top: 8px; background: rgba(245, 240, 230, .08); border-radius: 2px; overflow: hidden; }
+.goal-bar i { display: block; height: 100%; background: linear-gradient(90deg, #8c6f38, var(--gold-2)); }
+.goal-label { margin: 12px 0 6px; font-size: 9.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--dim); }
+.goal-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.goal-list li { display: flex; align-items: baseline; gap: 8px; font-size: 11px; color: var(--muted); }
+.goal-list li b { font-family: var(--serif); font-size: 12px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.goal-list li span { color: var(--dim); }
 .verdict {
   margin: 18px 0 0; padding: 14px 16px; background: rgba(200, 168, 106, .06);
   border-left: 2px solid var(--gold); font-size: 12.5px; line-height: 1.7; color: var(--ink-2);
@@ -609,6 +626,33 @@ h1, h2, h3 { margin: 0; }
 .res-top b { color: var(--ink-2); font-weight: 600; }
 .res-top .amt { font-family: var(--mono); font-style: normal; font-weight: 600; color: var(--gold); letter-spacing: -.01em; }
 .res-switch { display: inline-block; margin-top: 12px; padding: 0; border: 0; background: none; font-size: 10.5px; color: var(--dim); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+/* 결과 아래 — 이어서 즐길 것 */
+.next-up { margin-top: 22px; padding-top: 16px; border-top: 1px solid rgba(245, 240, 230, .08); }
+.next-up__label {
+  margin: 0 0 10px; font-size: 9.5px; font-weight: 600;
+  letter-spacing: .18em; text-transform: uppercase; color: var(--gold);
+}
+.next-up__list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.next-up__list a {
+  display: grid; grid-template-columns: 1fr auto; align-items: center; column-gap: 10px;
+  padding: 10px 12px; border: 1px solid rgba(245, 240, 230, .08); border-radius: 3px;
+  background: rgba(255, 255, 255, .018);
+  color: var(--ink-2); text-decoration: none;
+  transition: border-color .18s, background .18s, color .18s;
+}
+.next-up__list a:hover { border-color: var(--hair); background: rgba(200, 168, 106, .07); color: var(--ink); }
+.next-up__list b { font-family: var(--serif); font-size: 13.5px; font-weight: 600; letter-spacing: -.005em; }
+.next-up__list span { grid-column: 1; font-size: 10.5px; color: var(--dim); margin-top: 1px; }
+.next-up__list i { grid-column: 2; grid-row: 1 / span 2; font-style: normal; font-size: 12px; color: var(--gold); }
+.next-up__all {
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 11px;
+  font-size: 10px; letter-spacing: .1em; color: var(--dim);
+  text-decoration: none; border-bottom: 1px solid rgba(245, 240, 230, .14); padding-bottom: 2px;
+}
+.next-up__all:hover { color: var(--gold-2); border-bottom-color: var(--hair); }
+@media (min-width: 560px) { .next-up__list { grid-template-columns: 1fr 1fr; } }
+
 .btn {
   flex: 1 1 auto; min-width: 124px; padding: 12px 14px; border-radius: 3px;
   border: 1px solid rgba(245, 240, 230, .14); background: transparent; font-size: 11.5px; font-weight: 600;

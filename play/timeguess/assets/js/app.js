@@ -693,7 +693,8 @@
         '<div class="er-right"><span class="marks" aria-hidden="true">' +
         '<i class="m ' + cls(r.yearPts / S.PLACE_MAX_POINTS) + '"></i>' +
         '<i class="m ' + cls(r.placePts / S.PLACE_MAX_POINTS) + '"></i></span>' +
-        '<b class="er-pts">' + S.fmt(r.total) + '</b></div>';
+        '<b class="er-pts">' + S.fmt(r.total) + '</b></div>' +
+        (scene.note ? '<details class="er-note"><summary>그해에는 <span aria-hidden="true">▾</span></summary><p>' + scene.note + '</p></details>' : '');
       el.endRounds.appendChild(li);
     });
 
