@@ -27,6 +27,45 @@
     { id: 'water',   x: 0.860, y: 0.885, tags: ['water'] }
   ];
 
+  /* ── 테라리움 4종 ────────────────────────────────────────
+   * jar    : 유리병 외형 (jar 호리병 · bowl 둥근 어항 · hex 육각 · case 유리온실)
+   * bg     : 낮/저녁 수채화 배경
+   * cost   : 해금에 드는 이슬 (0이면 처음부터 열려 있음)
+   * tags   : 이 병에 원래 있는 것 (기본 소품 태그)
+   * pos    : 소품 다섯 자리의 기본 위치 (병마다 배치가 다릅니다)
+   * floor  : 생물이 딛는 땅·물 범위 (병 안 비율 좌표)
+   */
+  var BIOMES = [
+    {
+      id: 'forest', emoji: '🌲', jar: 'jar', cost: 0, tags: ['damp'], accent: '#8fb06a',
+      bg: { day: 'assets/sprites/bg-jar-day.jpg', dusk: 'assets/sprites/bg-jar-dusk.jpg' },
+      pos: { groundL: { x: 0.175, y: 0.765 }, rock: { x: 0.485, y: 0.685 }, groundR: { x: 0.775, y: 0.775 },
+             branch: { x: 0.715, y: 0.435 }, water: { x: 0.860, y: 0.885 } },
+      floor: { gy: [0.672, 0.760], wx: [0.688, 0.905], wy: [0.842, 0.902] }
+    },
+    {
+      id: 'pond', emoji: '🪷', jar: 'bowl', cost: 0, tags: ['water', 'damp', 'pond'], accent: '#6fb3b8',
+      bg: { day: 'assets/sprites/bg-pond-day.jpg', dusk: 'assets/sprites/bg-pond-dusk.jpg' },
+      pos: { groundL: { x: 0.150, y: 0.756 }, rock: { x: 0.400, y: 0.700 }, groundR: { x: 0.640, y: 0.772 },
+             branch: { x: 0.245, y: 0.430 }, water: { x: 0.830, y: 0.880 } },
+      floor: { gy: [0.652, 0.724], wx: [0.300, 0.900], wy: [0.752, 0.816] }
+    },
+    {
+      id: 'desert', emoji: '🏜️', jar: 'hex', cost: 640, tags: ['dry'], accent: '#d09a5c',
+      bg: { day: 'assets/sprites/bg-desert-day.jpg', dusk: 'assets/sprites/bg-desert-dusk.jpg' },
+      pos: { groundL: { x: 0.185, y: 0.758 }, rock: { x: 0.455, y: 0.700 }, groundR: { x: 0.735, y: 0.768 },
+             branch: { x: 0.735, y: 0.420 }, water: { x: 0.885, y: 0.878 } },
+      floor: { gy: [0.672, 0.762], wx: [0.800, 0.930], wy: [0.848, 0.902] }
+    },
+    {
+      id: 'snow', emoji: '❄️', jar: 'case', cost: 920, tags: ['snow', 'cold'], accent: '#9fc3dd',
+      bg: { day: 'assets/sprites/bg-snow-day.jpg', dusk: 'assets/sprites/bg-snow-dusk.jpg' },
+      pos: { groundL: { x: 0.170, y: 0.760 }, rock: { x: 0.470, y: 0.696 }, groundR: { x: 0.760, y: 0.770 },
+             branch: { x: 0.700, y: 0.418 }, water: { x: 0.870, y: 0.880 } },
+      floor: { gy: [0.680, 0.762], wx: [0.700, 0.930], wy: [0.848, 0.902] }
+    }
+  ];
+
   /* ── 기념품 ─────────────────────────────────────────────── */
   var SOUVENIRS = ['feather', 'acorncap', 'pebble', 'shell', 'scale', 'petal', 'fur', 'wing', 'moss', 'honey', 'reed', 'leafprint'];
 
@@ -151,8 +190,123 @@
     { id: 'moon-moss', grade: 'legend', kind: 'plant', gift: 'leafprint', need: { weather: ['night', 'fog'], prop: ['damp'], propReq: true },
       art: { form: 'moss', zone: 'flora', s: 1.2, c: ['#8aa8a0', '#cfe0d4', '#5f7a72'], fl: ['moonlit'] } },
     { id: 'tiger', grade: 'legend', kind: 'mammal', gift: 'fur', need: { weather: ['snow', 'night'], prop: ['forest', 'hide'], propReq: true },
-      art: { form: 'mammal', zone: 'ground', s: 1.4, c: ['#d88a3a', '#f2e3cf', '#2a2018'], fl: ['roundEars', 'longTail', 'stripes', 'whiskers', 'heavy'] } }
+      art: { form: 'mammal', zone: 'ground', s: 1.4, c: ['#d88a3a', '#f2e3cf', '#2a2018'], fl: ['roundEars', 'longTail', 'stripes', 'whiskers', 'heavy'] } },
+
+    /* ── 연못 병 손님 ── */
+    { id: 'water-strider', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun', 'rain'], prop: ['water', 'pond'] },
+      art: { form: 'ant', zone: 'water', s: 0.8, c: ['#4a4038', '#8a7a63', '#2a241e'], fl: [] } },
+    { id: 'lotus', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['sun', 'rain'], prop: ['water', 'pond'], propReq: true },
+      art: { form: 'waterplant', zone: 'flora', s: 0.95, c: ['#e6a8bc', '#5f8a5a', '#c96a86'], fl: ['float'] } },
+    { id: 'koi', grade: 'rare', kind: 'fish', gift: 'scale', need: { weather: ['sun', 'rain'], food: ['fish'], foodReq: true, prop: ['pond', 'water'] },
+      art: { form: 'fish', zone: 'water', s: 1.15, c: ['#f2e6da', '#e0703a', '#c94a2a'], fl: ['longBody', 'fanTail'] } },
+
+    /* ── 사막 병 손님 ── */
+    { id: 'fennec', grade: 'rare', kind: 'mammal', gift: 'fur', need: { weather: ['sun', 'night'], prop: ['dry', 'sand'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.95, c: ['#e8cfa6', '#f6ecd8', '#4a382a'], fl: ['longEars', 'bushyTail', 'whiteTip', 'bigEyes'] } },
+    { id: 'sand-lizard', grade: 'common', kind: 'reptile', gift: 'scale', need: { weather: ['sun'], prop: ['dry', 'sand', 'stone'] },
+      art: { form: 'salamander', zone: 'ground', s: 0.85, c: ['#c9a86a', '#efe0b8', '#7a5f3a'], fl: ['longTail', 'spots'] } },
+    { id: 'scorpion', grade: 'rare', kind: 'insect', gift: 'shell', need: { weather: ['sun', 'night'], prop: ['dry', 'hide'], propReq: true },
+      art: { form: 'beetle', zone: 'ground', s: 0.9, c: ['#d9b06a', '#efe0b8', '#8a6a3a'], fl: [] } },
+    { id: 'cactus', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['sun'], prop: ['dry', 'sand'] },
+      art: { form: 'flower', zone: 'flora', s: 1.0, c: ['#c76a86', '#6f9a5a', '#f0dcc8'], fl: ['shrub'] } },
+    { id: 'sand-beetle', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun', 'night'], prop: ['dry', 'sand'], food: ['insect'] },
+      art: { form: 'beetle', zone: 'ground', s: 0.85, c: ['#3a3028', '#6b5a44', '#201a14'], fl: [] } },
+
+    /* ── 설원 병 손님 ── */
+    { id: 'stoat', grade: 'rare', kind: 'mammal', gift: 'fur', need: { weather: ['snow', 'fog'], food: ['insect', 'fish'], prop: ['snow', 'cold', 'hide'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.92, c: ['#f6f4ee', '#e8e4da', '#2a2622'], fl: ['roundEars', 'stubTail', 'longBody', 'blackTip'] } },
+    { id: 'snowy-owl', grade: 'rare', kind: 'bird', gift: 'feather', need: { weather: ['snow', 'night'], prop: ['snow', 'cold'], propReq: true },
+      art: { form: 'bird', zone: 'branch', s: 1.05, c: ['#f4f2ec', '#d9d6cc', '#e0b04a'], fl: ['hookedBill', 'roundHead', 'fanTail'] } },
+    { id: 'arctic-hare', grade: 'common', kind: 'mammal', gift: 'fur', need: { weather: ['snow'], prop: ['snow'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.9, c: ['#f8f6f0', '#e6e2d8', '#3a332e'], fl: ['longEars', 'stubTail', 'heavy'] } },
+    { id: 'pine-sapling', grade: 'common', kind: 'plant', gift: 'leafprint', need: { weather: ['snow', 'fog'], prop: ['snow', 'cold'] },
+      art: { form: 'fern', zone: 'flora', s: 1.05, c: ['#3f5f4a', '#dfe8ea', '#2c4a38'], fl: [] } },
+
+    /* ── 하늘 · 땅속 층 손님 ───────────────────────────────── */
+    { id: 'honeybee', grade: 'common', kind: 'insect', gift: 'honey', layer: 'sky',
+      need: { weather: ['sun'], food: ['nectar', 'sweet'], prop: ['bloom', 'field'] },
+      art: { form: 'ant', zone: 'sky', s: 0.8, c: ['#e0a83a', '#3a3024', '#8a6a2a'], fl: [] } },
+    { id: 'swift', grade: 'rare', kind: 'bird', gift: 'feather', layer: 'sky',
+      need: { weather: ['sun', 'rain'], prop: ['forest', 'city'] },
+      art: { form: 'bird', zone: 'sky', s: 0.9, c: ['#4a443c', '#cfc7b4', '#2a2520'], fl: ['forkTail', 'shortBill'] } },
+    { id: 'sky-lark', grade: 'common', kind: 'bird', gift: 'feather', layer: 'sky',
+      need: { weather: ['sun'], prop: ['field', 'dry'] },
+      art: { form: 'bird', zone: 'sky', s: 0.85, c: ['#a88a5e', '#efe4c8', '#5f4a30'], fl: ['shortBill', 'crest'] } },
+    { id: 'snow-bunting', grade: 'common', kind: 'bird', gift: 'feather', layer: 'sky',
+      need: { weather: ['snow'], prop: ['snow', 'field'] },
+      art: { form: 'bird', zone: 'sky', s: 0.85, c: ['#f4f2ea', '#d8cba8', '#2f2b26'], fl: ['shortBill'] } },
+    { id: 'earthworm', grade: 'common', kind: 'worm', gift: 'pebble', layer: 'under',
+      need: { weather: ['rain', 'fog'], prop: ['damp', 'forest'] },
+      art: { form: 'salamander', zone: 'under', s: 0.9, c: ['#c08a72', '#e8cdbd', '#7a5544'], fl: [] } },
+    { id: 'mole', grade: 'rare', kind: 'mammal', gift: 'pebble', layer: 'under',
+      need: { weather: ['any'], food: ['insect'], prop: ['damp', 'field'] },
+      art: { form: 'mammal', zone: 'under', s: 0.95, c: ['#4a423a', '#d8c4b0', '#241d18'], fl: ['roundEars', 'stubTail', 'longSnout'] } },
+    { id: 'crayfish', grade: 'common', kind: 'crustacean', gift: 'shell', layer: 'under',
+      need: { weather: ['rain', 'fog'], prop: ['water', 'pond'] },
+      art: { form: 'beetle', zone: 'deepwater', s: 0.95, c: ['#a8503a', '#e0a080', '#5a2a1c'], fl: [] } },
+    { id: 'cave-cricket', grade: 'common', kind: 'insect', gift: 'wing', layer: 'under',
+      need: { weather: ['night', 'fog'], prop: ['stone', 'hide'] },
+      art: { form: 'cricket', zone: 'under', s: 0.85, c: ['#a89470', '#d8c8a8', '#5a4a34'], fl: [] } },
+    { id: 'ice-fish', grade: 'common', kind: 'fish', gift: 'scale', layer: 'under',
+      need: { weather: ['snow'], prop: ['cold', 'snow', 'water'] },
+      art: { form: 'fish', zone: 'deepwater', s: 0.8, c: ['#cfdce4', '#eef6fa', '#7a8f9e'], fl: ['longBody'] } },
+    { id: 'sand-swimmer', grade: 'rare', kind: 'reptile', gift: 'scale', layer: 'under',
+      need: { weather: ['sun', 'night'], prop: ['sand', 'dry'] },
+      art: { form: 'salamander', zone: 'under', s: 0.85, c: ['#d8bc84', '#f2e4c0', '#8a6f45'], fl: ['longTail', 'spots'] } },
+
+    /* ── 숨은 손님 — 비밀 조합으로만 찾아옵니다 ────────────── */
+    { id: 'glass-frog', grade: 'legend', kind: 'amphibian', gift: 'moss', secret: true,
+      need: { weather: ['rain'], time: 'night', food: ['insect'], prop: ['water'], foodReq: true, propReq: true },
+      art: { form: 'frog', zone: 'ground', s: 0.82, c: ['#bfe0c4', '#f2f8ee', '#6f9a80'], fl: ['spots'] } },
+    { id: 'moon-squirrel', grade: 'legend', kind: 'mammal', gift: 'acorncap', secret: true,
+      need: { weather: ['night'], food: ['nut'], prop: ['branch'], foodReq: true, propReq: true },
+      art: { form: 'mammal', zone: 'canopy', s: 0.9, c: ['#c8c8d0', '#f0eee6', '#5a5a66'], fl: ['roundEars', 'bushyTail', 'bigEyes'] } },
+    { id: 'emperor-dragonfly', grade: 'legend', kind: 'insect', gift: 'wing', secret: true,
+      need: { weather: ['sun'], time: 'day', food: ['fish'], prop: ['pond'], foodReq: true, propReq: true },
+      art: { form: 'dragonfly', zone: 'sky', s: 1.2, c: ['#2f7f8a', '#cfeef0', '#1f4f5a'], fl: [] } },
+    { id: 'pearl-mussel', grade: 'legend', kind: 'shell', gift: 'shell', secret: true,
+      need: { weather: ['rain'], food: ['seed'], prop: ['water'], foodReq: true, propReq: true },
+      art: { form: 'beetle', zone: 'deepwater', s: 0.85, c: ['#e8d8d0', '#f8f0ea', '#8a7a74'], fl: [] } },
+    { id: 'mirage-beetle', grade: 'legend', kind: 'insect', gift: 'wing', secret: true,
+      need: { weather: ['sun'], time: 'day', food: ['insect'], prop: ['hide'], foodReq: true, propReq: true },
+      art: { form: 'beetle', zone: 'ground', s: 1.0, c: ['#b07a3a', '#e8d08a', '#4a2f6a'], fl: ['iridescent'] } },
+    { id: 'sand-cat', grade: 'legend', kind: 'mammal', gift: 'fur', secret: true,
+      need: { weather: ['night'], food: ['fish'], prop: ['sand'], foodReq: true, propReq: true },
+      art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#d8c8a8', '#f2ead8', '#6a5a44'], fl: ['roundEars', 'longTail', 'whiskers'] } },
+    { id: 'silver-fox', grade: 'legend', kind: 'mammal', gift: 'fur', secret: true,
+      need: { weather: ['snow'], time: 'night', food: ['sweet'], prop: ['cold'], foodReq: true, propReq: true },
+      art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#dfe3e8', '#f8fafa', '#5a6270'], fl: ['longEars', 'bushyTail', 'whiteTip'] } },
+    { id: 'aurora-bunting', grade: 'legend', kind: 'bird', gift: 'feather', secret: true,
+      need: { weather: ['snow'], time: 'night', food: ['seed'], prop: ['branch'], foodReq: true, propReq: true },
+      art: { form: 'bird', zone: 'canopy', s: 0.9, c: ['#cfe6c8', '#f2f8e8', '#6f8a6a'], fl: ['shortBill', 'crest'] } }
   ];
+
+
+  /* ── 테라리움별 생물 분포 ─────────────────────────────────
+   * 적지 않은 생물은 숲·연못·설원 어디서나 찾아옵니다.
+   * 연못 생물은 숲·연못에, 겨울 생물은 숲·설원에, 사막 생물은 사막에만.
+   */
+  var BIO_POND = ['mallard', 'carp', 'goldfish', 'loach', 'pondfrog', 'greenfrog', 'dragonfly',
+    'waterhyacinth', 'diving-beetle', 'kingfisher', 'otter', 'mandarin-fish', 'bitterling',
+    'golden-carp', 'crested-ibis', 'water-strider', 'lotus', 'koi'];
+  var BIO_POND_SNOW = ['mallard', 'otter', 'crested-ibis'];
+  var BIO_SNOW = ['magpie', 'camellia', 'fox', 'serow', 'tiger', 'silvergrass', 'flying-squirrel',
+    'raccoon', 'bear-cub', 'moon-moss', 'longhorn', 'stoat', 'snowy-owl', 'arctic-hare', 'pine-sapling',
+    'snow-bunting', 'ice-fish', 'silver-fox', 'aurora-bunting'];
+  var BIO_DESERT = ['fennec', 'sand-lizard', 'scorpion', 'cactus', 'sand-beetle',
+    'sky-lark', 'sand-swimmer', 'mirage-beetle', 'sand-cat'];
+  var BIO_FOREST = ['earthworm', 'mole', 'glass-frog', 'moon-squirrel'];
+  var BIO_ALL = ['ant', 'pigeon', 'butterfly', 'kestrel', 'honeybee', 'cave-cricket'];
+  var BIO_BY_ID = {};
+  SPECIES.forEach(function (sp) { BIO_BY_ID[sp.id] = ['forest', 'pond', 'snow']; });
+  BIO_POND.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest', 'pond']; });
+  BIO_POND_SNOW.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest', 'pond', 'snow']; });
+  ['swift', 'crayfish', 'emperor-dragonfly', 'pearl-mussel'].forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest', 'pond']; });
+  BIO_FOREST.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest']; });
+  BIO_SNOW.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest', 'snow']; });
+  BIO_DESERT.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['desert']; });
+  BIO_ALL.forEach(function (id) { if (BIO_BY_ID[id]) BIO_BY_ID[id] = ['forest', 'pond', 'desert', 'snow']; });
+  SPECIES.forEach(function (sp) { sp.bio = BIO_BY_ID[sp.id].slice(); });
 
   /* ── 상점: 소품 15 + 먹이 12 = 27종 ─────────────────────── */
   var ITEMS = [
@@ -172,6 +326,18 @@
     { id: 'silvergrass-prop', type: 'prop', price: 45, tags: ['field'], slots: ['ground'], icon: { f: 'grass', c: ['#c9b98a', '#e0d4b0'] } },
     { id: 'lamp', type: 'prop', price: 90, tags: ['night'], slots: ['ground', 'rock'], icon: { f: 'lamp', c: ['#9a968a', '#e8c878'] } },
     { id: 'stone-tower', type: 'prop', price: 65, tags: ['hide', 'field'], slots: ['ground', 'rock'], icon: { f: 'stones', c: ['#9a968a', '#6e6a60'] } },
+    /* 소품 — 연못 병 */
+    { id: 'lilypad', type: 'prop', price: 90, tags: ['water', 'pond', 'bloom'], slots: ['water'], icon: { f: 'pond', c: ['#6f9a68', '#e6a8bc'] } },
+    { id: 'waterweed', type: 'prop', price: 55, tags: ['water', 'pond', 'damp'], slots: ['water', 'ground'], icon: { f: 'reed', c: ['#5f8a5a', '#8fb06a'] } },
+    { id: 'mossy-stone', type: 'prop', price: 60, tags: ['hide', 'damp', 'pond', 'stone'], slots: ['ground', 'rock'], icon: { f: 'rock', c: ['#8a8f7e', '#5f8a4a'] } },
+    /* 소품 — 사막 병 */
+    { id: 'desert-rock', type: 'prop', price: 55, tags: ['hide', 'dry', 'stone'], slots: ['ground', 'rock'], icon: { f: 'rock', c: ['#b06a45', '#8a4a2a'] } },
+    { id: 'dry-branch', type: 'prop', price: 45, tags: ['dry', 'hide'], slots: ['branch', 'ground'], icon: { f: 'cherry', c: ['#c9b898', '#a89474'] } },
+    { id: 'cactus-pot', type: 'prop', price: 60, tags: ['dry', 'bloom'], slots: ['ground', 'rock'], icon: { f: 'fernpot', c: ['#b07a52', '#6f9a5a'] } },
+    /* 소품 — 설원 병 */
+    { id: 'snowman', type: 'prop', price: 70, tags: ['snow', 'hide'], slots: ['ground', 'rock'], icon: { f: 'stones', c: ['#f2f4f6', '#2a2622'] } },
+    { id: 'ice-block', type: 'prop', price: 65, tags: ['snow', 'cold', 'hide'], slots: ['ground', 'rock'], icon: { f: 'rock', c: ['#cfe2ee', '#9fbfd4'] } },
+    { id: 'snow-pine', type: 'prop', price: 75, tags: ['snow', 'cold', 'forest', 'hide'], slots: ['ground', 'branch'], icon: { f: 'cherry', c: ['#3f5f4a', '#e8eef2'] } },
     /* 먹이 */
     { id: 'anchovy', type: 'food', price: 15, tags: ['fish'], icon: { f: 'fish', c: ['#c9c2b0', '#8a8578'] } },
     { id: 'mealworm', type: 'food', price: 22, tags: ['insect'], icon: { f: 'worm', c: ['#d9b06a', '#a87f45'] } },
@@ -194,11 +360,28 @@
     { level: 4, cost: 3000, cap: 7, rate: 1.5 }
   ];
 
+  /* ── 층 안내 · 층마다 늘 지나다니는 손님 ─────────────────
+   * 하늘·지상·땅속 세 층에는 조건과 상관없이 늘 조용히 지나다니는
+   * 작은 생물이 있어, 어느 층을 보든 움직이는 것이 보입니다.
+   */
+  var LAYERS = [
+    { id: 'sky', emoji: '🌤' },
+    { id: 'ground', emoji: '🌿' },
+    { id: 'under', emoji: '🕳' }
+  ];
+  var AMBIENT = {
+    forest: ['butterfly', 'honeybee', 'earthworm', 'ant'],
+    pond: ['dragonfly', 'crayfish', 'earthworm', 'honeybee'],
+    desert: ['sky-lark', 'sand-beetle', 'sand-swimmer'],
+    snow: ['snow-bunting', 'cave-cricket', 'ice-fish']
+  };
+
   var DEFAULT_PROP_TAGS = ['water', 'damp']; // 유리병 기본: 젖은 흙 + 물그릇
 
   return {
-    WEATHERS: WEATHERS, SLOTS: SLOTS, SPECIES: SPECIES, ITEMS: ITEMS,
+    WEATHERS: WEATHERS, SLOTS: SLOTS, SPECIES: SPECIES, ITEMS: ITEMS, BIOMES: BIOMES,
     SOUVENIRS: SOUVENIRS, GRADES: GRADES, JAR_LEVELS: JAR_LEVELS,
+    LAYERS: LAYERS, AMBIENT: AMBIENT,
     DEFAULT_PROP_TAGS: DEFAULT_PROP_TAGS
   };
 }));

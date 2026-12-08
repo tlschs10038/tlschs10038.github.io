@@ -128,7 +128,52 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .jar-overlay > * { pointer-events: none; }
 .jar-overlay button, .jar-overlay .chip { pointer-events: auto; }
 
-.jar-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.jar-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+
+/* 테라리움 전환 — 병 위쪽에 바로 붙은 네 개의 탭 */
+.biome-strip {
+  display: flex; gap: 6px; order: -1; flex: 1 0 100%;
+  pointer-events: auto; flex-wrap: wrap;
+}
+.biome-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 34px; padding: 5px 11px 5px 9px; border-radius: 999px;
+  background: rgba(16, 26, 20, .5);
+  border: 1px solid rgba(230, 240, 220, .16);
+  color: rgba(232, 242, 224, .82);
+  backdrop-filter: blur(8px);
+  font-size: 11.5px; letter-spacing: .01em;
+  transition: background .2s, border-color .2s, color .2s;
+}
+.biome-btn .em { font-size: 13.5px; line-height: 1; }
+.biome-btn:hover { background: rgba(26, 40, 30, .74); color: #f2f8ea; }
+.biome-btn[aria-pressed="true"] {
+  background: rgba(168, 198, 146, .24);
+  border-color: rgba(206, 232, 186, .5);
+  color: #f6fbef;
+  box-shadow: inset 0 0 0 1px rgba(210, 236, 190, .18);
+}
+.biome-btn.is-locked { color: rgba(232, 238, 222, .56); }
+.biome-btn .lock { font-size: 9.5px; color: #e8c98a; font-variant-numeric: tabular-nums; }
+.biome-btn .full { display: inline; }
+.biome-btn .short { display: none; }
+
+/* 돌발 소식 · 희귀 손님 */
+.jar-banner {
+  align-self: center; margin: 10px auto 0;
+  max-width: min(560px, 92%);
+  padding: 8px 15px; border-radius: 13px;
+  background: rgba(18, 30, 22, .74);
+  border: 1px solid rgba(240, 222, 164, .32);
+  color: #f6efdb; font-size: 12.5px; line-height: 1.45; text-align: center;
+  backdrop-filter: blur(7px);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, .22);
+  animation: bannerIn .45s ease-out;
+  pointer-events: none;
+}
+.jar-banner b { color: #f7dfa6; font-weight: 600; }
+.jar-banner em { display: block; font-style: normal; font-size: 10.5px; color: rgba(236, 238, 218, .62); }
+@keyframes bannerIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 .chip {
   display: inline-flex; align-items: center; gap: 7px;
   padding: 8px 12px; border-radius: 999px;
@@ -145,6 +190,30 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .clock { font-size: 11.5px; color: rgba(226, 238, 218, .62); letter-spacing: .03em; padding-top: 9px; font-variant-numeric: tabular-nums; }
 
 .jar-foot { display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.jar-panel[data-biome="pond"] { background: radial-gradient(120% 100% at 50% 0%, #22353a, #121c1a 70%); }
+.jar-panel[data-biome="desert"] { background: radial-gradient(120% 100% at 50% 0%, #3a2f22, #1c1712 70%); }
+.jar-panel[data-biome="snow"] { background: radial-gradient(120% 100% at 50% 0%, #27303a, #131a1d 70%); }
+
+/* 환경 탭의 테라리움 고르기 */
+.biome-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+.biome-card {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 9px 4px 7px; border-radius: 12px; min-height: 66px;
+  background: rgba(120, 128, 96, .10);
+  border: 1px solid rgba(120, 128, 96, .18);
+  color: #4a5342;
+  transition: background .18s, border-color .18s;
+}
+.biome-card .bc-em { font-size: 19px; line-height: 1.1; }
+.biome-card b { font-family: var(--serif); font-size: 12px; font-weight: 600; }
+.biome-card small { font-size: 9.5px; color: #7c8472; line-height: 1.25; text-align: center; }
+.biome-card:hover { background: rgba(140, 152, 108, .18); }
+.biome-card.is-on { background: rgba(150, 180, 120, .26); border-color: rgba(120, 150, 96, .55); color: #2f3a28; }
+.biome-card.is-locked { opacity: .74; }
+.biome-card.is-locked small { color: #a8894e; }
+
+/* 생물끼리 만나 나누는 말은 두 줄까지 */
+.bubble.is-meet { white-space: normal; max-width: 220px; text-align: center; font-size: 12.5px; line-height: 1.42; }
 .jar-hint {
   margin: 0; padding: 8px 14px; border-radius: 999px;
   background: rgba(14, 24, 18, .62); color: #e6f0df;
@@ -539,6 +608,12 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
   .stage { display: block; height: calc(100dvh - 52px - 56px); }
   .jar-panel { height: 100%; }
   .jar-overlay { padding: 10px 10px 12px; }
+  .biome-strip { gap: 5px; }
+  .biome-btn { min-height: 32px; padding: 4px 9px 4px 7px; font-size: 10.8px; }
+  .biome-btn .em { font-size: 12.5px; }
+  .biome-btn .full { display: none; }
+  .biome-btn .short { display: inline; }
+  .jar-banner { font-size: 11.5px; padding: 7px 12px; margin-top: 8px; max-width: 94%; }
   .clock { font-size: 10.5px; padding-top: 8px; }
   .chip { padding: 6px 10px; font-size: 12px; }
   .chip em { display: none; }
@@ -580,7 +655,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
   .toasts { left: 10px; right: 10px; bottom: calc(70px + env(safe-area-inset-bottom)); align-items: center; }
   .toast { max-width: 100%; }
 
-  .discovery { top: 60px; left: 10px; right: 10px; }
+  .discovery { top: 104px; left: 10px; right: 10px; }
   .modal { padding: 10px; }
   .modal-card { width: 100%; max-height: 88dvh; border-radius: 16px; }
   #modalBody { padding: 18px 16px 20px; }
@@ -913,3 +988,100 @@ main.stage {
 @media (max-height: 620px) and (min-width: 900px) {
   main.stage { top: 54px; }
 }
+
+/* ── 세 층 파노라마: 층 이동 레일 ───────────────────────── */
+.layer-rail {
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 6px;
+  pointer-events: auto; z-index: 3;
+}
+.layer-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+  width: 52px; min-height: 46px; padding: 5px 4px;
+  border-radius: 13px;
+  background: linear-gradient(180deg, rgba(24, 36, 28, .62), rgba(14, 22, 17, .72));
+  border: 1px solid rgba(228, 238, 214, .16);
+  color: rgba(232, 242, 224, .78);
+  font-size: 10px; letter-spacing: .02em;
+  backdrop-filter: blur(9px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 6px 16px rgba(0, 0, 0, .26);
+  transition: background .18s, color .18s, border-color .18s, transform .12s;
+}
+.layer-btn .em { font-size: 15px; line-height: 1.05; }
+.layer-btn svg { width: 18px; height: 18px; }
+.layer-btn .zoom-txt { font-size: 11px; font-weight: 700; letter-spacing: .02em; }
+.layer-btn:hover { background: linear-gradient(180deg, rgba(34, 50, 38, .8), rgba(18, 28, 21, .84)); color: #f4fae9; }
+.layer-btn:active { transform: scale(.96); }
+.layer-btn.is-on {
+  background: linear-gradient(180deg, rgba(178, 208, 150, .34), rgba(110, 148, 92, .28));
+  border-color: rgba(210, 236, 190, .52);
+  color: #f8fdf0;
+}
+.layer-btn.is-on .em { filter: drop-shadow(0 0 5px rgba(214, 240, 176, .5)); }
+.rail-sep { height: 1px; margin: 2px 6px; background: rgba(228, 238, 214, .18); }
+.rail-tool { min-height: 40px; }
+
+/* ── 말풍선 안의 찰나 담기 버튼 ─────────────────────────── */
+.bubble-act {
+  display: block; margin: 5px auto 0; padding: 3px 9px;
+  border-radius: 999px; font-size: 10.5px;
+  background: rgba(120, 148, 96, .16); color: #4d5a42;
+  border: 1px solid rgba(120, 148, 96, .34);
+}
+.bubble-act:hover { background: rgba(120, 148, 96, .26); }
+
+/* ── 카메라: 포토카드 / 사진첩 탭 ───────────────────────── */
+.cam-tabs { display: flex; gap: 6px; margin: 2px 0 12px; }
+.cam-tabs button {
+  flex: 1 1 0; min-height: 34px; border-radius: 10px; font-size: 12.5px;
+  background: rgba(120, 128, 96, .1); border: 1px solid rgba(120, 128, 96, .2); color: #5c6452;
+}
+.cam-tabs button[aria-selected="true"] { background: rgba(150, 180, 120, .28); border-color: rgba(120, 150, 96, .5); color: #2f3a28; font-weight: 600; }
+.album-tools { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+.album-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.album-cell { margin: 0; border-radius: 10px; overflow: hidden; background: #f3eddc; box-shadow: 0 3px 10px rgba(60, 48, 30, .14); }
+.album-cell img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; object-fit: cover; }
+.album-cell figcaption { padding: 5px 6px 6px; font-size: 10px; line-height: 1.25; color: #4d5344; }
+.album-cell figcaption b { display: block; font-size: 11px; color: #33392c; }
+.album-cell figcaption em { font-style: normal; color: #7d8474; }
+.album-cell .vb { display: inline-block; margin-top: 2px; padding: 1px 5px; border-radius: 999px; font-size: 9px; color: #6a4a1e; background: rgba(226, 196, 120, .32); }
+.album-cell .v-albino { background: rgba(200, 210, 214, .5); color: #4a5560; }
+.album-cell .v-autumn { background: rgba(226, 160, 110, .34); color: #6b3f22; }
+.album-cell .v-frost { background: rgba(170, 210, 232, .4); color: #2f4f66; }
+.album-shot { display: block; width: 100%; max-width: 320px; margin: 0 auto 10px; border-radius: 10px; box-shadow: 0 8px 20px rgba(40, 34, 22, .22); }
+
+/* ── 이름 짓기 · 성장 ───────────────────────────────────── */
+.name-row { display: flex; gap: 6px; margin: 10px 0 6px; }
+.name-row input {
+  flex: 1 1 auto; min-width: 0; min-height: 36px; padding: 6px 10px;
+  border-radius: 10px; border: 1px solid rgba(120, 128, 96, .3);
+  background: rgba(255, 252, 242, .8); color: #33392c; font-size: 13px;
+  font-family: var(--serif);
+}
+.name-row input:focus { outline: none; border-color: rgba(120, 150, 96, .6); box-shadow: 0 0 0 2px rgba(150, 180, 120, .18); }
+.growth-box { display: flex; align-items: center; gap: 8px; margin: 8px 0 4px; padding: 8px 10px; border-radius: 10px; background: rgba(120, 148, 96, .1); }
+.growth-box .gdot { display: flex; gap: 3px; }
+.growth-box .gdot i { width: 7px; height: 7px; border-radius: 50%; background: rgba(120, 128, 96, .22); }
+.growth-box .gdot i.on { background: #8fb06a; }
+.growth-box b { font-size: 11.5px; color: #3f4a34; }
+.growth-box small { display: block; font-size: 10.5px; color: #7d8474; line-height: 1.35; }
+.variant-row { display: flex; flex-wrap: wrap; gap: 5px; margin: 6px 0 2px; }
+.variant-row span { font-size: 10px; padding: 2px 7px; border-radius: 999px; background: rgba(226, 196, 120, .3); color: #6a4a1e; }
+.detail-photos { display: flex; gap: 5px; margin-top: 6px; overflow-x: auto; }
+.detail-photos img { width: 46px; height: 58px; object-fit: cover; border-radius: 6px; }
+
+@media (max-width: 899px) {
+  .layer-rail { right: 8px; gap: 5px; top: auto; bottom: 138px; transform: none; }
+  .layer-btn { width: 44px; min-height: 42px; border-radius: 12px; font-size: 9px; }
+  .layer-btn .em { font-size: 13px; }
+  .layer-btn .lb { display: none; }
+  .rail-tool .lb { display: none; }
+  .album-grid { grid-template-columns: repeat(2, 1fr); }
+}
+
+/* 도감 칸의 변종·숨은 손님 표시 */
+.dex-cell .nm { position: relative; }
+.dex-cell .vmark { display: inline-block; width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: linear-gradient(140deg, #f0cf7a, #c98a3a); vertical-align: middle; }
+.dex-cell .smark { display: inline-block; font-style: normal; font-size: 9px; color: #b98a3e; }
+
+.layer-btn .lb { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }

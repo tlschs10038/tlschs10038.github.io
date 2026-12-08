@@ -45,6 +45,8 @@
   <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20 4.4C11 4.4 4.6 8.8 4.6 15.6c0 2 1 3.6 2.6 4.4C14 20 19.6 13.4 20 4.4Z"/><path d="M6.6 18.6C9 13.4 13 9.6 17.6 7.4"/></symbol>
   <symbol id="i-jar" viewBox="0 0 24 24"><path d="M7 6.4h10v13a3 3 0 0 1-3 3h-4a3 3 0 0 1-3-3z"/><path d="M6 4.2h12M7 6.4c0-1.2.9-2.2 2-2.2h6c1.1 0 2 1 2 2.2"/><path d="M9.6 16.6c1-2 3.8-2 4.8 0" fill="none"/></symbol>
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3.6H3.6V9M15 3.6h5.4V9M9 20.4H3.6V15M15 20.4h5.4V15"/><path d="M3.6 3.6 9 9M20.4 3.6 15 9M3.6 20.4 9 15M20.4 20.4 15 15"/></symbol>
+  <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.4 8.4 4.2-8.4 4.2-8.4-4.2z"/><path d="m3.6 12 8.4 4.2 8.4-4.2"/><path d="m3.6 16.4 8.4 4.2 8.4-4.2"/></symbol>
 </svg>
 
 <header class="hdr">
@@ -78,6 +80,7 @@
 
     <div class="jar-overlay" id="jarOverlay">
       <div class="jar-top">
+        <div class="biome-strip" id="biomeStrip" role="group" aria-label="Terrarium" data-i18n-aria="ui.biomeTitle"></div>
         <button class="chip weather-chip" id="weatherChip">
           <svg aria-hidden="true" class="w-icon"><use id="weatherIcon" href="#i-sun"/></svg>
           <span id="weatherName">맑음</span>
@@ -85,6 +88,27 @@
         </button>
         <div class="clock" id="clock">관측 12:05 · 낮</div>
       </div>
+
+      <div class="layer-rail" id="layerRail" role="group" data-i18n-aria="ui.layerTitle" aria-label="세 층 구경하기">
+        <button class="layer-btn" data-layer="sky" aria-pressed="false" data-i18n-title="ui.layerSky">
+          <span class="em" aria-hidden="true">🌤</span><span class="lb" data-i18n="ui.layerSky">하늘</span>
+        </button>
+        <button class="layer-btn is-on" data-layer="ground" aria-pressed="true" data-i18n-title="ui.layerGround">
+          <span class="em" aria-hidden="true">🌿</span><span class="lb" data-i18n="ui.layerGround">지상</span>
+        </button>
+        <button class="layer-btn" data-layer="under" aria-pressed="false" data-i18n-title="ui.layerUnder">
+          <span class="em" aria-hidden="true">🕳</span><span class="lb" data-i18n="ui.layerUnder">땅속</span>
+        </button>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <button class="layer-btn rail-tool" id="btnFitAll" data-i18n-title="ui.layerAllTitle" aria-label="Whole jar">
+          <svg aria-hidden="true"><use href="#i-expand"/></svg><span class="lb" data-i18n="ui.layerAllShort">전체</span>
+        </button>
+        <button class="layer-btn rail-tool" id="btnZoomReset" data-i18n-title="ui.layerZoomReset" aria-label="Default zoom">
+          <span class="zoom-txt">1:1</span>
+        </button>
+      </div>
+
+      <div class="jar-banner" id="jarBanner" hidden></div>
 
       <div class="bubbles" id="bubbles" aria-live="polite"></div>
 

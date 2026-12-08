@@ -22,6 +22,12 @@
   D.SPECIES.forEach(function (s) { BY_ID[s.id] = s; });
   var ITEM_BY_ID = {};
   D.ITEMS.forEach(function (i) { ITEM_BY_ID[i.id] = i; });
+  var BIOME_BY_ID = {};
+  D.BIOMES.forEach(function (b) { BIOME_BY_ID[b.id] = b; });
+
+  function biomeOf(st) { return BIOME_BY_ID[(st && st.biome) || 'forest'] || D.BIOMES[0]; }
+  var SLOT_BY_ID = {};
+  D.SLOTS.forEach(function (s) { SLOT_BY_ID[s.id] = s; });
 
   var GRADE_BASE = { common: 100, rare: 24, legend: 3.4 };
   var GRADE_REWARD = { common: 35, rare: 90, legend: 220 };
@@ -55,6 +61,16 @@
     var d = new Date(now + 9 * 3600 * 1000); // 한국 시간 기준
     return d.toISOString().slice(0, 10);
   }
+  /* 지금이 밤인가 — 비밀 조합(시간 조건)에 씁니다 */
+  function hourOf(now) {
+    var d = new Date((now || Date.now()) + 9 * 3600 * 1000);
+    return d.getUTCHours() + d.getUTCMinutes() / 60;
+  }
+  function isNightHour(now) {
+    var h = hourOf(now);
+    return h >= 19 || h < 6;
+  }
+
   function discount(c) {
     var k = c - 0xAC00;
     if (k < 0 || k > 11171) return false;
@@ -67,10 +83,47 @@
     return o;
   }
 
+  /* 병마다 자기 소품 배치를 가집니다 — 사막의 선인장이 설원에 남지 않도록 */
+  function cleanSlots(raw) {
+    var out = blankSlots();
+    if (!raw || typeof raw !== 'object') return out;
+    var used = {};
+    D.SLOTS.forEach(function (s) {
+      var id = raw[s.id];
+      if (!id || used[id] || !ITEM_BY_ID[id] || ITEM_BY_ID[id].type !== 'prop') return;
+      if (!ITEM_BY_ID[id].slots.some(function (t) { return s.tags.indexOf(t) >= 0; })) return;
+      out[s.id] = id; used[id] = true;
+    });
+    return out;
+  }
+
+  /* 지금 병과 다른 병에 놀아 있는 소품까지 모두 셉니다 */
+  function allPlacedSlots(st) {
+    var list = [st.slots || {}];
+    Object.keys(st.slotsByBiome || {}).forEach(function (k) { list.push(st.slotsByBiome[k] || {}); });
+    return list;
+  }
+  function isPlaced(st, itemId) {
+    return allPlacedSlots(st).some(function (slots) {
+      return Object.keys(slots).some(function (k) { return slots[k] === itemId; });
+    });
+  }
+  function placedIn(st, slotId) {
+    var cur = st.slots && st.slots[slotId];
+    if (cur) return cur;
+    var keys = Object.keys(st.slotsByBiome || {});
+    for (var k = 0; k < keys.length; k++) {
+      var sl = st.slotsByBiome[keys[k]] || {};
+      if (sl[slotId]) return sl[slotId];
+    }
+    return null;
+  }
+
   function newState(now) {
     now = now || Date.now();
     var st = {
       v: SAVE_VER, dew: 280, weather: 'sun', jarLevel: 1,
+      biome: 'forest', unlocked: { forest: true, pond: true }, pos: {}, slotsByBiome: {},
       humidity: 58, lastSpray: 0,
       discovered: {}, counts: {}, flora: [],
       slots: blankSlots(), inventory: { anchovy: 1, mossrock: 1 },
@@ -78,6 +131,7 @@
       tut: { step: 0, welcomed: false },
       day: null, goal: null, missions: [],
       stats: { totalVisits: 0, totalDew: 0 },
+      fed: {}, names: {}, album: [], variants: {},
       muted: false, lastSeen: now
     };
     // 처음부터 도감에 한 칸: 유리병에 원래 살던 달팽이
@@ -113,7 +167,7 @@
   }
 
   function pickGoal(st, now) {
-    var pool = D.SPECIES.filter(function (s) { return !st.discovered[s.id]; });
+    var pool = D.SPECIES.filter(function (s) { return !st.discovered[s.id] && !s.secret; });
     if (!pool.length) pool = D.SPECIES.filter(function (s) { return s.grade !== 'legend'; });
     var rng = mulberry32(hashStr('goal:' + dateKey(now)));
     return pool[Math.floor(rng() * pool.length)].id;
@@ -200,7 +254,7 @@
   }
 
   function propTags(st) {
-    var tags = D.DEFAULT_PROP_TAGS.slice();
+    var tags = biomeOf(st).tags.slice();
     placedProps(st).forEach(function (it) { it.tags.forEach(function (t) { if (tags.indexOf(t) < 0) tags.push(t); }); });
     return tags;
   }
@@ -229,8 +283,12 @@
   /* 출현 조건 판정 — 맞지 않으면 null, 맞으면 만족한 조건 목록 */
   function match(st, sp, now) {
     var w = st.weather;
+    if (sp.bio && sp.bio.indexOf(biomeOf(st).id) < 0) return null;
     var wa = sp.need.weather || ['any'];
     if (wa.indexOf('any') < 0 && wa.indexOf(w) < 0) return null;
+    // 시간대 조건 (숨은 손님)
+    if (sp.need.time === 'night' && w !== 'night' && !isNightHour(now)) return null;
+    if (sp.need.time === 'day' && w !== 'night' && isNightHour(now)) return null;
 
     var fTags = foodTags(st, now);
     var pTags = propTags(st);
@@ -241,6 +299,12 @@
     if (hasNeed && !sp.need.anytime && !fHits.length && !pHits.length) return null;
     if (sp.need.foodReq && !fHits.length) return null;
     if (sp.need.propReq && !pHits.length) return null;
+    // 숨은 손님은 적어 둔 조합을 하나도 빠짐없이 맞춰야 찾아옵니다
+    if (sp.secret) {
+      if (!fHits.length || !pHits.length) return null;
+      if (fHits.length < (sp.need.food || []).length) return null;
+      if (pHits.length < (sp.need.prop || []).length) return null;
+    }
 
     return { food: fHits, prop: pHits };
   }
@@ -321,7 +385,7 @@
     var it = ITEM_BY_ID[itemId];
     if (!it) return { ok: false, reason: 'unknown' };
     if (it.type === 'prop') {
-      var owns = (st.inventory[itemId] || 0) > 0 || Object.keys(st.slots).some(function (k) { return st.slots[k] === itemId; });
+      var owns = (st.inventory[itemId] || 0) > 0 || isPlaced(st, itemId);
       if (owns) return { ok: false, reason: 'owned' };
     }
     if (st.dew < it.price) return { ok: false, reason: 'dew' };
@@ -344,6 +408,15 @@
     Object.keys(st.slots).forEach(function (k) {
       if (st.slots[k] === itemId) { st.slots[k] = null; moved = true; }
     });
+    // 다른 병에 놓아 둔 소품이면 그 병에서 거둬 옵니다
+    if (!moved) {
+      Object.keys(st.slotsByBiome || {}).forEach(function (bid) {
+        var sl = st.slotsByBiome[bid] || {};
+        Object.keys(sl).forEach(function (k) {
+          if (sl[k] === itemId) { sl[k] = null; moved = true; }
+        });
+      });
+    }
     if (!moved) {
       if ((st.inventory[itemId] || 0) <= 0) return { ok: false, reason: 'owned' };
       st.inventory[itemId] -= 1;
@@ -364,6 +437,76 @@
     st.inventory[id] = (st.inventory[id] || 0) + 1;
     st.slots[slotId] = null;
     return { ok: true };
+  }
+
+  /* ── 테라리움(병) 전환 · 해금 · 소품 자유 배치 ────────────── */
+  function isUnlocked(st, id) {
+    if (!BIOME_BY_ID[id]) return false;
+    var b = BIOME_BY_ID[id];
+    if (b.cost <= 0) return true;
+    return !!(st.unlocked && st.unlocked[id]);
+  }
+
+  function unlockBiome(st, id) {
+    var b = BIOME_BY_ID[id];
+    if (!b) return { ok: false, reason: 'unknown' };
+    if (isUnlocked(st, id)) return { ok: true }; // 이미 열림
+    if (st.dew < b.cost) return { ok: false, reason: 'dew', cost: b.cost };
+    st.dew -= b.cost;
+    st.unlocked = st.unlocked || {};
+    st.unlocked[id] = true;
+    addLog(st, { kind: 'biome', id: id }, Date.now());
+    return { ok: true, cost: b.cost };
+  }
+
+  function setBiome(st, id) {
+    if (!isUnlocked(st, id)) return { ok: false, reason: 'locked' };
+    var prev = biomeOf(st).id;
+    if (prev !== id) {
+      st.slotsByBiome = st.slotsByBiome || {};
+      st.slotsByBiome[prev] = st.slots;
+      st.slots = cleanSlots(st.slotsByBiome[id]);
+    }
+    st.biome = id;
+    if (!st.pos) st.pos = {};
+    return { ok: true, biome: BIOME_BY_ID[id] };
+  }
+
+  /* 소품 자리 — 병마다 기본 위치가 다르고, 손으로 옮긴 자리가 있으면 그 자리를 씁니다 */
+  function propPos(st, slotId) {
+    var b = biomeOf(st);
+    var base = (b.pos && b.pos[slotId]) || (SLOT_BY_ID[slotId] || { x: 0.5, y: 0.78 });
+    var key = b.id + ':' + slotId;
+    var custom = st.pos && st.pos[key];
+    if (custom && isFinite(custom.x) && isFinite(custom.y)) {
+      return { x: clamp(custom.x, .06, .94), y: clamp(custom.y, .24, .94) };
+    }
+    return { x: base.x, y: base.y };
+  }
+
+  /* 옮길 수 있는 범위: 자리 성격에 따라 높이만 제한합니다 (가로는 넓게) */
+  function moveRange(st, slotId) {
+    var slot = SLOT_BY_ID[slotId];
+    var tags = (slot && slot.tags) || [];
+    if (tags.indexOf('water') >= 0) return { x: [.06, .94], y: [.80, .93] };
+    if (tags.indexOf('branch') >= 0) return { x: [.06, .94], y: [.24, .62] };
+    return { x: [.06, .94], y: [.63, .79] };
+  }
+
+  function moveProp(st, slotId, x, y) {
+    if (!SLOT_BY_ID[slotId]) return { ok: false, reason: 'slot' };
+    var r = moveRange(st, slotId);
+    st.pos = st.pos || {};
+    st.pos[biomeOf(st).id + ':' + slotId] = {
+      x: Math.round(clamp(Number(x) || .5, r.x[0], r.x[1]) * 1000) / 1000,
+      y: Math.round(clamp(Number(y) || .78, r.y[0], r.y[1]) * 1000) / 1000
+    };
+    return { ok: true, pos: st.pos[biomeOf(st).id + ':' + slotId] };
+  }
+
+  function resetPropPos(st, slotId) {
+    if (!st.pos) return;
+    delete st.pos[biomeOf(st).id + ':' + slotId];
   }
 
   function nextJar(st) {
@@ -420,10 +563,14 @@
     var rng = mulberry32(hashStr('off:' + dateKey(now) + ':' + Math.floor(last / 60000)));
     var pool = D.SPECIES.filter(function (sp) {
       if (!st.discovered[sp.id] || sp.art.zone === 'flora') return false;
+      if (sp.bio && sp.bio.indexOf(biomeOf(st).id) < 0) return false;
       var wa = sp.need.weather || ['any'];
       return wa.indexOf('any') >= 0 || wa.indexOf(st.weather) >= 0;
     });
-    if (!pool.length) pool = D.SPECIES.filter(function (sp) { return st.discovered[sp.id] && sp.art.zone !== 'flora'; });
+    if (!pool.length) pool = D.SPECIES.filter(function (sp) {
+      return st.discovered[sp.id] && sp.art.zone !== 'flora'
+        && (!sp.bio || sp.bio.indexOf(biomeOf(st).id) >= 0);
+    });
     var picks = Math.min(3, pool.length);
     for (var i = 0; i < picks; i++) {
       var pick = pool[Math.floor(rng() * pool.length)];
@@ -461,6 +608,45 @@
     };
   }
 
+  /* ── 이름 · 성장 · 사진첩 ────────────────────────────────── */
+  function setName(st, id, name) {
+    if (!BY_ID[id]) return { ok: false };
+    var nm = String(name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 12);
+    if (!nm) { delete st.names[id]; return { ok: true, name: '' }; }
+    st.names[id] = nm;
+    return { ok: true, name: nm };
+  }
+
+  /* 아기(0) → 어린이(1) → 어른(2). 만난 횟수와 먹인 횟수가 함께 자랍니다. */
+  function growthScore(st, id) {
+    return ((st.counts && st.counts[id]) || 0) + Math.min(3, Math.floor(((st.fed && st.fed[id]) || 0) / 2));
+  }
+  function growthStage(st, id) {
+    var n = growthScore(st, id);
+    if (n < 3) return 0;
+    if (n < 6) return 1;
+    return 2;
+  }
+  function feedCount(st, id) {
+    st.fed = st.fed || {};
+    st.fed[id] = (st.fed[id] || 0) + 1;
+    return st.fed[id];
+  }
+  function noteVariant(st, id, variant) {
+    if (!variant) return false;
+    st.variants = st.variants || {};
+    var o = st.variants[id] = st.variants[id] || {};
+    if (o[variant]) return false;
+    o[variant] = true;
+    return true;
+  }
+  function addPhoto(st, ph) {
+    st.album = st.album || [];
+    st.album.push(ph);
+    while (st.album.length > 12) st.album.shift();
+    return st.album.length;
+  }
+
   /* ── 저장 검증 ───────────────────────────────────────────── */
   function normalize(raw, now) {
     now = now || Date.now();
@@ -469,6 +655,23 @@
     var st = newState(now);
     st.dew = clamp(toInt(raw.dew, 280), 0, 100000000);
     st.weather = D.WEATHERS.some(function (w) { return w.id === raw.weather; }) ? raw.weather : 'sun';
+    st.unlocked = { forest: true, pond: true };
+    if (raw.unlocked && typeof raw.unlocked === 'object') {
+      Object.keys(raw.unlocked).forEach(function (id) {
+        if (BIOME_BY_ID[id] && raw.unlocked[id]) st.unlocked[id] = true;
+      });
+    }
+    st.biome = (BIOME_BY_ID[raw.biome] && isUnlocked(st, raw.biome)) ? raw.biome : 'forest';
+    st.pos = {};
+    if (raw.pos && typeof raw.pos === 'object') {
+      Object.keys(raw.pos).slice(0, 24).forEach(function (k) {
+        var p = raw.pos[k];
+        if (!p || !isFinite(p.x) || !isFinite(p.y)) return;
+        var parts = k.split(':');
+        if (parts.length !== 2 || !BIOME_BY_ID[parts[0]] || !SLOT_BY_ID[parts[1]]) return;
+        st.pos[k] = { x: clamp(Number(p.x), .06, .94), y: clamp(Number(p.y), .24, .94) };
+      });
+    }
     st.jarLevel = clamp(toInt(raw.jarLevel, 1), 1, 4);
     st.humidity = clamp(Number(raw.humidity) || 58, 0, 100);
     st.lastSpray = toInt(raw.lastSpray, 0);
@@ -509,6 +712,13 @@
         st.slots[s.id] = id; used[id] = true;
       });
     }
+    st.slotsByBiome = {};
+    if (raw.slotsByBiome && typeof raw.slotsByBiome === 'object') {
+      Object.keys(raw.slotsByBiome).slice(0, 6).forEach(function (bid) {
+        if (!BIOME_BY_ID[bid] || bid === st.biome) return;
+        st.slotsByBiome[bid] = cleanSlots(raw.slotsByBiome[bid]);
+      });
+    }
     st.inventory = {};
     if (raw.inventory && typeof raw.inventory === 'object') {
       Object.keys(raw.inventory).forEach(function (id) {
@@ -540,6 +750,47 @@
       raw.logs.slice(-80).forEach(function (l) {
         if (!l || typeof l !== 'object' || typeof l.kind !== 'string') return;
         st.logs.push({ t: toInt(l.t, now), kind: l.kind.slice(0, 16), id: l.id, item: l.item, gift: l.gift, slot: l.slot, level: l.level });
+      });
+    }
+    // 손수 지어 준 이름
+    st.names = {};
+    if (raw.names && typeof raw.names === 'object') {
+      Object.keys(raw.names).slice(0, 200).forEach(function (id) {
+        if (!BY_ID[id]) return;
+        var nm = String(raw.names[id] || '').trim().slice(0, 12);
+        if (nm) st.names[id] = nm;
+      });
+    }
+    // 먹인 횟수 (성장)
+    st.fed = {};
+    if (raw.fed && typeof raw.fed === 'object') {
+      Object.keys(raw.fed).forEach(function (id) {
+        if (BY_ID[id]) st.fed[id] = clamp(toInt(raw.fed[id], 0), 0, 9999);
+      });
+    }
+    // 희귀 변종을 만난 기록
+    st.variants = {};
+    if (raw.variants && typeof raw.variants === 'object') {
+      Object.keys(raw.variants).forEach(function (id) {
+        if (!BY_ID[id] || typeof raw.variants[id] !== 'object') return;
+        var o = {};
+        ['golden', 'albino', 'autumn', 'frost'].forEach(function (k) { if (raw.variants[id][k]) o[k] = true; });
+        if (Object.keys(o).length) st.variants[id] = o;
+      });
+    }
+    // 찰나 사진첩 (작은 미리보기만 저장합니다)
+    st.album = [];
+    if (Array.isArray(raw.album)) {
+      raw.album.slice(-12).forEach(function (ph) {
+        if (!ph || typeof ph !== 'object') return;
+        if (!BY_ID[ph.id]) return;
+        if (typeof ph.thumb !== 'string' || ph.thumb.length < 64 || ph.thumb.length > 90000) return;
+        st.album.push({
+          t: toInt(ph.t, now), id: ph.id,
+          moment: String(ph.moment || 'pet').slice(0, 16),
+          variant: String(ph.variant || '').slice(0, 10),
+          thumb: ph.thumb
+        });
       });
     }
     st.tut = { step: clamp(toInt(raw.tut && raw.tut.step, 0), 0, 3), welcomed: !!(raw.tut && raw.tut.welcomed) };
@@ -586,12 +837,17 @@
     humidityNow: humidityNow, spray: spray,
     placedProps: placedProps, propTags: propTags, activeDrops: activeDrops, foodTags: foodTags,
     affinityLevel: affinityLevel, match: match, eligible: eligible, pickVisitor: pickVisitor,
-    discover: discover, collectGift: collectGift,
+    biomeOf: biomeOf, isUnlocked: isUnlocked, unlockBiome: unlockBiome, setBiome: setBiome,
+    propPos: propPos, moveProp: moveProp, moveRange: moveRange, resetPropPos: resetPropPos,
+    isPlaced: isPlaced, placedIn: placedIn, allPlacedSlots: allPlacedSlots,
+    discover: discover, collectGift: collectGift, setName: setName, growthScore: growthScore,
+    growthStage: growthStage, feedCount: feedCount, noteVariant: noteVariant, addPhoto: addPhoto,
     buy: buy, place: place, removeProp: removeProp, canPlace: canPlace,
     nextJar: nextJar, upgrade: upgrade, feed: feed, bite: bite,
     ratePerHour: ratePerHour, settleOffline: settleOffline,
     collection: collection, clue: clue, needsDesc: needsDesc,
     normalize: normalize, missionState: missionState, checkMissions: checkMissions,
+    hourOf: hourOf, isNightHour: isNightHour,
     pickGoal: pickGoal, pickMissions: pickMissions, hasUndiscovered: hasUndiscovered,
     discount: discount
   };

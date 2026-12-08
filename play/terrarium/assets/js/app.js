@@ -13,7 +13,11 @@
   var selectedFood = null;
   var lastDewTap = 0, lastSprayAt = 0, saveTimer = null;
   var nextSpawnAt = 0, lastSpawned = [], hintTimer = null;
+  var nextRareAt = 0, bannerTimer = null;
+  var counters = { meet: 0, win: 0, event: 0, move: 0, biome: 0, rare: 0 };
   var panelOpen = false, modalOpen = false, modalKind = null;
+  var currentLayer = 'ground';
+  var lastSnapAt = 0;
   var todayStr = E.dateKey(Date.now());
 
   /* ── 저장 ─────────────────────────────────────────────── */
@@ -97,6 +101,8 @@
       if (document.hidden) return;
       ensureDay();
       trySpawn();
+      maybeRareGuest();
+      ensureLayerLife();
       updateClock();
       updateEnvLive();
     }, 2400);
@@ -143,6 +149,22 @@
     document.querySelectorAll('#toolbar .tool').forEach(function (b) {
       b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
     });
+    var strip = document.getElementById('biomeStrip');
+    if (strip) {
+      strip.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-biome]');
+        if (b) onBiomeTap(b.getAttribute('data-biome'));
+      });
+    }
+    var rail = document.getElementById('layerRail');
+    if (rail) {
+      rail.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-layer]');
+        if (b) { pickLayer(b.getAttribute('data-layer')); return; }
+        if (e.target.closest('#btnFitAll')) { pickLayer('all'); return; }
+        if (e.target.closest('#btnZoomReset')) { pickLayer(currentLayer); return; }
+      });
+    }
     document.getElementById('modal').addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeModal();
     });
@@ -175,11 +197,332 @@
       onBite: doBite,
       onLeave: onLeave,
       onReveal: onReveal,
-      onAutoGift: function (gift) { collectGift(gift, true); }
+      onAutoGift: function (gift) { collectGift(gift, true); },
+      onMeet: onMeet,
+      onWin: onScrambleWin,
+      onEvent: onNaturalEvent,
+      onMoveProp: onMoveProp,
+      onBiome: function () { renderEnvIfOpen(); },
+      onLayer: function (name) { syncLayerRail(name); },
+      onMoment: onMoment
     });
     S.setWeather(state.weather, false);
+    S.setBiome(state.biome || 'forest', true);
     S.setTool('pet');
     S.setHour(hourNow());
+    ensureLayerLife(true);
+  }
+
+  /* ── 세 층 카메라 ─────────────────────────────────────── */
+  function pickLayer(name) {
+    if (name === 'all') {
+      S.fitAll();
+      syncLayerRail('all');
+    } else {
+      currentLayer = name;
+      S.setLayer(name);
+      syncLayerRail(name);
+      if (name === 'under') Au.drip();
+      if (name === 'sky') Au.wing();
+    }
+    var hint = { sky: 'ui.layerHintSky', under: 'ui.layerHintUnder', all: 'ui.layerHintAll' }[name];
+    if (hint) showHint(I.t(hint), null, 4600);
+    renderIfOpen('env');
+  }
+  function syncLayerRail(which) {
+    var rail = document.getElementById('layerRail');
+    if (!rail) return;
+    rail.querySelectorAll('[data-layer]').forEach(function (b) {
+      var on = b.getAttribute('data-layer') === which;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* 층마다 늘 지나다니는 작은 손님 — 어느 층을 봐도 움직임이 있습니다 */
+  function ensureLayerLife(force) {
+    if (!state) return;
+    var list = (D.AMBIENT && D.AMBIENT[E.biomeOf(state).id]) || [];
+    if (!list.length) return;
+    var live = S.creatures();
+    var sky = 0, under = 0;
+    live.forEach(function (c) {
+      var z = c.sp.art.zone;
+      if (z === 'sky' || z === 'air' || z === 'canopy') sky++;
+      else if (z === 'under' || z === 'deepwater') under++;
+    });
+    var cap = force ? 2 : 1;
+    list.forEach(function (id) {
+      var sp = SPEC[id]; if (!sp) return;
+      var z = sp.art.zone;
+      var want = (z === 'sky' || z === 'air' || z === 'canopy') ? 'sky' : ((z === 'under' || z === 'deepwater') ? 'under' : null);
+      if (!want) return;
+      if (want === 'sky' && sky >= cap) return;
+      if (want === 'under' && under >= cap) return;
+      if (live.some(function (c) { return c.sp.id === id; })) return;
+      var c = S.addCreature(id, { ambient: true, variant: rollVariant(SPEC[id], true) });
+      if (c) { if (want === 'sky') sky++; else under++; }
+    });
+  }
+
+  /* ── 찰나 · 사진첩 ─────────────────────────────────────── */
+  function momentOf(c) {
+    var z = c.sp.art.zone;
+    if (c.hidden) return 'secret';
+    if (c.eatDrop) return 'eat';
+    if (c.anim === 'nap') return 'nap';
+    if (c.anim === 'perch') return 'perch';
+    if (c.anim === 'eat') return 'eat';
+    if (c.anim === 'stretch') return 'stretch';
+    if (z === 'water' || z === 'deepwater') return 'swim';
+    if (z === 'sky' || z === 'air' || z === 'canopy') return 'fly';
+    return 'pet';
+  }
+  function momentKey(m) {
+    return 'moment' + ({ pet: 'Pet', nap: 'Nap', hop: 'Hop', eat: 'Eat', meet: 'Meet', perch: 'Perch',
+      stretch: 'Stretch', swim: 'Swim', fly: 'Fly', 'new': 'New', grow: 'Grow', secret: 'Secret' }[m] || 'Pet');
+  }
+  function onMoment(c, kind) {
+    var key = { nap: 'ui.onomaNap', stretch: 'ui.onomaStretch', hop: 'ui.onomaHop',
+      swim: 'ui.onomaSwim', fly: 'ui.onomaFly', meet: 'ui.onomaMeet' }[kind];
+    if (key) S.onoma(c, I.t(key));
+    if (kind === 'nap') Au.snore();
+    if (kind === 'swim') Au.splash();
+  }
+
+  function captureSnapshot(c, moment, silent) {
+    if (!c) return null;
+    var src = document.getElementById('scene');
+    var sc = S.screenOf(c) || { x: src.clientWidth / 2, y: src.clientHeight / 2 };
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W2 = 300, H2 = 375;
+    var out = document.createElement('canvas');
+    out.width = W2; out.height = H2;
+    var g = out.getContext('2d');
+    var cropW = Math.min(src.clientWidth, src.clientHeight * (W2 / H2)) / 1.35;
+    var cropH = cropW * H2 / W2;
+    var sx = Math.max(0, Math.min(src.clientWidth - cropW, sc.x - cropW / 2));
+    var sy = Math.max(0, Math.min(src.clientHeight - cropH, sc.y - cropH * 0.58));
+    g.fillStyle = '#e9eedd'; g.fillRect(0, 0, W2, H2);
+    try { g.drawImage(src, sx * dpr, sy * dpr, cropW * dpr, cropH * dpr, 0, 0, W2, H2); } catch (e) {}
+    // 아래쪽 글자 띠
+    var grad = g.createLinearGradient(0, H2 * 0.58, 0, H2);
+    grad.addColorStop(0, 'rgba(18,26,18,0)');
+    grad.addColorStop(0.45, 'rgba(18,26,18,.42)');
+    grad.addColorStop(1, 'rgba(14,22,16,.88)');
+    g.fillStyle = grad; g.fillRect(0, H2 * 0.58, W2, H2 * 0.42);
+    var nm = state.names[c.sp.id] || I.sp(c.sp.id).name;
+    g.textAlign = 'left';
+    g.fillStyle = '#f8f4e6';
+    g.font = '600 17px "Nanum Myeongjo", Georgia, serif';
+    g.fillText(nm, 14, H2 - 44);
+    g.font = '12px system-ui, -apple-system, sans-serif';
+    g.fillStyle = 'rgba(238,240,224,.86)';
+    g.fillText(I.t('ui.' + momentKey(moment)), 14, H2 - 24);
+    if (c.variant) {
+      var vt = I.t('ui.variant' + (c.variant.charAt(0).toUpperCase() + c.variant.slice(1)));
+      g.font = '600 10px system-ui, sans-serif';
+      var tw = g.measureText(vt).width + 12;
+      g.fillStyle = 'rgba(246,226,168,.9)';
+      var px2 = W2 - 14 - tw, py2 = 12;
+      g.beginPath();
+      if (g.roundRect) g.roundRect(px2, py2, tw, 18, 9); else g.rect(px2, py2, tw, 18);
+      g.fill();
+      g.fillStyle = '#5a4016'; g.textAlign = 'center';
+      g.fillText(vt, px2 + tw / 2, py2 + 12.5);
+    }
+    g.textAlign = 'right';
+    g.fillStyle = 'rgba(238,240,224,.6)';
+    g.font = '10px system-ui, sans-serif';
+    g.fillText(I.clock(Date.now()), W2 - 14, H2 - 24);
+    var thumb = out.toDataURL('image/jpeg', 0.72);
+    var before = (state.album || []).length;
+    E.addPhoto(state, { t: Date.now(), id: c.sp.id, moment: moment, variant: c.variant || '', thumb: thumb });
+    lastSnapAt = Date.now();
+    if (state.day) state.day.photos = (state.day.photos || 0) + 1;
+    var dup = before >= 12;
+    if (!silent) {
+      showToast(I.t('ui.albumSaved') + (dup ? ' · ' + I.t('ui.albumFull') : ''));
+      Au.shutter ? Au.shutter() : Au.blip();
+    }
+    checkMissions();
+    persist();
+    if (modalOpen && modalKind === 'camera') renderCamTab('album');
+    return thumb;
+  }
+
+  function captureNow() {
+    var list = S.creatures();
+    if (!list.length) { showToast(I.t('ui.albumEmpty')); return null; }
+    var best = list[0], bd = 1e9;
+    list.forEach(function (c) {
+      var sc = S.screenOf(c);
+      var d = Math.abs(sc.x - window.innerWidth / 2) + Math.abs(sc.y - window.innerHeight / 2);
+      if (d < bd) { bd = d; best = c; }
+    });
+    return captureSnapshot(best, momentOf(best));
+  }
+
+
+  /* ── 테라리움(병) 4종 ─────────────────────────────────── */
+  function renderBiomeStrip() {
+    var strip = document.getElementById('biomeStrip');
+    if (!strip || !state) return;
+    var cur = E.biomeOf(state).id;
+    var html = '';
+    D.BIOMES.forEach(function (b) {
+      var info = I.t('biomes.' + b.id);
+      var unlocked = E.isUnlocked(state, b.id);
+      var title = (unlocked ? info.name : info.name + ' · ' + I.t('ui.biomeNeed', { n: b.cost }));
+      html += '<button class="biome-btn' + (unlocked ? '' : ' is-locked') + '" data-biome="' + b.id + '"' +
+        ' aria-pressed="' + (b.id === cur ? 'true' : 'false') + '" title="' + title + '">' +
+        '<span class="em" aria-hidden="true">' + b.emoji + '</span>' +
+        '<span class="full">' + info.short + '</span><span class="short">' + info.short + '</span>' +
+        (unlocked ? '' : '<span class="lock">' + b.cost + '</span>') + '</button>';
+    });
+    strip.innerHTML = html;
+    var panel = document.getElementById('jarPanel');
+    if (panel) panel.setAttribute('data-biome', cur);
+  }
+
+  function renderEnvIfOpen() {
+    if (activeTab === 'env') renderEnv();
+  }
+
+  function onBiomeTap(id) {
+    if (E.isUnlocked(state, id)) {
+      if (E.biomeOf(state).id === id) { showHint(I.t('biomes.' + id).desc, null, 3200); return; }
+      switchBiome(id);
+      return;
+    }
+    openBiomeUnlock(id);
+  }
+
+  function openBiomeUnlock(id) {
+    var b = D.BIOMES.filter(function (x) { return x.id === id; })[0];
+    if (!b) return;
+    var info = I.t('biomes.' + id);
+    var html = '<h2>' + I.t('ui.biomeUnlockTitle', { name: info.name }) + '</h2>';
+    html += '<p class="sub">' + info.desc + '</p>';
+    html += '<div class="card-soft"><div class="stat-line"><span>' + I.t('ui.dew') + '</span><b>' + state.dew + ' / ' + b.cost + '</b></div>';
+    html += '<div class="stat-line"><span>' + I.t('ui.biomeTitle') + '</span><b>' + info.name + '</b></div></div>';
+    html += '<p class="tiny muted" style="line-height:1.6">' + I.t('ui.biomeUnlockBody', { name: info.name, n: b.cost }) + '</p>';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.cancel') + '</button>';
+    html += '<button class="btn" id="doUnlock"' + (state.dew < b.cost ? ' disabled' : '') + '>' + I.t('ui.biomeUnlockGo', { n: b.cost }) + '</button></div>';
+    openModal(html, function (body) {
+      var btn = body.querySelector('#doUnlock');
+      if (btn) btn.addEventListener('click', function () { doUnlockBiome(id); });
+    });
+  }
+
+  function doUnlockBiome(id) {
+    var r = E.unlockBiome(state, id);
+    if (!r.ok) {
+      showToast(I.t('ui.biomeNoDew', { n: r.cost || 0 }));
+      return;
+    }
+    closeModal();
+    Au.level();
+    showToast(I.t('ui.biomeUnlockedToast', { name: I.t('biomes.' + id).name }), 'new');
+    switchBiome(id, true);
+    updateHUD();
+    renderEnvIfOpen();
+    saveNow();
+  }
+
+  function switchBiome(id, quiet) {
+    var r = E.setBiome(state, id);
+    if (!r.ok) return;
+    counters.biome += 1;
+    S.setBiome(id);
+    S.clear();
+    nextSpawnAt = Date.now() + 1200;
+    E.addLog(state, { kind: 'biome', id: id }, Date.now());
+    renderBiomeStrip();
+    renderAll();
+    updateHUD();
+    if (!quiet) showToast(I.t('ui.biomeSwitchedToast', { name: I.t('biomes.' + id).name }));
+    showHint(I.t('biomes.' + id).desc, null, 5000);
+    persist();
+    setTimeout(function () { if (state) trySpawn(true); }, 1300);
+  }
+
+  /* ── 생물 사이의 만남 · 먹이 쟁탈전 · 자연 이벤트 ──────── */
+  function onMeet(a, b, kind) {
+    counters.meet += 1;
+    var lines = { heart: 'ui.meetHeart', note: 'ui.meetNote', greet: 'ui.meetGreet', wary: 'ui.meetWary' };
+    var nmA = I.sp(a.sp.id).name, nmB = I.sp(b.sp.id).name;
+    var bonus = kind === 'heart' ? 4 : 2;
+    E.gain(state, bonus);
+    showBubble(a, I.t(lines[kind] || 'ui.meetGreet', { a: nmA, b: nmB }), 'is-meet');
+    updateHUD();
+    persist();
+  }
+
+  function onScrambleWin(c) {
+    counters.win += 1;
+    var bonus = 6 + E.affinityLevel(state.counts[c.sp.id] || 0);
+    E.gain(state, bonus);
+    var sc = S.screenOf(c);
+    if (sc) S.showFloat(sc.x, sc.y - 4, '+' + bonus, '#f2ddae');
+    showToast(I.t('ui.scrambleWin', { name: I.sp(c.sp.id).name, n: bonus }));
+    E.addLog(state, { kind: 'scramble', id: c.sp.id }, Date.now());
+    updateHUD();
+    persist();
+  }
+
+  function onNaturalEvent(kind) {
+    var map = { rainbow: 'ui.evRainbow', swarm: 'ui.evSwarm', aurora: 'ui.evAurora' };
+    if (!map[kind]) return;
+    counters.event += 1;
+    showBanner(I.t(map[kind]));
+  }
+
+  function onMoveProp(slotId, x, y) {
+    var r = E.moveProp(state, slotId, x, y);
+    if (!r.ok) return;
+    counters.move += 1;
+    var id = state.slots[slotId];
+    Au.blip();
+    if (id) showToast(I.t('ui.biomeMoved', { name: I.item(id).name }));
+    renderBuildIfOpen();
+    persist();
+  }
+
+  function renderBuildIfOpen() {
+    if (activeTab === 'build') renderBuild();
+  }
+
+  function showBanner(html, sub) {
+    var el = document.getElementById('jarBanner');
+    if (!el) return;
+    el.innerHTML = html + (sub ? '<em>' + sub + '</em>' : '');
+    el.hidden = false;
+    clearTimeout(bannerTimer);
+    bannerTimer = setTimeout(function () { el.hidden = true; }, 6200);
+  }
+
+  /* 일정 주기로 드문·전설 손님이 깜짝 방문합니다 */
+  function maybeRareGuest() {
+    var now = Date.now();
+    if (!nextRareAt) { nextRareAt = now + (3 + Math.random() * 2) * 60000; return; }
+    if (now < nextRareAt) return;
+    nextRareAt = now + (4 + Math.random() * 4) * 60000;
+    var live = S.creatures();
+    if (live.length >= jarCap()) return;
+    var exclude = live.map(function (c) { return c.sp.id; });
+    var list = E.eligible(state, now, { exclude: exclude }).filter(function (e) {
+      var sp = SPEC[e.id];
+      return sp && (sp.grade === 'rare' || sp.grade === 'legend');
+    });
+    if (!list.length) return;
+    var pickOne = list[Math.floor(Math.random() * list.length)];
+    var c = S.addCreature(pickOne.id, { affinity: E.affinityLevel(state.counts[pickOne.id] || 0) });
+    if (!c) return;
+    counters.rare += 1;
+    showBanner(I.t('ui.evGuest', { name: I.sp(pickOne.id).name }), I.t('ui.evGuestSub'));
+    Au.chime();
+    registerVisit(c, false);
   }
 
   function hourNow() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
@@ -205,6 +548,7 @@
   /* ── 출현 ─────────────────────────────────────────────── */
   function trySpawn(force) {
     if (!state) return;
+    if (window.__TERR_NO_SPAWN__) return;
     if (!force && Date.now() < nextSpawnAt) return;
     var live = S.creatures();
     if (live.length >= jarCap()) return;
@@ -215,6 +559,24 @@
     if (!res) return;
     spawn(res);
   }
+
+  /* 희귀 변종 — 낮은 확률로 빛깔이 다른 손님이 찾아옵니다 */
+  function rollVariant(sp, quiet) {
+    if (!sp || sp.art.zone === 'flora') return '';
+    var r = Math.random();
+    if (quiet) {
+      if (r < 0.02) return 'golden';
+      if (r < 0.035) return 'albino';
+      return '';
+    }
+    if (r < 0.035) return 'golden';
+    if (r < 0.065) return 'albino';
+    var b = E.biomeOf(state).id;
+    if ((b === 'forest' || b === 'pond') && r < 0.12) return 'autumn';
+    if ((b === 'snow' || b === 'desert') && r < 0.12) return 'frost';
+    return '';
+  }
+  function variantName(v) { return I.t('ui.variant' + (v.charAt(0).toUpperCase() + v.slice(1))); }
 
   function spawn(res) {
     var sp = SPEC[res.id]; if (!sp) return;
@@ -234,8 +596,20 @@
       return;
     }
     var aff = E.affinityLevel(state.counts[res.id] || 0);
-    var c = S.addCreature(res.id, { hidden: res.hidden, affinity: aff, stayLong: aff >= 2 });
+    var variant = rollVariant(sp);
+    var c = S.addCreature(res.id, { hidden: res.hidden, affinity: aff, stayLong: aff >= 2, variant: variant });
     if (!c) return;
+    if (variant) {
+      c.variant = variant;
+      if (E.noteVariant(state, res.id, variant)) {
+        showToast(I.t('ui.variantFound', { name: I.sp(res.id).name }) + ' · ' + variantName(variant), 'new');
+        Au.chime();
+      }
+    }
+    if (sp.secret) {
+      showToast(I.t('ui.secretFound', { name: I.sp(sp.id).name }), 'new');
+      Au.level();
+    }
     lastSpawned.push(res.id);
     if (lastSpawned.length > 6) lastSpawned.shift();
     if (res.hidden) {
@@ -257,6 +631,7 @@
   function registerVisit(c, revealed) {
     var sp = c.sp;
     if (state.tut.step === 2) { state.tut.step = 3; renderJarHint(); }
+    var gBefore = E.growthStage(state, sp.id);
     var res = E.discover(state, sp.id, Date.now());
     if (res.isNew) {
       Au.chime();
@@ -267,6 +642,7 @@
     }
     var sc = S.screenOf ? S.screenOf(c) : null;
     if (sc) S.showFloat(sc.x, sc.y, '+' + res.reward, '#f2ddae');
+    noteGrowth(sp.id, gBefore);
     checkGoal(sp.id);
     checkMissions();
     updateHUD();
@@ -283,9 +659,15 @@
     c.pet = 1.2; c.heart = 1.4; c.startle = 0;
     c.nextBlink = 3;
     S.showHeart(c.x, c.y - 0.07);
+    if (!state.discovered[sp.id]) registerVisit(c, false);
     var says = info.say || [];
     var line = says[Math.min(says.length - 1, aff >= 2 ? 1 : 0)] || says[0] || '';
-    if (line) showBubble(c, line);
+    var nm = state.names[sp.id];
+    if (line) showBubble(c, (nm ? nm + ' · ' : '') + line, null, {
+      label: '📷 ' + I.t('ui.momentCapture'),
+      onClick: function () { captureSnapshot(c, momentOf(c)); }
+    });
+    S.onoma(c, I.t('ui.onomaPet'));
     Au.blip();
     if (now - (c.lastPet || 0) > 2400) {
       c.lastPet = now;
@@ -393,6 +775,10 @@
   function doBite(dropId, c) {
     var eaten = E.bite(state, dropId, Date.now());
     if (!eaten) return;
+    var gBefore = E.growthStage(state, c.sp.id);
+    E.feedCount(state, c.sp.id);
+    S.onoma(c, I.t('ui.onomaEat'));
+    Au.crunch();
     // 먹이 한 입마다 이슬이 맺히고, 단골일수록 조금 더 줍니다.
     var aff = E.affinityLevel(state.counts[c.sp.id] || 0);
     var gain = 2 + aff;
@@ -404,11 +790,27 @@
     S.showHeart(c.x, c.y - 0.06);
     Au.blip();
     if (eaten.bites <= 0 && aff >= 2) c.life += 12; // 단골은 먹고 나서 조금 더 머뭅니다
+    noteGrowth(c.sp.id, gBefore);
     updateHUD();
     persist();
   }
 
   /* ── 목표/미션 ─────────────────────────────────────────── */
+  /* 아기 → 어린이 → 어른: 자라는 순간을 일지와 알림으로 남깁니다 */
+  function noteGrowth(id, before) {
+    var after = E.growthStage(state, id);
+    if (after <= before) return;
+    var nm = state.names[id] || I.sp(id).name;
+    showToast(I.t('ui.growthUp', { name: nm, stage: I.t('ui.growth' + after) }), 'new');
+    E.addLog(state, { kind: 'grow', id: id }, Date.now());
+    var c = S.creatures().filter(function (x) { return x.sp.id === id; })[0];
+    if (c) S.onoma(c, I.t('ui.onomaGrow'));
+    var sc = c ? S.screenOf(c) : null;
+    if (sc) S.heartBurst ? S.heartBurst(sc.x, sc.y) : null;
+    renderIfOpen('log');
+    renderIfOpen('dex');
+  }
+
   function checkGoal(id) {
     if (state.goal !== id || state.day.goalDone) return;
     state.day.goalDone = true;
@@ -494,6 +896,7 @@
   }
   function renderAll() {
     updateHUD();
+    renderBiomeStrip();
     renderTab(activeTab);
     renderJarHint();
   }
@@ -630,6 +1033,18 @@
     var goalDone = state.day.goalDone;
 
     var html = '';
+    html += '<div class="card-soft biome-card-wrap"><div class="sec-title" style="margin-top:0"><h3>' + I.t('ui.biomeTitle') + '</h3><small>' + I.t('ui.biomeSub') + '</small></div>';
+    html += '<div class="biome-grid">';
+    var curB = E.biomeOf(state).id;
+    D.BIOMES.forEach(function (b) {
+      var info = I.t('biomes.' + b.id);
+      var un = E.isUnlocked(state, b.id);
+      var isCur = b.id === curB;
+      html += '<button class="biome-card' + (isCur ? ' is-on' : '') + (un ? '' : ' is-locked') + '" data-biome="' + b.id + '" aria-pressed="' + isCur + '">';
+      html += '<span class="bc-em" aria-hidden="true">' + b.emoji + '</span><b>' + info.short + '</b>';
+      html += '<small>' + (isCur ? I.t('ui.biomeCurrent') : (un ? I.t('ui.biomeChange') : I.t('ui.biomeNeed', { n: b.cost }))) + '</small></button>';
+    });
+    html += '</div></div>';
     html += '<div class="sec-title"><h3>' + I.t('ui.weatherTitle') + '</h3><small>' + I.t('ui.weatherSub') + '</small></div>';
     html += '<div class="card-soft"><div class="weather-grid">';
     D.WEATHERS.forEach(function (x) {
@@ -677,6 +1092,9 @@
 
     el.querySelectorAll('.weather-btn').forEach(function (b) {
       b.addEventListener('click', function () { setWeather(b.getAttribute('data-w')); });
+    });
+    el.querySelectorAll('.biome-card').forEach(function (b) {
+      b.addEventListener('click', function () { onBiomeTap(b.getAttribute('data-biome')); });
     });
     var up = document.getElementById('btnUpgrade');
     if (up) up.addEventListener('click', upgradeJar);
@@ -747,8 +1165,9 @@
     html += '<div class="shop-list">';
     D.ITEMS.filter(function (it) { return it.type === shopTab; }).forEach(function (it) {
       var info = I.item(it.id);
-      var ownedProp = it.type === 'prop' && ((state.inventory[it.id] || 0) > 0 || Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; }));
       var placed = Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; });
+      var ownedProp = it.type === 'prop' && ((state.inventory[it.id] || 0) > 0 || placed
+        || (E.isPlaced && E.isPlaced(state, it.id)));
       var count = state.inventory[it.id] || 0;
       var tags = it.tags.map(function (t) {
         return '<span class="tag ' + (it.type === 'food' ? 'food' : '') + '">' + (it.type === 'food' ? I.foodTag(t) : I.propTag(t)) + '</span>';
@@ -812,6 +1231,7 @@
       html += '<button class="btn btn-ghost btn-sm" data-slot="' + slot.id + '">' + (it ? I.t('ui.change') : I.t('ui.use')) + '</button></div>';
     });
     html += '</div>';
+    html += '<p class="tiny muted" style="margin:6px 0 0;line-height:1.6">' + I.t('ui.biomeDragHint') + '</p>';
     var foodCount = 0;
     Object.keys(state.inventory).forEach(function (id) { if (ITEM[id] && ITEM[id].type === 'food') foodCount += state.inventory[id]; });
     html += '<div class="feed-row"><div class="jar-line"><b>' + I.t('ui.feedTitle') + '</b><span class="tiny muted">' + I.t('ui.feedSub') + '</span></div>';
@@ -966,7 +1386,10 @@
       html += '<button class="dex-cell' + (got ? '' : ' is-locked') + '" data-id="' + s.id + '" data-g="' + s.grade + '">';
       html += '<span class="dot"></span>';
       html += '<canvas data-portrait="' + s.id + '" width="144" height="144"></canvas>';
-      html += '<span class="nm">' + (got ? info.name : '???') + '</span></button>';
+      var vs = Object.keys((state.variants && state.variants[s.id]) || {});
+      html += '<span class="nm">' + (got ? (state.names[s.id] || info.name) : '???') +
+        (vs.length ? ' <i class="vmark" aria-hidden="true"></i>' : '') +
+        (!got && s.secret ? ' <i class="smark" aria-hidden="true">?</i>' : '') + '</span></button>';
     });
     html += '</div>';
     el.innerHTML = html;
@@ -1022,6 +1445,26 @@
     html += '<div class="mini-stats">' + (got ? '<span><b>' + count + '</b>' + I.t('ui.visits') + '</span><span><b>' + I.t('ui.aff' + aff) + '</b>' + I.t('ui.affinity') + '</span>' : '') + '</div>';
     html += '</div></div>';
     if (got) {
+      var stage = E.growthStage(state, id);
+      html += '<div class="growth-box"><span class="gdot">' +
+        [0, 1, 2].map(function (k) { return '<i class="' + (k <= stage ? 'on' : '') + '"></i>'; }).join('') +
+        '</span><span><b>' + I.t('ui.growthTitle') + ' · ' + I.t('ui.growth' + stage) + '</b>' +
+        '<small>' + I.t('ui.growthLine' + stage) + '</small></span></div>';
+      var vs = Object.keys(state.variants[id] || {});
+      if (vs.length) {
+        html += '<div class="variant-row">' + vs.map(function (v) {
+          return '<span>' + I.t('ui.variantBadge') + ' · ' + variantName(v) + '</span>';
+        }).join('') + '</div>';
+      }
+      html += '<div class="name-row"><input id="nameInput" maxlength="12" placeholder="' + I.t('ui.namePlaceholder') + '" value="' +
+        (state.names[id] || '').replace(/"/g, '&quot;') + '"><button class="btn btn-sm" id="nameSave">' + I.t('ui.nameSave') + '</button></div>';
+      var myPhotos = (state.album || []).filter(function (ph) { return ph.id === id; }).slice(-4);
+      if (myPhotos.length) {
+        html += '<div class="detail-sub">' + I.t('ui.album') + '</div><div class="detail-photos">' +
+          myPhotos.map(function (ph) { return '<img src="' + ph.thumb + '" alt="">'; }).join('') + '</div>';
+      }
+    }
+    if (got) {
       html += '<p class="detail-note">' + info.note + '</p>';
       if (aff >= 1) {
         html += '<div class="detail-sub">' + I.t('ui.backstory') + '</div><p class="detail-note after">' + info.after + '</p>';
@@ -1040,7 +1483,11 @@
         html += '<div class="detail-sub">' + I.t('ui.souvenirTitle') + '</div><div class="tiny muted">' + I.souvenir(sp.gift).name + ' — ' + I.souvenir(sp.gift).desc + '</div>';
       }
     } else {
-      html += '<div class="hint-box">' + I.t('ui.hintLabel') + ' — ' + info.hint + '</div>';
+      if (sp.secret) {
+        html += '<div class="hint-box">🔍 ' + I.t('ui.secretTitle') + ' — ' + info.hint + '</div>';
+      } else {
+        html += '<div class="hint-box">' + I.t('ui.hintLabel') + ' — ' + info.hint + '</div>';
+      }
       html += '<div class="detail-sub">' + I.t('ui.hintLabel') + '</div><div class="cond-chips">';
       if (needs.weather.indexOf('any') < 0) needs.weather.forEach(function (w) { html += '<span>' + I.weather(w) + '</span>'; });
       var partial = needs.prop.length ? needs.prop : needs.food;
@@ -1055,6 +1502,19 @@
         c.setTransform(2, 0, 0, 2, 0, 0);
         A.drawPortrait(c, sp, 92, 92, 0.5);
       }
+      var inp = body.querySelector('#nameInput');
+      var save = body.querySelector('#nameSave');
+      function doSave() {
+        if (!inp) return;
+        var r = E.setName(state, id, inp.value);
+        if (!r.ok) return;
+        showToast(r.name ? I.t('ui.nameSaved', { name: r.name }) : I.t('ui.nameCleared'));
+        persist();
+        renderIfOpen('dex');
+        renderIfOpen('log');
+      }
+      if (save) save.addEventListener('click', doSave);
+      if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
     });
   }
 
@@ -1124,6 +1584,11 @@
       case 'hidden': return I.t('templates.hidden', { name: tn(l.id) });
       case 'mission': return I.t('templates.mission', { mission: l.id === 'all' ? I.t('missions.all.name') : I.t('missions.' + l.id + '.name') });
       case 'goal': return I.t('ui.goalDone') + ' — ' + tn(l.id);
+      case 'biome': return I.t('templates.biome', { name: I.t('biomes.' + l.id).name });
+      case 'scramble': return I.t('templates.scramble', { name: tn(l.id) });
+      case 'guest': return I.t('templates.guest', { name: tn(l.id) });
+      case 'grow': return I.t('ui.growthUp', { name: state.names[l.id] || tn(l.id), stage: I.t('ui.growth' + E.growthStage(state, l.id)) });
+      case 'event': return I.t('ui.ev' + (l.id === 'rainbow' ? 'Rainbow' : l.id === 'swarm' ? 'Swarm' : 'Aurora'));
       case 'place': return null;
       default: return null;
     }
@@ -1215,20 +1680,37 @@
   function openCard() {
     var snap = S.snapshot();
     var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
-    ready.then(function () { showCardModal(C.build(state, snap, I.lang())); });
+    ready.then(function () { openCamera(C.build(state, snap, I.lang())); });
   }
 
-  function showCardModal(cv) {
+  /* 카메라 — 포토카드와 찰나 사진첩을 한 창에서 */
+  function openCamera(cv) {
+    var html = '<h2>' + I.t('ui.cardTitle') + '</h2>';
+    html += '<div class="cam-tabs" role="tablist">';
+    html += '<button data-cam="card" aria-selected="true">' + I.t('ui.card') + '</button>';
+    html += '<button data-cam="album" aria-selected="false">' + I.t('ui.album') + '</button>';
+    html += '</div><div id="camBody"></div>';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('[data-cam]').forEach(function (b) {
+        b.addEventListener('click', function () { renderCamTab(b.getAttribute('data-cam'), cv); });
+      });
+      renderCamTab('card', cv);
+    }, 'camera');
+  }
+
+  function renderCamTab(tab, cv) {
+    var box = document.getElementById('camBody');
+    if (!box) return;
+    document.querySelectorAll('.cam-tabs [data-cam]').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-cam') === tab ? 'true' : 'false');
+    });
+    if (tab === 'album') { renderAlbum(box); return; }
+    box.innerHTML = '';
     var wrap = document.createElement('div');
     wrap.className = 'card-preview';
     wrap.appendChild(cv);
-    var html = '<h2>' + I.t('ui.cardTitle') + '</h2><p class="sub">' + I.t('ui.cardSub') + '</p>';
-    var holder = document.createElement('div');
-    openModal(html, function (body) {
-      body.insertBefore(wrap, body.querySelector('.modal-actions'));
-    });
-    // 버튼은 모달 본문 아래에 직접 추가
-    var body = document.getElementById('modalBody');
+    box.appendChild(wrap);
     var actions = document.createElement('div');
     actions.className = 'card-actions';
     var saveB = document.createElement('button');
@@ -1238,7 +1720,7 @@
     shareB.className = 'btn btn-ghost';
     shareB.textContent = I.t('ui.cardShare');
     actions.appendChild(saveB); actions.appendChild(shareB);
-    body.appendChild(actions);
+    box.appendChild(actions);
     saveB.addEventListener('click', function () {
       C.download(cv).then(function (ok) {
         if (!ok) return;
@@ -1259,6 +1741,57 @@
         }
       });
     });
+  }
+
+  function renderAlbum(box) {
+    var list = state.album || [];
+    var html = '<p class="sub" style="margin-top:0">' + I.t('ui.albumSub') + '</p>';
+    html += '<div class="album-tools"><button class="btn btn-sm" data-album="now">📷 ' + I.t('ui.albumCapture') + '</button>';
+    html += '<span class="tiny muted">' + I.t('ui.albumCount', { n: list.length }) + '</span></div>';
+    if (!list.length) {
+      html += '<p class="muted" style="font-size:13px;line-height:1.6">' + I.t('ui.albumEmpty') + '</p>';
+      box.innerHTML = html;
+      var bw = box.querySelector('[data-album="now"]');
+      if (bw) bw.addEventListener('click', function () { captureNow(); });
+      return;
+    }
+    html += '<div class="album-grid">';
+    list.slice().reverse().forEach(function (ph, i) {
+      var idx = list.length - 1 - i;
+      var nm = state.names[ph.id] || I.sp(ph.id).name;
+      html += '<figure class="album-cell" data-album-open="' + idx + '"><img src="' + ph.thumb + '" alt="' + nm + '">';
+      html += '<figcaption><b>' + nm + '</b><em>' + I.t('ui.' + momentKey(ph.moment)) + '</em>';
+      if (ph.variant) html += '<span class="vb v-' + ph.variant + '">' + variantName(ph.variant) + '</span>';
+      html += '</figcaption></figure>';
+    });
+    html += '</div>';
+    box.innerHTML = html;
+    var bw2 = box.querySelector('[data-album="now"]');
+    if (bw2) bw2.addEventListener('click', function () { captureNow(); });
+    box.querySelectorAll('[data-album-open]').forEach(function (el) {
+      el.addEventListener('click', function () { openAlbumShot(Number(el.getAttribute('data-album-open'))); });
+    });
+  }
+
+  function openAlbumShot(idx) {
+    var ph = (state.album || [])[idx];
+    if (!ph) return;
+    var nm = state.names[ph.id] || I.sp(ph.id).name;
+    var html = '<h2>' + I.t('ui.albumMoment', { name: nm, moment: I.t('ui.' + momentKey(ph.moment)) }) + '</h2>';
+    html += '<img class="album-shot" src="' + ph.thumb + '" alt="' + nm + '">';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" id="albumBack">' + I.t('ui.album') + '</button>';
+    html += '<button class="btn btn-ghost" id="albumDel">' + I.t('ui.albumDelete') + '</button></div>';
+    openModal(html, function () {
+      var back = document.getElementById('albumBack');
+      if (back) back.addEventListener('click', function () { openCamera(C.build(state, S.snapshot(), I.lang())); });
+      var del = document.getElementById('albumDel');
+      if (del) del.addEventListener('click', function () {
+        state.album.splice(idx, 1);
+        persist();
+        showToast(I.t('ui.albumDelete'));
+        openCamera(C.build(state, S.snapshot(), I.lang()));
+      });
+    }, 'camera');
   }
 
   /* ── 오프라인 ─────────────────────────────────────────── */
@@ -1349,17 +1882,26 @@
     setTimeout(function () { t.remove(); }, 4000);
   }
 
-  function showBubble(c, text) {
+  function showBubble(c, text, extraClass, action) {
     var sc = S.screenOf(c);
     if (!sc) return;
     var layer = document.getElementById('bubbles');
     var b = document.createElement('div');
-    b.className = 'bubble';
-    b.textContent = text;
+    b.className = 'bubble' + (extraClass ? ' ' + extraClass : '');
+    var span = document.createElement('span');
+    span.textContent = text;
+    b.appendChild(span);
+    if (action) {
+      var btn = document.createElement('button');
+      btn.className = 'bubble-act';
+      btn.textContent = action.label;
+      btn.addEventListener('click', function (e) { e.stopPropagation(); action.onClick(); });
+      b.appendChild(btn);
+    }
     b.style.left = sc.x + 'px';
     b.style.top = (sc.y - 18) + 'px';
     layer.appendChild(b);
-    setTimeout(function () { b.remove(); }, 3700);
+    setTimeout(function () { b.remove(); }, action ? 6000 : 3700);
   }
 
   function showDiscovery(id) {
@@ -1434,6 +1976,15 @@
     gain: function (n) { E.gain(state, n); updateHUD(); persist(); },
     setWeather: setWeather,
     setTab: function (t) { setTab(t, { open: true }); },
+    biome: function () { return E.biomeOf(state).id; },
+    setBiome: function (id) { switchBiome(id, true); return E.biomeOf(state).id; },
+    unlockBiome: function (id) { return E.unlockBiome(state, id); },
+    moveProp: function (slot, x, y) { return E.moveProp(state, slot, x, y); },
+    propPos: function (slot) { return E.propPos(state, slot); },
+    eventState: function () { return S.eventState ? S.eventState() : null; },
+    triggerEvent: function (kind) { if (S.triggerEvent) S.triggerEvent(kind, true); },
+    counters: function () { return counters; },
+    resetCounters: function () { Object.keys(counters).forEach(function (k) { counters[k] = 0; }); return counters; },
     closePanel: closePanel,
     place: doPlace,
     remove: doRemove,
@@ -1445,7 +1996,7 @@
       return c;
     },
     spawnNow: function () { trySpawn(true); return S.creatures().map(function (c) { return c.sp.id; }); },
-    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y, dir: c.dir, anim: c.anim, eating: !!c.eatDrop }; }); },
+    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y, dir: c.dir, anim: c.anim, eating: !!c.eatDrop, mood: c.mood, meet: c.meet > 0 }; }); },
     placeCreature: function (id, x, y) {
       var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
       if (!c) return false;
@@ -1483,6 +2034,15 @@
     openDetail: openDetail,
     openCard: openCard,
     openGuide: openGuide,
+    layer: function (name) { if (name) pickLayer(name); return { layer: S.layerOf(), cam: S.camera() }; },
+    layerLife: function () { ensureLayerLife(true); return S.creatures().map(function (c) { return c.sp.id + ':' + c.sp.art.zone; }); },
+    capture: function (id) {
+      var c = S.creatures().filter(function (x) { return x.sp.id === id; })[0] || S.creatures()[0];
+      return captureSnapshot(c, c ? momentOf(c) : 'pet');
+    },
+    album: function () { return (state.album || []).map(function (ph) { return { id: ph.id, moment: ph.moment, variant: ph.variant, t: ph.t }; }); },
+    nameSpecies: function (id, nm) { var r = E.setName(state, id, nm); persist(); return r; },
+    growthOf: function (id) { return { stage: E.growthStage(state, id), score: E.growthScore(state, id) }; },
     tab: function () { return activeTab; }
   };
 

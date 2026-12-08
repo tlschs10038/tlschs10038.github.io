@@ -195,6 +195,54 @@
     heart: function () {
       tone({ freq: 700, to: 900, dur: 0.12, gain: 0.02, type: 'sine' });
     },
+    /* ── ASMR · 행동 소리 ── */
+    crunch: function () {
+      var c = ac(); if (!c) return;
+      var n = noise(); if (!n) return;
+      for (var i = 0; i < 3; i++) {
+        var src = c.createBufferSource(); src.buffer = n;
+        var f = c.createBiquadFilter(); f.type = 'bandpass';
+        f.frequency.value = 1900 + i * 700; f.Q.value = 1.6;
+        var g = c.createGain();
+        var t0 = c.currentTime + i * 0.07;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.02 - i * 0.004, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.09);
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start(t0); src.stop(t0 + 0.1);
+      }
+    },
+    snore: function () {
+      tone({ freq: 150, to: 120, dur: 1.1, gain: 0.016, type: 'sine' });
+      tone({ freq: 138, to: 108, dur: 0.9, gain: 0.011, type: 'sine', delay: 1.3 });
+    },
+    splash: function () {
+      var c = ac(); if (!c) return;
+      var n = noise(); if (!n) return;
+      var src = c.createBufferSource(); src.buffer = n;
+      var f = c.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(900, c.currentTime);
+      f.frequency.exponentialRampToValueAtTime(2600, c.currentTime + 0.18);
+      f.Q.value = 0.9;
+      var g = c.createGain();
+      var t0 = c.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.022, t0 + 0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.26);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t0); src.stop(t0 + 0.3);
+    },
+    drip: function () {
+      tone({ freq: 1500 + Math.random() * 500, to: 420, dur: 0.12, gain: 0.014, type: 'sine' });
+    },
+    wing: function () {
+      tone({ freq: 320, to: 520, dur: 0.12, gain: 0.012, type: 'triangle' });
+      tone({ freq: 420, to: 640, dur: 0.1, gain: 0.009, type: 'triangle', delay: 0.13 });
+    },
+    shutter: function () {
+      tone({ freq: 1800, to: 900, dur: 0.05, gain: 0.02, type: 'square' });
+      tone({ freq: 1200, to: 700, dur: 0.05, gain: 0.014, delay: 0.06, type: 'square' });
+    },
     shock: function () {
       tone({ freq: 300, to: 140, dur: 0.2, gain: 0.03, type: 'triangle' });
     }
