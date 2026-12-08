@@ -1,0 +1,204 @@
+/* 작은 생태계 — 게임 데이터 (언어 중립)
+ * 생물·소품·먹이의 구조와 조건만 담습니다. 이름·설명·힌트 같은 문구는
+ * assets/i18n/{lang}.js 사전에 있고, 여기서는 id로 연결합니다.
+ * 새 언어를 추가하려면 i18n/ja.js 처럼 같은 키 구조의 파일만 더하면 됩니다.
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.TData = factory();
+}(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ── 날씨/시간대 ────────────────────────────────────────── */
+  var WEATHERS = [
+    { id: 'sun',  tint: '#ffe6b8', humidity: 52, light: 88 },
+    { id: 'rain', tint: '#8fa6b5', humidity: 93, light: 34 },
+    { id: 'night',tint: '#1b2740', humidity: 72, light: 7  },
+    { id: 'fog',  tint: '#cfd6d2', humidity: 96, light: 42 },
+    { id: 'snow', tint: '#dce8f2', humidity: 78, light: 56 }
+  ];
+
+  /* ── 배치 슬롯 (소품 5곳) ───────────────────────────────── */
+  var SLOTS = [
+    { id: 'groundL', x: 0.175, y: 0.765, tags: ['ground'] },
+    { id: 'rock',    x: 0.485, y: 0.685, tags: ['rock'] },
+    { id: 'groundR', x: 0.775, y: 0.775, tags: ['ground'] },
+    { id: 'branch',  x: 0.715, y: 0.435, tags: ['branch'] },
+    { id: 'water',   x: 0.860, y: 0.885, tags: ['water'] }
+  ];
+
+  /* ── 기념품 ─────────────────────────────────────────────── */
+  var SOUVENIRS = ['feather', 'acorncap', 'pebble', 'shell', 'scale', 'petal', 'fur', 'wing', 'moss', 'honey', 'reed', 'leafprint'];
+
+  var GRADES = ['common', 'rare', 'legend'];
+
+  /* ── 생물 도감 (53종) ─────────────────────────────────────
+   * need.weather : 이 날씨에서만 나옴 ('any'면 아무 때나)
+   * need.food    : 좋아하는 먹이 태그 (여럿이면 그중 하나)
+   * need.prop    : 좋아하는 소품 태그
+   * need.foodReq / need.propReq : 반드시 있어야 함
+   * need.anytime: 조건 없이도(날씨만 맞으면) 나타나는 흔한 손님
+   * art.form / art.c[] / art.fl[] : 캔버스 그림 파라미터
+   */
+  var SPECIES = [
+    /* ── 흔한 손님 (27) ── */
+    { id: 'snail', grade: 'common', kind: 'mollusk', gift: 'shell', need: { weather: ['any'], prop: ['damp'], anytime: true },
+      art: { form: 'snail', zone: 'ground', s: 1.0, c: ['#c39a6b', '#e9d7b4', '#7a5537'], fl: [] } },
+    { id: 'cat-namsan', grade: 'common', kind: 'mammal', gift: 'fur', need: { weather: ['sun', 'night', 'fog'], prop: ['city', 'hide'], food: ['fish'] },
+      art: { form: 'mammal', zone: 'ground', s: 1.06, c: ['#e7d8c0', '#b07a4e', '#3a3330'], fl: ['catEars', 'curlTail', 'calico', 'whiskers'] } },
+    { id: 'squirrel', grade: 'common', kind: 'mammal', gift: 'acorncap', need: { weather: ['sun', 'fog', 'snow'], prop: ['forest', 'hide'], food: ['nut'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.9, c: ['#b4703f', '#f0dfc2', '#6b3f22'], fl: ['roundEars', 'bushyTail', 'belly'] } },
+    { id: 'pigeon', grade: 'common', kind: 'bird', gift: 'feather', need: { weather: ['any'], food: ['grain'], prop: ['city'], anytime: true },
+      art: { form: 'bird', zone: 'ground', s: 0.95, c: ['#8d939b', '#5d6b7a', '#b9bfc6'], fl: ['shortBill'] } },
+    { id: 'sparrow', grade: 'common', kind: 'bird', gift: 'feather', need: { weather: ['sun', 'fog'], food: ['seed'], prop: ['field', 'city'] },
+      art: { form: 'bird', zone: 'ground', s: 0.8, c: ['#a9825c', '#e8d9c2', '#5f452c'], fl: ['shortBill', 'cheek'] } },
+    { id: 'magpie', grade: 'common', kind: 'bird', gift: 'feather', need: { weather: ['sun', 'snow'], food: ['nut'], prop: ['city'] },
+      art: { form: 'bird', zone: 'ground', s: 1.0, c: ['#f2f2ef', '#22262b', '#3a5f8a'], fl: ['longTail', 'shortBill'] } },
+    { id: 'mallard', grade: 'common', kind: 'bird', gift: 'feather', need: { weather: ['rain', 'fog', 'snow'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'bird', zone: 'water', s: 1.12, c: ['#c9b79a', '#1f6b4f', '#e0b23c'], fl: ['duckBill', 'waterline'] } },
+    { id: 'carp', grade: 'common', kind: 'fish', gift: 'scale', need: { weather: ['sun', 'rain', 'fog', 'night'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'fish', zone: 'water', s: 1.0, c: ['#a9803f', '#d8b46a', '#7a5a30'], fl: ['scales'] } },
+    { id: 'goldfish', grade: 'common', kind: 'fish', gift: 'scale', need: { weather: ['sun'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'fish', zone: 'water', s: 0.85, c: ['#e07a35', '#f6c07a', '#c04d26'], fl: ['fanTail'] } },
+    { id: 'loach', grade: 'common', kind: 'fish', gift: 'scale', need: { weather: ['rain'], food: ['fish'], foodReq: true, prop: ['water', 'damp'] },
+      art: { form: 'fish', zone: 'water', s: 0.9, c: ['#7a6a4a', '#b9a77a', '#4a3f2c'], fl: ['longBody', 'whisker'] } },
+    { id: 'greenfrog', grade: 'common', kind: 'amphibian', gift: 'moss', need: { weather: ['rain'], food: ['insect'], foodReq: true, prop: ['water', 'damp'] },
+      art: { form: 'frog', zone: 'ground', s: 0.9, c: ['#6f9c4a', '#e8e2b8', '#3f6a2c'], fl: ['stripes'] } },
+    { id: 'pondfrog', grade: 'common', kind: 'amphibian', gift: 'moss', need: { weather: ['rain', 'fog'], food: ['insect'], prop: ['water'] },
+      art: { form: 'frog', zone: 'water', s: 1.0, c: ['#7d8f45', '#efe9c8', '#4f5f2a'], fl: ['spots'] } },
+    { id: 'salamander', grade: 'common', kind: 'amphibian', gift: 'moss', need: { weather: ['rain'], food: ['insect'], prop: ['damp', 'forest'] },
+      art: { form: 'salamander', zone: 'ground', s: 0.9, c: ['#4a4038', '#d8a24a', '#2e2822'], fl: ['spots'] } },
+    { id: 'ladybug', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun'], food: ['nectar'], prop: ['bloom', 'field'] },
+      art: { form: 'ladybug', zone: 'ground', s: 0.9, c: ['#c8402f', '#242424', '#f4efe3'], fl: ['shellSpots'] } },
+    { id: 'butterfly', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun'], food: ['nectar'], prop: ['bloom'] },
+      art: { form: 'butterfly', zone: 'air', s: 0.95, c: ['#f7f2e4', '#3a3a3a', '#d9c9a8'], fl: [] } },
+    { id: 'dragonfly', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun'], food: ['insect'], prop: ['water'] },
+      art: { form: 'dragonfly', zone: 'air', s: 1.0, c: ['#4a7f8c', '#cfe6ea', '#2c4f5a'], fl: [] } },
+    { id: 'ant', grade: 'common', kind: 'insect', gift: 'pebble', need: { weather: ['any'], food: ['sweet'], prop: ['field', 'city'], anytime: true },
+      art: { form: 'ant', zone: 'ground', s: 0.8, c: ['#2f2620', '#5a4a3a', '#1c1712'], fl: [] } },
+    { id: 'cricket', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['night'], food: ['leaf'], foodReq: true, prop: ['field', 'damp'] },
+      art: { form: 'cricket', zone: 'ground', s: 0.85, c: ['#3a3024', '#6b5a3a', '#241d15'], fl: [] } },
+    { id: 'cicada', grade: 'common', kind: 'insect', gift: 'wing', need: { weather: ['sun'], prop: ['forest'], propReq: true },
+      art: { form: 'cicada', zone: 'branch', s: 0.95, c: ['#4a4438', '#c9c2ae', '#2e2a22'], fl: [] } },
+    { id: 'moss', grade: 'common', kind: 'plant', gift: 'leafprint', need: { weather: ['any'], prop: ['damp'], anytime: true },
+      art: { form: 'moss', zone: 'flora', s: 1.0, c: ['#5f8a4a', '#8fb06a', '#3f6034'], fl: [] } },
+    { id: 'fern', grade: 'common', kind: 'plant', gift: 'leafprint', need: { weather: ['rain', 'fog'], prop: ['damp', 'forest'] },
+      art: { form: 'fern', zone: 'flora', s: 1.0, c: ['#3f6b3a', '#6f9a52', '#2c4f2a'], fl: [] } },
+    { id: 'dandelion', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['sun'], prop: ['field'] },
+      art: { form: 'flower', zone: 'flora', s: 0.85, c: ['#e8c53a', '#5e7a3a', '#f6efc8'], fl: ['dandelion'] } },
+    { id: 'camellia', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['snow', 'fog'], prop: ['forest'] },
+      art: { form: 'flower', zone: 'flora', s: 1.05, c: ['#b23a3a', '#2f4f35', '#f0d9c0'], fl: ['shrub', 'glossy'] } },
+    { id: 'forsythia', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['sun'], prop: ['city'] },
+      art: { form: 'flower', zone: 'flora', s: 0.95, c: ['#e8c33a', '#5a7a3a', '#f6efb8'], fl: ['shrub'] } },
+    { id: 'azalea', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['sun', 'fog'], prop: ['forest'] },
+      art: { form: 'flower', zone: 'flora', s: 0.9, c: ['#d66a8a', '#3f6034', '#f4d9e0'], fl: ['shrub'] } },
+    { id: 'silvergrass', grade: 'common', kind: 'plant', gift: 'reed', need: { weather: ['fog', 'snow'], prop: ['field'] },
+      art: { form: 'reed', zone: 'flora', s: 1.0, c: ['#c9b98a', '#e0d4b0', '#8a7a55'], fl: ['plume'] } },
+    { id: 'waterhyacinth', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['rain'], prop: ['water'] },
+      art: { form: 'waterplant', zone: 'flora', s: 0.9, c: ['#5f8a5a', '#b48ac9', '#3f6034'], fl: ['float'] } },
+
+    /* ── 드문 손님 (18) ── */
+    { id: 'firefly', grade: 'rare', kind: 'insect', gift: 'wing', need: { weather: ['night'], food: ['sweet'], foodReq: true, prop: ['damp', 'water', 'night'] },
+      art: { form: 'firefly', zone: 'air', s: 0.85, c: ['#2a2a22', '#c8e878', '#141410'], fl: ['glow'] } },
+    { id: 'otter', grade: 'rare', kind: 'mammal', gift: 'pebble', need: { weather: ['rain', 'fog'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'mammal', zone: 'water', s: 1.05, c: ['#6b4a35', '#c9a87a', '#3f2c1e'], fl: ['roundEars', 'whiskers', 'swim'] } },
+    { id: 'bear-cub', grade: 'rare', kind: 'mammal', gift: 'honey', need: { weather: ['fog'], food: ['sweet'], prop: ['forest'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.95, c: ['#3a2f28', '#e8d9b8', '#241d18'], fl: ['roundEars', 'band', 'stubTail'] } },
+    { id: 'fox', grade: 'rare', kind: 'mammal', gift: 'fur', need: { weather: ['snow', 'fog'], food: ['fruit', 'nut'], prop: ['forest'] },
+      art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#c96a3a', '#f2e3cf', '#3a2a20'], fl: ['longEars', 'bushyTail', 'whiteTip', 'darkLegs'] } },
+    { id: 'raccoon', grade: 'rare', kind: 'mammal', gift: 'fur', need: { weather: ['night'], food: ['fish', 'fruit'], prop: ['city'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.95, c: ['#8a8378', '#2f2f2f', '#d9d2c2'], fl: ['roundEars', 'mask', 'bushyTail'] } },
+    { id: 'gorani', grade: 'rare', kind: 'mammal', gift: 'reed', need: { weather: ['fog'], food: ['leaf'], prop: ['field'] },
+      art: { form: 'mammal', zone: 'ground', s: 1.12, c: ['#8a6a4a', '#e3d3b8', '#4a3626'], fl: ['longEars', 'longSnout', 'stubTail', 'mask'] } },
+    { id: 'flying-squirrel', grade: 'rare', kind: 'mammal', gift: 'acorncap', need: { weather: ['night'], food: ['nut'], prop: ['forest', 'hide'] },
+      art: { form: 'mammal', zone: 'branch', s: 0.85, c: ['#7a6a5a', '#d9c9b0', '#4a3f34'], fl: ['roundEars', 'bushyTail', 'membrane', 'bigEyes'] } },
+    { id: 'kingfisher', grade: 'rare', kind: 'bird', gift: 'feather', need: { weather: ['sun'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'bird', zone: 'water', s: 0.9, c: ['#2f7fa8', '#e8a94a', '#e6e0cf'], fl: ['longBill', 'shortTail'] } },
+    { id: 'kestrel', grade: 'rare', kind: 'bird', gift: 'feather', need: { weather: ['sun'], prop: ['city', 'hide'], propReq: true },
+      art: { form: 'bird', zone: 'branch', s: 1.0, c: ['#b07a4a', '#6b4a33', '#7a8a9a'], fl: ['hookedBill', 'fanTail'] } },
+    { id: 'toad', grade: 'rare', kind: 'amphibian', gift: 'moss', need: { weather: ['rain'], food: ['insect'], prop: ['damp'] },
+      art: { form: 'frog', zone: 'ground', s: 1.1, c: ['#8a7a4a', '#e0d4b0', '#5a4f2f'], fl: ['spots', 'toad'] } },
+    { id: 'narrowfrog', grade: 'rare', kind: 'amphibian', gift: 'moss', need: { weather: ['rain', 'night'], food: ['insect'], prop: ['field', 'water'] },
+      art: { form: 'frog', zone: 'ground', s: 0.72, c: ['#a89a5a', '#efe9c8', '#6f6335'], fl: ['spots'] } },
+    { id: 'tail-salamander', grade: 'rare', kind: 'amphibian', gift: 'moss', need: { weather: ['rain'], prop: ['forest', 'damp'], propReq: true },
+      art: { form: 'salamander', zone: 'ground', s: 1.0, c: ['#5a4a3a', '#c9a24a', '#3a2f24'], fl: ['longTail', 'spots'] } },
+    { id: 'mandarin-fish', grade: 'rare', kind: 'fish', gift: 'scale', need: { weather: ['sun'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'fish', zone: 'water', s: 1.0, c: ['#c9b06a', '#3a3a2a', '#8a7a45'], fl: ['bars', 'spinyFin'] } },
+    { id: 'bitterling', grade: 'rare', kind: 'fish', gift: 'scale', need: { weather: ['sun'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'fish', zone: 'water', s: 0.72, c: ['#c9a07a', '#d86a5a', '#8a6a4a'], fl: ['redFin'] } },
+    { id: 'longhorn', grade: 'rare', kind: 'insect', gift: 'wing', need: { weather: ['night'], prop: ['forest'], propReq: true },
+      art: { form: 'longhorn', zone: 'branch', s: 1.1, c: ['#4a3a2a', '#e8e0c9', '#2a2018'], fl: ['longAntennae', 'spots'] } },
+    { id: 'swallow', grade: 'rare', kind: 'bird', gift: 'feather', need: { weather: ['sun'], food: ['insect'], foodReq: true, prop: ['city'] },
+      art: { form: 'bird', zone: 'air', s: 0.85, c: ['#2f3a4a', '#e8d9c2', '#c96a4a'], fl: ['forkTail', 'shortBill'] } },
+    { id: 'oriole', grade: 'rare', kind: 'bird', gift: 'feather', need: { weather: ['sun'], food: ['fruit'], foodReq: true, prop: ['forest'] },
+      art: { form: 'bird', zone: 'branch', s: 0.95, c: ['#e0b93a', '#2a2a24', '#f0e0a0'], fl: ['longBill', 'longTail'] } },
+    { id: 'diving-beetle', grade: 'rare', kind: 'insect', gift: 'wing', need: { weather: ['night'], food: ['insect'], foodReq: true, prop: ['water'] },
+      art: { form: 'waterbeetle', zone: 'water', s: 0.95, c: ['#3a4a3a', '#c9b06a', '#1f2a20'], fl: [] } },
+
+    /* ── 전설 (8) ── */
+    { id: 'bear-mother', grade: 'legend', kind: 'mammal', gift: 'honey', need: { weather: ['fog', 'night'], food: ['sweet'], foodReq: true, prop: ['forest'], propReq: true },
+      art: { form: 'mammal', zone: 'ground', s: 1.35, c: ['#2f2620', '#e8d9b8', '#1c1612'], fl: ['roundEars', 'band', 'stubTail', 'heavy'] } },
+    { id: 'jewel-beetle', grade: 'legend', kind: 'insect', gift: 'wing', need: { weather: ['sun'], prop: ['forest'], propReq: true },
+      art: { form: 'beetle', zone: 'branch', s: 1.0, c: ['#7a3a8a', '#3aa87a', '#2a1a3a'], fl: ['iridescent'] } },
+    { id: 'crested-ibis', grade: 'legend', kind: 'bird', gift: 'feather', need: { weather: ['fog'], food: ['fish'], foodReq: true, prop: ['water'] },
+      art: { form: 'bird', zone: 'water', s: 1.15, c: ['#f2e6df', '#c94a4a', '#f0c9c9'], fl: ['longBill', 'crest', 'longLegs'] } },
+    { id: 'serow', grade: 'legend', kind: 'mammal', gift: 'fur', need: { weather: ['snow'], prop: ['hide'], propReq: true },
+      art: { form: 'mammal', zone: 'ground', s: 1.2, c: ['#6a5a48', '#e0d4b8', '#3a3028'], fl: ['horns', 'longSnout', 'heavy'] } },
+    { id: 'late-firefly', grade: 'legend', kind: 'insect', gift: 'wing', need: { weather: ['night'], food: ['sweet'], foodReq: true, prop: ['water'] },
+      art: { form: 'firefly', zone: 'air', s: 1.0, c: ['#3a3020', '#e8d06a', '#1c1810'], fl: ['glow', 'late'] } },
+    { id: 'golden-carp', grade: 'legend', kind: 'fish', gift: 'scale', need: { weather: ['rain'], food: ['fish'], foodReq: true, prop: ['water', 'pond'] },
+      art: { form: 'fish', zone: 'water', s: 1.25, c: ['#d8b04a', '#f2d98a', '#a87f2a'], fl: ['longBody', 'golden', 'whisker'] } },
+    { id: 'moon-moss', grade: 'legend', kind: 'plant', gift: 'leafprint', need: { weather: ['night', 'fog'], prop: ['damp'], propReq: true },
+      art: { form: 'moss', zone: 'flora', s: 1.2, c: ['#8aa8a0', '#cfe0d4', '#5f7a72'], fl: ['moonlit'] } },
+    { id: 'tiger', grade: 'legend', kind: 'mammal', gift: 'fur', need: { weather: ['snow', 'night'], prop: ['forest', 'hide'], propReq: true },
+      art: { form: 'mammal', zone: 'ground', s: 1.4, c: ['#d88a3a', '#f2e3cf', '#2a2018'], fl: ['roundEars', 'longTail', 'stripes', 'whiskers', 'heavy'] } }
+  ];
+
+  /* ── 상점: 소품 15 + 먹이 12 = 27종 ─────────────────────── */
+  var ITEMS = [
+    /* 소품 */
+    { id: 'mossrock', type: 'prop', price: 40, tags: ['hide', 'damp'], slots: ['ground', 'rock'], icon: { f: 'rock', c: ['#8c8f7e', '#5f7a4a'] } },
+    { id: 'pebbles', type: 'prop', price: 55, tags: ['water'], slots: ['ground', 'water'], icon: { f: 'pebbles', c: ['#a9a79a', '#7c7a6e'] } },
+    { id: 'waterwheel', type: 'prop', price: 130, tags: ['water'], slots: ['water'], icon: { f: 'wheel', c: ['#b08a52', '#7a6a45'] } },
+    { id: 'pond', type: 'prop', price: 170, tags: ['water', 'pond'], slots: ['water'], icon: { f: 'pond', c: ['#6f9aa8', '#4a6f7a'] } },
+    { id: 'eave', type: 'prop', price: 95, tags: ['hide', 'city'], slots: ['rock', 'branch'], icon: { f: 'eave', c: ['#5a5a58', '#3a3a38'] } },
+    { id: 'tile', type: 'prop', price: 35, tags: ['hide', 'city'], slots: ['ground', 'rock'], icon: { f: 'tile', c: ['#8a8a86', '#5a5a58'] } },
+    { id: 'nest', type: 'prop', price: 75, tags: ['hide', 'forest'], slots: ['branch'], icon: { f: 'nest', c: ['#a8875a', '#6b5232'] } },
+    { id: 'fernpot', type: 'prop', price: 45, tags: ['forest', 'damp'], slots: ['ground', 'rock'], icon: { f: 'fernpot', c: ['#b07a52', '#3f6b3a'] } },
+    { id: 'mushrooms', type: 'prop', price: 50, tags: ['forest', 'damp'], slots: ['ground', 'rock'], icon: { f: 'mushroom', c: ['#c9624a', '#f0e0cf'] } },
+    { id: 'cherry', type: 'prop', price: 80, tags: ['bloom', 'forest'], slots: ['branch'], icon: { f: 'cherry', c: ['#e8a8b8', '#6b5236'] } },
+    { id: 'camellia-branch', type: 'prop', price: 85, tags: ['bloom', 'forest'], slots: ['branch'], icon: { f: 'camellia', c: ['#b23a3a', '#2f4f35'] } },
+    { id: 'reeds', type: 'prop', price: 40, tags: ['field', 'water'], slots: ['water', 'ground'], icon: { f: 'reed', c: ['#b0a06a', '#e0d4b0'] } },
+    { id: 'silvergrass-prop', type: 'prop', price: 45, tags: ['field'], slots: ['ground'], icon: { f: 'grass', c: ['#c9b98a', '#e0d4b0'] } },
+    { id: 'lamp', type: 'prop', price: 90, tags: ['night'], slots: ['ground', 'rock'], icon: { f: 'lamp', c: ['#9a968a', '#e8c878'] } },
+    { id: 'stone-tower', type: 'prop', price: 65, tags: ['hide', 'field'], slots: ['ground', 'rock'], icon: { f: 'stones', c: ['#9a968a', '#6e6a60'] } },
+    /* 먹이 */
+    { id: 'anchovy', type: 'food', price: 15, tags: ['fish'], icon: { f: 'fish', c: ['#c9c2b0', '#8a8578'] } },
+    { id: 'mealworm', type: 'food', price: 22, tags: ['insect'], icon: { f: 'worm', c: ['#d9b06a', '#a87f45'] } },
+    { id: 'honey', type: 'food', price: 25, tags: ['sweet'], icon: { f: 'honey', c: ['#e0a53a', '#8a6a2a'] } },
+    { id: 'acorn', type: 'food', price: 20, tags: ['nut'], icon: { f: 'acorn', c: ['#b08a52', '#6b4f2e'] } },
+    { id: 'apple', type: 'food', price: 30, tags: ['fruit'], icon: { f: 'apple', c: ['#c94a3a', '#7a3a2a'] } },
+    { id: 'leaf', type: 'food', price: 10, tags: ['leaf'], icon: { f: 'leaf', c: ['#6f9a52', '#3f6b3a'] } },
+    { id: 'seeds', type: 'food', price: 18, tags: ['seed'], icon: { f: 'seed', c: ['#d0b980', '#8a7a4a'] } },
+    { id: 'shrimp', type: 'food', price: 35, tags: ['fish'], icon: { f: 'shrimp', c: ['#e08a6a', '#b05a3a'] } },
+    { id: 'nectar', type: 'food', price: 28, tags: ['nectar'], icon: { f: 'nectar', c: ['#e8c05a', '#b08a3a'] } },
+    { id: 'grain', type: 'food', price: 20, tags: ['grain'], icon: { f: 'grain', c: ['#d9c48a', '#a08a52'] } },
+    { id: 'mushroom-food', type: 'food', price: 22, tags: ['mushroom'], icon: { f: 'mushroom', c: ['#c9a07a', '#f0e0cf'] } },
+    { id: 'peach', type: 'food', price: 40, tags: ['fruit', 'sweet'], icon: { f: 'peach', c: ['#e89a9a', '#c96a6a'] } }
+  ];
+
+  var JAR_LEVELS = [
+    { level: 1, cost: 0, cap: 4, rate: 1.0 },
+    { level: 2, cost: 420, cap: 5, rate: 1.15 },
+    { level: 3, cost: 1200, cap: 6, rate: 1.3 },
+    { level: 4, cost: 3000, cap: 7, rate: 1.5 }
+  ];
+
+  var DEFAULT_PROP_TAGS = ['water', 'damp']; // 유리병 기본: 젖은 흙 + 물그릇
+
+  return {
+    WEATHERS: WEATHERS, SLOTS: SLOTS, SPECIES: SPECIES, ITEMS: ITEMS,
+    SOUVENIRS: SOUVENIRS, GRADES: GRADES, JAR_LEVELS: JAR_LEVELS,
+    DEFAULT_PROP_TAGS: DEFAULT_PROP_TAGS
+  };
+}));

@@ -1,0 +1,1367 @@
+/* 작은 생태계 — 화면과 상호작용 */
+(function () {
+  'use strict';
+  var D = window.TData, E = window.TEngine, I = window.TI18N, A = window.TCArt, S = window.TScene;
+  var Au = window.TERR_AUDIO, C = window.TCard;
+
+  var SPEC = {}, ITEM = {};
+  D.SPECIES.forEach(function (s) { SPEC[s.id] = s; });
+  D.ITEMS.forEach(function (i) { ITEM[i.id] = i; });
+
+  var state = null;
+  var activeTab = 'env', shopTab = 'prop', dexFilter = 'all', dexUnseen = false;
+  var selectedFood = null;
+  var lastDewTap = 0, lastSprayAt = 0, saveTimer = null;
+  var nextSpawnAt = 0, lastSpawned = [], hintTimer = null;
+  var panelOpen = false, modalOpen = false;
+  var todayStr = E.dateKey(Date.now());
+
+  /* ── 저장 ─────────────────────────────────────────────── */
+  function loadState() {
+    var raw = null, txt = null;
+    try { txt = localStorage.getItem(E.SAVE_KEY); } catch (e) {}
+    if (txt) {
+      try { raw = JSON.parse(txt); } catch (e) {}
+      var st = E.normalize(raw, Date.now());
+      if (st) return st;
+      try { localStorage.setItem(E.SAVE_KEY + '.bak', txt); } catch (e) {}
+    }
+    return E.newState(Date.now());
+  }
+  function saveNow() {
+    clearTimeout(saveTimer);
+    if (window.__TERR_OFFLINE_SIM__) return;
+    try {
+      state.lastSeen = Date.now();
+      localStorage.setItem(E.SAVE_KEY, JSON.stringify(state));
+    } catch (e) {}
+  }
+  function persist() {
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(saveNow, 320);
+  }
+
+  /* ── i18n ─────────────────────────────────────────────── */
+  function applyStatic() {
+    I.apply(document);
+    document.title = I.t('meta.title');
+    var md = document.querySelector('meta[name="description"]');
+    if (md) md.setAttribute('content', I.t('meta.desc'));
+    var langBtn = document.getElementById('btnLang');
+    if (langBtn) langBtn.textContent = I.t('ui.lang');
+    document.getElementById('btnLang').setAttribute('title', I.t('ui.langTitle'));
+    document.documentElement.lang = I.lang();
+    updateSoundButton();
+  }
+  function updateSoundButton() {
+    var btn = document.getElementById('btnSound');
+    if (!btn) return;
+    var muted = Au.isMuted();
+    btn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+    btn.setAttribute('aria-label', I.t(muted ? 'ui.soundOff' : 'ui.soundOn'));
+    btn.setAttribute('title', I.t(muted ? 'ui.soundOff' : 'ui.soundOn'));
+    var use = document.getElementById('soundIcon');
+    if (use) use.setAttribute('href', muted ? '#i-mute' : '#i-sound');
+  }
+
+  /* ── 화면 ─────────────────────────────────────────────── */
+  function init() {
+    I.init();
+    state = loadState();
+    E.ensureDay(state, Date.now());
+    applyStatic();
+    bindStatic();
+    initScene();
+    ensureFoodSelection();
+    Au.setMuted(!!state.muted);
+    updateHUD();
+    renderAll();
+
+    var offline = E.settleOffline(state, Date.now());
+    if (offline) {
+      offline.visitors.forEach(function (v) {
+        E.addLog(state, { kind: 'offline', id: v.id }, Date.now());
+      });
+    }
+    saveNow();
+    setTimeout(function () {
+      if (offline && (offline.dew > 0 || offline.visitors.length)) showOffline(offline);
+      else if (state.tut.step < 3) showWelcomeIfNew();
+      renderAll();
+    }, 420);
+
+    setInterval(function () {
+      if (document.hidden) return;
+      ensureDay();
+      trySpawn();
+      updateClock();
+      updateEnvLive();
+    }, 2400);
+    setInterval(function () {
+      if (document.hidden) return;
+      saveNow();
+    }, 12000);
+    updateClock();
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden) saveNow();
+    });
+    window.addEventListener('pagehide', saveNow);
+  }
+
+  function bindStatic() {
+    document.getElementById('btnLang').addEventListener('click', function () {
+      var next = I.lang() === 'ko' ? 'en' : 'ko';
+      I.setLang(next);
+      applyStatic();
+      closeModal();
+      updatePanelChrome();
+      renderAll();
+      renderJarHint();
+      showToast(I.lang() === 'ko' ? '한국어로 바꿨습니다' : 'Switched to English');
+    });
+    document.getElementById('btnSound').addEventListener('click', function () {
+      var m = !Au.isMuted();
+      Au.setMuted(m);
+      state.muted = m;
+      updateSoundButton();
+      if (!m) { Au.start(state.weather); Au.softChime(); }
+      persist();
+    });
+    document.getElementById('btnCard').addEventListener('click', openCard);
+    document.getElementById('btnHelp').addEventListener('click', openHelp);
+    document.getElementById('panelClose').addEventListener('click', closePanel);
+    document.getElementById('weatherChip').addEventListener('click', function () {
+      setTab('env', { open: true });
+    });
+    document.querySelectorAll('#panelTabs button').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.getAttribute('data-tab')); });
+    });
+    document.querySelectorAll('#mobileBar button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var t = b.getAttribute('data-mtab');
+        if (panelOpen && activeTab === t) { closePanel(); return; }
+        setTab(t, { open: true });
+      });
+    });
+    document.querySelectorAll('#toolbar .tool').forEach(function (b) {
+      b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
+    });
+    document.getElementById('modal').addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) closeModal();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') { if (modalOpen) closeModal(); else closePanel(); }
+    });
+    document.addEventListener('pointerdown', function () {
+      Au.start(state.weather);
+    }, { once: true });
+    initAds();
+    var ro = new ResizeObserver(function () { S.resize(); });
+    ro.observe(document.getElementById('jarPanel'));
+    window.addEventListener('resize', function () { S.resize(); });
+
+    document.getElementById('panelBody').addEventListener('click', onPanelClick);
+    document.getElementById('modalBody').addEventListener('click', onModalClick);
+  }
+
+  function initScene() {
+    S.init(document.getElementById('scene'), {
+      getState: function () { return state; },
+      onGesture: function () { Au.start(state.weather); },
+      onCreature: petCreature,
+      onEmpty: emptyTap,
+      onDew: dewTap,
+      onGift: giftTap,
+      onSlot: function (slot) { openSlotPicker(slot); },
+      onSpray: doSpray,
+      onDrop: doDrop,
+      onBite: doBite,
+      onLeave: onLeave,
+      onReveal: onReveal,
+      onAutoGift: function (gift) { collectGift(gift, true); }
+    });
+    S.setWeather(state.weather, false);
+    S.setTool('pet');
+    S.setHour(hourNow());
+  }
+
+  function hourNow() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
+
+  function ensureDay() {
+    if (E.ensureDay(state, Date.now())) {
+      todayStr = E.dateKey(Date.now());
+      updateHUD();
+      renderAll();
+      persist();
+    }
+  }
+
+  function jarCap() {
+    var l = D.JAR_LEVELS.filter(function (x) { return x.level === state.jarLevel; })[0] || D.JAR_LEVELS[0];
+    return l.cap;
+  }
+  function jarRate() {
+    var l = D.JAR_LEVELS.filter(function (x) { return x.level === state.jarLevel; })[0] || D.JAR_LEVELS[0];
+    return l.rate;
+  }
+
+  /* ── 출현 ─────────────────────────────────────────────── */
+  function trySpawn(force) {
+    if (!state) return;
+    if (!force && Date.now() < nextSpawnAt) return;
+    var live = S.creatures();
+    if (live.length >= jarCap()) return;
+    ensureDay();
+    var exclude = live.map(function (c) { return c.sp.id; });
+    var res = E.pickVisitor(state, Date.now(), Math.random, { exclude: exclude, excludeRecent: lastSpawned.slice(-2) });
+    nextSpawnAt = Date.now() + 4200 + Math.random() * 4200;
+    if (!res) return;
+    spawn(res);
+  }
+
+  function spawn(res) {
+    var sp = SPEC[res.id]; if (!sp) return;
+    if (sp.art.zone === 'flora') {
+      // 식물은 손님이 아니라 포자로 와서 뿌리내린다.
+      var fr = E.discover(state, sp.id, Date.now());
+      if (fr.isNew) {
+        Au.chime();
+        showDiscovery(sp.id);
+        showToast(I.t('ui.newTitle') + ' · <b>' + I.sp(sp.id).name + '</b>');
+        checkGoal(sp.id);
+        checkMissions();
+        updateHUD();
+        renderIfOpen('dex'); renderIfOpen('log'); renderIfOpen('env');
+        persist();
+      }
+      return;
+    }
+    var aff = E.affinityLevel(state.counts[res.id] || 0);
+    var c = S.addCreature(res.id, { hidden: res.hidden, affinity: aff, stayLong: aff >= 2 });
+    if (!c) return;
+    lastSpawned.push(res.id);
+    if (lastSpawned.length > 6) lastSpawned.shift();
+    if (res.hidden) {
+      Au.shock();
+      showHint(I.t('ui.hiddenHint'), null, 9000);
+      var btn = document.querySelector('.tool[data-tool="light"]');
+      if (btn) { btn.classList.add('is-pulse'); setTimeout(function () { btn.classList.remove('is-pulse'); }, 10000); }
+    }
+  }
+
+  function onReveal(c) {
+    state.day.hiddenFound = (state.day.hiddenFound || 0) + 1;
+    registerVisit(c, true);
+    showToast(I.t('ui.hiddenFound') + ' — <b>' + I.sp(c.sp.id).name + '</b>', 'new');
+    Au.chime();
+    persist();
+  }
+
+  function registerVisit(c, revealed) {
+    var sp = c.sp;
+    if (state.tut.step === 2) { state.tut.step = 3; renderJarHint(); }
+    var res = E.discover(state, sp.id, Date.now());
+    if (res.isNew) {
+      Au.chime();
+      showDiscovery(sp.id);
+      showToast(I.t('ui.newTitle') + ' · <b>' + I.sp(sp.id).name + '</b>');
+    } else {
+      Au.softChime();
+    }
+    var sc = S.screenOf ? S.screenOf(c) : null;
+    if (sc) S.showFloat(sc.x, sc.y, '+' + res.reward, '#f2ddae');
+    checkGoal(sp.id);
+    checkMissions();
+    updateHUD();
+    renderIfOpen('dex');
+    renderIfOpen('log');
+    renderIfOpen('env');
+    persist();
+  }
+
+  function petCreature(c) {
+    var now = Date.now();
+    var sp = c.sp, info = I.sp(sp.id);
+    var aff = E.affinityLevel(state.counts[sp.id] || 0);
+    c.pet = 1.2; c.heart = 1.4; c.startle = 0;
+    c.nextBlink = 3;
+    S.showHeart(c.x, c.y - 0.07);
+    var says = info.say || [];
+    var line = says[Math.min(says.length - 1, aff >= 2 ? 1 : 0)] || says[0] || '';
+    if (line) showBubble(c, line);
+    Au.blip();
+    if (now - (c.lastPet || 0) > 2400) {
+      c.lastPet = now;
+      var gain = 2 + aff;
+      E.gain(state, gain);
+      state.day.taps = (state.day.taps || 0) + 1;
+      var sc = S.screenOf(c);
+      S.showFloat(sc.x, sc.y - 10, '+' + gain);
+      checkMissions();
+      updateHUD();
+      persist();
+    }
+  }
+
+  function emptyTap(nx, ny, x, y) {
+    var now = Date.now();
+    if (now - lastDewTap < 850) return;
+    lastDewTap = now;
+    E.gain(state, 1);
+    state.day.taps = (state.day.taps || 0) + 1;
+    S.showFloat(x, y, '+1');
+    Au.drop();
+    updateHUD();
+    checkMissions();
+    persist();
+  }
+
+  function dewTap(x, y) {
+    var gain = 4 + Math.floor(Math.random() * 4);
+    E.gain(state, gain);
+    S.showFloat(x, y, '+' + gain, '#cfeaf0');
+    Au.drop();
+    updateHUD();
+    checkMissions();
+    persist();
+  }
+
+  function giftTap(gift, x, y) {
+    collectGift(gift, false);
+    S.showFloat(x, y - 8, '+' + I.souvenir(gift).name);
+  }
+
+  function collectGift(gift, silent) {
+    var r = E.collectGift(state, gift, Date.now());
+    if (!r) return;
+    var nm = I.souvenir(gift).name;
+    if (r.isNew) {
+      Au.gift();
+      showToast(I.t('ui.giftNew') + ' — <b>' + nm + '</b>');
+    } else if (!silent) {
+      Au.softChime();
+      showToast(I.t('ui.giftToast', { name: nm }));
+    }
+    checkMissions();
+    renderIfOpen('log');
+    persist();
+  }
+
+  function onLeave(c) {
+    if (!c || !c.sp) return;
+    var sp = c.sp;
+    if (sp.art.zone === 'flora') return;
+    var aff = E.affinityLevel(state.counts[sp.id] || 0);
+    var chance = 0.26 + (sp.grade === 'rare' ? 0.18 : 0) + (sp.grade === 'legend' ? 0.4 : 0) + aff * 0.14;
+    if (aff >= 2) chance = 1;
+    if (Math.random() < chance) {
+      S.addGift(sp.gift, c.x, c.y);
+      Au.softChime();
+    }
+  }
+
+  function doSpray(nx, ny) {
+    var now = Date.now();
+    if (now - lastSprayAt < 200) return;
+    lastSprayAt = now;
+    E.spray(state, now);
+    Au.spray();
+    updateHUD();
+    if (activeTab === 'env') renderEnv();
+    checkMissions();
+    persist();
+  }
+
+  function doDrop(nx, ny) {
+    if (!selectedFood) { openFoodPicker(); return; }
+    var res = E.feed(state, selectedFood, nx, ny, Date.now());
+    if (!res.ok) {
+      showToast(I.t('ui.feedEmpty'));
+      openShop('food');
+      return;
+    }
+    S.feedAt(nx, ny, selectedFood);
+    Au.drop();
+    if (!state.inventory[selectedFood]) ensureFoodSelection();
+    if (state.tut.step === 1) { state.tut.step = 2; }
+    updateHUD();
+    renderIfOpen('shop');
+    renderJarHint();
+    persist();
+  }
+
+  function doBite(dropId, c) {
+    E.bite(state, dropId, Date.now());
+    var sc = S.screenOf(c);
+    if (sc) S.showFloat(sc.x, sc.y - 14, '냠', '#e8dcb8');
+    persist();
+  }
+
+  /* ── 목표/미션 ─────────────────────────────────────────── */
+  function checkGoal(id) {
+    if (state.goal !== id || state.day.goalDone) return;
+    state.day.goalDone = true;
+    E.gain(state, 80);
+    E.addLog(state, { kind: 'goal', id: id }, Date.now());
+    showToast(I.t('ui.goalDone') + ' — <b>' + I.sp(id).name + '</b> +80');
+    Au.softChime();
+  }
+
+  function checkMissions() {
+    var done = E.checkMissions(state, Date.now());
+    if (!done.length) return;
+    done.forEach(function (id) {
+      if (id === 'all') {
+        showToast(I.t('ui.missionAll'), 'new');
+        E.addLog(state, { kind: 'mission', id: 'all' }, Date.now());
+      } else {
+        var m = E.MISSIONS[id];
+        showToast(I.t('ui.missionDone', { name: I.t('missions.' + id + '.name'), n: m.reward }));
+        E.addLog(state, { kind: 'mission', id: id }, Date.now());
+      }
+    });
+    Au.softChime();
+    updateHUD();
+    renderIfOpen('env');
+    renderIfOpen('log');
+  }
+
+  /* ── 패널 ─────────────────────────────────────────────── */
+  function setTab(tab, opts) {
+    opts = opts || {};
+    activeTab = tab;
+    if (window.TScene) window.TScene.buildMode(tab === 'build');
+    updatePanelChrome();
+    if (opts.open || window.innerWidth < 900) openPanel();
+    var pb = document.getElementById('panelBody');
+    if (pb) pb.scrollTop = 0;
+    renderTab(tab);
+  }
+
+  function updatePanelChrome() {
+    var tab = activeTab;
+    document.querySelectorAll('#panelTabs button').forEach(function (b) {
+      b.setAttribute('aria-selected', b.getAttribute('data-tab') === tab ? 'true' : 'false');
+    });
+    document.querySelectorAll('.pane').forEach(function (p) {
+      p.hidden = p.getAttribute('data-pane') !== tab;
+    });
+    var titles = { env: 'ui.tabEnv', shop: 'ui.tabShop', build: 'ui.tabBuild', dex: 'ui.tabDex', log: 'ui.tabLog' };
+    document.getElementById('panelTitle').textContent = I.t(titles[tab]);
+    document.querySelectorAll('#mobileBar button').forEach(function (b) {
+      b.classList.toggle('is-on', b.getAttribute('data-mtab') === tab);
+    });
+  }
+  function openPanel() {
+    panelOpen = true;
+    document.getElementById('panel').classList.add('open');
+  }
+  function closePanel() {
+    panelOpen = false;
+    if (window.TScene) window.TScene.buildMode(false);
+    document.getElementById('panel').classList.remove('open');
+    document.querySelectorAll('#mobileBar button').forEach(function (b) { b.classList.remove('is-on'); });
+  }
+  function renderTab(tab) {
+    if (tab === 'env') renderEnv();
+    else if (tab === 'shop') renderShop();
+    else if (tab === 'build') renderBuild();
+    else if (tab === 'dex') renderDex();
+    else if (tab === 'log') renderLog();
+  }
+  function renderIfOpen(tab) {
+    if (activeTab === tab && !document.querySelector('.pane[data-pane="' + tab + '"]').hidden) renderTab(tab);
+  }
+  function renderAll() {
+    updateHUD();
+    renderTab(activeTab);
+    renderJarHint();
+  }
+
+  function weatherIconId(w) {
+    return { sun: '#i-sun', rain: '#i-rain', night: '#i-moon', fog: '#i-fog', snow: '#i-snow' }[w] || '#i-sun';
+  }
+  function timeLabel() {
+    var ph = S.timePhase();
+    return I.t({ dawn: 'ui.timeDawn', morning: 'ui.timeMorning', noon: 'ui.timeNoon', sunset: 'ui.timeSunset', evening: 'ui.timeEvening', night: 'ui.timeNight' }[ph]);
+  }
+
+  function updateHUD() {
+    if (!state) return;
+    var dv = document.getElementById('dewVal');
+    if (dv.textContent !== String(state.dew)) {
+      dv.textContent = state.dew;
+      var pill = dv.closest('.dew-pill');
+      pill.classList.remove('is-gain');
+      void pill.offsetWidth;
+      pill.classList.add('is-gain');
+    }
+    var wn = document.getElementById('weatherName');
+    if (wn) wn.textContent = I.weather(state.weather);
+    var wi = document.getElementById('weatherIcon');
+    if (wi) wi.setAttribute('href', weatherIconId(state.weather));
+    updateFoodBadge();
+    renderJarHint();
+  }
+  function updateFoodBadge() {
+    var badge = document.getElementById('foodBadge');
+    var count = selectedFood ? (state.inventory[selectedFood] || 0) : 0;
+    if (count > 0) { badge.hidden = false; badge.textContent = count; }
+    else badge.hidden = true;
+  }
+  function updateClock() {
+    var el = document.getElementById('clock');
+    if (!el) return;
+    var tone = timeLabel();
+    el.textContent = (I.lang() === 'ko' ? '관측 ' : 'Local ') + I.clock(Date.now()) + ' · ' + tone;
+    S.setHour(hourNow());
+  }
+  function updateEnvLive() {
+    var hum = document.getElementById('humVal');
+    if (hum && !document.querySelector('.pane[data-pane="env"]').hidden) {
+      hum.textContent = Math.round(E.humidityNow(state, Date.now())) + '%';
+      var pos = document.getElementById('posVal');
+      if (pos) pos.textContent = E.eligible(state, Date.now()).length + I.t('ui.possibleUnit');
+    }
+    updateClock();
+  }
+
+  function setTool(tool) {
+    document.querySelectorAll('#toolbar .tool').forEach(function (b) {
+      var on = b.getAttribute('data-tool') === tool;
+      b.classList.toggle('is-on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    document.getElementById('jarPanel').setAttribute('data-tool', tool);
+    S.setTool(tool);
+    if (tool === 'food') {
+      if (!selectedFood) { openFoodPicker(); return; }
+    }
+    if (tool === 'light' && !(state.weather === 'night' || state.weather === 'fog' || S.isNightLook())) {
+      showHint(I.t('ui.toolHintLight'), null, 4500);
+    } else {
+      showHint(I.t('ui.toolHint' + tool.charAt(0).toUpperCase() + tool.slice(1)), null, 4200);
+    }
+  }
+
+  /* ── 힌트 ─────────────────────────────────────────────── */
+  function showHint(text, action, ms) {
+    var el = document.getElementById('jarHint');
+    if (!el) return;
+    el.style.display = '';
+    el.innerHTML = '';
+    var span = document.createElement('span');
+    span.textContent = text;
+    el.appendChild(span);
+    if (action) {
+      var b = document.createElement('button');
+      b.className = 'btn btn-sm';
+      b.style.marginLeft = '8px';
+      b.textContent = action.label;
+      b.addEventListener('click', action.onClick);
+      el.appendChild(b);
+    }
+    el.classList.add('is-on');
+    clearTimeout(hintTimer);
+    if (ms) hintTimer = setTimeout(function () { el.classList.remove('is-on'); }, ms);
+  }
+  function renderJarHint() {
+    if (!state) return;
+    var el = document.getElementById('jarHint');
+    if (!el) return;
+    // 튜토리얼 우선
+    if (state.tut.step === 0) {
+      showHint(I.t('ui.tutPlace'), { label: I.t('ui.tabBuild'), onClick: function () { setTab('build', { open: true }); } });
+      return;
+    }
+    if (state.tut.step === 1) {
+      showHint(I.t('ui.tutFeed'), { label: I.t('ui.toolFood'), onClick: function () { setTool('food'); openFoodPicker(); } });
+      return;
+    }
+    if (state.tut.step === 2) {
+      showHint(I.t('ui.tutWait'));
+      return;
+    }
+    var hidden = S.creatures().some(function (c) { return c.hidden; });
+    if (hidden) {
+      showHint(I.t('ui.hiddenHint'), { label: I.t('ui.toolLight'), onClick: function () { setTool('light'); } });
+      return;
+    }
+    // 도구 안내
+    var tool = document.querySelector('.tool.is-on');
+    var t = tool ? tool.getAttribute('data-tool') : 'pet';
+    var key = { pet: 'ui.toolHintPet', spray: 'ui.toolHintSpray', food: 'ui.toolHintFood', light: 'ui.toolHintLight' }[t];
+    showHint(I.t(key));
+  }
+
+  /* ── 환경 패널 ────────────────────────────────────────── */
+  function renderEnv() {
+    var el = document.getElementById('paneEnv');
+    if (!el) return;
+    var now = Date.now();
+    var hum = Math.round(E.humidityNow(state, now));
+    var w = D.WEATHERS.filter(function (x) { return x.id === state.weather; })[0] || D.WEATHERS[0];
+    var poss = E.eligible(state, now).length;
+    var col = E.collection(state);
+    var nx = E.nextJar(state);
+    var goalSp = SPEC[state.goal] || D.SPECIES[0];
+    var goalInfo = I.sp(goalSp.id);
+    var goalDone = state.day.goalDone;
+
+    var html = '';
+    html += '<div class="sec-title"><h3>' + I.t('ui.weatherTitle') + '</h3><small>' + I.t('ui.weatherSub') + '</small></div>';
+    html += '<div class="card-soft"><div class="weather-grid">';
+    D.WEATHERS.forEach(function (x) {
+      html += '<button class="weather-btn" data-w="' + x.id + '" aria-pressed="' + (x.id === state.weather) + '">' +
+        '<svg aria-hidden="true"><use href="' + weatherIconId(x.id) + '"/></svg><span>' + I.weather(x.id) + '</span></button>';
+    });
+    html += '</div><p class="weather-note">' + I.t('weather.' + state.weather + '.desc') + '</p></div>';
+
+    html += '<div class="card-soft"><div class="sec-title" style="margin-top:0"><h3>' + I.t('ui.nowTitle') + '</h3><small>' + timeLabel() + '</small></div>';
+    html += '<div class="stat-line"><span>' + I.t('ui.humidity') + '</span><b id="humVal">' + hum + '%</b></div>';
+    html += '<div class="stat-line"><span>' + I.t('ui.light') + '</span><b>' + Math.round(w.light * (S.timePhase() === 'night' ? 0.15 : 1)) + '%</b></div>';
+    html += '<div class="stat-line"><span>' + I.t('ui.possible') + '</span><b id="posVal">' + poss + I.t('ui.possibleUnit') + '</b></div>';
+    html += '<div class="meter"><i style="width:' + col.pct + '%"></i></div>';
+    html += '<div class="stat-line" style="padding-top:8px"><span>' + I.t('ui.collection') + '</span><b>' + col.got + ' / ' + col.total + ' · ' + col.pct + '%</b></div>';
+    html += '</div>';
+
+    html += '<div class="card-soft"><div class="jar-line"><b>' + I.t('jarLevels.' + state.jarLevel) + ' · ' + I.t('ui.jarLevel') + ' ' + state.jarLevel + '</b>';
+    if (nx) html += '<button class="btn" id="btnUpgrade"' + (state.dew < nx.cost ? ' disabled' : '') + '>' + I.t('ui.upgrade') + '</button>';
+    html += '</div>';
+    if (nx) {
+      html += '<p class="tiny muted" style="margin:6px 0 0">' + I.t('ui.upgradeBenefit', { cap: nx.cap, rate: Math.round((nx.rate - 1) * 100) }) + '</p>';
+      html += '<div class="stat-line"><span>' + I.t('ui.dew') + '</span><b class="' + (state.dew < nx.cost ? 'muted' : '') + '">' + I.t('ui.upgradeNeed', { n: nx.cost }) + '</b></div>';
+    } else {
+      html += '<p class="tiny muted" style="margin:6px 0 0">' + I.t('ui.upgradeMax') + '</p>';
+    }
+    html += '</div>';
+
+    html += '<div class="card-soft goal' + (goalDone ? ' is-done' : '') + '"><div class="goal-art"><canvas id="goalArt" width="108" height="108"></canvas></div>';
+    html += '<div class="goal-txt"><b>' + (goalDone ? '✓ ' : '') + goalInfo.name + '</b><small>' + I.t('ui.goalTitle') + ' · ' + I.t('ui.goalReward', { n: 80 }) + '</small>';
+    html += '<p class="tiny muted" style="margin:4px 0 0;line-height:1.5">' + goalInfo.hint + '</p></div></div>';
+
+    html += '<div class="card-soft"><div class="sec-title" style="margin-top:0"><h3>' + I.t('ui.missionTitle') + '</h3><small>' + I.t('ui.missionBonus') + '</small></div>';
+    state.missions.forEach(function (mid) {
+      var ms = E.missionState(state, mid);
+      if (!ms) return;
+      var m = I.t('missions.' + mid);
+      var icon = { visit: '#i-leaf', spray: '#i-spray', dew: '#i-drop', gift: '#i-jar', 'new': '#i-book', photo: '#i-camera' }[mid] || '#i-leaf';
+      html += '<div class="mission' + (ms.done ? ' is-done' : '') + '"><span class="mission-ico"><svg><use href="' + icon + '"/></svg></span>';
+      html += '<span class="mission-txt"><b>' + m.name + '</b><small>' + m.desc + '</small></span>';
+      html += '<span class="mission-bar"><span class="meter"><i style="width:' + Math.round(ms.cur / ms.goal * 100) + '%"></i></span><em>' + ms.cur + '/' + ms.goal + '</em></span></div>';
+    });
+    html += '</div>';
+
+    el.innerHTML = html;
+
+    el.querySelectorAll('.weather-btn').forEach(function (b) {
+      b.addEventListener('click', function () { setWeather(b.getAttribute('data-w')); });
+    });
+    var up = document.getElementById('btnUpgrade');
+    if (up) up.addEventListener('click', upgradeJar);
+    drawGoalArt();
+  }
+
+  function drawGoalArt() {
+    var cv = document.getElementById('goalArt');
+    if (!cv) return;
+    var sp = SPEC[state.goal]; if (!sp) return;
+    cv.width = 108; cv.height = 108;
+    var c = cv.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    A.drawPortrait(c, sp, 54, 54, 0.6);
+    if (!state.day.goalDone) {
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = 'rgba(66,70,58,.86)';
+      c.fillRect(0, 0, 54, 54);
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = 'rgba(250,246,230,.8)';
+      c.font = '600 22px Georgia, serif';
+      c.textAlign = 'center';
+      c.fillText('?', 27, 34);
+    } else {
+      c.fillStyle = 'rgba(250,248,235,.45)';
+      c.fillRect(0, 0, 54, 54);
+    }
+  }
+
+  function setWeather(w) {
+    if (state.weather === w) return;
+    state.weather = w;
+    S.setWeather(w, true);
+    Au.setWeather(w);
+    Au.weather();
+    updateHUD();
+    renderEnv();
+    renderJarHint();
+    saveNow();
+  }
+
+  function upgradeJar() {
+    var r = E.upgrade(state);
+    if (!r.ok) {
+      showToast(r.reason === 'max' ? I.t('ui.upgradeMax') : I.t('ui.noDew'));
+      return;
+    }
+    Au.level();
+    showToast(I.t('ui.levelToast', { level: r.level }));
+    E.addLog(state, { kind: 'level', level: r.level }, Date.now());
+    updateHUD();
+    renderEnv();
+    renderLog();
+    saveNow();
+  }
+
+  /* ── 상점 ─────────────────────────────────────────────── */
+  function openShop(seg) {
+    if (seg) shopTab = seg;
+    setTab('shop', { open: true });
+  }
+  function renderShop() {
+    var el = document.getElementById('paneShop');
+    if (!el) return;
+    var html = '';
+    html += '<div class="shop-seg"><button data-seg="prop" aria-selected="' + (shopTab === 'prop') + '">' + I.t('ui.shopProps') + '</button>';
+    html += '<button data-seg="food" aria-selected="' + (shopTab === 'food') + '">' + I.t('ui.shopFoods') + '</button></div>';
+    html += '<div class="shop-list">';
+    D.ITEMS.filter(function (it) { return it.type === shopTab; }).forEach(function (it) {
+      var info = I.item(it.id);
+      var ownedProp = it.type === 'prop' && ((state.inventory[it.id] || 0) > 0 || Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; }));
+      var placed = Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; });
+      var count = state.inventory[it.id] || 0;
+      var tags = it.tags.map(function (t) {
+        return '<span class="tag ' + (it.type === 'food' ? 'food' : '') + '">' + (it.type === 'food' ? I.foodTag(t) : I.propTag(t)) + '</span>';
+      }).join('');
+      html += '<div class="shop-item' + (ownedProp ? ' is-owned' : '') + '">';
+      html += '<span class="item-art"><canvas data-icon="' + it.id + '" width="92" height="92"></canvas></span>';
+      html += '<div class="item-info"><b>' + info.name + (it.type === 'food' && count ? ' · ' + I.t('ui.foodLeft', { n: count }) : '') + '</b><p>' + info.blurb + '</p><div class="tags">' + tags + '</div></div>';
+      html += '<div class="item-act"><span class="price' + (state.dew < it.price ? ' is-short' : '') + '"><svg><use href="#i-drop"/></svg>' + it.price + '</span>';
+      if (it.type === 'prop') {
+        if (placed) html += '<button class="buy owned" disabled>' + I.t('ui.placed') + '</button>';
+        else if (ownedProp) html += '<button class="buy" data-act="arrange" data-id="' + it.id + '">' + I.t('ui.use') + '</button>';
+        else html += '<button class="buy" data-act="buy" data-id="' + it.id + '">' + I.t('ui.buy') + '</button>';
+      } else {
+        html += '<button class="buy" data-act="buy" data-id="' + it.id + '">' + I.t('ui.buy') + '</button>';
+      }
+      html += '</div></div>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+    el.querySelectorAll('.shop-seg button').forEach(function (b) {
+      b.addEventListener('click', function () { shopTab = b.getAttribute('data-seg'); renderShop(); });
+    });
+    el.querySelectorAll('canvas[data-icon]').forEach(function (cv) {
+      var item = ITEM[cv.getAttribute('data-icon')];
+      var c = cv.getContext('2d');
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      A.drawIcon(c, item, 23, 25, 46);
+    });
+  }
+
+  function buyItem(id) {
+    var it = ITEM[id];
+    if (!it) return;
+    var r = E.buy(state, id);
+    if (!r.ok) {
+      showToast(r.reason === 'owned' ? I.t('ui.alreadyOwn') : I.t('ui.noDew'));
+      return;
+    }
+    Au.buy();
+    state.tut.step = Math.max(state.tut.step, 0);
+    showToast(it.type === 'prop' ? I.t('ui.boughtToast', { name: I.item(id).name }) : I.t('ui.boughtFoodToast', { name: I.item(id).name }));
+    if (it.type === 'food') ensureFoodSelection();
+    updateHUD();
+    renderShop();
+    renderBuild();
+    saveNow();
+  }
+
+  /* ── 배치 ─────────────────────────────────────────────── */
+  function renderBuild() {
+    var el = document.getElementById('paneBuild');
+    if (!el) return;
+    var html = '<div class="sec-title"><small>' + I.t('ui.buildSub') + '</small></div><div class="slot-list">';
+    D.SLOTS.forEach(function (slot) {
+      var id = state.slots[slot.id];
+      var it = id ? ITEM[id] : null;
+      html += '<div class="slot-row"><span class="slot-art">';
+      if (it) html += '<canvas data-slot-icon="' + slot.id + '" width="80" height="80"></canvas>';
+      else html += '<svg style="color:#a3a392"><use href="#i-leaf"/></svg>';
+      html += '</span><span class="slot-name"><b>' + I.t('slot.' + slot.id) + '</b><small>' + (it ? I.item(id).name : I.t('ui.slotEmpty')) + '</small></span>';
+      html += '<button class="btn btn-ghost btn-sm" data-slot="' + slot.id + '">' + (it ? I.t('ui.change') : I.t('ui.use')) + '</button></div>';
+    });
+    html += '</div>';
+    var foodCount = 0;
+    Object.keys(state.inventory).forEach(function (id) { if (ITEM[id] && ITEM[id].type === 'food') foodCount += state.inventory[id]; });
+    html += '<div class="feed-row"><div class="jar-line"><b>' + I.t('ui.feedTitle') + '</b><span class="tiny muted">' + I.t('ui.feedSub') + '</span></div>';
+    html += '<div class="jar-line" style="margin-top:8px"><span class="tiny">' + I.t('ui.feedLeft', { n: foodCount }) + '</span>';
+    html += '<button class="btn btn-sm" data-act="feedpick">' + I.t('ui.toolFood') + '</button></div></div>';
+    el.innerHTML = html;
+    el.querySelectorAll('canvas[data-slot-icon]').forEach(function (cv) {
+      var id = state.slots[cv.getAttribute('data-slot-icon')];
+      var c = cv.getContext('2d');
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      A.drawIcon(c, ITEM[id], 20, 24, 40);
+    });
+    el.querySelectorAll('[data-slot]').forEach(function (b) {
+      b.addEventListener('click', function () { openSlotPicker(b.getAttribute('data-slot')); });
+    });
+    var fp = el.querySelector('[data-act="feedpick"]');
+    if (fp) fp.addEventListener('click', openFoodPicker);
+  }
+
+  function openSlotPicker(slotId) {
+    var slot = D.SLOTS.filter(function (s) { return s.id === slotId; })[0];
+    if (!slot) return;
+    var current = state.slots[slotId];
+    var owned = D.ITEMS.filter(function (it) {
+      if (it.type !== 'prop') return false;
+      var have = (state.inventory[it.id] || 0) > 0 || current === it.id;
+      if (!have) return false;
+      return it.slots.some(function (t) { return slot.tags.indexOf(t) >= 0; });
+    });
+    var html = '<h2>' + I.t('ui.pickTitle') + '</h2><p class="sub">' + I.t('slot.' + slotId) + '</p>';
+    if (!owned.length && !current) {
+      html += '<p class="muted" style="font-size:13px">' + I.t('ui.pickEmpty') + '</p>';
+    } else {
+      html += '<div class="shop-list">';
+      if (current) {
+        html += '<div class="shop-item"><span class="item-art"><canvas data-pick-icon="' + current + '" width="92" height="92"></canvas></span><div class="item-info"><b>' + I.item(current).name + '</b><p>' + I.item(current).blurb + '</p></div><div class="item-act"><button class="buy owned" data-act="clear">' + I.t('ui.remove') + '</button></div></div>';
+      }
+      owned.forEach(function (it) {
+        if (it.id === current) return;
+        html += '<div class="shop-item"><span class="item-art"><canvas data-pick-icon="' + it.id + '" width="92" height="92"></canvas></span><div class="item-info"><b>' + I.item(it.id).name + '</b><p>' + I.item(it.id).blurb + '</p></div><div class="item-act"><button class="buy" data-act="place" data-id="' + it.id + '">' + I.t('ui.use') + '</button></div></div>';
+      });
+      html += '</div>';
+    }
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('canvas[data-pick-icon]').forEach(function (cv) {
+        var id = cv.getAttribute('data-pick-icon');
+        var c = cv.getContext('2d');
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        A.drawIcon(c, ITEM[id], 23, 26, 46);
+      });
+      body.querySelectorAll('[data-act="place"]').forEach(function (b) {
+        b.addEventListener('click', function () { doPlace(slotId, b.getAttribute('data-id')); });
+      });
+      var cl = body.querySelector('[data-act="clear"]');
+      if (cl) cl.addEventListener('click', function () { doRemove(slotId); });
+    });
+  }
+
+  function doPlace(slotId, itemId) {
+    var r = E.place(state, slotId, itemId);
+    if (!r.ok) {
+      showToast(I.t('ui.incompatible'));
+      return;
+    }
+    Au.buy();
+    showToast(I.t('ui.placedToast', { name: I.item(itemId).name }));
+    if (state.tut.step === 0) state.tut.step = 1;
+    closeModal();
+    updateHUD();
+    renderBuild();
+    renderShop();
+    renderJarHint();
+    saveNow();
+  }
+  function doRemove(slotId) {
+    var id = state.slots[slotId];
+    var r = E.removeProp(state, slotId);
+    if (r.ok) showToast(I.t('ui.removedToast', { name: I.item(id).name }));
+    closeModal();
+    renderBuild();
+    renderShop();
+    saveNow();
+  }
+
+  function ensureFoodSelection() {
+    var foods = Object.keys(state.inventory).filter(function (id) { return ITEM[id] && ITEM[id].type === 'food' && state.inventory[id] > 0; });
+    if (selectedFood && (state.inventory[selectedFood] || 0) > 0) return;
+    selectedFood = foods[0] || null;
+    updateFoodBadge();
+  }
+  function openFoodPicker() {
+    ensureFoodSelection();
+    var foods = Object.keys(state.inventory).filter(function (id) { return ITEM[id] && ITEM[id].type === 'food' && state.inventory[id] > 0; });
+    var html = '<h2>' + I.t('ui.feedPickTitle') + '</h2><p class="sub">' + I.t('ui.feedSub') + '</p>';
+    if (!foods.length) {
+      html += '<p class="muted" style="font-size:13px">' + I.t('ui.feedEmpty') + '</p>';
+      html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button><button class="btn" id="goShop">' + I.t('ui.tabShop') + '</button></div>';
+    } else {
+      html += '<div class="shop-list">';
+      foods.forEach(function (id) {
+        html += '<div class="shop-item"><span class="item-art"><canvas data-food-icon="' + id + '" width="92" height="92"></canvas></span><div class="item-info"><b>' + I.item(id).name + '</b><p>' + I.item(id).blurb + '</p></div><div class="item-act"><button class="buy" data-food="' + id + '">' + I.t('ui.foodLeft', { n: state.inventory[id] }) + '</button></div></div>';
+      });
+      html += '</div><div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    }
+    openModal(html, function (body) {
+      body.querySelectorAll('canvas[data-food-icon]').forEach(function (cv) {
+        var id = cv.getAttribute('data-food-icon');
+        var c = cv.getContext('2d');
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        A.drawFood(c, id, 23, 26, 2.1);
+      });
+      body.querySelectorAll('[data-food]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          selectedFood = b.getAttribute('data-food');
+          closeModal();
+          setTool('food');
+          showHint(I.t('ui.toolHintFood'), null, 4500);
+          updateFoodBadge();
+          if (state.tut.step === 1) { /* 안내 유지 */ }
+        });
+      });
+      var gs = body.querySelector('#goShop');
+      if (gs) gs.addEventListener('click', function () { closeModal(); setTab('shop', { open: true }); shopTab = 'food'; renderShop(); });
+    });
+  }
+
+  /* ── 도감 ─────────────────────────────────────────────── */
+  function renderDex() {
+    var el = document.getElementById('paneDex');
+    if (!el) return;
+    var col = E.collection(state);
+    var html = '<div class="dex-head"><div><div class="big">' + col.got + ' / ' + col.total + '</div><div class="pct">' + I.t('ui.collection') + ' · ' + col.pct + '%</div></div>';
+    html += '<div class="tiny muted" style="text-align:right">' + I.t('grade.common') + ' ' + col.byGrade.common + ' · ' + I.t('grade.rare') + ' ' + col.byGrade.rare + ' · ' + I.t('grade.legend') + ' ' + col.byGrade.legend + '</div></div>';
+    html += '<div class="meter" style="margin:0 0 12px"><i style="width:' + col.pct + '%"></i></div>';
+    html += '<div class="dex-filters">';
+    [['all', I.t('ui.filterAll')], ['common', I.t('ui.filterCommon')], ['rare', I.t('ui.filterRare')], ['legend', I.t('ui.filterLegend')]].forEach(function (f) {
+      html += '<button data-f="' + f[0] + '" aria-pressed="' + (dexFilter === f[0]) + '">' + f[1] + '</button>';
+    });
+    html += '<button data-f="unseen" aria-pressed="' + dexUnseen + '">' + I.t('ui.undiscoveredOnly') + '</button></div>';
+    html += '<div class="dex-grid">';
+    var list = D.SPECIES.filter(function (s) {
+      if (dexUnseen && state.discovered[s.id]) return false;
+      if (dexFilter !== 'all' && s.grade !== dexFilter) return false;
+      return true;
+    });
+    if (!list.length) html += '<div class="dex-empty">' + I.t('ui.dexSub') + '</div>';
+    list.forEach(function (s) {
+      var got = !!state.discovered[s.id];
+      var info = I.sp(s.id);
+      html += '<button class="dex-cell' + (got ? '' : ' is-locked') + '" data-id="' + s.id + '" data-g="' + s.grade + '">';
+      html += '<span class="dot"></span>';
+      html += '<canvas data-portrait="' + s.id + '" width="144" height="144"></canvas>';
+      html += '<span class="nm">' + (got ? info.name : '???') + '</span></button>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+    el.querySelectorAll('.dex-filters button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var f = b.getAttribute('data-f');
+        if (f === 'unseen') dexUnseen = !dexUnseen;
+        else dexFilter = f;
+        renderDex();
+      });
+    });
+    el.querySelectorAll('.dex-cell').forEach(function (b) {
+      b.addEventListener('click', function () { openDetail(b.getAttribute('data-id')); });
+      var cv = b.querySelector('canvas');
+      if (!cv) return;
+      var id = b.getAttribute('data-id');
+      drawPortraitCanvas(cv, SPEC[id], !!state.discovered[id]);
+    });
+  }
+
+  function drawPortraitCanvas(cv, sp, got) {
+    var size = 72;
+    cv.width = size * 2; cv.height = size * 2;
+    var c = cv.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    c.clearRect(0, 0, size, size);
+    c.save();
+    c.fillStyle = got ? 'rgba(255,255,255,.5)' : 'rgba(200,200,180,.25)';
+    c.beginPath(); c.arc(size / 2, size / 2, size / 2 - 2, 0, Math.PI * 2); c.fill();
+    c.restore();
+    A.drawPortrait(c, sp, size, size, 0.5);
+    if (!got) {
+      c.globalCompositeOperation = 'source-atop';
+      c.fillStyle = 'rgba(66,70,58,.82)';
+      c.fillRect(0, 0, size, size);
+      c.globalCompositeOperation = 'source-over';
+      c.fillStyle = 'rgba(250,246,230,.7)';
+      c.font = '600 22px Georgia, serif';
+      c.textAlign = 'center';
+      c.fillText('?', size / 2, size / 2 + 8);
+    }
+  }
+
+  function openDetail(id) {
+    var sp = SPEC[id]; if (!sp) return;
+    var got = !!state.discovered[id];
+    var info = I.sp(id);
+    var count = state.counts[id] || 0;
+    var aff = E.affinityLevel(count);
+    var needs = E.needsDesc(sp);
+    var html = '<div class="detail-head"><span class="detail-art"><canvas id="detailArt" width="184" height="184"></canvas></span><div>';
+    html += '<h2 class="nm">' + (got ? info.name : I.t('ui.undiscovered')) + '</h2><div class="gd">' + I.grade(sp.grade) + ' · ' + (got ? I.t('ui.newTitle') : I.t('ui.hintLabel')) + '</div>';
+    html += '<div class="mini-stats">' + (got ? '<span><b>' + count + '</b>' + I.t('ui.visits') + '</span><span><b>' + I.t('aff' + aff) + '</b>' + I.t('ui.affinity') + '</span>' : '') + '</div>';
+    html += '</div></div>';
+    if (got) {
+      html += '<p class="detail-note">' + info.note + '</p>';
+      if (aff >= 1) {
+        html += '<div class="detail-sub">' + I.t('ui.backstory') + '</div><p class="detail-note after">' + info.after + '</p>';
+      } else {
+        html += '<div class="hint-box">' + I.t('ui.backstoryLocked') + '</div>';
+      }
+      html += '<div class="detail-sub">' + I.t('ui.observed') + '</div><div class="cond-chips">';
+      var conds = [];
+      if (needs.weather.indexOf('any') >= 0) conds.push({ t: I.t('ui.conditionAlways'), req: false });
+      else needs.weather.forEach(function (w) { conds.push({ t: I.weather(w), req: true }); });
+      needs.food.forEach(function (t) { conds.push({ t: I.foodTag(t), req: needs.foodReq }); });
+      needs.prop.forEach(function (t) { conds.push({ t: I.propTag(t), req: needs.propReq }); });
+      conds.forEach(function (c) { html += '<span class="' + (c.req ? 'req' : '') + '">' + c.t + (c.req ? ' · ' + I.t('ui.conditionNeeded') : '') + '</span>'; });
+      html += '</div>';
+      if (sp.gift) {
+        html += '<div class="detail-sub">' + I.t('ui.souvenirTitle') + '</div><div class="tiny muted">' + I.souvenir(sp.gift).name + ' — ' + I.souvenir(sp.gift).desc + '</div>';
+      }
+    } else {
+      html += '<div class="hint-box">' + I.t('ui.hintLabel') + ' — ' + info.hint + '</div>';
+      html += '<div class="detail-sub">' + I.t('ui.hintLabel') + '</div><div class="cond-chips">';
+      if (needs.weather.indexOf('any') < 0) needs.weather.forEach(function (w) { html += '<span>' + I.weather(w) + '</span>'; });
+      var partial = needs.prop.length ? needs.prop : needs.food;
+      if (partial.length) html += '<span>' + (needs.prop.length ? I.propTag(partial[0]) : I.foodTag(partial[0])) + '</span>';
+      html += '</div>';
+    }
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      var cv = body.querySelector('#detailArt');
+      if (cv) {
+        var c = cv.getContext('2d');
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        A.drawPortrait(c, sp, 92, 92, 0.5);
+      }
+    });
+  }
+
+  /* ── 일지 ─────────────────────────────────────────────── */
+  function renderLog() {
+    var el = document.getElementById('paneLog');
+    if (!el) return;
+    var wTags = [I.weather(state.weather)];
+    var fTags = E.foodTags(state, Date.now()).map(I.foodTag);
+    var pTags = E.propTags(state).filter(function (t) { return D.DEFAULT_PROP_TAGS.indexOf(t) < 0; }).map(I.propTag);
+    var html = '<div class="sec-title"><small>' + I.t('ui.logSub') + '</small></div>';
+    html += '<div class="log-cond"><span class="w">' + wTags.join(' · ') + '</span>';
+    fTags.forEach(function (t) { html += '<span class="f">' + t + '</span>'; });
+    pTags.forEach(function (t) { html += '<span>' + t + '</span>'; });
+    html += '</div>';
+
+    var gotSv = Object.keys(state.souvenirs || {}).length;
+    html += '<div class="sec-title" style="margin-top:6px"><h3>' + I.t('ui.souvenirTitle') + '</h3><small>' + I.t('ui.souvenirCount', { got: gotSv }) + '</small></div>';
+    html += '<div class="souvenir-grid">';
+    D.SOUVENIRS.forEach(function (g) {
+      var has = (state.souvenirs[g] || 0) > 0;
+      html += '<div class="sv' + (has ? '' : ' is-locked') + '"><canvas data-sv="' + g + '" width="80" height="80"></canvas>' + (has ? '<b>' + state.souvenirs[g] + '</b>' : '') + '</div>';
+    });
+    html += '</div>';
+
+    var logs = (state.logs || []).slice().reverse();
+    html += '<div class="log-list">';
+    if (!logs.length) html += '<div class="log-empty">' + I.t('ui.logEmpty') + '</div>';
+    var lastDay = '';
+    logs.slice(0, 40).forEach(function (l) {
+      var d = E.dateKey(l.t);
+      if (d !== lastDay) {
+        lastDay = d;
+        var label = d === E.dateKey(Date.now()) ? I.t('ui.dayToday') : d;
+        html += '<div class="log-day">' + label + '</div>';
+      }
+      var text = logText(l);
+      if (!text) return;
+      html += '<div class="log-item"><time>' + I.clock(l.t) + '</time>' + text + '</div>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+    el.querySelectorAll('canvas[data-sv]').forEach(function (cv) {
+      var g = cv.getAttribute('data-sv');
+      var c = cv.getContext('2d');
+      c.setTransform(2, 0, 0, 2, 0, 0);
+      if ((state.souvenirs[g] || 0) > 0) A.drawSouvenir(c, g, 20, 26, 1.35, 0.4);
+      else {
+        c.strokeStyle = 'rgba(120,120,100,.35)'; c.lineWidth = 1;
+        c.beginPath(); c.arc(20, 20, 12, 0, Math.PI * 2); c.stroke();
+      }
+    });
+  }
+
+  function logText(l) {
+    var tn = function (id) { return SPEC[id] ? I.sp(id).name : ''; };
+    var weather = I.weather(state.weather);
+    switch (l.kind) {
+      case 'welcome': return I.t('templates.welcome');
+      case 'visit': return I.t('templates.visit', { name: tn(l.id), weather: weather });
+      case 'new': return I.t('templates.new', { name: tn(l.id || '') });
+      case 'offline': return I.t('templates.offline', { name: tn(l.id) });
+      case 'gift': return I.t('templates.gift', { name: '', gift: I.souvenir(l.gift).name });
+      case 'level': return I.t('templates.level', { level: l.level });
+      case 'spray': return I.t('templates.spray');
+      case 'feed': return I.t('templates.feed', { food: l.item ? I.item(l.item).name : '' });
+      case 'hidden': return I.t('templates.hidden', { name: tn(l.id) });
+      case 'mission': return I.t('templates.mission', { mission: l.id === 'all' ? I.t('missions.all.name') : I.t('missions.' + l.id + '.name') });
+      case 'goal': return I.t('ui.goalDone') + ' — ' + tn(l.id);
+      case 'place': return null;
+      default: return null;
+    }
+  }
+
+  /* ── 포토카드 ─────────────────────────────────────────── */
+  function openCard() {
+    var snap = S.snapshot();
+    var ready = (document.fonts && document.fonts.ready) ? document.fonts.ready : Promise.resolve();
+    ready.then(function () { showCardModal(C.build(state, snap, I.lang())); });
+  }
+
+  function showCardModal(cv) {
+    var wrap = document.createElement('div');
+    wrap.className = 'card-preview';
+    wrap.appendChild(cv);
+    var html = '<h2>' + I.t('ui.cardTitle') + '</h2><p class="sub">' + I.t('ui.cardSub') + '</p>';
+    var holder = document.createElement('div');
+    openModal(html, function (body) {
+      body.insertBefore(wrap, body.querySelector('.modal-actions'));
+    });
+    // 버튼은 모달 본문 아래에 직접 추가
+    var body = document.getElementById('modalBody');
+    var actions = document.createElement('div');
+    actions.className = 'card-actions';
+    var saveB = document.createElement('button');
+    saveB.className = 'btn';
+    saveB.textContent = I.t('ui.cardSave');
+    var shareB = document.createElement('button');
+    shareB.className = 'btn btn-ghost';
+    shareB.textContent = I.t('ui.cardShare');
+    actions.appendChild(saveB); actions.appendChild(shareB);
+    body.appendChild(actions);
+    saveB.addEventListener('click', function () {
+      C.download(cv).then(function (ok) {
+        if (!ok) return;
+        state.day.photos = (state.day.photos || 0) + 1;
+        checkMissions();
+        showToast(I.t('ui.cardSaved'));
+        saveNow();
+      });
+    });
+    shareB.addEventListener('click', function () {
+      C.share(cv, state).then(function (ok) {
+        if (ok) {
+          state.day.photos = (state.day.photos || 0) + 1;
+          checkMissions();
+          saveNow();
+        } else {
+          showToast(I.t('ui.cardShareFail'));
+        }
+      });
+    });
+  }
+
+  /* ── 오프라인 ─────────────────────────────────────────── */
+  function showOffline(res) {
+    var h = Math.floor(res.away / 3600000);
+    var m = Math.floor((res.away % 3600000) / 60000);
+    var awayTxt = h > 0 ? I.t('ui.offlineAway', { h: h, m: m }) : I.t('ui.offlineAwayMin', { m: Math.max(1, m) });
+    var html = '<div class="offline-hero"><span class="offline-orb"><svg><use href="#i-drop"/></svg></span>';
+    html += '<div><h2>' + I.t('ui.offlineTitle') + '</h2><p class="sub" style="margin:2px 0 0">' + awayTxt + '</p>';
+    html += '<div class="offline-dew">+' + res.dew + '</div><div class="tiny muted">' + I.t('ui.offlineEarned', { n: res.dew }) + '</div></div></div>';
+    html += '<div class="detail-sub">' + I.t('ui.offlineVisitors') + '</div>';
+    if (!res.visitors.length) {
+      html += '<p class="muted" style="font-size:12.5px">' + I.t('ui.offlineNone') + '</p>';
+    } else {
+      res.visitors.forEach(function (v) {
+        var sp = SPEC[v.id]; if (!sp) return;
+        html += '<div class="offline-row"><canvas data-off="' + v.id + '" width="76" height="76"></canvas><span>' + I.sp(v.id).name + '</span>' + (v.count > 1 ? ' <span class="tiny muted">×' + v.count + '</span>' : '') + '</div>';
+      });
+    }
+    html += '<p class="offline-note">' + I.t('ui.offlineNote') + '</p>';
+    html += '<div class="modal-actions"><button class="btn" data-close>' + I.t('ui.accept') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('canvas[data-off]').forEach(function (cv) {
+        var sp = SPEC[cv.getAttribute('data-off')];
+        var c = cv.getContext('2d');
+        c.setTransform(2, 0, 0, 2, 0, 0);
+        A.drawPortrait(c, sp, 38, 38, 0.4);
+      });
+    });
+    Au.softChime();
+  }
+
+  function showWelcomeIfNew() {
+    if (state.tut.step !== 0 || state.tut.welcomed) return;
+    state.tut.welcomed = true;
+    persist();
+    var html = '<div class="offline-hero"><span class="offline-orb"><svg><use href="#i-jar"/></svg></span>';
+    html += '<div><h2>' + I.t('ui.welcomeTitle') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('ui.welcomeBody') + '</p></div></div>';
+    html += '<div class="modal-actions"><button class="btn" id="welcomeGo">' + I.t('ui.welcomeStart') + '</button></div>';
+    openModal(html, function (body) {
+      var b = body.querySelector('#welcomeGo');
+      if (b) b.addEventListener('click', function () {
+        closeModal();
+        setTab('build', { open: true });
+        state.tut.step = 0;
+        persist();
+      });
+    });
+  }
+
+  /* ── 안내 ─────────────────────────────────────────────── */
+  function openHelp() {
+    var html = '<h2>' + I.t('ui.helpTitle') + '</h2><p class="sub">' + I.t('ui.helpIntro') + '</p><ol style="padding-left:18px;margin:0">';
+    var rules = I.t('ui.helpRules');
+    (Array.isArray(rules) ? rules : []).forEach(function (r) {
+      html += '<li style="font-size:12.8px;line-height:1.7;margin-bottom:8px">' + r + '</li>';
+    });
+    html += '</ol><p class="tiny muted" style="margin-top:14px">' + I.t('ui.helpPrivacy') + '</p>';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html);
+  }
+
+  /* ── 모달/토스트/말풍선 ───────────────────────────────── */
+  function openModal(inner, after) {
+    var m = document.getElementById('modal');
+    document.getElementById('modalBody').innerHTML = inner;
+    m.hidden = false;
+    modalOpen = true;
+    if (after) after(document.getElementById('modalBody'));
+    var focusable = m.querySelector('button, [href], input');
+    if (focusable) focusable.focus({ preventScroll: true });
+  }
+  function closeModal() {
+    document.getElementById('modal').hidden = true;
+    modalOpen = false;
+    document.getElementById('modalBody').innerHTML = '';
+  }
+
+  function showToast(html, kind) {
+    var box = document.getElementById('toasts');
+    var t = document.createElement('div');
+    t.className = 'toast' + (kind === 'new' ? ' is-new' : '');
+    t.innerHTML = html;
+    box.appendChild(t);
+    setTimeout(function () { t.remove(); }, 4000);
+  }
+
+  function showBubble(c, text) {
+    var sc = S.screenOf(c);
+    if (!sc) return;
+    var layer = document.getElementById('bubbles');
+    var b = document.createElement('div');
+    b.className = 'bubble';
+    b.textContent = text;
+    b.style.left = sc.x + 'px';
+    b.style.top = (sc.y - 18) + 'px';
+    layer.appendChild(b);
+    setTimeout(function () { b.remove(); }, 3700);
+  }
+
+  function showDiscovery(id) {
+    var sp = SPEC[id]; if (!sp) return;
+    var d = document.createElement('div');
+    d.className = 'discovery';
+    d.innerHTML = '<canvas width="92" height="92"></canvas><div><small>' + I.t('ui.newTitle') + ' · ' + I.grade(sp.grade) + '</small><b>' + I.sp(id).name + '</b></div>';
+    document.body.appendChild(d);
+    var cv = d.querySelector('canvas');
+    var c = cv.getContext('2d');
+    c.setTransform(2, 0, 0, 2, 0, 0);
+    A.drawPortrait(c, sp, 46, 46, 0.4);
+    d.addEventListener('click', function () { d.remove(); openDetail(id); });
+    setTimeout(function () { d.remove(); }, 4600);
+  }
+
+  /* ── 패널 클릭 위임 ───────────────────────────────────── */
+  function onPanelClick(e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-act')) {
+      var act = b.getAttribute('data-act');
+      var id = b.getAttribute('data-id');
+      if (act === 'buy') buyItem(id);
+      else if (act === 'arrange') { setTab('build', { open: true }); }
+    }
+  }
+  function onModalClick(e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.hasAttribute('data-food')) return; // openFoodPicker에서 직접 처리
+    if (b.hasAttribute('data-act')) {
+      var act = b.getAttribute('data-act');
+      if (act === 'place') doPlace(b.getAttribute('data-slot') || '', b.getAttribute('data-id'));
+    }
+  }
+
+  function initAds() {
+    if (!/github\.io$/i.test(location.hostname)) return;
+    try {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+      var ins = document.querySelectorAll('.adsbygoogle');
+      for (var i = 0; i < ins.length; i++) (window.adsbygoogle = window.adsbygoogle || []).push({});
+    } catch (e) {}
+  }
+
+  /* ── 공개(테스트) ─────────────────────────────────────── */
+  window.TERR = {
+    get state() { return state; },
+    engine: E, data: D, scene: S, i18n: I,
+    save: saveNow,
+    gain: function (n) { E.gain(state, n); updateHUD(); persist(); },
+    setWeather: setWeather,
+    setTab: function (t) { setTab(t, { open: true }); },
+    closePanel: closePanel,
+    place: doPlace,
+    remove: doRemove,
+    feed: function (id) { selectedFood = id; setTool('food'); },
+    dropAt: doDrop,
+    spawn: function (id, hidden) {
+      var c = S.addCreature(id, { hidden: !!hidden });
+      if (c) { lastSpawned.push(id); if (!hidden) registerVisit(c, false); }
+      return c;
+    },
+    spawnNow: function () { trySpawn(true); return S.creatures().map(function (c) { return c.sp.id; }); },
+    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y }; }); },
+    placeCreature: function (id, x, y) {
+      var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
+      if (!c) return false;
+      c.x = x; c.y = y; c.tx = x; c.ty = y; c.anim = 'idle';
+      return true;
+    },
+    creatureScreen: function (id) {
+      var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
+      return c ? S.screenOf(c) : null;
+    },
+    hud: function () {
+      return {
+        dew: state.dew, weather: state.weather, humidity: E.humidityNow(state, Date.now()),
+        discovered: Object.keys(state.discovered), entities: S.creatures().map(function (c) { return c.sp.id; }),
+        canvas: document.getElementById('scene').getBoundingClientRect().toJSON()
+      };
+    },
+    reveal: function (id) {
+      var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
+      if (c) { c.hidden = false; c.reveal = 1; onReveal(c); }
+    },
+    simulateOffline: function (hours) {
+      try {
+        window.__TERR_OFFLINE_SIM__ = true;
+        var raw = JSON.parse(localStorage.getItem(E.SAVE_KEY) || '{}');
+        raw.lastSeen = Date.now() - hours * 3600000;
+        localStorage.setItem(E.SAVE_KEY, JSON.stringify(raw));
+      } catch (e) {}
+      location.reload();
+    },
+    reset: function () {
+      try { localStorage.removeItem(E.SAVE_KEY); } catch (e) {}
+      location.reload();
+    },
+    openDetail: openDetail,
+    openCard: openCard,
+    tab: function () { return activeTab; }
+  };
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+}());
