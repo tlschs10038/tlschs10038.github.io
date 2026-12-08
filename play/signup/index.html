@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>절대 가입 못 하는 회원가입 — 12단계를 통과해야 가입됩니다</title>
+<meta name="description" content="도망가는 '전체 동의', 로봇과의 가위바위보, 거꾸로 읽어도 같은 비밀번호. 12단계를 모두 통과해야 가입되는 한국형 웹 퍼즐. 설치 없이 3분, 힌트는 언제든.">
+<meta name="theme-color" content="#f3f4f6" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111318" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<link rel="canonical" href="https://tlschs10038.github.io/play/signup/">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="절대 가입 못 하는 회원가입">
+<meta property="og:title" content="절대 가입 못 하는 회원가입">
+<meta property="og:description" content="12단계를 모두 통과해야 가입이 됩니다. 도망가는 체크박스부터 로봇과의 가위바위보까지.">
+<meta property="og:url" content="https://tlschs10038.github.io/play/signup/">
+<meta property="og:image" content="https://tlschs10038.github.io/play/signup/assets/img/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="절대 가입 못 하는 회원가입">
+<meta name="twitter:description" content="12단계를 통과하면 가입됩니다. 도망가는 체크박스, 로봇과의 가위바위보.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/play/signup/assets/img/og-card.png">
+
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoGame",
+  "name": "절대 가입 못 하는 회원가입",
+  "description": "12단계의 기발한 규칙을 모두 통과해야 가입되는 한국형 웹 퍼즐 게임.",
+  "genre": ["Puzzle", "Casual", "Parody"],
+  "gamePlatform": "Web browser",
+  "playMode": "SinglePlayer",
+  "inLanguage": "ko-KR",
+  "isAccessibleForFree": true,
+  "applicationCategory": "Game",
+  "operatingSystem": "Any",
+  "url": "https://tlschs10038.github.io/play/signup/",
+  "publisher": { "@type": "Organization", "name": "가입닷컴" }
+}
+</script>
+
+<link rel="stylesheet" href="assets/css/style.css?v=1">
+</head>
+<body>
+
+<div class="shell">
+
+  <header class="top">
+    <div class="top-row">
+      <a class="brand" href="./">
+        <span class="logo">가입닷컴</span>
+        <span class="bar">|</span>
+        <span class="pname">절대 가입 못 하는 회원가입</span>
+      </a>
+      <div class="hud">
+        <span class="pill" id="stepPill">1 / 12</span>
+        <span class="clock" id="clock">00:00</span>
+        <button class="mute" id="muteBtn" type="button" aria-pressed="false" aria-label="소리 끄기">🔊</button>
+      </div>
+    </div>
+    <div class="datebar">
+      <span id="dateLine">오늘 2026. 12. 8. (화)</span>
+      <span class="dot">·</span>
+      <span class="tip">12단계를 모두 통과해야 가입됩니다</span>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <section class="side">
+      <p class="kicker">한국형 가입 퍼즐</p>
+      <h1>절대 가입 못 하는<br>회원가입</h1>
+      <p class="lede">12단계를 모두 통과해야 가입이 됩니다. 도망가는 체크박스, 로봇과의 가위바위보, 거꾸로 읽어도 같은 비밀번호까지. 막히면 힌트가 있습니다.</p>
+      <div class="side-prog"><span>진행률</span><span class="v" id="progLine">1 / 12단계</span></div>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <dl class="side-facts">
+        <div><dt>오늘</dt><dd id="sideDate">2026. 12. 8. (화)</dd></div>
+        <div><dt>최고 기록</dt><dd id="bestLine">아직 없음</dd></div>
+        <div><dt>모드</dt><dd id="modeLine">기본 12단계</dd></div>
+      </dl>
+      <button class="mode-open" id="modeOpen" type="button">다른 모드로 시작 <span>›</span></button>
+    </section>
+
+    <section class="stage">
+      <div class="rulewrap">
+        <article class="card" id="card" aria-live="polite" tabindex="-1"></article>
+        <ol class="done" id="doneList" aria-label="통과한 규칙"></ol>
+      </div>
+
+      <form class="form" id="form" autocomplete="off" novalidate>
+        <div class="form-head">
+          <h2>회원가입</h2>
+          <span class="req">모든 항목 필수</span>
+        </div>
+
+        <div class="row row-id">
+          <label class="lab" for="uid">아이디</label>
+          <div class="inp-wrap">
+            <input id="uid" value="honggildong" readonly aria-readonly="true" tabindex="-1">
+            <button type="button" class="ghost" id="dupBtn">중복확인</button>
+          </div>
+        </div>
+
+        <div class="row row-pw">
+          <label class="lab" for="pw">비밀번호 <em>필수</em></label>
+          <div class="inp-wrap">
+            <input id="pw" name="pw" type="text" inputmode="text" spellcheck="false"
+                   autocapitalize="off" autocorrect="off" enterkeyhint="done"
+                   placeholder="8자 이상" aria-describedby="lenBadge">
+            <span class="len" id="lenBadge">0자</span>
+          </div>
+        </div>
+
+        <div class="row row-mirror">
+          <label class="lab" for="pw2">비밀번호 확인</label>
+          <div class="inp-wrap">
+            <input id="pw2" readonly tabindex="-1" aria-readonly="true">
+          </div>
+        </div>
+
+        <div class="agree" id="agreeBox">
+          <div class="agree-all" id="agreeAll">
+            <label class="chk" id="allChk">
+              <input type="checkbox" id="allCb">
+              <span class="box" aria-hidden="true"></span>
+              <span class="txt">전체 동의 <i>(선택)</i></span>
+            </label>
+            <p class="say" id="agreeSay" aria-live="polite"></p>
+          </div>
+          <ul class="agree-list">
+            <li><label class="chk sub"><input type="checkbox" tabindex="-1"><span class="box" aria-hidden="true"></span><span class="txt">[필수] 만 14세 이상입니다</span></label></li>
+            <li><label class="chk sub"><input type="checkbox" tabindex="-1"><span class="box" aria-hidden="true"></span><span class="txt">[필수] 이용약관 동의</span></label></li>
+            <li><label class="chk sub"><input type="checkbox" tabindex="-1"><span class="box" aria-hidden="true"></span><span class="txt">[필수] 개인정보 수집·이용 동의</span></label></li>
+            <li><label class="chk sub"><input type="checkbox" tabindex="-1"><span class="box" aria-hidden="true"></span><span class="txt">[선택] 마케팅 정보 수신</span></label></li>
+          </ul>
+        </div>
+
+        <div class="actions" id="actions">
+          <button type="submit" class="submit" id="submitBtn">가입하기</button>
+          <button type="button" class="giveup" id="giveBtn">포기하기</button>
+        </div>
+      </form>
+
+      <aside class="adwrap" aria-hidden="true">
+        <span class="adlabel">광고</span>
+        <ins class="adsbygoogle" id="adBottom" style="display:block"
+             data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000"
+             data-ad-format="auto" data-full-width-responsive="true"></ins>
+      </aside>
+
+      <footer class="foot">
+        <p>입력한 비밀번호는 서버로 전송되지 않습니다. 이 페이지는 아무것도 저장하지 않고, 기록은 이 브라우저에만 남습니다.</p>
+        <p class="foot-links">
+          <a href="../../calc/privacy.html">개인정보처리방침</a>
+          <span>·</span>
+          <a href="../../">다른 게임</a>
+          <span>·</span>
+          <button type="button" class="link" id="modeOpen2">모드 바꾸기</button>
+        </p>
+      </footer>
+    </section>
+
+  </main>
+</div>
+
+<div class="ov" id="ov" hidden>
+  <div class="ov-card" role="dialog" aria-modal="true" aria-labelledby="ovTitle">
+    <p class="ov-kicker" id="ovKicker">가입 심사 결과</p>
+    <h2 id="ovTitle">가입 성공</h2>
+    <p class="ov-line" id="ovLine">가입 시도 0분 0초 · 0단계 돌파</p>
+    <div class="ov-canvas"><canvas id="ovCanvas" width="1080" height="1350" aria-label="공유용 결과 카드"></canvas></div>
+    <div class="ov-actions">
+      <button type="button" class="primary" id="shareBtn">공유하기</button>
+      <button type="button" class="plain" id="saveBtn">카드 저장</button>
+    </div>
+    <div class="ov-modes" id="ovModes"></div>
+    <button type="button" class="ov-close" id="ovClose">닫기</button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="sheet-card" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+    <h2 id="sheetTitle">모드 선택</h2>
+    <ul class="mode-list" id="modeList"></ul>
+    <button type="button" class="ov-close" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/audio.js?v=1"></script>
+<script src="assets/js/rules.js?v=1"></script>
+<script src="assets/js/card.js?v=1"></script>
+<script src="assets/js/app.js?v=1"></script>
+</body>
+</html>

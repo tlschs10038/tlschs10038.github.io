@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>100억을 5분 안에 써라 — 한국 물가로 100억 쓰기 (무료 웹게임)</title>
+<meta name="description" content="100억 원을 3분 안에 다 쓰는 소비 시뮬레이터. 붕어빵 1천 원부터 성수동 꼬마빌딩 9억 5천, 지하철 전 역 내 얼굴 광고까지 한국 물가 그대로 57가지. 돌발 경제 이벤트와 0.01% 소비 영수증을 확인하세요. 가입·설치 없이 바로.">
+<meta name="theme-color" content="#f6f2ea">
+<link rel="canonical" href="https://tlschs10038.github.io/play/spend-100b/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="100억을 5분 안에 써라">
+<meta property="og:description" content="잔고 100억, 시간 3분. 한국 물가 57가지로 다 써 보고 영수증을 받아 가세요.">
+<meta property="og:url" content="https://tlschs10038.github.io/play/spend-100b/">
+<meta name="twitter:card" content="summary">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' fill='%23f6f2ea' text-anchor='middle'%3E0.01%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"100억을 5분 안에 써라","url":"https://tlschs10038.github.io/play/spend-100b/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"100억 원을 제한 시간 안에 다 쓰는 한국형 소비 시뮬레이터 웹게임."}
+</script>
+</head>
+<body>
+
+<svg class="sprite" aria-hidden="true" focusable="false" width="0" height="0">
+  <symbol id="i-fish" viewBox="0 0 24 24"><path d="M2.5 12c2.4-3.4 6.2-5 10-4.1 1.9.4 3.5 1.7 4.7 4.1-1.2 2.4-2.8 3.7-4.7 4.1-3.8.9-7.6-.7-10-4.1Z"/><path d="M17.2 12l4-3v6l-4-3Z"/><circle cx="7.2" cy="10.9" r=".7" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-triangle" viewBox="0 0 24 24"><path d="M12 3.2 20.6 19H3.4L12 3.2Z"/><path d="M8.2 13.6h7.6V19H8.2z" fill="currentColor" fill-opacity=".14" stroke="none"/></symbol>
+  <symbol id="i-cup" viewBox="0 0 24 24"><path d="M6 8h11v5.5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5V8Z"/><path d="M17 9.5h1.4a2.3 2.3 0 0 1 0 4.6H17"/><path d="M8.6 4.6c0 1-1 1.2-1 2.2M11.6 4.2c0 1-1 1.2-1 2.2"/></symbol>
+  <symbol id="i-popcorn" viewBox="0 0 24 24"><path d="M5.4 9.8h13.2l-1.5 9.8H6.9L5.4 9.8Z"/><path d="M5.4 9.8c-1-2 .4-4 2.4-3.6-.2-1.8 2-2.9 3.4-1.6.9-1.6 3.2-1.3 3.8.4 1.8-.2 3 1.8 2.2 3.4"/></symbol>
+  <symbol id="i-chicken" viewBox="0 0 24 24"><circle cx="15" cy="8.8" r="4.6"/><path d="M11.8 12 6.5 17.3"/><circle cx="5.3" cy="18.5" r="1.9"/></symbol>
+  <symbol id="i-mic" viewBox="0 0 24 24"><rect x="9" y="2.8" width="6" height="10.6" rx="3"/><path d="M5.4 11.4a6.6 6.6 0 0 0 13.2 0M12 18v3.2M8.4 21.2h7.2"/></symbol>
+  <symbol id="i-meat" viewBox="0 0 24 24"><path d="M5.6 8.4c2.6-2.6 9.6-3.2 12.6-.4 2.4 2.2 1.3 6.6-1.4 8.4-3.4 2.3-9.8 1.3-11.2-1.9-1-2.1-.6-5.5 0-6.1Z"/><path d="M9.4 12.4h.01M12.8 10.2h.01M13.2 14.2h.01"/></symbol>
+  <symbol id="i-bottle" viewBox="0 0 24 24"><path d="M10 3.4h4v2.3c0 .6.3 1 .8 1.4.9.7 1.7 1.7 1.7 2.9v8.6a2.4 2.4 0 0 1-2.4 2.4h-4.2a2.4 2.4 0 0 1-2.4-2.4V10c0-1.2.8-2.2 1.7-2.9.5-.4.8-.8.8-1.4V3.4Z"/><path d="M9 13.6h6"/></symbol>
+  <symbol id="i-shoe" viewBox="0 0 24 24"><path d="M3 16.4h10.5l3.6-3.2c1.5-1.3 3.6.5 2.6 2.1l-1 1.6v1.6H3v-2.1Z"/><path d="M3 13.6V10.4M6.5 13.6v-2"/></symbol>
+  <symbol id="i-scooter" viewBox="0 0 24 24"><circle cx="6.4" cy="17.2" r="2.4"/><circle cx="17.6" cy="17.2" r="2.4"/><path d="M8.8 17.2h6.4l-1-7.2h-3.4M14.2 7h2.6l1 10.2"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="7" y="2.8" width="10" height="18.4" rx="2.4"/><path d="M10.6 5.4h2.8"/></symbol>
+  <symbol id="i-broom" viewBox="0 0 24 24"><path d="M14.8 3.4 10.2 8"/><path d="M10.2 8l5.9 5.9-6.6 4.6a3 3 0 0 1-4.2-.6l-2.2-3.2L10.2 8Z"/><path d="M6.4 17.4 4 19.8"/></symbol>
+  <symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.2 9h13.6l-1.2 11.2H6.4L5.2 9Z"/><path d="M8.8 9V7.2a3.2 3.2 0 0 1 6.4 0V9"/></symbol>
+  <symbol id="i-bar" viewBox="0 0 24 24"><path d="M7.4 9.6h9.2L19 18H5l2.4-8.4Z"/><path d="M9 9.6 9.6 6h4.8l.6 3.6"/><path d="M9.6 13.6h4.8"/></symbol>
+  <symbol id="i-parking" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3.4"/><path d="M10 16.6V8h3.1a2.6 2.6 0 0 1 0 5.2H10"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 12h16M12 4v16"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7"/><path d="M6.5 10v10h11V10"/><path d="M10.4 20v-5.2h3.2V20"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8.2" cy="9" r="3.6"/><path d="M10.8 11.6 19 19.8M16.2 17l2.2-2.2M13.6 14.4l2.2-2.2"/></symbol>
+  <symbol id="i-warehouse" viewBox="0 0 24 24"><path d="M3 19.2V9.2l9-4 9 4v10"/><path d="M7 19.2v-6h10v6"/><path d="M7 16.2h10"/></symbol>
+  <symbol id="i-islet" viewBox="0 0 24 24"><path d="M2.6 16.6c2.5-1.4 3.6-3.8 5.6-3.8 2.3 0 3 2.6 5.4 2.6 2.2 0 3.2-1.4 5.6-1.2"/><path d="M12 3.6v5.6M9.4 6 12 3.6 14.6 6"/><circle cx="18" cy="13.6" r="1.1"/></symbol>
+  <symbol id="i-mountain" viewBox="0 0 24 24"><path d="M2.5 19 9.4 7l3.7 6.1 2.4-3.2L21.5 19H2.5Z"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 24 24"><path d="M7.5 21V6.5L12 3l4.5 3.5V21"/><path d="M4 21h16"/><path d="M10 9.6h4M10 13.2h4M10 16.8h4"/></symbol>
+  <symbol id="i-building" viewBox="0 0 24 24"><path d="M5 21V7.5L12 4v17"/><path d="M12 21V11l7 3v7"/><path d="M3 21h18"/><path d="M8 10.2h1M8 14h1M15.4 15.4h1M15.4 18.4h1"/></symbol>
+  <symbol id="i-store" viewBox="0 0 24 24"><path d="M4 9.4 5.6 4h12.8L20 9.4"/><path d="M4.5 9.4h15V20h-15z"/><path d="M9.6 20v-6.2h4.8V20"/></symbol>
+  <symbol id="i-bus" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="11.6" rx="2.4"/><path d="M4 10.6h16"/><circle cx="8" cy="18.4" r="1.6"/><circle cx="16" cy="18.4" r="1.6"/></symbol>
+  <symbol id="i-screen" viewBox="0 0 24 24"><rect x="3" y="4.4" width="18" height="11" rx="2"/><path d="M12 15.4V19M8.6 21h6.8"/></symbol>
+  <symbol id="i-plane" viewBox="0 0 24 24"><path d="M3 13.8 21 9.2l-6.2 7.6-3.4-.8L9 20l-1.4-4.3L3 13.8Z"/></symbol>
+  <symbol id="i-plate" viewBox="0 0 24 24"><rect x="2.5" y="7" width="19" height="10" rx="2.2"/><path d="M6 12h.01M9 12h.01M12 12h.01M15 12h4"/></symbol>
+  <symbol id="i-figure" viewBox="0 0 24 24"><circle cx="12" cy="7" r="3.2"/><path d="M6.2 20.4c0-3.2 2.6-5.6 5.8-5.6s5.8 2.4 5.8 5.6"/><path d="M4 20.4h16"/></symbol>
+  <symbol id="i-yacht" viewBox="0 0 24 24"><path d="M3.5 15.4h17L18 20H6l-2.5-4.6Z"/><path d="M12 3.6v11.8M12 5.2l6 8.2h-6"/></symbol>
+  <symbol id="i-glass" viewBox="0 0 24 24"><path d="M9.5 3h5l-.8 6.6a1.7 1.7 0 0 1-3.4 0L9.5 3Z"/><path d="M12 11.4V18M9 21h6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3.2 19 6v6.2c0 4-3 7.2-7 8.6-4-1.4-7-4.6-7-8.6V6l7-2.8Z"/><path d="M9.2 12.2l2 2 3.6-3.8"/></symbol>
+  <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="5.5" cy="6.5" r="2"/><circle cx="18.5" cy="6.5" r="2"/><path d="M7.2 7.8 10 11h4l2.8-3.2"/><rect x="10" y="12.6" width="4" height="3.2" rx="1"/></symbol>
+  <symbol id="i-fireworks" viewBox="0 0 24 24"><path d="M12 2.8v3.4M12 17.8v3.4M2.8 12h3.4M17.8 12h3.4M5.4 5.4l2.4 2.4M16.2 16.2l2.4 2.4M18.6 5.4l-2.4 2.4M7.8 16.2l-2.4 2.4"/><circle cx="12" cy="12" r="1.6"/></symbol>
+  <symbol id="i-stadium" viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="5.6"/><ellipse cx="12" cy="12" rx="4.4" ry="2.4"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 2.8c3 2.6 4.5 6 4.5 9.6 0 1.6-1.3 2.9-2.9 2.9h-3.2a2.9 2.9 0 0 1-2.9-2.9c0-3.6 1.5-7 4.5-9.6Z"/><path d="M9.3 15.6 7 21l3-1.4M14.7 15.6 17 21l-3-1.4"/><circle cx="12" cy="9.2" r="1.3"/></symbol>
+  <symbol id="i-car" viewBox="0 0 24 24"><path d="M3.5 16.2v-3.1L6.2 8h11.6l2.7 5.1v3.1"/><path d="M2.8 16.2h18.4"/><circle cx="7.4" cy="17.8" r="1.6"/><circle cx="16.6" cy="17.8" r="1.6"/></symbol>
+  <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="15" rx="2"/><path d="M8 4.5v15M16 4.5v15M3 9h5M3 15h5M16 9h5M16 15h5"/></symbol>
+  <symbol id="i-train" viewBox="0 0 24 24"><rect x="4.5" y="3.5" width="15" height="12" rx="3"/><path d="M4.5 9.5h15"/><path d="M8 19.5l1.6-4M16 19.5l-1.6-4"/><path d="M8.5 6.5h.01M15.5 6.5h.01"/></symbol>
+  <symbol id="i-ticket" viewBox="0 0 24 24"><path d="M3.5 7.5h17v2.8a1.8 1.8 0 0 0 0 3.4v2.8h-17v-2.8a1.8 1.8 0 0 0 0-3.4V7.5Z"/><path d="M8.5 11v2M15.5 11v2"/></symbol>
+  <symbol id="i-bowl" viewBox="0 0 24 24"><path d="M3 11.6h18a9 9 0 0 1-18 0Z"/><path d="M8.2 9c0-1.6 1-1.9 1-3.3M13 9c0-1.6 1-1.9 1-3.3"/></symbol>
+  <symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.5 4 4 6.8l1.8 3.6 1.7-1V20h9V9.4l1.7 1L20 6.8 15.5 4a3.5 3.5 0 0 1-7 0Z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M12 2.8v18.4M3.9 7.3l16.2 9.4M20.1 7.3 3.9 16.7"/><path d="M9.4 5.2 12 7.6l2.6-2.4M9.4 18.8 12 16.4l2.6 2.4"/></symbol>
+  <symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10.5h16v4a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6v-4Z"/><path d="M2.6 10.5h18.8"/><path d="M9 7.2c0-1.2 1.2-1.5 1.2-2.7M13.2 7.2c0-1.2 1.2-1.5 1.2-2.7"/></symbol>
+  <symbol id="i-tree" viewBox="0 0 24 24"><path d="M12 3 6.5 10.6h11L12 3Z"/><path d="M12 10.6v9.6"/><path d="M8.6 20.6h6.8"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.5c3.2 4 5.2 6.6 5.2 9.2A5.2 5.2 0 0 1 12 18a5.2 5.2 0 0 1-5.2-5.3c0-2.6 2-5.2 5.2-9.2Z"/></symbol>
+  <symbol id="i-paw" viewBox="0 0 24 24"><circle cx="6.6" cy="8.4" r="1.8"/><circle cx="12" cy="6.4" r="1.8"/><circle cx="17.4" cy="8.4" r="1.8"/><path d="M12 10.2c3 0 4.9 2.2 4.9 4.5 0 1.9-1.7 3.2-4.9 3.2s-4.9-1.3-4.9-3.2c0-2.3 1.9-4.5 4.9-4.5Z"/></symbol>
+  <symbol id="i-flame" viewBox="0 0 24 24"><path d="M12 2.8c3.9 3.9 6 6.4 6 9.9a6 6 0 0 1-12 0c0-2 1-3.9 3-5.9.4 2 1.4 2.6 2 2.6 1.6 0 1.8-3.6 1-6.6Z"/></symbol>
+  <symbol id="i-books" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="4" rx="1"/><rect x="5" y="10" width="14" height="4" rx="1"/><rect x="4" y="15" width="16" height="4" rx="1"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M12 5 22 9.2l-10 4.2L2 9.2 12 5Z"/><path d="M6.4 11.2v3.6c0 1.6 2.5 3 5.6 3s5.6-1.4 5.6-3v-3.6"/></symbol>
+</svg>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand">
+      <span class="brand-kicker">0.01% 소비 영수증</span>
+      <h1 class="brand-name">100억을 5분 안에 써라</h1>
+    </div>
+
+    <div class="wallet" id="wallet">
+      <div class="wallet-cap">남은 잔고 <em id="walletKo">100억원</em></div>
+      <strong class="wallet-num" id="balance">₩10,000,000,000</strong>
+      <span class="wallet-bar"><i id="spendBar"></i></span>
+    </div>
+
+    <div class="clock" id="clock">
+      <b id="time">03:00</b>
+      <span id="clockCap">남은 시간</span>
+    </div>
+
+    <button class="icon-btn" id="mute" type="button" aria-label="소리 끄기" aria-pressed="false">
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 9.5h3l4-3.2v11.4l-4-3.2H4V9.5Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path class="wave" d="M14.6 9a4.2 4.2 0 0 1 0 6M17.2 6.6a7.6 7.6 0 0 1 0 10.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path class="cross" d="M15 9.6l4 4.8M19 9.6l-4 4.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<div class="toolbar" id="toolbar">
+  <div class="tabs" id="tabs" role="tablist" aria-label="물건 분류"></div>
+  <div class="bulk" role="group" aria-label="구매 수량">
+    <span class="bulk-label">수량</span>
+    <button class="step-btn" id="qtyMinus" type="button" aria-label="수량 줄이기">−</button>
+    <b class="bulk-qty" id="qtyView">1</b>
+    <button class="step-btn" id="qtyPlus" type="button" aria-label="수량 늘리기">+</button>
+    <button class="bulk-ten" id="qtyTen" type="button">×10</button>
+    <span class="bulk-hint" id="bulkHint">한 번에 1개</span>
+  </div>
+</div>
+
+<main class="board">
+  <section class="catalog">
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <aside class="rail" id="rail">
+    <div class="rail-head">
+      <b>지금까지 쓴 돈</b>
+      <button class="rail-close" id="railClose" type="button" aria-label="영수증 닫기">닫기</button>
+    </div>
+
+    <div class="spent-row">
+      <strong id="spentTotal">₩0</strong>
+      <span id="spentShare">0% 소진</span>
+    </div>
+
+    <div class="gauge" id="gauge"></div>
+
+    <div class="live">
+      <div class="live-head"><b>영수증</b><span id="liveCount">0건</span></div>
+      <ol class="live-list" id="liveList"></ol>
+    </div>
+
+    <button class="donate-btn" id="railDonate" type="button">잔액 전액 기부<em id="railDonateAmt">₩10,000,000,000</em></button>
+    <button class="end-link" id="endLink" type="button">여기서 그만 쓰고 영수증 받기</button>
+
+    <div class="ad-box">
+      <span class="ad-tag">광고</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </div>
+  </aside>
+</main>
+
+<footer class="foot">
+  <div class="foot-in">
+    <p><b>100억을 5분 안에 써라</b>는 100억 원을 제한 시간 안에 다 쓰는 무료 웹게임입니다. 붕어빵 1,000원부터 성수동 꼬마빌딩 9억 5,000만 원까지, 2026년 한국 시세를 기준으로 어림한 57가지 물건이 준비되어 있습니다. 3분 스피드런과 5분 클래식, 시간 제한이 없는 여유 모드 중에서 고르세요.</p>
+    <p>플레이 중에는 돌발 경제 이벤트가 터집니다. 세금 환급과 축의금, 반값 세일과 사치세가 잔고를 흔들고, 그때그때의 선택이 소비 성향(현실주의·투기꾼·플렉스·기부왕)으로 쌓입니다. 끝나면 실제 감열지처럼 생긴 영수증과 소비 등급이 남고, 이미지로 저장하거나 공유할 수 있습니다.</p>
+    <p class="fine">가격은 실제 시세와 다를 수 있으며, 게임 안에서 어떤 결제도 일어나지 않습니다. 브랜드 이름은 사용하지 않았습니다. 기록은 브라우저에만 저장됩니다.</p>
+  </div>
+</footer>
+
+<div class="event-layer" id="eventLayer" aria-live="polite"></div>
+<div class="float-layer" id="floatLayer" aria-hidden="true"></div>
+
+<div class="scrim" id="scrim"></div>
+
+<div class="dock" id="dock">
+  <button class="dock-btn" id="dockReceipt" type="button">영수증 <b id="dockCount">0</b></button>
+  <button class="dock-btn dock-main" id="dockDonate" type="button">잔액 전액 기부</button>
+</div>
+
+<div class="screen is-on" id="intro">
+  <div class="intro-card">
+    <p class="eyebrow">대한민국 0.01% 소비 시뮬레이터</p>
+    <h2 class="intro-title">100억을<br>5분 안에 써라</h2>
+    <p class="intro-sub">잔고는 100억, 물건은 <b id="itemCount">57</b>가지.<br>다 쓰지 못하면 영수증에 그대로 남습니다.</p>
+    <div class="taste" id="taste" aria-hidden="true"></div>
+    <div class="modes" id="modes"></div>
+    <button class="start" id="startBtn" type="button">시작하기</button>
+    <div class="intro-meta">
+      <span>물건 <b id="metaItems">57</b></span>
+      <span>돌발 이벤트 <b id="metaEvents">20</b></span>
+      <span>칭호 <b id="metaTitles">13</b></span>
+      <span>영수증 저장 <b>PNG</b></span>
+    </div>
+    <p class="fine">실제 결제가 아닙니다 · 가격은 2026년 한국 시세 기준</p>
+  </div>
+</div>
+
+<div class="screen result" id="result" aria-hidden="true">
+  <div class="result-in">
+    <section class="summary">
+      <p class="eyebrow">대한민국 0.01% 소비 영수증</p>
+      <div class="grade" id="resGrade">상위 0.1%</div>
+      <div class="titles" id="resTitles"></div>
+      <div class="ratio">
+        <b id="resRatio">98.7%</b><span>소진</span>
+      </div>
+      <dl class="stats" id="resStats"></dl>
+      <div class="gauge res-gauge" id="resTend"></div>
+      <div class="res-top" id="resTop"></div>
+      <p class="verdict" id="resVerdict"></p>
+      <div class="result-actions">
+        <button class="btn primary" id="saveBtn" type="button">영수증 PNG 저장</button>
+        <button class="btn" id="shareBtn" type="button">공유하기</button>
+        <button class="btn ghost" id="againBtn" type="button">다시 하기</button>
+      </div>
+      <p class="fine" id="resFine"></p>
+      <button class="res-switch" id="resSwitch" type="button">모드 바꾸기</button>
+    </section>
+    <section class="paper-wrap">
+      <article class="paper" id="paper"></article>
+    </section>
+  </div>
+</div>
+
+<script>
+  // 애드센스는 실제 배포 도메인에서만 불러옵니다. (로컬 확인 시 빈 슬롯)
+  (function () {
+    var h = location.hostname;
+    if (/github\.io$/.test(h) || h === 'tlschs10038.github.io') {
+      var s = document.createElement('script');
+      s.async = true;
+      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
+      s.crossOrigin = 'anonymous';
+      document.head.appendChild(s);
+    }
+    // 광고 단위를 만든 뒤 아래 ins 에 data-ad-slot 값을 넣으면 그때 채워집니다.
+    var ins = document.querySelector('ins.adsbygoogle');
+    if (ins && ins.getAttribute('data-ad-slot')) {
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    }
+  })();
+</script>
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

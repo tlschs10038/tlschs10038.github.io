@@ -1,0 +1,678 @@
+/* 화면 조립과 입력 처리 */
+import {
+  START_BALANCE, createGame, buy, donateRest, dueEvent, tick, finish, result,
+  tendency, formatWon, koMoney, mmss, pctText, timeLeft, unitPrice, modeOf, itemById, applyEvent
+} from './engine.js';
+import { CATS, ITEMS, MODES, EVENTS, TITLES } from './data.js';
+import { Sfx } from './audio.js';
+import { receiptCanvas, saveCanvas, shareCanvas } from './receipt.js';
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const won = n => Math.round(n).toLocaleString('ko-KR');
+const fmtPct = pctText;
+
+const el = {
+  balance: $('balance'), walletKo: $('walletKo'), wallet: $('wallet'), spendBar: $('spendBar'),
+  clock: $('clock'), time: $('time'), clockCap: $('clockCap'), mute: $('mute'),
+  tabs: $('tabs'), grid: $('grid'), toolbar: $('toolbar'),
+  qtyMinus: $('qtyMinus'), qtyPlus: $('qtyPlus'), qtyTen: $('qtyTen'), qtyView: $('qtyView'), bulkHint: $('bulkHint'),
+  rail: $('rail'), railClose: $('railClose'), railDonate: $('railDonate'), railDonateAmt: $('railDonateAmt'),
+  spentTotal: $('spentTotal'), spentShare: $('spentShare'), gauge: $('gauge'),
+  liveList: $('liveList'), liveCount: $('liveCount'),
+  eventLayer: $('eventLayer'), floatLayer: $('floatLayer'), scrim: $('scrim'),
+  dock: $('dock'), dockReceipt: $('dockReceipt'), dockCount: $('dockCount'), dockDonate: $('dockDonate'),
+  intro: $('intro'), modes: $('modes'), startBtn: $('startBtn'),
+  result: $('result'), resGrade: $('resGrade'), resTitles: $('resTitles'), resRatio: $('resRatio'),
+  resStats: $('resStats'), resVerdict: $('resVerdict'), resFine: $('resFine'), paper: $('paper'),
+  resTend: $('resTend'), resTop: $('resTop'), resSwitch: $('resSwitch'), endLink: $('endLink'),
+  saveBtn: $('saveBtn'), shareBtn: $('shareBtn'), againBtn: $('againBtn')
+};
+
+const sfx = new Sfx();
+const G = {
+  game: null, qty: 1, cat: CATS[0].id, shown: START_BALANCE,
+  raf: 0, loop: 0, lastSecond: -1, ended: false,
+  result: null, mode: 'sprint', lastSale: -1, pendingDonate: 0, cardNodes: new Map()
+};
+
+/* ── 시작 화면 ─────────────────────────────────────── */
+
+function paintModes() {
+  el.modes.innerHTML = MODES.map(m => `
+    <button class="mode ${m.id === G.mode ? 'is-on' : ''}" type="button" data-mode="${m.id}">
+      <span class="m-top"><b>${m.label}</b>${m.tag ? `<i>${m.tag}</i>` : ''}</span>
+      <span class="m-desc">${m.desc}</span>
+    </button>`).join('');
+}
+
+el.modes.addEventListener('click', e => {
+  const btn = e.target.closest('.mode');
+  if (!btn) return;
+  G.mode = btn.dataset.mode;
+  paintModes();
+  sfx.init(); sfx.tap();
+});
+
+el.startBtn.addEventListener('click', () => startGame(G.mode));
+
+/* ── 게임 시작 ─────────────────────────────────────── */
+
+function startGame(mode) {
+  sfx.init();
+  G.game = createGame({ mode, now: Date.now() });
+  G.ended = false;
+  G.qty = 1;
+  G.cat = CATS[0].id;
+  G.shown = START_BALANCE;
+  G.lastSale = -1;
+  G.lastSecond = -1;
+  G.result = null;
+  G.pendingDonate = 0;
+  endArmed = 0;
+  el.endLink.classList.remove('is-armed');
+  el.endLink.textContent = '여기서 그만 쓰고 영수증 받기';
+
+  bannerQueue.length = 0;
+  el.eventLayer.innerHTML = '';
+  el.floatLayer.innerHTML = '';
+  el.intro.classList.remove('is-on');
+  el.result.classList.remove('is-on');
+  el.result.setAttribute('aria-hidden', 'true');
+  closeSheet();
+
+  paintTabs();
+  paintGrid();
+  refresh(true);
+  paintClock();
+
+  clearInterval(G.loop);
+  G.loop = setInterval(loop, 120);
+}
+
+function loop() {
+  const g = G.game;
+  if (!g || G.ended) return;
+  const now = Date.now();
+
+  const rec = dueEvent(g, now);
+  if (rec) {
+    showBanner(rec);
+    sfx.event(rec.tone);
+    refresh();
+    if (g.ended) { endGame(g.endReason || 'zero'); return; }
+  }
+
+  const sale = activeSale(now);
+  if (sale !== G.lastSale) {
+    if (G.lastSale > 0 && sale === 0) paintCardPrices();
+    G.lastSale = sale;
+    paintCardPrices();
+  }
+
+  if (tick(g, now) === 'time') { endGame('time'); return; }
+
+  paintClock();
+
+  const left = timeLeft(g, now);
+  if (left !== null && left <= 10000) {
+    const sec = Math.ceil(left / 1000);
+    if (sec !== G.lastSecond) { G.lastSecond = sec; if (sec > 0) sfx.tick(); }
+  }
+}
+
+function activeSale(now) {
+  let pct = 0;
+  for (const e of G.game.effects) if (e.kind === 'sale' && e.until > now) pct = Math.max(pct, e.pct);
+  return pct;
+}
+
+/* ── 탭 · 카드 ─────────────────────────────────────── */
+
+function paintTabs() {
+  const counts = {};
+  for (const it of ITEMS) counts[it.cat] = (counts[it.cat] || 0) + 1;
+  const tabs = CATS.map(c => ({ id: c.id, label: c.label, n: counts[c.id] }) );
+  tabs.push({ id: 'all', label: '전체', n: ITEMS.length });
+  el.tabs.innerHTML = tabs.map(t => `
+    <button class="tab ${t.id === G.cat ? 'is-on' : ''}" type="button" role="tab"
+      aria-selected="${t.id === G.cat}" data-cat="${t.id}">
+      ${t.label}<b>${t.n}</b>
+    </button>`).join('');
+}
+
+el.tabs.addEventListener('click', e => {
+  const btn = e.target.closest('.tab');
+  if (!btn || btn.dataset.cat === G.cat) return;
+  G.cat = btn.dataset.cat;
+  paintTabs();
+  paintGrid();
+  sfx.init(); sfx.tap();
+  const top = el.toolbar.getBoundingClientRect().bottom + window.scrollY - 4;
+  if (window.scrollY > top - 40) window.scrollTo({ top: Math.max(0, top - el.toolbar.offsetHeight - 8), behavior: 'smooth' });
+});
+
+function cardNode(it) {
+  const node = document.createElement('button');
+  node.type = 'button';
+  node.className = 'card';
+  node.dataset.id = it.id;
+  node.innerHTML = `
+    <span class="card-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${it.icon}"></use></svg></span>
+    <span class="card-body">
+      <span class="card-name">${esc(it.name)}</span>
+      <span class="card-desc">${esc(it.desc)}</span>
+    </span>
+    <span class="card-foot">
+      <span class="card-price"><s>${formatWon(it.price)}</s><b>${formatWon(it.price)}</b></span>
+      <span class="card-buy">사기</span>
+    </span>`;
+  return node;
+}
+
+function paintGrid() {
+  const items = G.cat === 'all' ? ITEMS : ITEMS.filter(i => i.cat === G.cat);
+  const frag = document.createDocumentFragment();
+  G.cardNodes.clear();
+  for (const it of items) {
+    const n = cardNode(it);
+    G.cardNodes.set(it.id, n);
+    frag.appendChild(n);
+  }
+  el.grid.innerHTML = '';
+  el.grid.appendChild(frag);
+  paintCardPrices();
+}
+
+function paintCardPrices() {
+  const g = G.game;
+  if (!g) return;
+  const now = Date.now();
+  const sale = activeSale(now);
+  for (const [id, node] of G.cardNodes) {
+    const it = itemById(id);
+    const unit = unitPrice(g, it, now);
+    const cost = unit * G.qty;
+    const price = node.querySelector('.card-price');
+    const base = it.price;
+    price.innerHTML = sale
+      ? `<s>${formatWon(base)}</s><b>${formatWon(unit)}</b>`
+      : `<b>${formatWon(unit)}</b>`;
+    const poor = cost > g.balance;
+    node.classList.toggle('is-poor', poor);
+    node.querySelector('.card-buy').textContent = poor ? '잔액 부족' : (G.qty > 1 ? `사기 ×${G.qty}` : '사기');
+    node.setAttribute('aria-label', `${it.name} ${formatWon(unit)}${G.qty > 1 ? ' × ' + G.qty : ''} 구매`);
+  }
+}
+
+el.grid.addEventListener('click', e => {
+  const node = e.target.closest('.card');
+  if (!node || !G.game || G.ended) return;
+  const it = itemById(node.dataset.id);
+  if (!it) return;
+  doBuy(it, node);
+});
+
+function doBuy(it, node) {
+  const now = Date.now();
+  const r = buy(G.game, it, G.qty, now);
+  if (r.ok) {
+    sfx.init();
+    sfx.buy(r.cost);
+    floatText(`-${formatWon(r.cost)}`, node, 'is-out');
+    node.classList.remove('is-hit');
+    void node.offsetWidth;
+    node.classList.add('is-hit');
+    refresh();
+    if (G.game.ended) endGame('zero');
+  } else if (r.reason === 'poor') {
+    sfx.init();
+    sfx.poor();
+    floatText(`₩${won(r.need)} 부족`, node, 'is-poor');
+    node.classList.remove('is-shake');
+    void node.offsetWidth;
+    node.classList.add('is-shake');
+  }
+}
+
+/* ── 수량 ──────────────────────────────────────────── */
+
+function setQty(q) {
+  G.qty = Math.max(1, Math.min(9999, q));
+  el.qtyView.textContent = G.qty.toLocaleString('ko-KR');
+  el.qtyTen.classList.toggle('is-on', G.qty === 10);
+  el.bulkHint.textContent = G.qty === 1 ? '한 번에 1개' : `한 번에 ${G.qty.toLocaleString('ko-KR')}개`;
+  paintCardPrices();
+}
+
+el.qtyMinus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty > 10 ? G.qty - 10 : G.qty - 1); });
+el.qtyPlus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty >= 10 ? G.qty + 10 : G.qty + 1); });
+el.qtyTen.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty === 10 ? 1 : 10); });
+
+/* ── 잔고 · 성향 · 영수증 패널 ─────────────────────── */
+
+function paintWallet(instant) {
+  const g = G.game;
+  if (!g) return;
+  const target = g.balance;
+  const dir = target < G.shown - 0.5 ? 'is-down' : target > G.shown + 0.5 ? 'is-up' : '';
+  cancelAnimationFrame(G.raf);
+  if (instant) {
+    G.shown = target;
+    el.balance.textContent = formatWon(target);
+  } else {
+    const from = G.shown;
+    const t0 = performance.now();
+    const dur = 420;
+    const step = t => {
+      const k = Math.min(1, (t - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      G.shown = from + (target - from) * e;
+      el.balance.textContent = formatWon(Math.round(G.shown));
+      if (k < 1) G.raf = requestAnimationFrame(step);
+      else { G.shown = target; el.balance.textContent = formatWon(target); }
+    };
+    G.raf = requestAnimationFrame(step);
+  }
+  el.walletKo.textContent = koMoney(target);
+  el.spendBar.style.width = Math.min(100, (g.spent / g.total) * 100) + '%';
+  el.wallet.classList.remove('is-down', 'is-up');
+  if (dir) {
+    void el.wallet.offsetWidth;
+    el.wallet.classList.add(dir);
+  }
+}
+
+function paintSpent() {
+  const g = G.game;
+  if (!g) return;
+  el.spentTotal.textContent = formatWon(g.spent);
+  el.spentShare.textContent = `${fmtPct(g.spent / g.total)}% 소진`;
+  el.spentShare.classList.toggle('is-live', g.spent > 0);
+  el.railDonateAmt.textContent = formatWon(g.balance);
+  el.railDonate.classList.toggle('is-armed', !!G.pendingDonate);
+}
+
+function paintGauge() {
+  const g = G.game;
+  if (!g) return;
+  const t = tendency(g);
+  const max = Math.max(...t.map(x => x.pct));
+  el.gauge.innerHTML = t.map(x => `
+    <div class="g-row ${x.pct === max && max > 0 ? 'is-top' : ''}">
+      <span class="g-label">${x.label}</span>
+      <span class="g-bar"><i style="width:${x.pct}%"></i></span>
+      <b class="g-pct">${x.pct}</b>
+    </div>`).join('');
+}
+
+function paintLive() {
+  const g = G.game;
+  if (!g) return;
+  el.liveCount.textContent = `${g.log.length}건`;
+  el.dockCount.textContent = g.log.length;
+  const log = g.log.slice(-8).reverse();
+  el.liveList.innerHTML = log.length
+    ? log.map(r => `
+      <li class="live-item">
+        <span class="l-name">${esc(r.name)}${r.qty > 1 ? `<em>×${r.qty.toLocaleString('ko-KR')}</em>` : ''}</span>
+        <span class="l-amt">${formatWon(r.amount)}</span>
+      </li>`).join('')
+    : `<li class="live-empty">아직 아무것도 사지 않았습니다.<br>카드를 누르면 바로 사집니다.</li>`;
+}
+
+function paintClock() {
+  const g = G.game;
+  if (!g) { el.time.textContent = '03:00'; return; }
+  const left = timeLeft(g, Date.now());
+  if (left === null) {
+    el.time.textContent = '∞';
+    el.clockCap.textContent = '여유 모드';
+    el.clock.classList.remove('is-urgent');
+    return;
+  }
+  el.time.textContent = mmss(left);
+  el.clockCap.textContent = '남은 시간';
+  el.clock.classList.toggle('is-urgent', left <= 15000);
+}
+
+function refresh(instant) {
+  paintWallet(!!instant);
+  paintSpent();
+  paintGauge();
+  paintLive();
+  paintCardPrices();
+}
+
+/* ── 돌발 이벤트 배너 ──────────────────────────────── */
+
+const bannerQueue = [];
+let bannerBusy = false;
+
+function showBanner(rec) {
+  bannerQueue.push(rec);
+  if (!bannerBusy) nextBanner();
+}
+
+function nextBanner() {
+  const rec = bannerQueue.shift();
+  if (!rec) { bannerBusy = false; return; }
+  bannerBusy = true;
+  const node = document.createElement('div');
+  node.className = `banner tone-${rec.tone}`;
+  const amount = rec.amount
+    ? `<b class="b-amt ${rec.amount > 0 ? 'up' : 'down'}">${rec.amount > 0 ? '+' : ''}${formatWon(rec.amount)}</b>`
+    : (rec.pct ? `<b class="b-amt ${rec.kind === 'sale' ? 'up' : 'down'}">${rec.pct}% ${rec.kind === 'sale' ? '할인' : '할증'}</b>` : '');
+  node.innerHTML = `
+    <span class="b-dot"></span>
+    <div class="b-body"><b class="b-title">${esc(rec.title)}</b><span class="b-text">${esc(rec.body)}</span></div>
+    ${amount}`;
+  el.eventLayer.appendChild(node);
+  requestAnimationFrame(() => node.classList.add('is-in'));
+  const kill = () => {
+    node.classList.remove('is-in');
+    setTimeout(() => { node.remove(); nextBanner(); }, 260);
+  };
+  const timer = setTimeout(kill, 3600);
+  node.addEventListener('click', () => { clearTimeout(timer); kill(); });
+}
+
+/* ── 떠오르는 금액 ─────────────────────────────────── */
+
+function floatText(text, node, cls) {
+  const r = node.getBoundingClientRect();
+  const d = document.createElement('span');
+  d.className = `float ${cls || ''}`;
+  d.textContent = text;
+  d.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  d.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  el.floatLayer.appendChild(d);
+  setTimeout(() => d.remove(), 900);
+}
+
+/* ── 전액 기부 ─────────────────────────────────────── */
+
+function donate(btn) {
+  const g = G.game;
+  if (!g || G.ended) return;
+  const now = Date.now();
+  if (now > G.pendingDonate) {
+    G.pendingDonate = now + 3200;
+    paintSpent();
+    el.railDonate.classList.add('is-armed');
+    el.dockDonate.classList.add('is-armed');
+    floatText(`${formatWon(g.balance)} 기부하기`, btn || el.railDonate, 'is-poor');
+    sfx.init(); sfx.tap();
+    return;
+  }
+  G.pendingDonate = 0;
+  const r = donateRest(g, now);
+  el.railDonate.classList.remove('is-armed');
+  el.dockDonate.classList.remove('is-armed');
+  if (r.ok) {
+    sfx.buy(50000000);
+    refresh();
+    endGame('zero');
+  }
+}
+
+el.railDonate.addEventListener('click', e => donate(e.currentTarget));
+el.dockDonate.addEventListener('click', e => donate(e.currentTarget));
+
+/* ── 결과 ──────────────────────────────────────────── */
+
+function endGame(reason) {
+  if (G.ended || !G.game) return;
+  G.ended = true;
+  clearInterval(G.loop);
+  finish(G.game, reason, Date.now());
+  const r = result(G.game, Date.now());
+  r.modeLabel = modeOf(G.game).label;
+  r.dateLabel = dateLabel(new Date(r.at));
+  G.result = r;
+
+  el.resGrade.textContent = r.grade.title;
+  el.resTitles.textContent = r.titles.join(' · ');
+  el.resTitles.style.display = r.titles.length ? '' : 'none';
+  el.resRatio.textContent = `${fmtPct(r.ratio)}%`;
+  el.resStats.innerHTML = [
+    ['쓴 돈', formatWon(r.spent)],
+    ['남은 잔고', formatWon(r.left)],
+    ['산 물건', `${r.buys.toLocaleString('ko-KR')}개`],
+    ['걸린 시간', `${r.elapsed}초`],
+    ['초당 지출', `${koMoney(r.perSecond)}`]
+  ].map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('');
+  el.resVerdict.textContent = `“${r.verdict}”`;
+  el.resTend.innerHTML = r.tendency.map(x => `
+    <div class="g-row ${x.pct === Math.max(...r.tendency.map(t => t.pct)) && x.pct > 0 ? 'is-top' : ''}">
+      <span class="g-label">${x.label}</span>
+      <span class="g-bar"><i style="width:${x.pct}%"></i></span>
+      <b class="g-pct">${x.pct}</b>
+    </div>`).join('');
+  const big = r.topByAmount;
+  const many = r.topByQty;
+  el.resTop.innerHTML = [
+    big ? `최고가 지출 · <b>${esc(big.name)}</b> <i class="amt">${formatWon(big.amount)}</i>` : '',
+    many && many.qty > 1 ? `가장 많이 산 것 · <b>${esc(many.name)}</b> <i class="amt">${many.qty.toLocaleString('ko-KR')}개</i>` : ''
+  ].filter(Boolean).map(line => `<span>${line}</span>`).join('');
+  el.resFine.textContent = `영수증 ${r.receiptNo} · ${r.modeLabel} · 실제 결제는 없었습니다`;
+  el.paper.innerHTML = paperHTML(r);
+
+  el.result.classList.add('is-on');
+  el.result.setAttribute('aria-hidden', 'false');
+  el.result.scrollTop = 0;
+
+  sfx.fanfare(r.left === 0);
+  setTimeout(() => sfx.print(), 380);
+}
+
+function dateLabel(d) {
+  const p = n => String(n).padStart(2, '0');
+  return `${d.getFullYear()}. ${p(d.getMonth() + 1)}. ${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+function paperHTML(r) {
+  const shown = r.items.slice(0, 16);
+  const restN = r.items.length - shown.length;
+  let items = shown.map(it => `
+    <li class="p-item">
+      <div class="p-name">${esc(it.name)}${it.qty > 1 ? `<span class="p-x">×${it.qty.toLocaleString('ko-KR')}</span>` : ''}</div>
+      <div class="p-line"><span>${it.qty > 1 ? `${it.qty.toLocaleString('ko-KR')} × ${won(it.unit)}` : ''}</span><b>${won(it.amount)}</b></div>
+    </li>`).join('');
+  if (restN > 0) items += `<li class="p-more">외 ${restN}종 (합계에 포함)</li>`;
+
+  const moneyEvents = r.events.filter(e => e.amount);
+  const events = moneyEvents.length ? `
+    <div class="p-sec">
+      <div class="p-sub">돌발 이벤트 ${moneyEvents.length}건</div>
+      ${moneyEvents.map(e => `
+        <div class="p-row"><span>${esc(e.title)}</span><b class="${e.amount >= 0 ? 'up' : 'down'}">${e.amount > 0 ? '+' : ''}${won(e.amount)}</b></div>`).join('')}
+    </div>` : '';
+
+  const total = r.items.reduce((a, b) => a + b.amount, 0);
+  const bars = Array.from({ length: 46 }, (_, i) => (i * 7 + 3) % 5 === 0 ? 1 : (i * 3) % 4 === 0 ? 3 : 2);
+  const barcode = `<div class="p-barcode">${bars.map(w => `<i style="width:${w}px"></i>`).join('')}</div>`;
+
+  return `
+    <header class="p-head">
+      <h3>0.01% 소비 영수증</h3>
+      <div class="p-head-row"><span>대한민국 · 서울</span><span>SPEND-100B</span></div>
+    </header>
+    <div class="p-meta">
+      <div class="p-row"><span>일시</span><b>${r.dateLabel}</b></div>
+      <div class="p-row"><span>영수증</span><b>${r.receiptNo}</b></div>
+      <div class="p-row"><span>모드</span><b>${esc(r.modeLabel)}</b></div>
+    </div>
+    <ul class="p-items">${items || '<li class="p-empty">아무것도 사지 않았습니다.</li>'}</ul>
+    ${events}
+    <div class="p-total">
+      <div class="p-row"><span>처음 잔고</span><b>${won(r.total ?? 10000000000)}</b></div>
+      <div class="p-row big"><span>합계</span><b>${won(total)}</b></div>
+      ${moneyEvents.length ? `<div class="p-row"><span>돌발 이벤트</span><b class="${r.eventsNet >= 0 ? 'up' : 'down'}">${r.eventsNet > 0 ? '+' : ''}${won(r.eventsNet)}</b></div>` : ''}
+      <div class="p-row big"><span>남은 잔고</span><b class="${r.left === 0 ? 'down' : ''}">${won(r.left)}</b></div>
+    </div>
+    <div class="p-grade">
+      <span class="p-sub">등급</span>
+      <strong>${esc(r.grade.title)}</strong>
+      <span class="p-ratio">소진율 ${fmtPct(r.ratio)}% · ${esc(r.grade.sub)}</span>
+    </div>
+    ${r.titles.length ? `<div class="p-titles"><span class="p-sub">칭호</span><b>${r.titles.map(esc).join(' · ')}</b></div>` : ''}
+    <div class="p-tend">
+      <span class="p-sub">성향</span>
+      ${r.tendency.filter(t => t.pct > 0).map(t => `<div class="p-tend-row"><span>${t.label}</span><span class="p-tend-bar"><i style="width:${t.pct}%"></i></span><b>${t.pct}</b></div>`).join('') || '<div class="p-row"><span>아직 없음</span><b>0</b></div>'}
+    </div>
+    <p class="p-verdict">“${esc(r.verdict)}”</p>
+    ${barcode}
+    <div class="p-no">* ${r.receiptNo} *</div>
+    <p class="p-foot">실제 결제는 없었습니다 · 광고 수익으로 운영됩니다</p>`;
+}
+
+function resultCanvas() {
+  const r = G.result;
+  return receiptCanvas(r, { maxItems: 16 });
+}
+
+el.saveBtn.addEventListener('click', async () => {
+  try {
+    const canvas = resultCanvas();
+    await saveCanvas(canvas, `0.01%-영수증-${G.result.receiptNo}.png`);
+    el.saveBtn.textContent = '저장했습니다';
+    setTimeout(() => { el.saveBtn.textContent = '영수증 PNG 저장'; }, 2000);
+  } catch (e) {
+    el.saveBtn.textContent = '저장 실패';
+  }
+});
+
+el.shareBtn.addEventListener('click', async () => {
+  if (!G.result) return;
+  const r = G.result;
+  const text = `나는 ${formatWon(r.spent)}을 썼습니다 · ${r.grade.title} · ${r.titles.join(' · ')}\n“${r.verdict}”`;
+  try {
+    if (navigator.share) {
+      const how = await shareCanvas(resultCanvas(), { title: '100억을 5분 안에 써라', text });
+      if (how === 'none') throw new Error('none');
+    } else {
+      await navigator.clipboard.writeText(text);
+      el.shareBtn.textContent = '결과를 복사했습니다';
+      setTimeout(() => { el.shareBtn.textContent = '공유하기'; }, 2000);
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+    try {
+      await navigator.clipboard.writeText(text);
+      el.shareBtn.textContent = '결과를 복사했습니다';
+      setTimeout(() => { el.shareBtn.textContent = '공유하기'; }, 2000);
+    } catch (e2) { /* 복사도 안 되면 조용히 */ }
+  }
+});
+
+el.againBtn.addEventListener('click', () => startGame(G.mode));
+
+el.resSwitch.addEventListener('click', () => {
+  el.result.classList.remove('is-on');
+  el.result.setAttribute('aria-hidden', 'true');
+  el.intro.classList.add('is-on');
+  paintModes();
+});
+
+let endArmed = 0;
+el.endLink.addEventListener('click', () => {
+  if (!G.game || G.ended) return;
+  const now = Date.now();
+  if (now > endArmed) {
+    endArmed = now + 3200;
+    el.endLink.classList.add('is-armed');
+    el.endLink.textContent = '정말 끝낼까요? 영수증이 바로 나옵니다';
+    sfx.init(); sfx.tap();
+    return;
+  }
+  endArmed = 0;
+  el.endLink.classList.remove('is-armed');
+  el.endLink.textContent = '여기서 그만 쓰고 영수증 받기';
+  endGame('manual');
+});
+
+/* ── 영수증 시트 (모바일) ───────────────────────────── */
+
+function openSheet() {
+  el.rail.classList.add('is-open');
+  el.scrim.classList.add('is-on');
+}
+function closeSheet() {
+  el.rail.classList.remove('is-open');
+  el.scrim.classList.remove('is-on');
+}
+el.dockReceipt.addEventListener('click', () => { el.rail.classList.contains('is-open') ? closeSheet() : openSheet(); });
+el.scrim.addEventListener('click', closeSheet);
+el.railClose.addEventListener('click', closeSheet);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
+
+/* ── 소리 ──────────────────────────────────────────── */
+
+function paintMute() {
+  el.mute.classList.toggle('is-muted', sfx.muted);
+  el.mute.setAttribute('aria-pressed', String(sfx.muted));
+  el.mute.setAttribute('aria-label', sfx.muted ? '소리 켜기' : '소리 끄기');
+}
+el.mute.addEventListener('click', () => { sfx.setMuted(!sfx.muted); sfx.init(); paintMute(); if (!sfx.muted) sfx.tap(); });
+document.addEventListener('pointerdown', () => sfx.init(), { once: true });
+
+/* ── 레이아웃 ──────────────────────────────────────── */
+
+function measure() {
+  const h = document.querySelector('.top').offsetHeight;
+  document.documentElement.style.setProperty('--hdr', `${h}px`);
+}
+window.addEventListener('resize', measure);
+
+/* ── 디버그 훅 (자동 테스트용) ─────────────────────── */
+
+window.__spend100b = {
+  get state() { return G.game; },
+  get result() { return G.result; },
+  start: mode => startGame(mode || 'sprint'),
+  buy: (id, qty = 1) => {
+    const it = itemById(id);
+    if (!it || !G.game) return null;
+    const r = buy(G.game, it, qty, Date.now());
+    refresh();
+    if (G.game.ended) endGame('zero');
+    return r;
+  },
+  fire: id => {
+    const ev = EVENTS.find(e => e.id === id);
+    if (!ev || !G.game) return null;
+    const rec = applyEvent(G.game, ev, Date.now());
+    showBanner(rec);
+    sfx.event(rec.tone);
+    refresh();
+    if (G.game.ended) endGame('zero');
+    return rec;
+  },
+  end: reason => endGame(reason || 'manual'),
+  setBalance: v => { if (G.game) { G.game.balance = v; refresh(true); } }
+};
+
+/* ── 부팅 ──────────────────────────────────────────── */
+
+measure();
+paintModes();
+paintMute();
+setQty(1);
+$('itemCount').textContent = ITEMS.length;
+$('metaItems').textContent = ITEMS.length;
+$('metaEvents').textContent = EVENTS.length;
+$('metaTitles').textContent = TITLES.length;
+$('taste').innerHTML = ['bungeoppang', 'chicken', 'seongsu', 'subwayads'].map(id => {
+  const it = itemById(id);
+  return `<span class="taste-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${it.icon}"></use></svg>${it.name}<b>${formatWon(it.price)}</b></span>`;
+}).join('');
+el.balance.textContent = formatWon(START_BALANCE);
+el.walletKo.textContent = koMoney(START_BALANCE);
+paintGaugeInit();
+
+function paintGaugeInit() {
+  const t = tendency(createGame({ mode: 'sprint' }));
+  el.gauge.innerHTML = t.map(x => `
+    <div class="g-row"><span class="g-label">${x.label}</span><span class="g-bar"><i style="width:0%"></i></span><b class="g-pct">0</b></div>`).join('');
+}

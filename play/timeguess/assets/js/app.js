@@ -1,0 +1,736 @@
+/* 지금 여긴 몇 년도? — 게임 진행 */
+(function () {
+  'use strict';
+
+  var D = window.TGData;
+  var S = window.TGScore;
+  var SCENES = D.SCENES;
+  var REGIONS = D.REGIONS;
+  var STORE_KEY = 'timeguess.store.v1';
+  var URL_TEXT = 'tlschs10038.github.io/play/timeguess/';
+
+  var $ = function (sel, el) { return (el || document).querySelector(sel); };
+  var $$ = function (sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); };
+
+  var el = {
+    home: $('#screenHome'), game: $('#screenGame'), end: $('#screenEnd'),
+    todayLabel: $('#todayLabel'),
+    startDaily: $('#startDaily'), startDailyLabel: $('#startDailyLabel'),
+    dailySub: $('#dailySub'), dailyFoot: $('#dailyFoot'),
+    startArchive: $('#startArchive'), lastArchive: $('#lastArchive'),
+    statsStrip: $('#statsStrip'),
+    statPlays: $('#statPlays'), statBest: $('#statBest'), statStreak: $('#statStreak'), statAvg: $('#statAvg'),
+    quitGame: $('#quitGame'), roundTrack: $('#roundTrack'), liveScore: $('#liveScore'),
+    sceneImg: $('#sceneImg'), sceneFrame: $('#sceneFrame'), sceneLoading: $('#sceneLoading'),
+    hintA: $('#hintA'), hintB: $('#hintB'), zoomReset: $('#zoomReset'), hintCaption: $('#hintCaption'),
+    yearOut: $('#yearOut'), yearRange: $('#yearRange'), yearState: $('#yearState'),
+    regionState: $('#regionState'), koreaMap: $('#koreaMap'), regionGrid: $('#regionGrid'),
+    submit: $('#submitGuess'),
+    soundBtn: $('#soundBtn'),
+    sheet: $('#roundSheet'), sheetKicker: $('#sheetKicker'), sheetTitle: $('#sheetTitle'),
+    answerYear: $('#answerYear'), answerPlace: $('#answerPlace'), sheetGuess: $('#sheetGuess'),
+    yearDiff: $('#yearDiff'), placeDiff: $('#placeDiff'), yearBar: $('#yearBar'), placeBar: $('#placeBar'),
+    yearPts: $('#yearPts'), placePts: $('#placePts'), sheetNote: $('#sheetNote'), sheetHints: $('#sheetHints'),
+    nextRound: $('#nextRound'),
+    endKicker: $('#endKicker'), endTotal: $('#endTotal'), endGrade: $('#endGrade'), endLine: $('#endLine'),
+    endRounds: $('#endRounds'), shareBtn: $('#shareBtn'), saveBtn: $('#saveBtn'),
+    endHome: $('#endHome'), endAgain: $('#endAgain'), saveNote: $('#saveNote'),
+    toast: $('#toast')
+  };
+
+  var state = {
+    mode: 'daily',
+    scenes: [],
+    index: 0,
+    guessYear: null,
+    yearTouched: false,
+    guessRegion: null,
+    hints: [],
+    results: [],
+    total: 0,
+    viewingSaved: false,
+    runMeta: null
+  };
+
+  var mapEls = { paths: {}, pins: {}, pinTexts: {} };
+  var toastTimer = null;
+
+  /* ───────── 저장소 ───────── */
+  function loadStore() {
+    var empty = { v: 1, daily: {}, history: [], stats: { plays: 0, best: 0 } };
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return empty;
+      var parsed = JSON.parse(raw);
+      parsed.daily = parsed.daily || {};
+      parsed.history = parsed.history || [];
+      parsed.stats = parsed.stats || { plays: 0, best: 0 };
+      return parsed;
+    } catch (e) { return empty; }
+  }
+  function saveStore(store) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* 저장 불가 환경 */ }
+  }
+
+  var store = loadStore();
+
+  function todayKey() { return S.dateKeyKST(new Date()); }
+  function todayLabel() { return S.labelKST(new Date()); }
+  function prevDayKey(key) {
+    var p = key.split('-').map(Number);
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    d.setUTCDate(d.getUTCDate() - 1);
+    return d.toISOString().slice(0, 10);
+  }
+
+  function streakNow() {
+    var key = todayKey();
+    var n = 0;
+    while (store.daily[key]) { n++; key = prevDayKey(key); }
+    return n;
+  }
+
+  /* ───────── 지도 ───────── */
+  function buildMap() {
+    var M = window.TGMap;
+    var svg = el.koreaMap;
+    svg.setAttribute('viewBox', M.viewBox.join(' '));
+    var ns = 'http://www.w3.org/2000/svg';
+
+    var order = ['gyeonggi', 'gangwon', 'chungbuk', 'chungnam', 'gyeongbuk', 'gyeongnam', 'jeonbuk', 'jeonnam', 'seoul'];
+    order.forEach(function (id) {
+      if (!M.paths[id]) return;
+      var p = document.createElementNS(ns, 'path');
+      p.setAttribute('d', M.paths[id]);
+      p.setAttribute('class', 'rg');
+      p.setAttribute('data-region', id);
+      p.setAttribute('role', 'button');
+      p.setAttribute('tabindex', '0');
+      var region = REGIONS.filter(function (r) { return r.id === id; })[0];
+      p.setAttribute('aria-label', region ? region.name : id);
+      p.addEventListener('click', function () { selectRegion(id, true); });
+      p.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectRegion(id, true); }
+      });
+      svg.appendChild(p);
+      mapEls.paths[id] = p;
+    });
+
+    // 작은 점으로 권역 위치를 표시합니다. (누르기 쉬운 선택은 아래 버튼이 담당)
+    REGIONS.forEach(function (r) {
+      if (r.id === 'jeju') return;
+      var pin = M.pins[r.id];
+      if (!pin) return;
+      var c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', pin.x);
+      c.setAttribute('cy', pin.y);
+      c.setAttribute('r', 4);
+      c.setAttribute('class', 'pin');
+      c.addEventListener('click', function () { selectRegion(r.id, true); });
+      svg.appendChild(c);
+      mapEls.pins[r.id] = c;
+    });
+
+    // 선택 표시(점 + 이름표)
+    var g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'map-sel');
+    g.setAttribute('hidden', '');
+    var rect = document.createElementNS(ns, 'rect');
+    rect.setAttribute('rx', 6);
+    rect.setAttribute('height', 21);
+    rect.setAttribute('class', 'sel-box');
+    var txt = document.createElementNS(ns, 'text');
+    txt.setAttribute('class', 'sel-txt');
+    txt.setAttribute('text-anchor', 'middle');
+    var dot = document.createElementNS(ns, 'circle');
+    dot.setAttribute('r', 7.5);
+    dot.setAttribute('class', 'sel-dot');
+    g.appendChild(rect); g.appendChild(txt); g.appendChild(dot);
+    svg.appendChild(g);
+    mapEls.sel = { g: g, rect: rect, txt: txt, dot: dot };
+
+    // 제주 삽도
+    buildJejuInset();
+  }
+
+  function buildJejuInset() {
+    var M = window.TGMap;
+    var ns = 'http://www.w3.org/2000/svg';
+    var wrap = document.createElement('button');
+    wrap.type = 'button';
+    wrap.className = 'jeju-inset';
+    wrap.setAttribute('aria-label', '제주');
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', M.jeju.viewBox.join(' '));
+    svg.setAttribute('aria-hidden', 'true');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', M.jeju.path);
+    p.setAttribute('class', 'rg jeju-path');
+    var t = document.createElementNS(ns, 'text');
+    t.setAttribute('x', M.jeju.viewBox[2] / 2);
+    t.setAttribute('y', M.jeju.viewBox[3] - 2);
+    t.setAttribute('class', 'jeju-lbl');
+    t.setAttribute('text-anchor', 'middle');
+    t.textContent = '제주';
+    svg.appendChild(p);
+    svg.appendChild(t);
+    wrap.appendChild(svg);
+    wrap.addEventListener('click', function () { selectRegion('jeju', true); });
+    el.koreaMap.parentNode.appendChild(wrap);
+    mapEls.paths.jeju = p;
+  }
+
+  function placeSelection(id) {
+    var M = window.TGMap;
+    var sel = mapEls.sel;
+    var region = REGIONS.filter(function (r) { return r.id === id; })[0];
+    if (!region) { sel.g.setAttribute('hidden', ''); return; }
+    if (id === 'jeju') { sel.g.setAttribute('hidden', ''); return; }
+    var pin = M.pins[id];
+    if (!pin) { sel.g.setAttribute('hidden', ''); return; }
+    var label = region.name;
+    var w = label.length * 11 + 16;
+    var W = M.viewBox[2], H = M.viewBox[3];
+    var cx = Math.max(w / 2 + 4, Math.min(W - w / 2 - 4, pin.x));
+    var top = pin.y - 34;
+    if (top < 6) top = pin.y + 16;
+    sel.rect.setAttribute('x', cx - w / 2);
+    sel.rect.setAttribute('y', top);
+    sel.rect.setAttribute('width', w);
+    sel.txt.setAttribute('x', cx);
+    sel.txt.setAttribute('y', top + 14.6);
+    sel.txt.textContent = label;
+    sel.dot.setAttribute('cx', pin.x);
+    sel.dot.setAttribute('cy', pin.y);
+    sel.g.removeAttribute('hidden');
+  }
+
+  function buildRegionButtons() {
+    el.regionGrid.innerHTML = '';
+    REGIONS.forEach(function (r) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'region-btn';
+      b.dataset.region = r.id;
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span class="rb-main">' + r.short + '</span>' +
+        '<span class="rb-sub">' + r.name + '</span>';
+      b.title = r.name;
+      b.addEventListener('click', function () { selectRegion(r.id, true); });
+      el.regionGrid.appendChild(b);
+    });
+  }
+
+  function selectRegion(id, fromUser) {
+    state.guessRegion = id;
+    Object.keys(mapEls.paths).forEach(function (k) {
+      mapEls.paths[k].classList.toggle('on', k === id);
+    });
+    Object.keys(mapEls.pins).forEach(function (k) {
+      mapEls.pins[k].classList.toggle('on', k === id);
+    });
+    if (mapEls.paths.jeju) mapEls.paths.jeju.classList.toggle('on', id === 'jeju');
+    if (id === 'jeju') {
+      var inset = document.querySelector('.jeju-inset');
+      if (inset) inset.classList.add('on');
+    } else {
+      var ins = document.querySelector('.jeju-inset');
+      if (ins) ins.classList.remove('on');
+    }
+    if (id) placeSelection(id); else mapEls.sel.g.setAttribute('hidden', '');
+    $$('.region-btn', el.regionGrid).forEach(function (b) {
+      var on = b.dataset.region === id;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var region = REGIONS.filter(function (r) { return r.id === id; })[0];
+    if (region) {
+      el.regionState.textContent = '선택 · ' + region.name;
+      el.regionState.classList.add('on');
+    }
+    if (fromUser) {
+      updateSubmit();
+      window.TGAudio && window.TGAudio.tick();
+    }
+  }
+
+  /* ───────── 홈 ───────── */
+  function renderHome() {
+    el.todayLabel.textContent = todayLabel();
+    var key = todayKey();
+    var saved = store.daily[key];
+
+    if (saved) {
+      el.startDailyLabel.textContent = '오늘 기록 보기';
+      el.dailySub.textContent = '오늘 기록 · ' + S.fmt(saved.total) + ' / ' + S.fmt(saved.max) + '점';
+      el.dailyFoot.innerHTML = '내일 자정에 새 장면이 나옵니다 · 연속 <b>' + streakNow() + '일</b>';
+    } else {
+      el.startDailyLabel.textContent = '오늘의 5장면 시작';
+      el.dailySub.textContent = '5라운드 · 최대 50,000점';
+      var last = store.history.filter(function (h) { return h.mode === 'daily'; }).pop();
+      el.dailyFoot.innerHTML = last
+        ? '최근 기록 ' + last.date.slice(5).replace('-', '/') + ' · <b>' + S.fmt(last.total) + '점</b>'
+        : '어제 기록 · 첫 도전';
+    }
+
+    var archive = store.history.filter(function (h) { return h.mode === 'archive'; }).pop();
+    el.lastArchive.textContent = archive ? S.fmt(archive.total) + '점' : '아직 없음';
+
+    var stats = store.stats;
+    var recent = store.history.slice(-5);
+    if (recent.length) {
+      el.statsStrip.hidden = false;
+      el.statPlays.textContent = S.fmt(stats.plays || 0) + '회';
+      el.statBest.textContent = S.fmt(stats.best || 0) + '점';
+      el.statStreak.textContent = streakNow() + '일';
+      var avg = Math.round(recent.reduce(function (a, h) { return a + h.total; }, 0) / recent.length);
+      el.statAvg.textContent = S.fmt(avg) + '점';
+    } else {
+      el.statsStrip.hidden = true;
+    }
+  }
+
+  function show(screen) {
+    [el.home, el.game, el.end].forEach(function (s) { s.hidden = s !== screen; });
+    if (screen !== el.game) el.sheet.hidden = true;
+    document.body.classList.toggle('in-game', screen === el.game);
+    document.body.style.overflow = '';
+  }
+
+  /* ───────── 라운드 ───────── */
+  function startRun(mode) {
+    if (mode === 'daily') {
+      var key = todayKey();
+      if (store.daily[key]) { showSavedDaily(store.daily[key]); return; }
+      state.scenes = S.pickDaily(SCENES, key, 5);
+      state.mode = 'daily';
+    } else {
+      state.scenes = S.pickRandom(SCENES, 5);
+      state.mode = 'archive';
+    }
+    state.index = 0;
+    state.results = [];
+    state.total = 0;
+    state.viewingSaved = false;
+    show(el.game);
+    renderRound();
+    window.scrollTo(0, 0);
+  }
+
+  function renderRound() {
+    var scene = state.scenes[state.index];
+    state.guessYear = null;
+    state.yearTouched = false;
+    state.guessRegion = null;
+    state.hints = [];
+
+    el.sceneImg.classList.add('loading');
+    el.sceneLoading.hidden = false;
+    el.sceneImg.src = scene.img;
+    el.sceneImg.alt = '한국 어딘가의 옛 거리 장면. 연도와 지역을 맞혀 보세요.';
+    el.sceneImg.style.transform = 'scale(1)';
+    el.sceneImg.classList.remove('zoomed');
+    el.sceneImg.onload = function () {
+      el.sceneImg.classList.remove('loading');
+      el.sceneLoading.hidden = true;
+    };
+    el.sceneImg.onerror = function () {
+      el.sceneImg.classList.remove('loading');
+      el.sceneLoading.hidden = true;
+    };
+
+    // 단서 초기화
+    [el.hintA, el.hintB].forEach(function (b) { b.disabled = false; });
+    el.zoomReset.hidden = true;
+    el.hintCaption.hidden = true;
+    el.hintCaption.textContent = '';
+    var c2 = document.createElement('span');
+    el.hintCaption.appendChild(c2);
+
+    // 연도 초기화
+    el.yearRange.value = '2000';
+    el.yearOut.innerHTML = '2000<span>년</span>';
+    el.yearOut.classList.add('untouched');
+    el.yearState.textContent = '슬라이더를 움직이세요';
+    el.yearState.classList.remove('on');
+
+    // 지역 초기화
+    selectRegion(null, false);
+    el.regionState.textContent = '지도나 버튼에서 고르세요';
+    el.regionState.classList.remove('on');
+
+    // 진행 표시
+    el.roundTrack.innerHTML = '';
+    state.scenes.forEach(function (_, i) {
+      var d = document.createElement('span');
+      d.className = 'round-dot' + (i < state.index ? ' done' : (i === state.index ? ' now' : ''));
+      el.roundTrack.appendChild(d);
+    });
+    el.liveScore.textContent = S.fmt(state.total);
+    el.submit.disabled = true;
+
+    // 장면 전환 연출
+    el.sceneFrame.classList.remove('enter');
+    void el.sceneFrame.offsetWidth;
+    el.sceneFrame.classList.add('enter');
+    window.TGAudio && window.TGAudio.start();
+
+    // 다음 장면 이미지 미리 받기
+    var next = state.scenes[state.index + 1];
+    if (next) { var im = new Image(); im.src = next.img; }
+  }
+
+  function updateSubmit() {
+    el.submit.disabled = !(state.yearTouched && state.guessRegion);
+  }
+
+  function setYear(v) {
+    var y = Math.max(D.YEAR_MIN, Math.min(D.YEAR_MAX, Math.round(v)));
+    el.yearRange.value = String(y);
+    state.guessYear = y;
+    state.yearTouched = true;
+    el.yearOut.innerHTML = y + '<span>년</span>';
+    el.yearOut.classList.remove('untouched');
+    el.yearState.textContent = '1년 단위로 조정할 수 있어요';
+    el.yearState.classList.add('on');
+    updateSubmit();
+    return y;
+  }
+
+  function showHint(which) {
+    var scene = state.scenes[state.index];
+    var h = scene.hints[which];
+    if (!h) return;
+    state.hints.push(which);
+    el.sceneImg.style.transformOrigin = h.x + '% ' + h.y + '%';
+    el.sceneImg.style.transform = 'scale(' + h.z + ')';
+    el.sceneImg.classList.add('zoomed');
+    el.zoomReset.hidden = false;
+    el.hintCaption.hidden = false;
+    el.hintCaption.lastChild.textContent = h.text;
+    (which === 0 ? el.hintA : el.hintB).disabled = true;
+  }
+
+  function resetZoom() {
+    el.sceneImg.style.transform = 'scale(1)';
+    el.sceneImg.style.transformOrigin = '50% 50%';
+    el.sceneImg.classList.remove('zoomed');
+    el.zoomReset.hidden = true;
+  }
+
+  /* ───────── 채점 ───────── */
+  function submitGuess() {
+    // 이미 이 라운드를 제출했다면 다시 채점하지 않고 결과만 다시 보여 줍니다.
+    if (state.results.length > state.index) {
+      openSheet(state.results[state.index]);
+      return;
+    }
+    if (!state.yearTouched) { toast('연도를 먼저 골라 주세요'); el.yearRange.focus(); return; }
+    if (!state.guessRegion) { toast('지역을 골라 주세요'); return; }
+    var scene = state.scenes[state.index];
+    var r = S.scoreRound(state.guessYear, state.guessRegion, scene, REGIONS);
+    var result = {
+      sceneId: scene.id,
+      scene: scene,
+      guessYear: state.guessYear,
+      guessRegion: state.guessRegion,
+      yearError: r.yearError,
+      km: Math.round(r.km),
+      yearPts: r.yearPts,
+      placePts: r.placePts,
+      total: r.total,
+      hints: state.hints.length
+    };
+    state.results.push(result);
+    state.total += result.total;
+    el.submit.disabled = true;
+    countUp(el.liveScore, state.total);
+    openSheet(result);
+  }
+
+  function countUp(node, to) {
+    var from = Number(String(node.textContent).replace(/[^0-9]/g, '')) || 0;
+    if (from === to) { node.textContent = S.fmt(to); return; }
+    var start = performance.now();
+    var dur = 620;
+    function step(now) {
+      var t = Math.min(1, (now - start) / dur);
+      var eased = 1 - Math.pow(1 - t, 3);
+      node.textContent = S.fmt(Math.round(from + (to - from) * eased));
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  function regionName(id) {
+    var r = REGIONS.filter(function (x) { return x.id === id; })[0];
+    return r ? r.name : '';
+  }
+
+  function openSheet(result) {
+    var scene = result.scene;
+    el.sheetKicker.textContent = (state.index + 1) + '번째 장면 · ' + (state.mode === 'archive' ? '무작위' : '오늘의 장면');
+    el.answerYear.textContent = scene.year + '년';
+    el.answerPlace.textContent = scene.place;
+    el.sheetGuess.textContent = '내 답 · ' + result.guessYear + '년 · ' + regionName(result.guessRegion);
+
+    el.yearDiff.textContent = result.yearError === 0 ? '정확히 맞혔습니다' : '오차 ' + result.yearError + '년';
+    el.placeDiff.textContent = result.km === 0 ? '같은 권역 · 0km' : '약 ' + S.fmt(result.km) + 'km 떨어짐';
+    el.yearPts.textContent = '+' + S.fmt(result.yearPts);
+    el.placePts.textContent = '+' + S.fmt(result.placePts);
+    el.yearBar.style.width = '0%';
+    el.placeBar.style.width = '0%';
+    el.sheetNote.textContent = scene.note;
+    el.sheetHints.textContent = result.hints
+      ? '단서 ' + result.hints + '개를 사용했습니다. (점수에 영향 없음)'
+      : '단서 없이 맞혔습니다.';
+
+    el.nextRound.innerHTML = (state.index + 1 >= state.scenes.length ? '결과 보기' : '다음 장면') +
+      ' <svg aria-hidden="true"><use href="#i-arrow"/></svg>';
+
+    el.sheet.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (window.TGAudio) {
+      var ratio = result.total / S.ROUND_MAX;
+      window.TGAudio.reveal(ratio);
+    }
+    requestAnimationFrame(function () {
+      el.yearBar.style.width = (result.yearPts / S.PLACE_MAX_POINTS * 100) + '%';
+      el.placeBar.style.width = (result.placePts / S.PLACE_MAX_POINTS * 100) + '%';
+    });
+    el.nextRound.focus();
+  }
+
+  function closeSheet() {
+    el.sheet.hidden = true;
+    document.body.style.overflow = '';
+  }
+
+  function nextRound() {
+    closeSheet();
+    state.index += 1;
+    if (state.index >= state.scenes.length) { finishRun(); return; }
+    renderRound();
+    window.scrollTo(0, 0);
+  }
+
+  /* ───────── 결과 ───────── */
+  function runPayload(rounds) {
+    return {
+      dateKey: todayKey(),
+      dateLabel: todayLabel(),
+      mode: state.mode,
+      rounds: rounds.map(function (r) {
+        return {
+          sceneId: r.sceneId,
+          guessYear: r.guessYear,
+          guessRegion: r.guessRegion,
+          yearError: r.yearError,
+          km: r.km,
+          yearPts: r.yearPts,
+          placePts: r.placePts,
+          total: r.total,
+          hints: r.hints || 0
+        };
+      }),
+      total: rounds.reduce(function (a, r) { return a + r.total; }, 0),
+      max: rounds.length * S.ROUND_MAX
+    };
+  }
+
+  function viewFromRecord(payload) {
+    var rs = payload.rounds.map(function (r) {
+      var scene = SCENES.filter(function (s) { return s.id === r.sceneId; })[0];
+      if (!scene) return null;
+      return Object.assign({}, r, { scene: scene });
+    }).filter(Boolean);
+    state.mode = payload.mode;
+    state.results = rs;
+    state.total = payload.total;
+    state.viewingSaved = true;
+    renderEnd(payload);
+    show(el.end);
+    window.scrollTo(0, 0);
+  }
+
+  function showSavedDaily(payload) {
+    viewFromRecord(payload);
+  }
+
+  function finishRun() {
+    var payload = runPayload(state.results);
+    var g = S.grade(payload.total, payload.max);
+
+    var key = todayKey();
+    if (state.mode === 'daily' && !store.daily[key]) store.daily[key] = payload;
+    store.history.push({
+      date: key, mode: state.mode, total: payload.total, max: payload.max
+    });
+    if (store.history.length > 40) store.history = store.history.slice(-40);
+    store.stats.plays = (store.stats.plays || 0) + 1;
+    store.stats.best = Math.max(store.stats.best || 0, payload.total);
+    saveStore(store);
+
+    renderEnd(payload);
+    show(el.end);
+    window.scrollTo(0, 0);
+    if (window.TGAudio) window.TGAudio.finish(payload.total / payload.max);
+  }
+
+  function renderEnd(payload) {
+    var g = S.grade(payload.total, payload.max);
+    el.endKicker.textContent = payload.mode === 'archive' ? '무작위 5장면 기록' : '오늘의 기록 · ' + payload.dateLabel;
+    el.endTotal.textContent = S.fmt(payload.total);
+    el.endGrade.textContent = g.title;
+    el.endLine.textContent = g.line;
+    el.endAgain.textContent = payload.mode === 'daily' ? '한 번 더 (무작위)' : '한 번 더';
+
+    el.endRounds.innerHTML = '';
+    payload.rounds.forEach(function (r, i) {
+      var scene = r.scene || SCENES.filter(function (s) { return s.id === r.sceneId; })[0];
+      if (!scene) return;
+      var li = document.createElement('li');
+      var cls = function (v) { return v >= .8 ? 'green' : v >= .55 ? 'yellow' : v >= .3 ? 'orange' : 'red'; };
+      li.innerHTML =
+        '<img src="' + scene.img + '" alt="" width="64" height="43" loading="lazy">' +
+        '<div class="er-main"><div class="er-place">' + scene.place + '</div>' +
+        '<div class="er-sub">정답 ' + scene.year + '년 · 내 답 ' + r.guessYear + '년 · ' +
+        (r.km ? S.fmt(r.km) + 'km' : '같은 권역') + '</div></div>' +
+        '<div class="er-right"><span class="marks" aria-hidden="true">' +
+        '<i class="m ' + cls(r.yearPts / S.PLACE_MAX_POINTS) + '"></i>' +
+        '<i class="m ' + cls(r.placePts / S.PLACE_MAX_POINTS) + '"></i></span>' +
+        '<b class="er-pts">' + S.fmt(r.total) + '</b></div>';
+      el.endRounds.appendChild(li);
+    });
+
+    el.saveNote.hidden = true;
+
+    // 공유 카드가 장면 그림을 쓸 수 있도록 장면 객체를 붙여 둡니다. (저장소에는 저장하지 않음)
+    state.lastPayload = Object.assign({}, payload, {
+      rounds: payload.rounds.map(function (r) {
+        return Object.assign({}, r, {
+          scene: r.scene || SCENES.filter(function (s) { return s.id === r.sceneId; })[0]
+        });
+      })
+    });
+  }
+
+  function payloadForActions() {
+    return state.lastPayload;
+  }
+
+  /* ───────── 공유/저장 ───────── */
+  function toast(msg) {
+    el.toast.textContent = msg;
+    el.toast.hidden = false;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.toast.hidden = true; }, 2400);
+  }
+
+  async function doShare() {
+    var payload = payloadForActions();
+    if (!payload) return;
+    var res = await window.TGShare.share(payload);
+    if (res === 'copied') toast('결과를 복사했습니다. 붙여넣기 해 보세요.');
+    else if (res === 'failed') toast('공유를 지원하지 않는 브라우저입니다. 카드 저장을 이용해 주세요.');
+  }
+
+  async function doSave() {
+    var payload = payloadForActions();
+    if (!payload) return;
+    try {
+      var cv = await window.TGShare.build(payload);
+      window.TGShare.download(cv, payload);
+      el.saveNote.hidden = false;
+    } catch (e) {
+      toast('카드를 만들지 못했습니다. 잠시 뒤 다시 시도해 주세요.');
+    }
+  }
+
+  /* ───────── 이벤트 ───────── */
+  function bind() {
+    el.startDaily.addEventListener('click', function () { startRun('daily'); });
+    el.startArchive.addEventListener('click', function () { startRun('archive'); });
+
+    el.yearRange.addEventListener('input', function () { setYear(Number(el.yearRange.value)); });
+    $$('.year-nudge button').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var base = state.yearTouched ? state.guessYear : 2000;
+        setYear(base + Number(b.dataset.step));
+        window.TGAudio && window.TGAudio.tick();
+      });
+    });
+
+    // 소리 토글
+    function renderSound() {
+      var muted = window.TGAudio ? window.TGAudio.isMuted() : false;
+      el.soundBtn.setAttribute('aria-pressed', muted ? 'false' : 'true');
+      el.soundBtn.setAttribute('aria-label', muted ? '소리 켜기' : '소리 끄기');
+      el.soundBtn.innerHTML = '<svg><use href="#i-sound-' + (muted ? 'off' : 'on') + '"/></svg>';
+    }
+    el.soundBtn.addEventListener('click', function () {
+      if (!window.TGAudio) return;
+      window.TGAudio.setMuted(!window.TGAudio.isMuted());
+      renderSound();
+      if (!window.TGAudio.isMuted()) window.TGAudio.tick();
+    });
+    renderSound();
+
+    el.hintA.addEventListener('click', function () { showHint(0); });
+    el.hintB.addEventListener('click', function () { showHint(1); });
+    el.zoomReset.addEventListener('click', resetZoom);
+    el.sceneImg.addEventListener('click', function () {
+      if (el.sceneImg.classList.contains('zoomed')) resetZoom();
+    });
+
+    el.submit.addEventListener('click', submitGuess);
+    el.nextRound.addEventListener('click', nextRound);
+    el.quitGame.addEventListener('click', function () {
+      closeSheet();
+      show(el.home);
+      renderHome();
+    });
+
+    el.shareBtn.addEventListener('click', doShare);
+    el.saveBtn.addEventListener('click', doSave);
+    el.endHome.addEventListener('click', function () {
+      el.saveNote.hidden = true;
+      show(el.home);
+      renderHome();
+    });
+    el.endAgain.addEventListener('click', function () { startRun('archive'); });
+
+    $('#navHow').addEventListener('click', function () {
+      show(el.home);
+      renderHome();
+      document.getElementById('how').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+    $('#navStats').addEventListener('click', function () {
+      show(el.home);
+      renderHome();
+      if (!el.statsStrip.hidden) {
+        el.statsStrip.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      } else {
+        toast('아직 기록이 없습니다. 한 판 해 볼까요?');
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      // 시트는 '닫기'가 아니라 '다음'입니다. Esc는 다음 장면으로 넘깁니다.
+      if (e.key === 'Escape' && !el.sheet.hidden) { nextRound(); }
+    });
+  }
+
+  /* ───────── 시작 ───────── */
+  buildMap();
+  buildRegionButtons();
+  bind();
+  renderHome();
+
+  // 테스트·디버깅용 (읽기 전용 접근)
+  window.TGApp = {
+    state: state,
+    startRun: startRun,
+    getStore: function () { return store; }
+  };
+})();
