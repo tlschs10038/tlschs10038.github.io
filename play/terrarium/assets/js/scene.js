@@ -159,7 +159,8 @@
 
   function resize() {
     var rect = canvas.getBoundingClientRect();
-    dpr = Math.min(window.devicePixelRatio || 1, 2);
+    // 모바일은 픽셀을 조금 덜어 60fps를 지키고, 넓은 화면은 2배까지 또렷하게
+    dpr = Math.min(window.devicePixelRatio || 1, rect.width < 700 ? 1.5 : 2);
     W = Math.max(1, rect.width); H = Math.max(1, rect.height);
     canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
     /* inner = 1배율에서 화면에 보이는 한 층 (세계 좌표의 단위 자) */
