@@ -609,9 +609,15 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 
 @media (max-width: 380px) {
   .tool { min-width: 48px; padding: 5px 4px 4px; }
-  .brand-text b { font-size: 14px; }
-  .dew-pill { padding: 4px 7px; }
+  .hdr { padding: 0 8px 0 10px; }
+  .hdr-right { gap: 3px; }
+  .brand-text b { font-size: 12.5px; white-space: nowrap; }
+  .dew-pill { padding: 4px 6px; }
   .dex-grid { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (max-width: 339px) {
+  .brand-text { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
