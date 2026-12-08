@@ -259,7 +259,7 @@
       need: { weather: ['rain'], time: 'night', food: ['insect'], prop: ['water'], foodReq: true, propReq: true },
       art: { form: 'frog', zone: 'ground', s: 0.82, c: ['#bfe0c4', '#f2f8ee', '#6f9a80'], fl: ['spots'] } },
     { id: 'moon-squirrel', grade: 'legend', kind: 'mammal', gift: 'acorncap', secret: true,
-      need: { weather: ['night'], food: ['nut'], prop: ['branch'], foodReq: true, propReq: true },
+      need: { weather: ['night'], food: ['nut'], prop: ['forest', 'bloom'], foodReq: true, propReq: true },
       art: { form: 'mammal', zone: 'canopy', s: 0.9, c: ['#c8c8d0', '#f0eee6', '#5a5a66'], fl: ['roundEars', 'bushyTail', 'bigEyes'] } },
     { id: 'emperor-dragonfly', grade: 'legend', kind: 'insect', gift: 'wing', secret: true,
       need: { weather: ['sun'], time: 'day', food: ['fish'], prop: ['pond'], foodReq: true, propReq: true },
@@ -271,13 +271,13 @@
       need: { weather: ['sun'], time: 'day', food: ['insect'], prop: ['hide'], foodReq: true, propReq: true },
       art: { form: 'beetle', zone: 'ground', s: 1.0, c: ['#b07a3a', '#e8d08a', '#4a2f6a'], fl: ['iridescent'] } },
     { id: 'sand-cat', grade: 'legend', kind: 'mammal', gift: 'fur', secret: true,
-      need: { weather: ['night'], food: ['fish'], prop: ['sand'], foodReq: true, propReq: true },
+      need: { weather: ['night'], food: ['fish'], prop: ['dry', 'stone'], foodReq: true, propReq: true },
       art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#d8c8a8', '#f2ead8', '#6a5a44'], fl: ['roundEars', 'longTail', 'whiskers'] } },
     { id: 'silver-fox', grade: 'legend', kind: 'mammal', gift: 'fur', secret: true,
       need: { weather: ['snow'], time: 'night', food: ['sweet'], prop: ['cold'], foodReq: true, propReq: true },
       art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#dfe3e8', '#f8fafa', '#5a6270'], fl: ['longEars', 'bushyTail', 'whiteTip'] } },
     { id: 'aurora-bunting', grade: 'legend', kind: 'bird', gift: 'feather', secret: true,
-      need: { weather: ['snow'], time: 'night', food: ['seed'], prop: ['branch'], foodReq: true, propReq: true },
+      need: { weather: ['snow'], time: 'night', food: ['seed'], prop: ['cold', 'snow'], foodReq: true, propReq: true },
       art: { form: 'bird', zone: 'canopy', s: 0.9, c: ['#cfe6c8', '#f2f8e8', '#6f8a6a'], fl: ['shortBill', 'crest'] } }
   ];
 

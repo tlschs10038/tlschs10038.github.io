@@ -61,7 +61,7 @@
   /* 그림 요청은 한 번에 몇 장씩만 보냅니다.
      도감처럼 여러 장을 한꺼번에 그리는 화면에서 모바일 브라우저가
      ERR_INSUFFICIENT_RESOURCES로 스크립트·그림 요청을 놓치는 것을 막습니다. */
-  var QIMGS = [], QACTIVE = 0, QMAX = 3;
+  var QIMGS = [], QACTIVE = 0, QMAX = 2;
   function pumpImages() {
     while (QACTIVE < QMAX && QIMGS.length) {
       var job = QIMGS.shift();
@@ -133,8 +133,8 @@
     var i = 0;
     function step() {
       var n = 0;
-      while (i < keys.length && n < 3) { spriteState(keys[i++]); n++; }
-      if (i < keys.length) root.setTimeout(step, 150);
+      while (i < keys.length && n < 2) { spriteState(keys[i++]); n++; }
+      if (i < keys.length) root.setTimeout(step, 190);
     }
     // 첫 화면이 뜬 뒤에 천천히 받습니다 — 모바일에서 요청이 몰리지 않도록
     root.setTimeout(step, 480);
