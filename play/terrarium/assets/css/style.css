@@ -692,8 +692,7 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .jar-panel::after {
   content: '';
   position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(120% 90% at 50% 40%, rgba(0, 0, 0, 0) 52%, rgba(8, 14, 10, .42) 100%);
-  mix-blend-mode: multiply;
+  background: radial-gradient(120% 90% at 50% 40%, rgba(8, 14, 10, 0) 54%, rgba(8, 14, 10, .40) 100%);
 }
 .chip {
   background: linear-gradient(180deg, rgba(28, 40, 31, .78), rgba(16, 24, 19, .82));
