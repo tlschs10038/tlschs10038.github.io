@@ -13,8 +13,6 @@
   var selectedFood = null;
   var lastDewTap = 0, lastSprayAt = 0, saveTimer = null;
   var nextSpawnAt = 0, lastSpawned = [], hintTimer = null;
-  var nextRareAt = 0, bannerTimer = null;
-  var counters = { meet: 0, win: 0, event: 0, move: 0, biome: 0, rare: 0 };
   var panelOpen = false, modalOpen = false, modalKind = null;
   var todayStr = E.dateKey(Date.now());
 
@@ -99,7 +97,6 @@
       if (document.hidden) return;
       ensureDay();
       trySpawn();
-      maybeRareGuest();
       updateClock();
       updateEnvLive();
     }, 2400);
@@ -146,13 +143,6 @@
     document.querySelectorAll('#toolbar .tool').forEach(function (b) {
       b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
     });
-    var strip = document.getElementById('biomeStrip');
-    if (strip) {
-      strip.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-biome]');
-        if (b) onBiomeTap(b.getAttribute('data-biome'));
-      });
-    }
     document.getElementById('modal').addEventListener('click', function (e) {
       if (e.target.closest('[data-close]')) closeModal();
     });
@@ -185,178 +175,11 @@
       onBite: doBite,
       onLeave: onLeave,
       onReveal: onReveal,
-      onAutoGift: function (gift) { collectGift(gift, true); },
-      onMeet: onMeet,
-      onWin: onScrambleWin,
-      onEvent: onNaturalEvent,
-      onMoveProp: onMoveProp,
-      onBiome: function () { renderEnvIfOpen(); }
+      onAutoGift: function (gift) { collectGift(gift, true); }
     });
     S.setWeather(state.weather, false);
-    S.setBiome(state.biome || 'forest', true);
     S.setTool('pet');
     S.setHour(hourNow());
-  }
-
-  /* ── 테라리움(병) 4종 ─────────────────────────────────── */
-  function renderBiomeStrip() {
-    var strip = document.getElementById('biomeStrip');
-    if (!strip || !state) return;
-    var cur = E.biomeOf(state).id;
-    var html = '';
-    D.BIOMES.forEach(function (b) {
-      var info = I.t('biomes.' + b.id);
-      var unlocked = E.isUnlocked(state, b.id);
-      var title = (unlocked ? info.name : info.name + ' · ' + I.t('ui.biomeNeed', { n: b.cost }));
-      html += '<button class="biome-btn' + (unlocked ? '' : ' is-locked') + '" data-biome="' + b.id + '"' +
-        ' aria-pressed="' + (b.id === cur ? 'true' : 'false') + '" title="' + title + '">' +
-        '<span class="em" aria-hidden="true">' + b.emoji + '</span>' +
-        '<span class="full">' + info.short + '</span><span class="short">' + info.short + '</span>' +
-        (unlocked ? '' : '<span class="lock">' + b.cost + '</span>') + '</button>';
-    });
-    strip.innerHTML = html;
-    var panel = document.getElementById('jarPanel');
-    if (panel) panel.setAttribute('data-biome', cur);
-  }
-
-  function renderEnvIfOpen() {
-    if (activeTab === 'env') renderEnv();
-  }
-
-  function onBiomeTap(id) {
-    if (E.isUnlocked(state, id)) {
-      if (E.biomeOf(state).id === id) { showHint(I.t('biomes.' + id).desc, null, 3200); return; }
-      switchBiome(id);
-      return;
-    }
-    openBiomeUnlock(id);
-  }
-
-  function openBiomeUnlock(id) {
-    var b = D.BIOMES.filter(function (x) { return x.id === id; })[0];
-    if (!b) return;
-    var info = I.t('biomes.' + id);
-    var html = '<h2>' + I.t('ui.biomeUnlockTitle', { name: info.name }) + '</h2>';
-    html += '<p class="sub">' + info.desc + '</p>';
-    html += '<div class="card-soft"><div class="stat-line"><span>' + I.t('ui.dew') + '</span><b>' + state.dew + ' / ' + b.cost + '</b></div>';
-    html += '<div class="stat-line"><span>' + I.t('ui.biomeTitle') + '</span><b>' + info.name + '</b></div></div>';
-    html += '<p class="tiny muted" style="line-height:1.6">' + I.t('ui.biomeUnlockBody', { name: info.name, n: b.cost }) + '</p>';
-    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.cancel') + '</button>';
-    html += '<button class="btn" id="doUnlock"' + (state.dew < b.cost ? ' disabled' : '') + '>' + I.t('ui.biomeUnlockGo', { n: b.cost }) + '</button></div>';
-    openModal(html, function (body) {
-      var btn = body.querySelector('#doUnlock');
-      if (btn) btn.addEventListener('click', function () { doUnlockBiome(id); });
-    });
-  }
-
-  function doUnlockBiome(id) {
-    var r = E.unlockBiome(state, id);
-    if (!r.ok) {
-      showToast(I.t('ui.biomeNoDew', { n: r.cost || 0 }));
-      return;
-    }
-    closeModal();
-    Au.level();
-    showToast(I.t('ui.biomeUnlockedToast', { name: I.t('biomes.' + id).name }), 'new');
-    switchBiome(id, true);
-    updateHUD();
-    renderEnvIfOpen();
-    saveNow();
-  }
-
-  function switchBiome(id, quiet) {
-    var r = E.setBiome(state, id);
-    if (!r.ok) return;
-    counters.biome += 1;
-    S.setBiome(id);
-    S.clear();
-    nextSpawnAt = Date.now() + 1200;
-    E.addLog(state, { kind: 'biome', id: id }, Date.now());
-    renderBiomeStrip();
-    renderAll();
-    updateHUD();
-    if (!quiet) showToast(I.t('ui.biomeSwitchedToast', { name: I.t('biomes.' + id).name }));
-    showHint(I.t('biomes.' + id).desc, null, 5000);
-    persist();
-    setTimeout(function () { if (state) trySpawn(true); }, 1300);
-  }
-
-  /* ── 생물 사이의 만남 · 먹이 쟁탈전 · 자연 이벤트 ──────── */
-  function onMeet(a, b, kind) {
-    counters.meet += 1;
-    var lines = { heart: 'ui.meetHeart', note: 'ui.meetNote', greet: 'ui.meetGreet', wary: 'ui.meetWary' };
-    var nmA = I.sp(a.sp.id).name, nmB = I.sp(b.sp.id).name;
-    var bonus = kind === 'heart' ? 4 : 2;
-    E.gain(state, bonus);
-    showBubble(a, I.t(lines[kind] || 'ui.meetGreet', { a: nmA, b: nmB }), 'is-meet');
-    updateHUD();
-    persist();
-  }
-
-  function onScrambleWin(c) {
-    counters.win += 1;
-    var bonus = 6 + E.affinityLevel(state.counts[c.sp.id] || 0);
-    E.gain(state, bonus);
-    var sc = S.screenOf(c);
-    if (sc) S.showFloat(sc.x, sc.y - 4, '+' + bonus, '#f2ddae');
-    showToast(I.t('ui.scrambleWin', { name: I.sp(c.sp.id).name, n: bonus }));
-    E.addLog(state, { kind: 'scramble', id: c.sp.id }, Date.now());
-    updateHUD();
-    persist();
-  }
-
-  function onNaturalEvent(kind) {
-    var map = { rainbow: 'ui.evRainbow', swarm: 'ui.evSwarm', aurora: 'ui.evAurora' };
-    if (!map[kind]) return;
-    counters.event += 1;
-    showBanner(I.t(map[kind]));
-  }
-
-  function onMoveProp(slotId, x, y) {
-    var r = E.moveProp(state, slotId, x, y);
-    if (!r.ok) return;
-    counters.move += 1;
-    var id = state.slots[slotId];
-    Au.blip();
-    if (id) showToast(I.t('ui.biomeMoved', { name: I.item(id).name }));
-    renderBuildIfOpen();
-    persist();
-  }
-
-  function renderBuildIfOpen() {
-    if (activeTab === 'build') renderBuild();
-  }
-
-  function showBanner(html, sub) {
-    var el = document.getElementById('jarBanner');
-    if (!el) return;
-    el.innerHTML = html + (sub ? '<em>' + sub + '</em>' : '');
-    el.hidden = false;
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(function () { el.hidden = true; }, 6200);
-  }
-
-  /* 일정 주기로 드문·전설 손님이 깜짝 방문합니다 */
-  function maybeRareGuest() {
-    var now = Date.now();
-    if (!nextRareAt) { nextRareAt = now + (3 + Math.random() * 2) * 60000; return; }
-    if (now < nextRareAt) return;
-    nextRareAt = now + (4 + Math.random() * 4) * 60000;
-    var live = S.creatures();
-    if (live.length >= jarCap()) return;
-    var exclude = live.map(function (c) { return c.sp.id; });
-    var list = E.eligible(state, now, { exclude: exclude }).filter(function (e) {
-      var sp = SPEC[e.id];
-      return sp && (sp.grade === 'rare' || sp.grade === 'legend');
-    });
-    if (!list.length) return;
-    var pickOne = list[Math.floor(Math.random() * list.length)];
-    var c = S.addCreature(pickOne.id, { affinity: E.affinityLevel(state.counts[pickOne.id] || 0) });
-    if (!c) return;
-    counters.rare += 1;
-    showBanner(I.t('ui.evGuest', { name: I.sp(pickOne.id).name }), I.t('ui.evGuestSub'));
-    Au.chime();
-    registerVisit(c, false);
   }
 
   function hourNow() { var d = new Date(); return d.getHours() + d.getMinutes() / 60; }
@@ -382,7 +205,6 @@
   /* ── 출현 ─────────────────────────────────────────────── */
   function trySpawn(force) {
     if (!state) return;
-    if (window.__TERR_NO_SPAWN__) return;
     if (!force && Date.now() < nextSpawnAt) return;
     var live = S.creatures();
     if (live.length >= jarCap()) return;
@@ -672,7 +494,6 @@
   }
   function renderAll() {
     updateHUD();
-    renderBiomeStrip();
     renderTab(activeTab);
     renderJarHint();
   }
@@ -809,18 +630,6 @@
     var goalDone = state.day.goalDone;
 
     var html = '';
-    html += '<div class="card-soft biome-card-wrap"><div class="sec-title" style="margin-top:0"><h3>' + I.t('ui.biomeTitle') + '</h3><small>' + I.t('ui.biomeSub') + '</small></div>';
-    html += '<div class="biome-grid">';
-    var curB = E.biomeOf(state).id;
-    D.BIOMES.forEach(function (b) {
-      var info = I.t('biomes.' + b.id);
-      var un = E.isUnlocked(state, b.id);
-      var isCur = b.id === curB;
-      html += '<button class="biome-card' + (isCur ? ' is-on' : '') + (un ? '' : ' is-locked') + '" data-biome="' + b.id + '" aria-pressed="' + isCur + '">';
-      html += '<span class="bc-em" aria-hidden="true">' + b.emoji + '</span><b>' + info.short + '</b>';
-      html += '<small>' + (isCur ? I.t('ui.biomeCurrent') : (un ? I.t('ui.biomeChange') : I.t('ui.biomeNeed', { n: b.cost }))) + '</small></button>';
-    });
-    html += '</div></div>';
     html += '<div class="sec-title"><h3>' + I.t('ui.weatherTitle') + '</h3><small>' + I.t('ui.weatherSub') + '</small></div>';
     html += '<div class="card-soft"><div class="weather-grid">';
     D.WEATHERS.forEach(function (x) {
@@ -868,9 +677,6 @@
 
     el.querySelectorAll('.weather-btn').forEach(function (b) {
       b.addEventListener('click', function () { setWeather(b.getAttribute('data-w')); });
-    });
-    el.querySelectorAll('.biome-card').forEach(function (b) {
-      b.addEventListener('click', function () { onBiomeTap(b.getAttribute('data-biome')); });
     });
     var up = document.getElementById('btnUpgrade');
     if (up) up.addEventListener('click', upgradeJar);
@@ -941,9 +747,8 @@
     html += '<div class="shop-list">';
     D.ITEMS.filter(function (it) { return it.type === shopTab; }).forEach(function (it) {
       var info = I.item(it.id);
+      var ownedProp = it.type === 'prop' && ((state.inventory[it.id] || 0) > 0 || Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; }));
       var placed = Object.keys(state.slots).some(function (k) { return state.slots[k] === it.id; });
-      var ownedProp = it.type === 'prop' && ((state.inventory[it.id] || 0) > 0 || placed
-        || (E.isPlaced && E.isPlaced(state, it.id)));
       var count = state.inventory[it.id] || 0;
       var tags = it.tags.map(function (t) {
         return '<span class="tag ' + (it.type === 'food' ? 'food' : '') + '">' + (it.type === 'food' ? I.foodTag(t) : I.propTag(t)) + '</span>';
@@ -1007,7 +812,6 @@
       html += '<button class="btn btn-ghost btn-sm" data-slot="' + slot.id + '">' + (it ? I.t('ui.change') : I.t('ui.use')) + '</button></div>';
     });
     html += '</div>';
-    html += '<p class="tiny muted" style="margin:6px 0 0;line-height:1.6">' + I.t('ui.biomeDragHint') + '</p>';
     var foodCount = 0;
     Object.keys(state.inventory).forEach(function (id) { if (ITEM[id] && ITEM[id].type === 'food') foodCount += state.inventory[id]; });
     html += '<div class="feed-row"><div class="jar-line"><b>' + I.t('ui.feedTitle') + '</b><span class="tiny muted">' + I.t('ui.feedSub') + '</span></div>';
@@ -1320,10 +1124,6 @@
       case 'hidden': return I.t('templates.hidden', { name: tn(l.id) });
       case 'mission': return I.t('templates.mission', { mission: l.id === 'all' ? I.t('missions.all.name') : I.t('missions.' + l.id + '.name') });
       case 'goal': return I.t('ui.goalDone') + ' — ' + tn(l.id);
-      case 'biome': return I.t('templates.biome', { name: I.t('biomes.' + l.id).name });
-      case 'scramble': return I.t('templates.scramble', { name: tn(l.id) });
-      case 'guest': return I.t('templates.guest', { name: tn(l.id) });
-      case 'event': return I.t('ui.ev' + (l.id === 'rainbow' ? 'Rainbow' : l.id === 'swarm' ? 'Swarm' : 'Aurora'));
       case 'place': return null;
       default: return null;
     }
@@ -1549,12 +1349,12 @@
     setTimeout(function () { t.remove(); }, 4000);
   }
 
-  function showBubble(c, text, extraClass) {
+  function showBubble(c, text) {
     var sc = S.screenOf(c);
     if (!sc) return;
     var layer = document.getElementById('bubbles');
     var b = document.createElement('div');
-    b.className = 'bubble' + (extraClass ? ' ' + extraClass : '');
+    b.className = 'bubble';
     b.textContent = text;
     b.style.left = sc.x + 'px';
     b.style.top = (sc.y - 18) + 'px';
@@ -1634,15 +1434,6 @@
     gain: function (n) { E.gain(state, n); updateHUD(); persist(); },
     setWeather: setWeather,
     setTab: function (t) { setTab(t, { open: true }); },
-    biome: function () { return E.biomeOf(state).id; },
-    setBiome: function (id) { switchBiome(id, true); return E.biomeOf(state).id; },
-    unlockBiome: function (id) { return E.unlockBiome(state, id); },
-    moveProp: function (slot, x, y) { return E.moveProp(state, slot, x, y); },
-    propPos: function (slot) { return E.propPos(state, slot); },
-    eventState: function () { return S.eventState ? S.eventState() : null; },
-    triggerEvent: function (kind) { if (S.triggerEvent) S.triggerEvent(kind, true); },
-    counters: function () { return counters; },
-    resetCounters: function () { Object.keys(counters).forEach(function (k) { counters[k] = 0; }); return counters; },
     closePanel: closePanel,
     place: doPlace,
     remove: doRemove,
@@ -1654,7 +1445,7 @@
       return c;
     },
     spawnNow: function () { trySpawn(true); return S.creatures().map(function (c) { return c.sp.id; }); },
-    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y, dir: c.dir, anim: c.anim, eating: !!c.eatDrop, mood: c.mood, meet: c.meet > 0 }; }); },
+    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y, dir: c.dir, anim: c.anim, eating: !!c.eatDrop }; }); },
     placeCreature: function (id, x, y) {
       var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
       if (!c) return false;
