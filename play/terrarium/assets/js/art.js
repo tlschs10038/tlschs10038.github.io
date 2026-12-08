@@ -61,7 +61,7 @@
   /* 그림 요청은 한 번에 몇 장씩만 보냅니다.
      도감처럼 여러 장을 한꺼번에 그리는 화면에서 모바일 브라우저가
      ERR_INSUFFICIENT_RESOURCES로 스크립트·그림 요청을 놓치는 것을 막습니다. */
-  var QIMGS = [], QACTIVE = 0, QMAX = 4;
+  var QIMGS = [], QACTIVE = 0, QMAX = 3;
   function pumpImages() {
     while (QACTIVE < QMAX && QIMGS.length) {
       var job = QIMGS.shift();
@@ -82,7 +82,17 @@
       st = { img: new Image(), p: 0, t0: 0, queued: true };
       st.img.decoding = 'async';
       st.img.onload = function () { st.t0 = (root.performance ? performance.now() : Date.now()); imageDone(); };
-      st.img.onerror = function () { st.bad = true; imageDone(); };
+      st.img.onerror = function () {
+        // 한 번은 다시 시도합니다 — 모바일에서 요청이 몰려 놓치는 경우가 있습니다
+        st.tries = (st.tries || 0) + 1;
+        if (st.tries <= 1) {
+          root.setTimeout(function () {
+            st.img.src = SPRBASE + it.f + '?r=' + st.tries;
+          }, 700);
+          return;
+        }
+        st.bad = true; imageDone();
+      };
       SPRCACHE[key] = st;
       QIMGS.push({ st: st, it: it });
       pumpImages();
@@ -123,8 +133,8 @@
     var i = 0;
     function step() {
       var n = 0;
-      while (i < keys.length && n < 4) { spriteState(keys[i++]); n++; }
-      if (i < keys.length) root.setTimeout(step, 120);
+      while (i < keys.length && n < 3) { spriteState(keys[i++]); n++; }
+      if (i < keys.length) root.setTimeout(step, 150);
     }
     // 첫 화면이 뜬 뒤에 천천히 받습니다 — 모바일에서 요청이 몰리지 않도록
     root.setTimeout(step, 480);

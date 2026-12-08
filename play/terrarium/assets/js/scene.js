@@ -158,7 +158,7 @@
     var rad = style === 'hex' ? Math.min(40, W * 0.04) : style === 'case' ? Math.min(12, W * 0.012)
       : style === 'bowl' ? W * 0.16 : Math.min(30, W * 0.03);
     var lidK = style === 'hex' ? 0.014 : style === 'case' ? 0.012 : style === 'bowl' ? 0.008 : 0.02;
-    jar = { x: wp.x, y: wp.y, w: wp.w, h: wp.h, r: rad, style: style, lidH: Math.max(12, wp.w * lidK * 0.5) };
+    jar = { x: wp.x, y: wp.y, w: wp.w, h: wp.h, r: rad, style: style, lidH: Math.max(16, wp.w * lidK * 0.85) };
     clampGoal();
     cam.cx = camGoal.cx; cam.cy = camGoal.cy; cam.z = camGoal.z;
     roomCv = null; roomKey = ''; worldCv = null; worldKey = '';
@@ -386,6 +386,27 @@
     c.strokeStyle = 'rgba(250,255,248,.16)'; c.lineWidth = Math.max(6, W * 0.008); c.stroke();
     c.restore();
     drawJarTop(c);
+  }
+
+  /* 가장자리를 부드럽게 지운 배경 그림 — 층과 층 사이에 선이 남지 않습니다 */
+  var FADE = {};
+  function fadedBg(img) {
+    if (!img) return null;
+    var k = (img.src || 'img') + ':' + img.width + 'x' + img.height;
+    if (FADE[k]) return FADE[k];
+    var cv = document.createElement('canvas');
+    cv.width = img.width; cv.height = img.height;
+    var cc = cv.getContext('2d');
+    cc.drawImage(img, 0, 0);
+    cc.globalCompositeOperation = 'destination-in';
+    var g = cc.createLinearGradient(0, 0, 0, img.height);
+    g.addColorStop(0, 'rgba(0,0,0,0)');
+    g.addColorStop(0.10, 'rgba(0,0,0,1)');
+    g.addColorStop(0.9, 'rgba(0,0,0,1)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    cc.fillStyle = g; cc.fillRect(0, 0, img.width, img.height);
+    FADE[k] = cv;
+    return cv;
   }
 
   /* ── 하늘 층 ───────────────────────────────────────────── */
@@ -712,7 +733,7 @@
         var rx1 = rx0 + inner.w * ((ri % 2 ? 1 : -1) * (0.05 + rng() * 0.05));
         var ry1 = inner.h * r[1];
         var thick = Math.max(1.2, inner.w * 0.0062 * r[2]);
-        c.strokeStyle = id === 'snow' ? 'rgba(132,144,148,.55)' : 'rgba(88,64,42,.6)';
+        c.strokeStyle = id === 'snow' ? 'rgba(150,164,170,.62)' : 'rgba(72,50,30,.72)';
         c.lineCap = 'round';
         c.lineWidth = thick;
         c.beginPath(); c.moveTo(rx0, ry0);
@@ -1122,12 +1143,16 @@
   /* ── 지상 층: 수채화 그림을 가로로 이어 붙입니다 ───────────── */
   function paintGround(c, xL, xR, y0, y1) {
     var bgDay = (biome && biome.bg && biome.bg.day) || 'assets/sprites/bg-jar-day.jpg';
-    var img = A.image(bgDay);
+    var raw = A.image(bgDay);
+    var img = fadedBg(raw);
     if (!img) {
       c.fillStyle = A.lin(c, 0, y0, 0, y1, [[0, '#e9f0df'], [0.5, '#7f9a5e'], [0.78, '#6d5235'], [1, '#2a1e13']]);
       c.fillRect(xL, y0, xR - xL, y1 - y0);
       return;
     }
+    // 지상 아래가 뚫려 보이지 않도록 흙 색을 먼저 깔아 둡니다
+    c.fillStyle = A.lin(c, 0, y0, 0, y1, [[0, '#eef2df'], [0.55, '#86a063'], [0.78, '#6d5235'], [1, '#3a2a1a']]);
+    c.fillRect(xL, y0, xR - xL, y1 - y0);
     var dh = (y1 - y0) * 1.06;
     var dw = dh * img.width / img.height;
     var cx = (xL + xR) / 2;
@@ -1452,8 +1477,12 @@
       c.x = rand(WORLD.x0 + 0.34, WORLD.x1 - 0.34); c.y = rand(1.36, 1.84);
       c.tx = c.x; c.ty = c.y; c.anim = 'swim';
     } else if (zone === 'air') {
-      c.x = rand(WORLD.x0 + 0.2, WORLD.x1 - 0.2); c.y = rand(0.26, 0.5);
-      c.tx = rand(WORLD.x0 + 0.18, WORLD.x1 - 0.18); c.ty = rand(0.22, 0.55);
+      // 지금 보고 있는 층 가까이에서 날아옵니다 (하늘 층까지 오르내립니다)
+      var ay0 = clamp(cam.cy - 0.45, -0.6, 0.5);
+      var ay1 = clamp(cam.cy + 0.4, -0.5, 0.55);
+      c.x = clamp(cam.cx + rand(-0.4, 0.4), WORLD.x0 + 0.18, WORLD.x1 - 0.18);
+      c.y = rand(ay0, ay1);
+      c.tx = clamp(c.x + rand(-0.3, 0.3), WORLD.x0 + 0.18, WORLD.x1 - 0.18); c.ty = rand(ay0, ay1);
     } else if (zone === 'branch') {
       var bp = slotPos('branch');
       c.x = bp.x; c.y = bp.y;
@@ -1470,6 +1499,14 @@
         return o.sp.art.zone === zone && Math.abs(o.x - c.x) < 0.12;
       }));
       c.y = fl.gy0 + 0.014 + rand(0, 0.05);
+      c.tx = c.x; c.ty = c.y;
+    }
+    // 숨은 손님은 지금 보는 화면 안에 숨습니다 (찾을 수 있도록)
+    if (hidden) {
+      var zrH = zoneRect(zone);
+      c.x = clamp(cam.cx + rand(-0.3, 0.3), Math.max(zrH.x0, 0.06), Math.min(zrH.x1, 0.94));
+      c.y = clamp(cam.cy + rand(-0.24, 0.24), zrH.y0, zrH.y1);
+      if (zone === 'ground') { var flH = floorOf(); c.y = clamp(c.y, flH.gy0, flH.gy1); }
       c.tx = c.x; c.ty = c.y;
     }
     creatures.push(c);
@@ -2419,7 +2456,8 @@
     var ph = timePhase();
     var alpha = 0.05;
     var warm = '255,238,200';
-    if (weather === 'night' || ph === 'night') { warm = '190,215,255'; alpha = 0.05; }
+    alpha *= clamp(cam.z, 0.35, 1);
+    if (weather === 'night' || ph === 'night') { warm = '190,215,255'; alpha = 0.05 * clamp(cam.z, 0.35, 1); }
     else if (weather === 'rain' || weather === 'fog') alpha = 0.035;
     else if (ph === 'sunset') { warm = '255,190,130'; alpha = 0.10; }
     else if (ph === 'morning' || ph === 'dawn') { warm = '255,225,185'; alpha = 0.095; }

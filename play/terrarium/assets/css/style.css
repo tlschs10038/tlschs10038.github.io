@@ -1085,3 +1085,6 @@ main.stage {
 .dex-cell .smark { display: inline-block; font-style: normal; font-size: 9px; color: #b98a3e; }
 
 .layer-btn .lb { white-space: nowrap; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+
+/* 시계·층 안내 글자가 밝은 배경 위에서도 읽히도록 */
+.clock { text-shadow: 0 1px 3px rgba(12, 20, 14, .55), 0 0 8px rgba(12, 20, 14, .35); }
