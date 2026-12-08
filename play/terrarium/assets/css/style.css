@@ -1235,3 +1235,15 @@ body.is-immersive .jar-overlay { padding: 0; }
 .jar-foot { z-index: 3; }
 .jar-foot .toolbar { position: relative; z-index: 3; }
 .jar-top { position: relative; z-index: 3; }
+
+/* 데스크톱에서도 안내 문구는 위쪽에 — 앞자리 생물을 가리지 않도록 */
+@media (min-width: 900px) {
+  .jar-overlay > .jar-foot { pointer-events: none; }
+  .jar-hint {
+    position: fixed; left: 50%; transform: translateX(-50%);
+    top: calc(var(--hudh) + 64px);
+    max-width: min(520px, 46vw); width: auto; margin: 0;
+    z-index: 3; pointer-events: none;
+  }
+  .jar-foot { z-index: 3; }
+}
