@@ -1965,9 +1965,9 @@
     ctx.lineCap = 'round';
     for (var i = 0; i < 5; i++) {
       var y = 0.14 + i * 0.075;
-      var a = 0.035 + 0.018 * Math.sin(now * 0.8 + i * 1.4);
+      var a = 0.020 + 0.012 * Math.sin(now * 0.8 + i * 1.4);
       ctx.strokeStyle = 'rgba(255,236,198,' + a.toFixed(3) + ')';
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
       for (var x = inner.w * WORLD.x0; x <= inner.w * WORLD.x1; x += inner.w * 0.05) {
         var yy = inner.h * (y + Math.sin(x / inner.w * 5.5 + now * 0.9 + i) * 0.006);
