@@ -62,8 +62,8 @@
   var ARRIVE = 0.012;        // 이만큼 가까우면 목표에 닿은 것으로 보고 멈춥니다
   var FOOD_TTL = (root.TEngine && root.TEngine.FOOD_LIFE) || 180000; // 먹이가 사라지는 시간
   var TURN_GAP = 0.24;       // 방향을 다시 뒤집기까지의 최소 간격(초)
-  var GROUND_Y0 = 0.672;     // 지상 생물이 설 수 있는 흙 위 (앞쪽)
-  var GROUND_Y1 = 0.760;
+  var GROUND_Y0 = 0.655;     // 지상 생물이 설 수 있는 앞쪽 흙 (병 앞자리)
+  var GROUND_Y1 = 0.900;
   var WATER_X0 = 0.688;      // 물속에서 헤엄칠 수 있는 범위
   var WATER_X1 = 0.905;
   var WATER_Y0 = 0.842;
@@ -74,11 +74,25 @@
     var f = biome && biome.floor;
     return {
       gy0: f ? f.gy[0] : GROUND_Y0, gy1: f ? f.gy[1] : GROUND_Y1,
+      gx0: (f && f.gx) ? f.gx[0] : 0.075, gx1: (f && f.gx) ? f.gx[1] : 0.925,
       wx0: f ? f.wx[0] : WATER_X0, wx1: f ? f.wx[1] : WATER_X1,
       wy0: f ? f.wy[0] : WATER_Y0, wy1: f ? f.wy[1] : WATER_Y1
     };
   }
+  /* 지상 생물이 딛는 면 — 멀수록 작고 흐리게, 가까울수록 크고 또렷하게 */
+  function depthK(y) {
+    var f = floorOf();
+    var t = clamp((y - f.gy0) / Math.max(0.0001, f.gy1 - f.gy0), 0, 1);
+    return { t: t, s: 0.90 + 0.26 * t, a: 0.90 + 0.10 * t };
+  }
   function jarStyle() { return (biome && biome.jar) || 'jar'; }
+
+  /* 물그릇/연못이 놓인 자리 — 물속 생물과 잔물결이 이 자리를 따릅니다 */
+  function syncPondRect() {
+    if (!inner) return;
+    var p = slotPos('water');
+    inner.pond = { x: inner.w * p.x, y: inner.h * p.y, rx: inner.w * 0.145, ry: inner.h * 0.048 };
+  }
 
   /* 층마다 생물이 돌아다니는 범위 (세계 좌표) */
   function zoneRect(zone) {
@@ -86,8 +100,9 @@
     if (zone === 'deepwater') return { x0: WORLD.x0 + 0.3, x1: WORLD.x1 - 0.3, y0: 1.3, y1: 1.9 };
     if (zone === 'canopy') return { x0: WORLD.x0 + 0.16, x1: WORLD.x1 - 0.16, y0: -0.78, y1: -0.3 };
     if (zone === 'sky') return { x0: WORLD.x0 + 0.14, x1: WORLD.x1 - 0.14, y0: -0.95, y1: 0.42 };
-    if (zone === 'air') return { x0: WORLD.x0 + 0.16, x1: WORLD.x1 - 0.16, y0: 0.16, y1: 0.6 };
-    return { x0: WORLD.x0 + 0.1, x1: WORLD.x1 - 0.1, y0: 0, y1: 1 };
+    if (zone === 'air') return { x0: WORLD.x0 + 0.16, x1: WORLD.x1 - 0.16, y0: 0.16, y1: 0.66 };
+    var f = floorOf();
+    return { x0: f.gx0, x1: f.gx1, y0: f.gy0, y1: f.gy1 };
   }
   /* 수관(하늘 층)에 매달린 가지 — 앉을 자리 (새 가지 줄기 위) */
   function canopyPerch() {
@@ -151,6 +166,7 @@
     inner = { x: 0, y: 0, w: W, h: H };
     inner.ground = inner.h * 0.675;
     inner.pond = { x: inner.w * 0.86, y: inner.h * 0.872, rx: inner.w * 0.145, ry: inner.h * 0.048 };
+    syncPondRect();
     var style = jarStyle();
     var pad = Math.min(W, H) * 0.008;
     wp = {
@@ -223,10 +239,19 @@
   function camera() { return { cx: cam.cx, cy: cam.cy, z: cam.z, layer: layerNow, goal: camGoal }; }
 
   function px(nx, ny) { return { x: inner.x + inner.w * nx, y: inner.y + inner.h * ny }; }
+  /* 지금 화면에 보이는 세계 사각형 (픽셀) — 큰 색조 칠을 화면 크기로만 합니다 */
+  function viewRect() {
+    var z = Math.max(0.14, cam.z);
+    var hw = 0.5 / z, hh = 0.5 / z;
+    return {
+      x: inner.x + inner.w * (cam.cx - hw), y: inner.y + inner.h * (cam.cy - hh),
+      w: inner.w * hw * 2, h: inner.h * hh * 2
+    };
+  }
   function wxr(t) { return WORLD.x0 + t * (WORLD.x1 - WORLD.x0); }
   function wyr(t) { return WORLD.y0 + t * (WORLD.y1 - WORLD.y0); }
-  function unit() { return clamp(inner.w / 400, 0.85, 1.8); }
-  function propScale() { return clamp(inner.w / 520, 0.62, 1.15); }
+  function unit() { return clamp(Math.max(inner.w / 900, inner.h / 520), 0.95, 2.0); }
+  function propScale() { return clamp(inner.h / 720, 0.75, 1.26); }
 
   function glassPath(c) {
     var x = jar.x, y = jar.y + jar.lidH * 0.55, w = jar.w, h = jar.h - jar.lidH * 0.55;
@@ -278,6 +303,28 @@
   var roomCv = null, roomKey = '', worldCv = null, worldKey = '';
 
   function biomeId() { return (biome && biome.id) || 'forest'; }
+
+  /* 지금 이 병·이 시간의 빛깔 — 그림에 입히는 환경 색조 */
+  function lightTint(zone) {
+    var night = weather === 'night' || isNightLook();
+    if (zone === 'under') return 'soil';
+    if (zone === 'deepwater') return biomeId() === 'snow' ? 'aqua' : (biomeId() === 'pond' ? 'aqua' : 'soil');
+    if (night) return 'night';
+    var ph = timePhase();
+    if (ph === 'sunset' || ph === 'evening') return 'dusk';
+    var id = biomeId();
+    if (id === 'desert') return 'sand';
+    if (id === 'snow') return 'snow';
+    if (id === 'pond') return 'pond';
+    return 'forest';
+  }
+  function floraTint() {
+    var night = weather === 'night' || isNightLook();
+    if (night) return 'night';
+    var ph = timePhase();
+    if (ph === 'sunset' || ph === 'evening') return 'dusk';
+    return biomeId() === 'desert' ? 'sand' : (biomeId() === 'snow' ? 'snow' : (biomeId() === 'pond' ? 'pond' : 'forest'));
+  }
 
 
   /* 방 — 화면에 고정된 바깥 배경 */
@@ -377,22 +424,33 @@
     if (soil <= hz + 0.02) soil = hz + 0.02;
     var mood = clamp(bgMood(), 0, 1);
     var yG0 = 0, yG1 = inner.h;
-    var bands = [
-      [0, hz, yTop, yG0],
-      [hz, soil, yG0, yG1],
-      [soil, 1, yG1, yBot]
-    ];
-    for (var i = 0; i < bands.length; i++) {
-      var a = bands[i][0], b2 = bands[i][1], dy = bands[i][2], dh = bands[i][3] - bands[i][2];
-      if (dh <= 0.5 || b2 <= a) continue;
+
+    function band(a, b2, dy, dh) {
+      if (dh <= 0.4 || b2 <= a) return;
+      var sw = imgD.width, sh = imgD.height * (b2 - a);
       c.globalAlpha = 1;
-      c.drawImage(imgD, 0, imgD.height * a, imgD.width, imgD.height * (b2 - a), xL, dy, wW, dh);
+      c.drawImage(imgD, 0, imgD.height * a, sw, sh, xL, dy, wW, dh);
       if (imgN && imgN !== imgD && mood > 0.01) {
         c.globalAlpha = mood;
-        c.drawImage(imgN, 0, imgN.height * a, imgN.width, imgN.height * (b2 - a), xL, dy, wW, dh);
+        c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, xL, dy, wW, dh);
       }
+      c.globalAlpha = 1;
     }
-    c.globalAlpha = 1;
+
+    // 하늘 띠 — 지평선 위로 아주 조금만 남겨 두어 지상 화면에도 공기가 있게
+    var HORIZ = inner.h * 0.11;
+    band(0, hz, yTop, yG0 + HORIZ - yTop);
+    // 지상 띠 — 먼 쪽은 압축하고 앞 계단은 넓게 펴서, 실제 눈높이의 원근처럼 보이게
+    var GAMMA = 1.55, SL = 40;
+    var gTop = yG0 + HORIZ, gH = yG1 - gTop;
+    for (var si = 0; si < SL; si++) {
+      var v0 = si / SL, v1 = (si + 1) / SL;
+      var w0 = Math.pow(v0, GAMMA), w1 = Math.pow(v1, GAMMA);
+      band(hz + (soil - hz) * v0, hz + (soil - hz) * v1,
+        gTop + gH * w0, gH * (w1 - w0));
+    }
+    // 땅속 띠
+    band(soil, 1, yG1, yBot - yG1);
   }
 
   /* 가장자리를 부드럽게 지운 배경 그림 — 층과 층 사이에 선이 남지 않습니다 */
@@ -558,33 +616,45 @@
     var id = (biome && biome.id) || 'forest';
     var kinds = BIOME_FLORA[id] || BIOME_FLORA.forest;
     baseFlora = [];
-    for (var i = 0; i < 26; i++) {
+    // 뒤 줄 — 멀리 있는 작은 풀. 조금 작고 옅게 그립니다.
+    for (var b = 0; b < 9; b++) {
       baseFlora.push({
         x: 0.035 + rng() * 0.93,
-        y: 0.635 + rng() * 0.13,
-        s: 0.9 + rng() * 0.9,
+        y: 0.772 + rng() * 0.042,
+        s: 0.62 + rng() * 0.34,
+        kind: kinds[Math.floor(rng() * kinds.length)],
+        phase: rng() * TAU,
+        tint: rng(), far: true
+      });
+    }
+    // 앞 줄 — 생물이 서는 앞 계단의 키 작은 풀·이끼
+    for (var i = 0; i < 18; i++) {
+      baseFlora.push({
+        x: 0.035 + rng() * 0.93,
+        y: 0.862 + rng() * 0.072,
+        s: 0.78 + rng() * 0.62,
         kind: kinds[Math.floor(rng() * kinds.length)],
         phase: rng() * TAU,
         tint: rng()
       });
     }
-    // 앞쪽 큰 풀
-    baseFlora.push({ x: 0.075, y: 0.78, s: 1.35, kind: kinds[0], phase: 1.2, tint: 0.6 });
-    baseFlora.push({ x: 0.93, y: 0.79, s: 1.25, kind: kinds[1], phase: 2.4, tint: 0.3 });
-    [{ x: 0.245, y: 0.712, s: 2.1, p: 0.4 }, { x: 0.575, y: 0.722, s: 1.8, p: 1.8 }, { x: 0.79, y: 0.716, s: 1.6, p: 3.1 }, { x: 0.405, y: 0.726, s: 1.3, p: 2.2 }].forEach(function (m) {
+    // 앞쪽 큰 풀 — 화면 가장자리를 부드럽게 감싸는 전경
+    baseFlora.push({ x: 0.045, y: 0.925, s: 1.45, kind: kinds[0], phase: 1.2, tint: 0.6 });
+    baseFlora.push({ x: 0.955, y: 0.930, s: 1.35, kind: kinds[1], phase: 2.4, tint: 0.3 });
+    [{ x: 0.245, y: 0.878, s: 1.7, p: 0.4 }, { x: 0.575, y: 0.886, s: 1.45, p: 1.8 }, { x: 0.79, y: 0.880, s: 1.3, p: 3.1 }, { x: 0.405, y: 0.892, s: 1.1, p: 2.2 }].forEach(function (m) {
       baseFlora.push({ x: m.x, y: m.y, s: m.s, kind: id === 'desert' ? 'stone' : (id === 'snow' ? 'snowmound' : 'moss'), phase: m.p, tint: 0.5 });
     });
     if (id !== 'desert') {
-      [{ x: 0.30, y: 0.70 }, { x: 0.66, y: 0.705 }, { x: 0.87, y: 0.715 }].forEach(function (fl, i) {
-        baseFlora.push({ x: fl.x, y: fl.y, s: 0.7, kind: id === 'snow' ? 'tufsnow' : 'flower', phase: i * 1.4, tint: 0.5 });
+      [{ x: 0.30, y: 0.872 }, { x: 0.66, y: 0.876 }, { x: 0.87, y: 0.884 }].forEach(function (fl, i) {
+        baseFlora.push({ x: fl.x, y: fl.y, s: 0.66, kind: id === 'snow' ? 'tufsnow' : 'flower', phase: i * 1.4, tint: 0.5 });
       });
     }
   }
 
   var FLORA_SPOTS = [
-    { x: 0.13, y: 0.695 }, { x: 0.33, y: 0.715 }, { x: 0.55, y: 0.702 }, { x: 0.75, y: 0.722 },
-    { x: 0.905, y: 0.685 }, { x: 0.225, y: 0.648 }, { x: 0.48, y: 0.656 }, { x: 0.655, y: 0.666 },
-    { x: 0.86, y: 0.652 }, { x: 0.07, y: 0.665 }, { x: 0.40, y: 0.688 }, { x: 0.60, y: 0.695 }
+    { x: 0.078, y: 0.902 }, { x: 0.300, y: 0.908 }, { x: 0.600, y: 0.914 }, { x: 0.880, y: 0.904 },
+    { x: 0.215, y: 0.862 }, { x: 0.520, y: 0.874 }, { x: 0.680, y: 0.864 }, { x: 0.945, y: 0.872 },
+    { x: 0.130, y: 0.812 }, { x: 0.380, y: 0.806 }, { x: 0.640, y: 0.810 }, { x: 0.850, y: 0.818 }
   ];
 
   /* ── 입자 ─────────────────────────────────────────────── */
@@ -697,13 +767,34 @@
       c.tx = c.x; c.ty = c.y;
     } else {
       var tries = 0;
+      var nearSpot = null;
+      // 소품·먹이가 있으면 그 곁에 머무는 개체가 있습니다 (자리 맥락)
+      if (Math.random() < 0.55) {
+        var anchors = [];
+        var st0 = getState();
+        if (st0 && st0.slots) {
+          D.SLOTS.forEach(function (sl) {
+            if (!st0.slots[sl.id] || sl.id === 'water') return;
+            var pp = slotPos(sl.id);
+            anchors.push({ x: pp.x, y: pp.y });
+          });
+        }
+        if (anchors.length) nearSpot = pick(anchors);
+      }
       do {
-        c.x = rand(WORLD.x0 + 0.16, WORLD.x1 - 0.16);
+        if (nearSpot) {
+          c.x = nearSpot.x + rand(-0.06, 0.06);
+          c.y = nearSpot.y + rand(-0.008, 0.012);
+        } else {
+          c.x = rand(fl.gx0 + 0.03, fl.gx1 - 0.03);
+          c.y = fl.gy0 + (fl.gy1 - fl.gy0) * rand(0.12, 0.94);
+        }
         tries++;
-      } while (tries < 12 && creatures.some(function (o) {
-        return o.sp.art.zone === zone && Math.abs(o.x - c.x) < 0.12;
+      } while (tries < 14 && creatures.some(function (o) {
+        return o.sp.art.zone === zone && Math.abs(o.x - c.x) < 0.085 && Math.abs(o.y - c.y) < 0.045;
       }));
-      c.y = fl.gy0 + 0.014 + rand(0, 0.05);
+      c.x = clamp(c.x, fl.gx0 + 0.01, fl.gx1 - 0.01);
+      c.y = clamp(c.y, fl.gy0 + 0.004, fl.gy1);
       c.tx = c.x; c.ty = c.y;
     }
     // 숨은 손님은 지금 보는 화면 안에 숨습니다 (찾을 수 있도록)
@@ -774,11 +865,11 @@
     var zone = c.sp.art.zone;
     var fl = floorOf();
     if (zone === 'ground') {
-      if (d.y < 0.60 || d.y > 0.965) return null;
-      return { x: clamp(d.x, WORLD.x0 + 0.1, WORLD.x1 - 0.1), y: clamp(d.y, fl.gy0, fl.gy1) };
+      if (d.y < fl.gy0 - 0.09 || d.y > fl.gy1 + 0.03) return null;
+      return { x: clamp(d.x, fl.gx0, fl.gx1), y: clamp(d.y, fl.gy0, fl.gy1) };
     }
     if (zone === 'water') {
-      if (d.x < fl.wx0 - 0.06 || d.x > 0.97 || d.y < 0.78 || d.y > 0.965) return null;
+      if (d.x < fl.wx0 - 0.06 || d.x > 0.97 || d.y < fl.wy0 - 0.1 || d.y > 0.98) return null;
       return { x: clamp(d.x, fl.wx0, fl.wx1), y: clamp(d.y, fl.wy0, fl.wy1) };
     }
     return null;
@@ -1368,8 +1459,8 @@
 
       // 먹이를 먹고 난 뒤에는 원래 걷던 자리로 천천히 돌아옵니다
       var fl3 = floorOf();
-      if (zone === 'ground' && !c.perch && Math.abs(c.y - clamp(c.y, fl3.gy0 + 0.014, fl3.gy1 - 0.02)) > 0.001) {
-        c.y += (clamp(c.y, fl3.gy0 + 0.014, fl3.gy1 - 0.02) - c.y) * Math.min(1, dt * 1.6);
+      if (zone === 'ground' && !c.perch && Math.abs(c.y - clamp(c.y, fl3.gy0 + 0.004, fl3.gy1)) > 0.001) {
+        c.y += (clamp(c.y, fl3.gy0 + 0.004, fl3.gy1) - c.y) * Math.min(1, dt * 1.6);
       }
 
       // 개체 간 간격 — 겹치면 살짝 비켜섭니다 (먹는 중인 개체는 건드리지 않음)
@@ -1529,7 +1620,7 @@
         var tags = (it && it.tags) || [];
         if (ground && !(tags.indexOf('stone') >= 0 || tags.indexOf('hide') >= 0 || slot.id === 'rock')) return;
         var p = slotPos(slot.id);
-        var lift = slot.id === 'branch' ? 0.004 : (slot.id === 'water' ? 0.008 : 0.03);
+        var lift = slot.id === 'branch' ? 0.052 : (slot.id === 'water' ? 0.010 : 0.034);
         if (ground) lift = 0.045;
         out.push({ x: p.x + rand(-0.012, 0.012), y: p.y - lift, kind: slot.id, ground: !!ground });
       });
@@ -1645,22 +1736,26 @@
     // 물빛/시간 틴트 (병 안) — 날씨 전환은 크로스페이드
     var mixv = clamp(weatherMix, 0, 1);
     var curT = tintFor(weather), prevT = tintFor(prevWeather);
+    var vrc = viewRect();
     if (mixv < 1) {
       ctx.globalAlpha = prevT.a * (1 - mixv);
-      ctx.fillStyle = prevT.c; ctx.fillRect(jar.x, jar.y, jar.w, jar.h);
+      ctx.fillStyle = prevT.c; ctx.fillRect(vrc.x, vrc.y, vrc.w, vrc.h);
     }
     ctx.globalAlpha = curT.a * mixv;
-    ctx.fillStyle = curT.c; ctx.fillRect(jar.x, jar.y, jar.w, jar.h);
+    ctx.fillStyle = curT.c; ctx.fillRect(vrc.x, vrc.y, vrc.w, vrc.h);
     ctx.globalAlpha = 1;
 
     drawSoftWash(now);
+    drawAmbient(now);
     // 땅속은 조금 따뜻하게 — 밤에도 굴과 뿌리가 읽히도록
     var nightish = weather === 'night' || isNightLook();
     var liftA = nightish ? 0.30 : 0.10;
-    var underLift = A.lin(ctx, 0, inner.h * 1.0, 0, inner.h * 2.06,
-      [[0, 'rgba(255,214,160,' + liftA + ')'], [0.5, 'rgba(255,200,140,' + (liftA * 0.5) + ')'], [1, 'rgba(255,190,120,0)']]);
-    ctx.fillStyle = underLift;
-    ctx.fillRect(jar.x, inner.h * 1.0, jar.w, inner.h * 1.06);
+    if (vrc.y + vrc.h > inner.h * 1.0) {
+      var underLift = A.lin(ctx, 0, inner.h * 1.0, 0, inner.h * 2.06,
+        [[0, 'rgba(255,214,160,' + liftA + ')'], [0.5, 'rgba(255,200,140,' + (liftA * 0.5) + ')'], [1, 'rgba(255,190,120,0)']]);
+      ctx.fillStyle = underLift;
+      ctx.fillRect(vrc.x, Math.max(inner.h * 1.0, vrc.y), vrc.w, Math.min(inner.h * 1.06, vrc.y + vrc.h - inner.h));
+    }
     drawTunnels();
     drawBackPlants();
     ctx.save(); drawBaseFlora(st); ctx.restore();
@@ -1670,6 +1765,7 @@
     ctx.save(); drawDrops(st); ctx.restore();
     ctx.save(); drawGifts(now); ctx.restore();
     ctx.save(); drawCreatures(st, now); ctx.restore();
+    ctx.save(); drawFrontVeil(now); ctx.restore();
     ctx.save(); drawMoteBits(); ctx.restore();
     ctx.save(); drawParticles(st); ctx.restore();
     ctx.save(); drawEvents(now); ctx.restore();
@@ -1687,6 +1783,332 @@
     if (beam.on) drawBeam(now);
     ctx.restore();          // 카메라
     drawWeatherEdge(now);
+  }
+
+
+  /* ── 살아 있는 배경 ────────────────────────────────────────
+   * 정지한 한 장의 수채화가 아니라, 구름이 흐르고 안개가 스치고
+   * 풀잎이 바람에 살랑이는 풍경이 되도록 아주 옅은 결들을 얹습니다.
+   * 모두 미리 만들어 둔 그림 한 장과 가벼운 벡터 몇 개로 그립니다.
+   */
+  var AMB = { clouds: null, mist: null, mote: null, shim: null, glit: null };
+  function makeBlobTex(w, h, n, seed, a0, a1, col) {
+    col = col || '255,255,255';
+    var cv = document.createElement('canvas');
+    cv.width = w; cv.height = h;
+    var c = cv.getContext('2d');
+    var rng = mulberry32(seed);
+    for (var i = 0; i < n; i++) {
+      var cx = rng() * w, cy = h * (0.26 + rng() * 0.48);
+      var rx = w * (0.09 + rng() * 0.15), ry = h * (0.16 + rng() * 0.30);
+      var g = c.createRadialGradient(0, 0, 0, 0, 0, 1);
+      var a = a0 + rng() * (a1 - a0);
+      g.addColorStop(0, 'rgba(' + col + ',' + a.toFixed(3) + ')');
+      g.addColorStop(0.55, 'rgba(' + col + ',' + (a * 0.45).toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(' + col + ',0)');
+      [cx, cx - w, cx + w].forEach(function (px2) {
+        if (px2 < -rx * 1.2 || px2 > w + rx * 1.2) return;
+        c.save();
+        c.translate(px2, cy); c.scale(rx, ry);
+        c.fillStyle = g;
+        c.beginPath(); c.arc(0, 0, 1, 0, TAU); c.fill();
+        c.restore();
+      });
+    }
+    return cv;
+  }
+  function ensureAmbTex() {
+    if (AMB.clouds) return;
+    AMB.clouds = makeBlobTex(512, 240, 14, 913, 0.16, 0.34, '184,198,204');
+    AMB.cloudsN = makeBlobTex(512, 240, 12, 917, 0.12, 0.26, '226,234,246');
+    AMB.mist = makeBlobTex(512, 96, 9, 531, 0.12, 0.28);
+    var rng = mulberry32(77);
+    AMB.mote = [];
+    for (var i = 0; i < 30; i++) {
+      AMB.mote.push({ x: rng(), y: 0.14 + rng() * 0.84, sp: 0.004 + rng() * 0.008,
+        ph: rng() * TAU, r: 0.7 + rng() * 1.5, wob: 0.004 + rng() * 0.01 });
+    }
+    AMB.shim = [];
+    for (var j = 0; j < 14; j++) {
+      AMB.shim.push({ x: 0.02 + rng() * 0.96, y: 0.55 + rng() * 0.4, w: 0.02 + rng() * 0.06, ph: rng() * TAU });
+    }
+    AMB.glit = [];
+    for (var k = 0; k < 26; k++) {
+      AMB.glit.push({ x: 0.03 + rng() * 0.94, y: 0.60 + rng() * 0.36, ph: rng() * TAU, r: 0.8 + rng() * 1.6 });
+    }
+  }
+
+  /* 화면에 걸치는 타일만 골라 그립니다 (큰 그림을 세 번씩 그리지 않도록) */
+  function tileDraw(tex, xStart, y, w, h, alpha, period) {
+    if (alpha <= 0.004 || !tex) return;
+    var vl = WORLD.x0 + (cam.cx - 0.5 / Math.max(0.15, cam.z) - WORLD.x0) - 0.15;
+    var vr = WORLD.x0 + (cam.cx + 0.5 / Math.max(0.15, cam.z) - WORLD.x0) + 0.15;
+    var i0 = Math.floor((vl - xStart) / period) - 1;
+    var i1 = Math.ceil((vr - xStart) / period) + 1;
+    ctx.globalAlpha = alpha;
+    for (var i = i0; i <= i1; i++) {
+      var x = inner.w * (xStart + i * period);
+      if (x > inner.w * vr || x + w < inner.w * vl) continue;
+      ctx.drawImage(tex, x, y, w, h);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 하늘을 지나가는 수채화 구름 */
+  function drawSkyClouds(now) {
+    var topEdge = cam.cy - 0.5 / Math.max(0.15, cam.z);
+    if (topEdge > -0.12) return;   // 하늘 층을 보고 있을 때만
+    ensureAmbTex();
+    var span = WORLD.x1 - WORLD.x0;
+    var wpx = inner.w * span;
+    var cw = inner.w * 1.5, ch = inner.h * 0.52;
+    var night = weather === 'night' || isNightLook();
+    for (var L = 0; L < 2; L++) {
+      var speed = L ? 0.020 : 0.011;
+      var off = (now * speed + L * 0.41) % 1;
+      var x0 = WORLD.x0 + off * span - 0.30;
+      var y0 = inner.h * (-0.95 + L * 0.17) + Math.sin(now * 0.09 + L * 1.7) * inner.h * 0.006;
+      tileDraw(night ? AMB.cloudsN : AMB.clouds, x0, y0, cw, ch, (night ? 0.09 : 0.18) - L * 0.06, span);
+    }
+  }
+
+  /* 지평선에 낮게 깔려 천천히 흐르는 안개 */
+  function drawHorizonMist(now) {
+    ensureAmbTex();
+    var span = WORLD.x1 - WORLD.x0;
+    var mw = inner.w * 1.15, mh = inner.h * 0.20;
+    var id = biomeId();
+    var a = id === 'snow' ? 0.10 : (id === 'desert' ? 0.06 : (weather === 'fog' ? 0.15 : 0.088));
+    if (weather === 'night') a *= 0.6;
+    for (var L = 0; L < 2; L++) {
+      var off = (now * (0.012 + L * 0.008) + L * 0.53) % 1;
+      var x0 = WORLD.x0 + off * span - 0.2;
+      var y0 = inner.h * (0.02 + L * 0.05) + Math.sin(now * 0.11 + L) * inner.h * 0.004;
+      tileDraw(AMB.mist, x0, y0, mw, mh, a * (L ? 0.75 : 1), span);
+    }
+  }
+
+  /* 숲 — 바람에 흩날리는 꽃가루·포자 */
+  function drawPollen(now) {
+    ensureAmbTex();
+    var span = WORLD.x1 - WORLD.x0;
+    var night = weather === 'night' || isNightLook();
+    for (var i = 0; i < AMB.mote.length; i++) {
+      var m = AMB.mote[i];
+      var x = WORLD.x0 + ((m.x + now * m.sp) % 1) * span;
+      var y = 0.10 + (m.y - 0.10) + Math.sin(now * 0.5 + m.ph) * m.wob;
+      var tw = 0.45 + 0.55 * Math.sin(now * 1.6 + m.ph);
+      ctx.globalAlpha = (night ? 0.12 : 0.30) * tw;
+      ctx.fillStyle = night ? 'rgba(226,236,214,1)' : 'rgba(255,248,214,1)';
+      A.ell(ctx, inner.w * x, inner.h * y, m.r * unit(), m.r * unit());
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /* 연못 — 수면의 잔물결 하이라이트 */
+  function drawWaterShimmer(now) {
+    ensureAmbTex();
+    var fl = floorOf();
+    var night = weather === 'night' || isNightLook();
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (var i = 0; i < AMB.shim.length; i++) {
+      var sh = AMB.shim[i];
+      var y = sh.y;
+      if (y < fl.wy0 - 0.10 || y > fl.wy1 + 0.05) continue;
+      var a = (0.10 + 0.12 * Math.sin(now * 1.15 + sh.ph)) * (night ? 0.45 : 1);
+      if (a <= 0.01) continue;
+      var x = sh.x + Math.sin(now * 0.35 + sh.ph) * 0.03;
+      var w = sh.w * (0.7 + 0.5 * Math.sin(now * 0.9 + sh.ph));
+      ctx.strokeStyle = 'rgba(238,252,250,' + a.toFixed(3) + ')';
+      ctx.lineWidth = 1.1 + (i % 3) * 0.4;
+      ctx.beginPath();
+      ctx.moveTo(inner.w * (x - w / 2), inner.h * y);
+      ctx.quadraticCurveTo(inner.w * x, inner.h * (y - 0.004), inner.w * (x + w / 2), inner.h * y);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 물속 — 일렁이는 빛의 결 (커스틱) */
+  function drawCaustics(now) {
+    var id = biomeId();
+    if (id !== 'pond' && id !== 'snow') return;
+    ctx.save();
+    ctx.globalCompositeOperation = 'lighter';
+    var base = id === 'pond' ? 1.02 : 1.10;
+    for (var i = 0; i < 5; i++) {
+      var y = base + i * 0.17;
+      var ph = now * (0.18 + i * 0.03) + i * 1.7;
+      var a = 0.035 + 0.02 * Math.sin(now * 0.5 + i);
+      ctx.strokeStyle = 'rgba(196,236,232,' + a.toFixed(3) + ')';
+      ctx.lineWidth = inner.h * (0.012 + (i % 3) * 0.006);
+      ctx.beginPath();
+      var x0 = inner.w * WORLD.x0;
+      var x1 = inner.w * WORLD.x1;
+      ctx.moveTo(x0, inner.h * y);
+      for (var x = x0; x <= x1; x += inner.w * 0.08) {
+        var yy = inner.h * (y + Math.sin((x / inner.w) * 7 + ph) * 0.012);
+        ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 사막 — 아지랑이와 스쳐 가는 모래바람 */
+  function drawHeatShimmer(now) {
+    var fl = floorOf();
+    ctx.save();
+    ctx.lineCap = 'round';
+    for (var i = 0; i < 5; i++) {
+      var y = 0.14 + i * 0.075;
+      var a = 0.035 + 0.018 * Math.sin(now * 0.8 + i * 1.4);
+      ctx.strokeStyle = 'rgba(255,236,198,' + a.toFixed(3) + ')';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      for (var x = inner.w * WORLD.x0; x <= inner.w * WORLD.x1; x += inner.w * 0.05) {
+        var yy = inner.h * (y + Math.sin(x / inner.w * 5.5 + now * 0.9 + i) * 0.006);
+        if (x <= inner.w * WORLD.x0 + 1) ctx.moveTo(x, yy); else ctx.lineTo(x, yy);
+      }
+      ctx.stroke();
+    }
+    for (var s = 0; s < 7; s++) {
+      var t = (now * (0.05 + s * 0.006) + s * 0.17) % 1.4;
+      var sx = inner.w * (WORLD.x0 + t * 2.32);
+      var sy = inner.h * (0.56 + (s % 4) * 0.07) + Math.sin(now + s) * 2;
+      var sa = 0.05 + 0.03 * Math.sin(now * 1.4 + s);
+      ctx.strokeStyle = 'rgba(236,214,168,' + sa.toFixed(3) + ')';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy);
+      ctx.lineTo(sx + inner.w * (0.05 + (s % 3) * 0.02), sy - inner.h * 0.004);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  /* 설원 — 얼음 결정의 반짝임과 바람에 흩날리는 잔눈 */
+  function drawFrostGlitter(now) {
+    ensureAmbTex();
+    var night = weather === 'night' || isNightLook();
+    var id = biomeId();
+    for (var i = 0; i < AMB.glit.length; i++) {
+      var g = AMB.glit[i];
+      var tw = Math.sin(now * (1.2 + (i % 4) * 0.4) + g.ph);
+      if (tw < 0.55) continue;
+      var a = ((tw - 0.55) / 0.45) * (night ? 0.35 : 0.6);
+      A.sparkle(ctx, inner.w * g.x, inner.h * g.y, g.r * unit(), id === 'snow' ? '#f4fbff' : '#f6f9dc', a);
+    }
+    // 낮게 흐르는 눈 안개
+    var span = WORLD.x1 - WORLD.x0;
+    var mw = inner.w * 1.0, mh = inner.h * 0.19;
+    var off = (now * 0.012) % 1;
+    var x0 = WORLD.x0 + off * span - 0.2;
+    tileDraw(AMB.mist, x0, inner.h * 0.72, mw, mh, 0.085, span);
+  }
+
+  /* 이슬·수면의 은은한 반짝임 */
+  function drawDewGlints(now) {
+    ensureAmbTex();
+    for (var i = 0; i < 10; i++) {
+      var g = AMB.glit[i];
+      var tw = Math.sin(now * 1.05 + g.ph * 1.7);
+      if (tw < 0.72) continue;
+      var a = ((tw - 0.72) / 0.28) * 0.35;
+      A.sparkle(ctx, inner.w * g.x, inner.h * (g.y - 0.06), g.r * unit() * 0.8, '#eef7e2', a);
+    }
+  }
+
+  /* 땅속 — 흙 사이를 천천히 떠도는 먼지와 스며드는 빛 */
+  function drawSoilMotes(now) {
+    ensureAmbTex();
+    var span = WORLD.x1 - WORLD.x0;
+    var night = weather === 'night' || isNightLook();
+    ctx.save();
+    for (var i = 0; i < AMB.mote.length; i += 2) {
+      var m = AMB.mote[i];
+      var x = WORLD.x0 + ((m.x + now * m.sp * 0.35) % 1) * span;
+      var y = 1.05 + (m.y % 0.86) + Math.sin(now * 0.35 + m.ph) * 0.008;
+      var a = (night ? 0.10 : 0.16) * (0.5 + 0.5 * Math.sin(now * 0.9 + m.ph));
+      if (a <= 0.01) continue;
+      ctx.globalAlpha = a;
+      ctx.fillStyle = 'rgba(240,214,168,1)';
+      A.ell(ctx, inner.w * x, inner.h * y, m.r * unit() * 0.8, m.r * unit() * 0.8);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    // 흙을 스며드는 느린 빛의 띠
+    var ph = now * 0.06;
+    for (var k = 0; k < 2; k++) {
+      var yy = inner.h * (1.12 + k * 0.36) + Math.sin(ph + k) * inner.h * 0.02;
+      var g = A.lin(ctx, 0, yy - inner.h * 0.10, 0, yy + inner.h * 0.10,
+        [[0, 'rgba(255,226,178,0)'], [0.5, 'rgba(255,226,178,' + (night ? 0.07 : 0.05) + ')'], [1, 'rgba(255,226,178,0)']]);
+      ctx.fillStyle = g;
+      ctx.fillRect(inner.w * WORLD.x0, yy - inner.h * 0.10, inner.w * (WORLD.x1 - WORLD.x0), inner.h * 0.2);
+    }
+    ctx.restore();
+  }
+
+  function drawAmbient(now) {
+    var id = biomeId();
+    drawSkyClouds(now);
+    drawHorizonMist(now);
+    if (id === 'forest') drawPollen(now);
+    else if (id === 'pond') { drawWaterShimmer(now); drawCaustics(now); }
+    else if (id === 'desert') drawHeatShimmer(now);
+    else drawFrostGlitter(now);
+    drawDewGlints(now);
+    if (viewRect().y + viewRect().h > inner.h * 1.0) drawSoilMotes(now);
+  }
+
+  /* ── 전경 베일 ─────────────────────────────────────────────
+   * 화면 가장자리에서 바람에 살랑이는 풀잎·갈대 실루엣.
+   * 배경 원화에서 뽑은 수채화 톤으로만 아주 옅게 그립니다.
+   */
+  var VEIL_COL = {
+    forest: '86,112,66', pond: '78,108,88', desert: '162,136,92', snow: '142,162,176'
+  };
+  function drawFrontVeil(now) {
+    var vr0 = viewRect();
+    if (vr0.y > inner.h * 0.62 || vr0.y + vr0.h < inner.h * 0.55) return;  // 지상 화면에서만
+    var id = biomeId();
+    var col = VEIL_COL[id] || VEIL_COL.forest;
+    var night = weather === 'night' || isNightLook();
+    var wind = Math.sin(now * 0.23) * 0.5 + Math.sin(now * 0.61 + 1.3) * 0.28;
+    var a0 = night ? 0.14 : 0.24;
+    var vr2 = viewRect();
+    for (var side = 0; side < 2; side++) {
+      var dir = side ? -1 : 1;
+      var bx = side ? vr2.x + vr2.w + inner.w * 0.004 : vr2.x - inner.w * 0.004;
+      ctx.save();
+      ctx.translate(bx, vr2.y + vr2.h * 1.01);
+      for (var i = 0; i < 9; i++) {
+        var h = inner.h * (0.26 + (i % 4) * 0.075);
+        var lean = dir * (0.10 + i * 0.016) + wind * (0.012 + (i % 3) * 0.006);
+        var sway = Math.sin(now * (0.9 + (i % 3) * 0.2) + i * 1.3) * 0.02;
+        ctx.strokeStyle = 'rgba(' + col + ',' + (a0 * (0.6 + (i % 3) * 0.2)).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(1.4, inner.h * 0.004 * (1 - (i % 4) * 0.12));
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.bezierCurveTo(inner.w * (lean * 0.3), -h * 0.4,
+          inner.w * (lean * 0.9 + sway), -h * 0.78,
+          inner.w * (lean * 1.5 + sway * 2), -h);
+        ctx.stroke();
+      }
+      // 잎 몇 장
+      for (var l = 0; l < 4; l++) {
+        var lh = inner.h * (0.16 + l * 0.05);
+        var lx = inner.w * (dir * (0.02 + l * 0.012)) + Math.sin(now * 0.8 + l) * 3;
+        ctx.fillStyle = 'rgba(' + col + ',' + (a0 * 0.85).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(lx, -lh, inner.h * 0.016, inner.h * 0.055, dir * 0.5 + Math.sin(now * 0.7 + l) * 0.05, 0, TAU);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
   }
 
   /* 하늘 층의 살아 있는 것들 — 해·달·별·멀리 나는 새 */
@@ -1836,30 +2258,26 @@
       flower: 'deco:gc-flower', mushroom: 'prop:mushrooms', moss: 'deco:gc-moss',
       reed: 'prop:reeds', stone: 'prop:pebbles'
     };
+    var ftint = floraTint();
     baseFlora.forEach(function (f) {
       var p = px(f.x, f.y);
-      var s = f.s * propScale();
+      var dk = depthK(f.y);
+      var s = f.s * propScale() * (f.far ? 0.92 : dk.s);
       var sway = Math.sin(time * 1.2 + f.phase) * 0.03 + swayBase;
       if (f.kind === 'tuft') { drawDryTuft(p.x, p.y, s, f.phase); return; }
       if (f.kind === 'snowmound') { drawSnowMound(p.x, p.y, s, f.phase); return; }
       if (f.kind === 'tufsnow') { drawSnowTuft(p.x, p.y, s, f.phase); return; }
       var key = DECO[f.kind] || 'deco:gc-moss';
       var it = A.sprites[key];
-      if (!it || !A.spriteAlpha(key)) {
-        ctx.save();
-        ctx.fillStyle = 'rgba(40,58,34,.35)';
-        A.ell(ctx, p.x, p.y + 1, 9 * s, 2.6 * s); ctx.fill();
-        ctx.restore();
-        return;
-      }
+      if (!it || !A.spriteAlpha(key)) return;
+      A.softShadow(ctx, p.x, p.y + 1.2, 9.5 * s, 2.9 * s, (f.far ? 0.10 : 0.20) * dk.a);
       ctx.save();
-      ctx.fillStyle = 'rgba(24,34,20,.16)';
-      A.ell(ctx, p.x, p.y + 1, 9 * s, 2.4 * s); ctx.fill();
+      ctx.globalAlpha = f.far ? 0.88 : 1;
       ctx.translate(p.x, p.y);
       ctx.rotate(sway);
       ctx.scale(s, s);
       if (f.kind === 'grass') ctx.rotate((f.tint - 0.5) * 0.9);
-      A.sprite(ctx, key, { h: it.dh * (f.kind === 'mushroom' ? 0.45 : 1) });
+      A.sprite(ctx, key, { h: it.dh * (f.kind === 'mushroom' ? 0.45 : 1), tint: ftint });
       ctx.restore();
     });
   }
@@ -1922,7 +2340,8 @@
       if (sp.bio && biome && sp.bio.indexOf(biome.id) < 0) return;
       var spot = FLORA_SPOTS[idx % FLORA_SPOTS.length];
       var water = sp.art.form === 'waterplant';
-      var p = px(water ? inner.pond.x / inner.w + (spot.x - 0.5) * 0.12 : spot.x, water ? inner.pond.y / inner.h - 0.01 : spot.y);
+      var wspot = water ? slotPos('water') : null;
+      var p = px(water ? wspot.x + (spot.x - 0.5) * 0.16 : spot.x, water ? wspot.y - 0.004 : spot.y);
       var s = propScale() * (0.85 + (idx % 3) * 0.07);
       var shs = s * (sp.art.s || 1);
       var breeze = 0;
@@ -1933,17 +2352,18 @@
         if (dist(cp.x, cp.y, p.x, p.y) < 90 * unit()) breeze = 0.05;
       });
       if (sp.art.form === 'waterplant') {
-        A.drawFlora(ctx, sp, { x: p.x, y: p.y, s: s, t: time, phase: idx, breeze: breeze });
+        A.drawFlora(ctx, sp, { x: p.x, y: p.y, s: s, t: time, phase: idx, breeze: breeze, tint: 'aqua' });
         ctx.strokeStyle = 'rgba(200,230,235,.35)'; ctx.lineWidth = 1;
         ctx.beginPath(); ctx.ellipse(p.x, p.y + 1, 14 * shs, 3 * shs, 0, 0, TAU); ctx.stroke();
       } else {
-        A.shadow(ctx, p.x, p.y + 1, 10 * shs, 3 * shs, 0.18);
-        A.drawFlora(ctx, sp, { x: p.x, y: p.y, s: s, t: time, phase: idx, breeze: breeze });
+        A.softShadow(ctx, p.x, p.y + 1, 11 * shs, 3.3 * shs, 0.20);
+        A.drawFlora(ctx, sp, { x: p.x, y: p.y, s: s, t: time, phase: idx, breeze: breeze, tint: floraTint() });
       }
     });
   }
 
   function drawWater(st) {
+    syncPondRect();
     var pond = null;
     D.SLOTS.forEach(function (s) { if (s.id === 'water' && st.slots[s.id] === 'pond') pond = true; });
     if (pond) {
@@ -2101,9 +2521,15 @@
       var gs = growthScale(c.sp.id);
       var z = c.sp.art.zone;
       var underK = (z === 'under' ? 1.3 : 1);
-      var s = unit() * (c.sp.art.s || 1) * gs * underK;
-      var us = unit() * gs * underK;
-      var z = c.sp.art.zone;
+      // 가까운 앞자리 생물은 조금 크고 또렷하게, 먼 뒤쪽은 작고 은은하게
+      var dk = (z === 'ground') ? depthK(c.y) : { t: 0.5, s: 1, a: 1 };
+      var us = unit() * gs * underK * dk.s;
+      var spr = A.sprites['sp:' + c.sp.id];
+      var dh0 = spr ? spr.dh : 20;
+      // 점처럼 작던 생물(개미·새우·나비)은 눈에 들어오는 만큼만 키웁니다
+      if (dh0 * us < 25) us = 25 / dh0;
+      var s = us * (c.sp.art.s || 1);
+      var tintNow = c.hidden ? null : lightTint(z);
       var anim = c.anim;
       if (c.startle > 0) anim = 'startle';
       if (anim === 'hover') anim = z === 'air' ? 'fly' : (z === 'water' ? 'swim' : 'idle');
@@ -2126,16 +2552,10 @@
         }
         return;
       }
-      // 부드러운 빛무리 (배경과 분리)
-      if (z === 'ground' || z === 'branch') {
-        A.glow(ctx, 'rgba(255,246,214,1)', p.x, p.y - 18 * s, 30 * s, 0.10 * c.alpha);
-      }
-      // 그림자
-      if (z === 'ground' || z === 'branch') {
-        var sway = z === 'ground' ? Math.sin(c.t * 2 + c.phase) * 1.2 : 0;
-        A.shadow(ctx, p.x + sway, p.y + 1, 15 * s, 4.2 * s, c.alpha * 0.18);
-      } else if (z === 'water') {
-        ctx.strokeStyle = 'rgba(230,250,250,' + (0.25 * c.alpha) + ')'; ctx.lineWidth = 0.9;
+      // 물 위에 떠 있는 개체는 잔물결만
+      if (z === 'water') {
+        A.softShadow(ctx, p.x, p.y + 2.5 * s, 15 * s, 4 * s, 0.22 * c.alpha, 'water');
+        ctx.strokeStyle = 'rgba(230,250,250,' + (0.22 * c.alpha) + ')'; ctx.lineWidth = 0.9;
         A.ell(ctx, p.x, p.y + 2, 16 * s + Math.sin(now * 2 + c.phase) * 2, 3 * s); ctx.stroke();
       }
       var gaze = { x: 0, y: 0 };
@@ -2213,19 +2633,29 @@
       }
       if (c.startle > 0) jump = -6 * s * (c.startle);
       if (c.pet > 0) jump = -Math.abs(Math.sin(c.t * 9)) * 3 * s;
-      if (c.sp.art.zone === 'under' || c.sp.art.zone === 'deepwater') {
-        // 어두운 흙 위에서도 또렷이 보이도록 — 파낸 흙빛 테와 옅은 빛
-        A.glow(ctx, 'rgba(255,232,190,1)', p.x, p.y - 9 * s, 30 * s, 0.10 * c.alpha);
-        ctx.save();
-        ctx.globalAlpha = 0.16 * c.alpha;
-        ctx.fillStyle = 'rgba(236,206,164,1)';
-        A.ell(ctx, p.x, p.y + 2 * s, 15 * s, 4.4 * s); ctx.fill();
-        ctx.restore();
+      if (z === 'ground' || z === 'branch') {
+        // 발밑의 부드러운 접지 그림자 — 뜨거나 뛰면 작아지고 옅어집니다
+        var lift = Math.max(0, jump) + Math.max(0, -bobY);
+        var jk = clamp(1 - lift / (16 * s), 0.30, 1);
+        var sway2 = z === 'ground' ? Math.sin(c.t * 2 + c.phase) * 0.8 : 0;
+        var shw = Math.min(30 * s, Math.max(8 * s, (spr ? (spr.w / spr.h) * dh0 * s * 0.80 : 11 * s)));
+        var shy = shw * 0.30 * jk;
+        var scy = p.y + shy * 0.55;
+        A.softShadow(ctx, p.x + sway2, scy, shw * jk, shy,
+          c.alpha * (0.40 + 0.22 * dk.t) * (0.55 + 0.45 * jk));
+        A.softShadow(ctx, p.x + sway2 + shw * 0.06, scy + shy * 0.18, shw * 0.62 * jk, shy * 0.62,
+          c.alpha * 0.34 * (0.5 + 0.5 * jk));
+      }
+      if (z === 'under' || z === 'deepwater') {
+        // 어두운 흙·물속에서도 또렷이 보이도록 — 파낸 테와 아주 옅은 빛
+        var utint = (z === 'deepwater') ? 'water' : 'soil';
+        A.softShadow(ctx, p.x, p.y + 2.5 * s, 17 * s, 4.6 * s, 0.30 * c.alpha, utint);
+        A.glow(ctx, 'rgba(255,226,176,1)', p.x, p.y - 8 * s, 30 * s, 0.13 * c.alpha);
       }
       A.drawCreature(ctx, c.sp, {
         x: p.x, y: p.y + bobY - jump, s: us, dir: dir, t: c.t, anim: anim,
-        phase: c.phase, blink: c.blink, gaze: gaze, alpha: c.alpha, variant: c.variant,
-        sx: sxK, sy: syK, rot: rotK
+        phase: c.phase, blink: c.blink, gaze: gaze, alpha: c.alpha * dk.a, variant: c.variant,
+        sx: sxK, sy: syK, rot: rotK, tint: tintNow
       });
       if (c.eatDrop) {
         var caf = Math.max(0.4, (c.eatDrop.bites || 1) / 4);
@@ -2443,10 +2873,12 @@
       var p = px(drag && drag.slot === slot.id ? drag.x : pos.x, drag && drag.slot === slot.id ? drag.y : pos.y);
       if (id === 'pond') return; // 물은 drawWater에서
       var dragging = drag && drag.slot === slot.id;
+      var dkp = depthK(pos.y);
+      var ps = s * (0.94 + 0.12 * dkp.t);
       ctx.save();
       if (dragging) { ctx.shadowColor = 'rgba(60,70,40,.35)'; ctx.shadowBlur = 10; }
-      A.shadow(ctx, p.x, p.y + 2, 20 * s, 4 * s, dragging ? 0.3 : 0.22);
-      A.drawProp(ctx, id, { x: p.x, y: p.y, s: s, t: time, night: night });
+      A.softShadow(ctx, p.x, p.y + 2, 21 * ps, 5.4 * ps, dragging ? 0.34 : 0.26);
+      A.drawProp(ctx, id, { x: p.x, y: p.y, s: ps, t: time, night: night, tint: floraTint() });
       ctx.restore();
     });
   }
@@ -2654,6 +3086,7 @@
     screenToWorld: screenToWorld,
     onoma: sayOnoma, growth: growthScale,
     setVariant: function (c, v) { if (c) c.variant = v; },
-    onomas: function () { return onomas.length; }
+    onomas: function () { return onomas.length; },
+    resizeNow: function () { resize(); }
   };
 }(typeof self !== 'undefined' ? self : this));

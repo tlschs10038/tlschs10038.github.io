@@ -39,34 +39,34 @@
     {
       id: 'forest', emoji: '🌲', jar: 'jar', cost: 0, tags: ['damp'], accent: '#8fb06a',
       bg: { day: 'assets/sprites/pano-forest-day.jpg', dusk: 'assets/sprites/pano-forest-dusk.jpg' },
-      pano: { horizon: 0.315, soil: 0.657 },
-      pos: { groundL: { x: 0.175, y: 0.765 }, rock: { x: 0.485, y: 0.685 }, groundR: { x: 0.775, y: 0.775 },
-             branch: { x: 0.715, y: 0.435 }, water: { x: 0.860, y: 0.885 } },
-      floor: { gy: [0.672, 0.760], wx: [0.688, 0.905], wy: [0.842, 0.902] }
+      pano: { horizon: 0.315, soil: 0.657, near: 0.545 },
+      pos: { groundL: { x: 0.170, y: 0.858 }, rock: { x: 0.455, y: 0.820 }, groundR: { x: 0.775, y: 0.874 },
+             branch: { x: 0.705, y: 0.862 }, water: { x: 0.860, y: 0.890 } },
+      floor: { gy: [0.705, 0.895], gx: [0.075, 0.930], wx: [0.790, 0.935], wy: [0.858, 0.922] }
     },
     {
       id: 'pond', emoji: '🪷', jar: 'bowl', cost: 0, tags: ['water', 'damp', 'pond'], accent: '#6fb3b8',
       bg: { day: 'assets/sprites/pano-pond-day.jpg', dusk: 'assets/sprites/pano-pond-dusk.jpg' },
-      pano: { horizon: 0.300, soil: 0.622 },
-      pos: { groundL: { x: 0.150, y: 0.756 }, rock: { x: 0.400, y: 0.700 }, groundR: { x: 0.640, y: 0.772 },
-             branch: { x: 0.245, y: 0.430 }, water: { x: 0.830, y: 0.880 } },
-      floor: { gy: [0.652, 0.724], wx: [0.300, 0.900], wy: [0.752, 0.816] }
+      pano: { horizon: 0.300, soil: 0.622, near: 0.548 },
+      pos: { groundL: { x: 0.135, y: 0.846 }, rock: { x: 0.330, y: 0.812 }, groundR: { x: 0.268, y: 0.862 },
+             branch: { x: 0.215, y: 0.852 }, water: { x: 0.800, y: 0.862 } },
+      floor: { gy: [0.715, 0.880], gx: [0.030, 0.330], wx: [0.320, 0.945], wy: [0.700, 0.870] }
     },
     {
       id: 'desert', emoji: '🏜️', jar: 'hex', cost: 640, tags: ['dry'], accent: '#d09a5c',
       bg: { day: 'assets/sprites/pano-desert-day.jpg', dusk: 'assets/sprites/pano-desert-dusk.jpg' },
-      pano: { horizon: 0.300, soil: 0.567 },
-      pos: { groundL: { x: 0.185, y: 0.758 }, rock: { x: 0.455, y: 0.700 }, groundR: { x: 0.735, y: 0.768 },
-             branch: { x: 0.735, y: 0.420 }, water: { x: 0.885, y: 0.878 } },
-      floor: { gy: [0.672, 0.762], wx: [0.800, 0.930], wy: [0.848, 0.902] }
+      pano: { horizon: 0.300, soil: 0.567, near: 0.462 },
+      pos: { groundL: { x: 0.180, y: 0.860 }, rock: { x: 0.450, y: 0.822 }, groundR: { x: 0.730, y: 0.876 },
+             branch: { x: 0.720, y: 0.866 }, water: { x: 0.858, y: 0.893 } },
+      floor: { gy: [0.705, 0.895], gx: [0.070, 0.930], wx: [0.800, 0.930], wy: [0.856, 0.918] }
     },
     {
       id: 'snow', emoji: '❄️', jar: 'case', cost: 920, tags: ['snow', 'cold'], accent: '#9fc3dd',
       bg: { day: 'assets/sprites/pano-snow-day.jpg', dusk: 'assets/sprites/pano-snow-dusk.jpg' },
-      pano: { horizon: 0.300, soil: 0.627 },
-      pos: { groundL: { x: 0.170, y: 0.760 }, rock: { x: 0.470, y: 0.696 }, groundR: { x: 0.760, y: 0.770 },
-             branch: { x: 0.700, y: 0.418 }, water: { x: 0.870, y: 0.880 } },
-      floor: { gy: [0.680, 0.762], wx: [0.700, 0.930], wy: [0.848, 0.902] }
+      pano: { horizon: 0.300, soil: 0.627, near: 0.535 },
+      pos: { groundL: { x: 0.165, y: 0.848 }, rock: { x: 0.455, y: 0.814 }, groundR: { x: 0.760, y: 0.866 },
+             branch: { x: 0.695, y: 0.854 }, water: { x: 0.825, y: 0.872 } },
+      floor: { gy: [0.720, 0.890], gx: [0.070, 0.930], wx: [0.690, 0.900], wy: [0.630, 0.790] }
     }
   ];
 

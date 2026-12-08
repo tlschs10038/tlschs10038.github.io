@@ -111,17 +111,59 @@
   }
 
   /* h: 로컬 단위 높이, sy/sx: 숨쉬기, tilt: 기울기, dy: 들썩임, alpha: 투명도 */
+  /* ── 환경 색조에 물든 스프라이트 ──────────────────────────
+   * 수채화 배경 위에 생물만 쨍하게 오려 붙은 느낌을 없애려고, 생물 그림에
+   * 그 장소의 빛(숲의 아침빛, 물빛, 흙빛, 저녁빛)을 한 번만 입혀 둡니다.
+   * 매 프레임 필터를 거는 대신 처음 쓸 때 한 장 만들어 캐시합니다.
+   */
+  var TINT_DEF = {
+    forest: { f: 'saturate(.86) brightness(.985) contrast(.97)', c: '255,246,216', a: .10 },
+    pond:   { f: 'saturate(.84) brightness(.975) contrast(.98)', c: '198,228,214', a: .13 },
+    sand:   { f: 'saturate(.88) brightness(1.0) contrast(.97)', c: '255,216,158', a: .16 },
+    snow:   { f: 'saturate(.74) brightness(1.045) contrast(.96)', c: '226,240,255', a: .17 },
+    dusk:   { f: 'saturate(.82) brightness(.90) contrast(.98)', c: '255,150,86', a: .19 },
+    night:  { f: 'saturate(.66) brightness(.80) contrast(1.02)', c: '52,78,142', a: .26 },
+    soil:   { f: 'saturate(.86) brightness(.86) contrast(1.02)', c: '126,88,52', a: .24 },
+    aqua:   { f: 'saturate(.82) brightness(.84) contrast(1.0)', c: '44,116,120', a: .28 }
+  };
+  var TINTED = {}, TINT_Q = [], TINT_MAX = 72;
+  function tintedSprite(key, name) {
+    var def = TINT_DEF[name];
+    if (!def) return null;
+    var st = spriteState(key);
+    if (!st) return null;
+    var ck = key + '|' + name;
+    var hit = TINTED[ck];
+    if (hit) return hit;
+    var cv = document.createElement('canvas');
+    cv.width = st.img.naturalWidth; cv.height = st.img.naturalHeight;
+    var c = cv.getContext('2d');
+    try { c.filter = def.f; } catch (e) {}
+    c.drawImage(st.img, 0, 0);
+    try { c.filter = 'none'; } catch (e) {}
+    c.globalCompositeOperation = 'source-atop';
+    c.fillStyle = 'rgba(' + def.c + ',' + def.a + ')';
+    c.fillRect(0, 0, cv.width, cv.height);
+    c.globalCompositeOperation = 'source-over';
+    TINTED[ck] = cv;
+    TINT_Q.push(ck);
+    while (TINT_Q.length > TINT_MAX) { delete TINTED[TINT_Q.shift()]; }
+    return cv;
+  }
+
   function drawSprite(ctx, key, o) {
     var it = SPRSET[key];
     var st = spriteState(key);
     if (!it || !st) return false;
     o = o || {};
+    var src = st.img;
+    if (o.tint) { var tc = tintedSprite(key, o.tint); if (tc) src = tc; }
     var h = (o.h || it.dh) * (o.sy || 1);
     var w = h * it.w / it.h * (o.sx || 1);
     ctx.save();
     if (o.alpha != null) ctx.globalAlpha *= o.alpha;
     if (o.tilt) ctx.rotate(o.tilt);
-    ctx.drawImage(st.img, -w * it.ax, -h * it.ay + (o.dy || 0), w, h);
+    ctx.drawImage(src, -w * it.ax, -h * it.ay + (o.dy || 0), w, h);
     ctx.restore();
     return true;
   }
@@ -196,6 +238,37 @@
     ctx.save();
     ctx.globalAlpha = alpha == null ? 0.8 : alpha;
     ctx.drawImage(glowSprite(color), x - r, y - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  /* ── 접지 그림자 ────────────────────────────────────────
+   * 발밑에서 가장자리로 사라지는 부드러운 그림자. 미리 만들어 둔 한 장을
+   * 늘리고 줄여 그리므로 프레임 비용이 거의 없습니다.
+   */
+  var SHADOW_TEX = {};
+  function shadowTex(kind) {
+    if (SHADOW_TEX[kind]) return SHADOW_TEX[kind];
+    var n = 64, cv = document.createElement('canvas');
+    cv.width = n; cv.height = n;
+    var c = cv.getContext('2d');
+    var col = kind === 'water' ? '32,66,74' : (kind === 'night' ? '16,24,44' : (kind === 'snow' ? '86,110,138' : '38,42,28'));
+    var g = c.createRadialGradient(n / 2, n / 2, 0, n / 2, n / 2, n / 2);
+    g.addColorStop(0, 'rgba(' + col + ',1)');
+    g.addColorStop(0.42, 'rgba(' + col + ',.72)');
+    g.addColorStop(0.72, 'rgba(' + col + ',.26)');
+    g.addColorStop(0.9, 'rgba(' + col + ',.07)');
+    g.addColorStop(1, 'rgba(' + col + ',0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, n, n);
+    SHADOW_TEX[kind] = cv;
+    return cv;
+  }
+  function softShadow(ctx, x, y, rx, ry, a, kind) {
+    if (a <= 0.003 || rx < 0.6) return;
+    var t = shadowTex(kind || 'soil');
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, a);
+    ctx.drawImage(t, x - rx, y - ry, rx * 2, ry * 2);
     ctx.restore();
   }
 
@@ -317,7 +390,7 @@
       default: break;
     }
     if (spA > 0) {
-      drawSprite(ctx, spKey, { h: SPRSET[spKey].dh / (a.s || 1), sy: spSy, tilt: spTilt, dy: spDy, alpha: spA });
+      drawSprite(ctx, spKey, { h: SPRSET[spKey].dh / (a.s || 1), sy: spSy, tilt: spTilt, dy: spDy, alpha: spA, tint: o.tint });
     }
     ctx.restore();
   }
@@ -1218,7 +1291,8 @@
       drawSprite(ctx, fKey, {
         h: SPRSET[fKey].dh / (a.s || 1), alpha: fA,
         sy: 1 + Math.sin(t * 0.9 + ph) * 0.012,
-        tilt: Math.sin(t * 1.3 + ph + 0.7) * 0.008
+        tilt: Math.sin(t * 1.3 + ph + 0.7) * 0.008,
+        tint: o.tint
       });
     }
     ctx.restore();
@@ -1415,7 +1489,7 @@
       default: break;
     }
     if (pA > 0 && SPRSET[pKey]) {
-      drawSprite(ctx, pKey, { alpha: pA, tilt: Math.sin(t * 0.7 + (id.length || 0)) * 0.004 });
+      drawSprite(ctx, pKey, { alpha: pA, tilt: Math.sin(t * 0.7 + (id.length || 0)) * 0.004, tint: o.tint });
     }
     ctx.restore();
   }
@@ -1876,7 +1950,7 @@
     drawCreature: drawCreature, drawFlora: drawFlora, drawProp: drawProp,
     drawDish: drawDish, drawFood: drawFood, drawSouvenir: drawSouvenir,
     drawIcon: drawIcon, drawPortrait: drawPortrait,
-    shadow: shadow, glow: glow, sparkle: sparkle, heart: heart, zzz: zzz, rr: rr, ell: ell,
+    shadow: shadow, softShadow: softShadow, tintedSprite: tintedSprite, glow: glow, sparkle: sparkle, heart: heart, zzz: zzz, rr: rr, ell: ell,
     shade: shade, mix: mix, lin: lin, rad: rad, outline: outline, eye: eye,
     sprites: SPRSET, preloadSprites: preloadSprites, spriteAlpha: spriteAlpha,
     image: image, sprite: drawSprite, onReady: onReady

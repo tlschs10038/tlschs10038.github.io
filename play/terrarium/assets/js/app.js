@@ -119,6 +119,31 @@
     window.addEventListener('pagehide', saveNow);
   }
 
+  /* ── 전체 화면(몰입) ──────────────────────────────────────
+   * 무대는 언제나 화면을 꽉 채우고 있습니다. 이 버튼은 HUD를 걷어내
+   * 한 폭의 그림만 남기고, 브라우저 전체 화면까지 함께 요청합니다.
+   */
+  function setImmersive(on) {
+    document.body.classList.toggle('is-immersive', !!on);
+    var b = document.getElementById('btnFull');
+    if (b) {
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      var ic = document.getElementById('fullIcon');
+      if (ic) ic.setAttribute('href', on ? '#i-shrink' : '#i-expand');
+    }
+    var x = document.getElementById('btnExitImm');
+    if (x) x.hidden = !on;
+    try {
+      if (on && !document.fullscreenElement && document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen();
+      } else if (!on && document.fullscreenElement && document.exitFullscreen) {
+        document.exitFullscreen();
+      }
+    } catch (e) {}
+    if (window.TScene && window.TScene.resizeNow) setTimeout(function () { window.TScene.resizeNow(); }, 60);
+  }
+  function toggleImmersive() { setImmersive(!document.body.classList.contains('is-immersive')); }
+
   function bindStatic() {
     document.getElementById('btnLang').addEventListener('click', function () {
       switchLang(I.lang() === 'ko' ? 'en' : 'ko');
@@ -132,6 +157,10 @@
       persist();
     });
     document.getElementById('btnCard').addEventListener('click', openCard);
+    var fullBtn = document.getElementById('btnFull');
+    if (fullBtn) fullBtn.addEventListener('click', toggleImmersive);
+    var exitBtn = document.getElementById('btnExitImm');
+    if (exitBtn) exitBtn.addEventListener('click', function () { setImmersive(false); });
     document.getElementById('btnGuide').addEventListener('click', openGuide);
     document.getElementById('btnHelp').addEventListener('click', openHelp);
     document.getElementById('panelClose').addEventListener('click', closePanel);
@@ -788,9 +817,9 @@
 
   function doDrop(nx, ny) {
     if (!selectedFood) { openFoodPicker(); return; }
-    // 먹이는 병 바닥까지 떨어집니다. 허공을 누르면 흙 위에, 연못을 누르면 물속에 내려앉습니다.
-    var landY = Math.max(ny, 0.70);
-    if (!(nx > 0.64 && ny > 0.80)) landY = Math.min(landY, 0.80);
+    // 먹이는 병 바닥까지 떨어집니다. 허공을 누르면 앞쪽 흙 위에, 연못을 누르면 물속에 내려앉습니다.
+    var landY = Math.max(ny, 0.79);
+    if (!(nx > 0.62 && ny > 0.83)) landY = Math.min(landY, 0.930);
     var res = E.feed(state, selectedFood, nx, landY, Date.now());
     if (!res.ok) {
       showToast(I.t('ui.feedEmpty'));
@@ -1945,6 +1974,8 @@
     var sc = S.screenOf(c);
     if (!sc) return;
     var layer = document.getElementById('bubbles');
+    // 말풍선이 겹겹이 쌓여 병을 가리지 않도록 최근 세 개만 남깁니다
+    while (layer.children.length >= 3) layer.removeChild(layer.firstChild);
     var b = document.createElement('div');
     b.className = 'bubble' + (extraClass ? ' ' + extraClass : '');
     var span = document.createElement('span');
@@ -1957,7 +1988,13 @@
       btn.addEventListener('click', function (e) { e.stopPropagation(); action.onClick(); });
       b.appendChild(btn);
     }
-    b.style.left = sc.x + 'px';
+    var panelEl = document.getElementById('panel');
+    var limitR = window.innerWidth - 120;
+    if (panelEl && window.matchMedia('(min-width: 900px)').matches) {
+      var pr = panelEl.getBoundingClientRect();
+      limitR = Math.min(limitR, pr.left - 24);
+    }
+    b.style.left = Math.max(118, Math.min(limitR, sc.x)) + 'px';
     b.style.top = (sc.y - 18) + 'px';
     layer.appendChild(b);
     setTimeout(function () { b.remove(); }, action ? 6000 : 3700);

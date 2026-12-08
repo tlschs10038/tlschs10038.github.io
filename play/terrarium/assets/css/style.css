@@ -1097,3 +1097,140 @@ main.stage {
 .layer-btn .ldot-2 { background: #f6e6b4; }
 .layer-btn { position: relative; }
 .dex-head .secret-count { color: #a8853c; }
+
+/* ══════════════════════════════════════════════════════════════
+   풀스크린 무대 — 캔버스가 화면을 빈틈없이 채우고, HUD는 그 위에
+   떠 있는 얇은 유리판으로만 남깁니다 (2026-12)
+   ══════════════════════════════════════════════════════════════ */
+:root { --panelw: 372px; --hudh: 58px; }
+
+html, body { height: 100%; overflow: hidden; }
+
+.hdr {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 70;
+  height: var(--hudh); padding: 0 16px;
+  background: linear-gradient(180deg, rgba(10, 17, 13, .58) 0%, rgba(10, 17, 13, .24) 62%, rgba(10, 17, 13, 0) 100%);
+  border-bottom: 0; box-shadow: none;
+  pointer-events: none;
+}
+.hdr > * { pointer-events: auto; }
+.brand-mark, .hdr .icon-btn, .dew-pill {
+  background: rgba(13, 21, 17, .40);
+  border-color: rgba(230, 244, 224, .16);
+  backdrop-filter: blur(10px) saturate(1.05);
+  -webkit-backdrop-filter: blur(10px) saturate(1.05);
+}
+.dew-pill { background: rgba(16, 30, 26, .40); }
+.brand-text b { text-shadow: 0 1px 8px rgba(8, 14, 10, .55); }
+.brand-text em { color: rgba(226, 238, 214, .58); text-shadow: 0 1px 6px rgba(8, 14, 10, .5); }
+
+main.stage {
+  position: fixed; inset: 0; top: 0; left: 0; right: 0; bottom: 0;
+  display: block; height: auto !important; overflow: hidden;
+}
+.jar-panel { position: absolute; inset: 0; height: auto; }
+#scene { width: 100%; height: 100%; }
+
+/* 우측 패널 — 무대 위에 떠 있는 반투명 지도 */
+.panel {
+  position: fixed; top: calc(var(--hudh) + 8px); right: 12px; bottom: 12px;
+  left: auto; width: var(--panelw); height: auto;
+  border-radius: 18px; overflow: hidden;
+  border: 1px solid rgba(255, 252, 240, .34);
+  border-left: 1px solid rgba(255, 252, 240, .34);
+  background: rgba(246, 240, 228, .90);
+  backdrop-filter: blur(18px) saturate(1.06);
+  -webkit-backdrop-filter: blur(18px) saturate(1.06);
+  box-shadow: 0 22px 56px rgba(6, 10, 8, .40), inset 0 0 0 1px rgba(255, 255, 255, .30);
+  z-index: 40; transform: none;
+}
+.panel-grip { display: none; }
+.panel-top { padding: 13px 16px 6px; }
+.panel-tabs { padding: 0 10px 8px; }
+.panel-body { padding: 13px 16px 22px; }
+
+/* 층 레일은 패널 왼쪽에 */
+.layer-rail { right: calc(var(--panelw) + 30px); }
+.jar-overlay { padding: calc(var(--hudh) + 6px) 16px 14px; }
+
+/* 전체 화면(몰입) 버튼 */
+.full-btn { display: inline-flex; }
+.exit-imm {
+  position: fixed; top: 14px; right: 16px; z-index: 120;
+  width: 42px; height: 42px; border-radius: 12px;
+  display: none; place-items: center;
+  color: #eef6e6; background: rgba(12, 20, 15, .55);
+  border: 1px solid rgba(235, 245, 225, .22);
+  backdrop-filter: blur(10px);
+  opacity: .55; transition: opacity .2s, background .2s;
+}
+.exit-imm:hover { opacity: 1; background: rgba(18, 28, 21, .75); }
+.exit-imm svg { width: 20px; height: 20px; }
+
+/* 몰입 모드 — 무대만 남기고 HUD를 걷어냅니다 */
+body.is-immersive .hdr,
+body.is-immersive .panel,
+body.is-immersive .mobile-bar,
+body.is-immersive .layer-rail,
+body.is-immersive .jar-foot,
+body.is-immersive .jar-top,
+body.is-immersive .jar-banner,
+body.is-immersive .toasts,
+body.is-immersive .discovery {
+  opacity: 0 !important; visibility: hidden !important; pointer-events: none !important;
+  transition: opacity .28s ease, visibility .28s;
+}
+body.is-immersive .exit-imm { display: grid; }
+body.is-immersive .jar-overlay { padding: 0; }
+
+@media (max-width: 1140px) {
+  :root { --panelw: 336px; }
+  .panel { right: 10px; }
+}
+
+@media (max-width: 899px) {
+  :root { --hudh: 50px; --panelw: 0px; }
+  .hdr { height: 50px; padding: 0 9px 0 11px; }
+  .full-btn { display: none; }
+  .jar-overlay { padding: calc(var(--hudh) + 4px) 9px calc(66px + env(safe-area-inset-bottom)); }
+  .layer-rail { right: 8px; bottom: calc(128px + env(safe-area-inset-bottom)); }
+  .panel {
+    position: fixed; left: 8px; right: 8px; top: auto; width: auto;
+    bottom: calc(70px + env(safe-area-inset-bottom));
+    height: min(66dvh, 620px);
+    border-radius: 20px;
+    box-shadow: 0 -16px 44px rgba(0, 0, 0, .42);
+    display: none;
+  }
+  .panel.open { display: flex; }
+  .mobile-bar {
+    display: grid;
+    position: fixed; left: 50%; right: auto; transform: translateX(-50%);
+    bottom: calc(9px + env(safe-area-inset-bottom));
+    width: min(332px, calc(100vw - 26px));
+    height: 50px; padding-bottom: 0;
+    border-radius: 16px; border: 1px solid rgba(232, 242, 222, .16);
+    background: rgba(13, 21, 17, .66);
+    backdrop-filter: blur(14px) saturate(1.05);
+    -webkit-backdrop-filter: blur(14px) saturate(1.05);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .38);
+    z-index: 55;
+  }
+  .toolbar { border-radius: 15px; }
+  .toasts { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+
+/* 모바일: 안내 문구는 위쪽으로 올려 병 앞자리를 비워 둡니다 */
+@media (max-width: 899px) {
+  .jar-hint {
+    position: absolute; left: 10px; right: 10px;
+    top: calc(var(--hudh) + 116px);
+    margin: 0 auto; max-width: none; width: auto;
+  }
+  .jar-foot { gap: 6px; }
+}
+
+/* 말풍선은 안내 문구·도구 막대 위에 */
+.bubbles { z-index: 4; }
+.jar-foot { position: relative; z-index: 3; }
+.jar-top { position: relative; z-index: 3; }

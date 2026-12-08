@@ -117,6 +117,8 @@ window.TERR_I18N.en = {
     soundOn: 'Sound on',
     soundOff: 'Sound off',
     card: 'Photo card',
+    fullscreen: 'Full screen',
+    exitFullscreen: 'Exit full screen',
     guide: 'Guidebook',
     guideTitle: 'Open the guidebook',
     eat: 'nom',

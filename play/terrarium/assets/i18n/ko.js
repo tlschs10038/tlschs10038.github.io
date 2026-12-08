@@ -118,6 +118,8 @@ window.TERR_I18N.ko = {
     soundOn: '소리 켜짐',
     soundOff: '소리 꺼짐',
     card: '포토카드',
+    fullscreen: '전체 화면',
+    exitFullscreen: '전체 화면 닫기',
     guide: '가이드북',
     guideTitle: '가이드북 열기',
     eat: '냠',
