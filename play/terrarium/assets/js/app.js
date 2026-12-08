@@ -77,6 +77,9 @@
     updateHUD();
     renderAll();
 
+    /* 손그림 그림이 늦게 도착하면 그려 둔 아이콘·도감을 한 번 다시 그립니다 */
+    if (A && A.onReady) A.onReady(function () { try { if (state) renderAll(); } catch (e) {} });
+
     var offline = E.settleOffline(state, Date.now());
     if (offline) {
       offline.visitors.forEach(function (v) {
@@ -471,6 +474,14 @@
     document.getElementById('panel').classList.remove('open');
     document.querySelectorAll('#mobileBar button').forEach(function (b) { b.classList.remove('is-on'); });
   }
+  /* 받침에 맞춰 조사를 고릅니다: 이끼 바위를 / 나뭇가지를 */
+  function josa(word, withFinal, noFinal) {
+    if (!word) return noFinal;
+    var ch = word.charCodeAt(word.length - 1);
+    if (ch < 0xAC00 || ch > 0xD7A3) return withFinal + '(' + noFinal + ')';
+    return ((ch - 0xAC00) % 28) ? withFinal : noFinal;
+  }
+
   function renderTab(tab) {
     if (tab === 'env') renderEnv();
     else if (tab === 'shop') renderShop();
@@ -486,6 +497,7 @@
     renderTab(activeTab);
     renderJarHint();
   }
+
 
   function weatherIconId(w) {
     return { sun: '#i-sun', rain: '#i-rain', night: '#i-moon', fog: '#i-fog', snow: '#i-snow' }[w] || '#i-sun';
@@ -866,7 +878,8 @@
       return;
     }
     Au.buy();
-    showToast(I.t('ui.placedToast', { name: I.item(itemId).name }));
+    var placedName = I.item(itemId).name;
+    showToast(I.t('ui.placedToast', { name: placedName }).replace('을(를)', josa(placedName, '을', '를')));
     if (state.tut.step === 0) state.tut.step = 1;
     closeModal();
     updateHUD();
@@ -1006,7 +1019,7 @@
     var needs = E.needsDesc(sp);
     var html = '<div class="detail-head"><span class="detail-art"><canvas id="detailArt" width="184" height="184"></canvas></span><div>';
     html += '<h2 class="nm">' + (got ? info.name : I.t('ui.undiscovered')) + '</h2><div class="gd">' + I.grade(sp.grade) + ' · ' + (got ? I.t('ui.newTitle') : I.t('ui.hintLabel')) + '</div>';
-    html += '<div class="mini-stats">' + (got ? '<span><b>' + count + '</b>' + I.t('ui.visits') + '</span><span><b>' + I.t('aff' + aff) + '</b>' + I.t('ui.affinity') + '</span>' : '') + '</div>';
+    html += '<div class="mini-stats">' + (got ? '<span><b>' + count + '</b>' + I.t('ui.visits') + '</span><span><b>' + I.t('ui.aff' + aff) + '</b>' + I.t('ui.affinity') + '</span>' : '') + '</div>';
     html += '</div></div>';
     if (got) {
       html += '<p class="detail-note">' + info.note + '</p>';
@@ -1140,7 +1153,8 @@
     var body = I.t('guide.s4Body');
     var arr = function (v) { return Array.isArray(v) ? v : []; };
 
-    var html = '<div class="guide-hero"><span class="gi"><svg aria-hidden="true"><use href="#i-guide"/></svg></span>';
+    var html = '<div class="guide-banner" aria-hidden="true"><img src="assets/sprites/bg-jar-day.jpg" alt=""></div>';
+    html += '<div class="guide-hero"><span class="gi"><svg aria-hidden="true"><use href="#i-guide"/></svg></span>';
     html += '<div style="flex:1 1 auto;min-width:0"><h2>' + I.t('guide.title') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('guide.sub') + '</p></div>';
     html += '<span class="guide-lang">';
     html += '<button data-gl="ko" aria-pressed="' + (I.lang() === 'ko') + '">한국어</button>';
@@ -1281,7 +1295,8 @@
     if (state.tut.step !== 0 || state.tut.welcomed) return;
     state.tut.welcomed = true;
     persist();
-    var html = '<div class="offline-hero"><span class="offline-orb"><svg><use href="#i-jar"/></svg></span>';
+    var html = '<div class="guide-banner modal-banner" aria-hidden="true"><img src="assets/sprites/bg-jar-day.jpg" alt=""></div>';
+    html += '<div class="offline-hero"><span class="offline-orb"><svg><use href="#i-jar"/></svg></span>';
     html += '<div><h2>' + I.t('ui.welcomeTitle') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('ui.welcomeBody') + '</p></div></div>';
     html += '<div class="modal-actions"><button class="btn" id="welcomeGo">' + I.t('ui.welcomeStart') + '</button></div>';
     openModal(html, function (body) {

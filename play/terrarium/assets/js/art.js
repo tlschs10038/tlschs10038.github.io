@@ -48,6 +48,93 @@
     return 'rgba(' + Math.round(ca[0] + (cb[0] - ca[0]) * k) + ',' + Math.round(ca[1] + (cb[1] - ca[1]) * k) + ',' + Math.round(ca[2] + (cb[2] - ca[2]) * k) + ',' + (alpha == null ? 1 : alpha) + ')';
   }
 
+  /* ── 일러스트 스프라이트 ─────────────────────────────────
+   * assets/sprites/manifest.js의 손그림 수채화 PNG(투명)를 그립니다.
+   * 그림이 아직 안 왔으면 아래 벡터 그림으로 그려 두고, 도착하면 0.3초에 걸쳐
+   * 겹쳐 그려 부드럽게 바뀝니다.
+   */
+  var SPRSET = (root.TCSprites && root.TCSprites.items) || {};
+  var SPRBASE = (root.TCSprites && root.TCSprites.base) || 'assets/sprites/';
+  var SPRCACHE = {};
+  var SPRFADE = 320;
+
+  function spriteState(key) {
+    var it = SPRSET[key];
+    if (!it) return null;
+    var st = SPRCACHE[key];
+    if (!st) {
+      st = { img: new Image(), p: 0, t0: 0 };
+      st.img.decoding = 'async';
+      st.img.onload = function () { st.t0 = (root.performance ? performance.now() : Date.now()); };
+      st.img.src = SPRBASE + it.f;
+      SPRCACHE[key] = st;
+    }
+    if (!st.img.complete || !st.img.naturalWidth) return null;
+    if (!st.t0) st.t0 = 1;
+    var now = root.performance ? performance.now() : Date.now();
+    st.p = Math.max(0, Math.min(1, (now - st.t0) / SPRFADE));
+    return st;
+  }
+
+  function spriteAlpha(key) {
+    var st = spriteState(key);
+    return st ? st.p : 0;
+  }
+
+  /* h: 로컬 단위 높이, sy/sx: 숨쉬기, tilt: 기울기, dy: 들썩임, alpha: 투명도 */
+  function drawSprite(ctx, key, o) {
+    var it = SPRSET[key];
+    var st = spriteState(key);
+    if (!it || !st) return false;
+    o = o || {};
+    var h = (o.h || it.dh) * (o.sy || 1);
+    var w = h * it.w / it.h * (o.sx || 1);
+    ctx.save();
+    if (o.alpha != null) ctx.globalAlpha *= o.alpha;
+    if (o.tilt) ctx.rotate(o.tilt);
+    ctx.drawImage(st.img, -w * it.ax, -h * it.ay + (o.dy || 0), w, h);
+    ctx.restore();
+    return true;
+  }
+
+  function preloadSprites() {
+    Object.keys(SPRSET).forEach(function (k) { spriteState(k); });
+    // 다 받으면 준비 콜백 (화면에 그려 둔 도감·상점 아이콘을 다시 그립니다)
+    root.setTimeout(flushReady, 2600);
+  }
+
+  var READY_CBS = [], READY_DONE = false, READY_TIMER = null;
+  function flushReady() {
+    if (READY_DONE) return;
+    READY_DONE = true;
+    var cbs = READY_CBS.slice(); READY_CBS.length = 0;
+    cbs.forEach(function (fn) { try { fn(); } catch (e) {} });
+  }
+  function onReady(fn) {
+    if (READY_DONE) { fn(); return; }
+    READY_CBS.push(fn);
+    var keys = Object.keys(SPRSET);
+    var all = keys.every(function (k) {
+      var st = SPRCACHE[k];
+      return st && st.img.complete && st.img.naturalWidth;
+    });
+    if (all) flushReady();
+  }
+
+  /* 큰 그림(배경·종이 질감)은 투명도 없이 그대로 씁니다 */
+  var BIGIMG = {};
+  function image(src) {
+    var st = BIGIMG[src];
+    if (!st) {
+      st = { img: new Image() };
+      st.img.decoding = 'async';
+      st.img.src = src;
+      BIGIMG[src] = st;
+    }
+    if (!st.img.complete || !st.img.naturalWidth) return null;
+    return st.img;
+  }
+
   /* 빛망울 스프라이트 (shadowBlur 대신 미리 그린 원) */
   var glowCache = {};
   function glowSprite(color) {
@@ -146,7 +233,22 @@
     var t = o.t || 0;
     var ph = o.phase || 0;
 
-    switch (a.form) {
+    var spKey = 'sp:' + sp.id;
+    var spA = spriteAlpha(spKey);
+    var spSy = 1, spTilt = 0, spDy = 0;
+    if (spA > 0) {
+      if (anim === 'walk') { spTilt = Math.sin(t * 8.4 + ph) * 0.028; spDy = -Math.abs(Math.sin(t * 8.4 + ph)) * 0.8; }
+      else if (anim === 'eat') { spTilt = -0.03 + Math.sin(t * 9 + ph) * 0.055; }
+      else if (anim === 'nap') { spSy = 0.965; spDy = 0.6; }
+      else if (anim === 'startle') { spSy = 1.05; spDy = -1.2; }
+      else if (anim === 'pet' || anim === 'happy') { spDy = -Math.abs(Math.sin(t * 7 + ph)) * 1.6; }
+      else if (anim === 'preen') { spTilt = Math.sin(t * 3.2 + ph) * 0.045; }
+      else if (anim === 'stretch') { spSy = 1.035; }
+      else if (anim === 'fly' || anim === 'swim') { spDy = Math.sin(t * 3.2 + ph) * 0.9; }
+      else { spSy = 1 + Math.sin(t * 2.0 + ph) * 0.012; }
+    }
+
+    if (spA < 0.999) switch (a.form) {
       case 'mammal': mammal(ctx, sp, t, ph, anim, o); break;
       case 'bird': bird(ctx, sp, t, ph, anim, o); break;
       case 'fish': fish(ctx, sp, t, ph, anim, o); break;
@@ -164,6 +266,9 @@
       case 'cicada': cicada(ctx, sp, t, ph, anim, o); break;
       case 'longhorn': longhorn(ctx, sp, t, ph, anim, o); break;
       default: break;
+    }
+    if (spA > 0) {
+      drawSprite(ctx, spKey, { h: SPRSET[spKey].dh / (a.s || 1), sy: spSy, tilt: spTilt, dy: spDy, alpha: spA });
     }
     ctx.restore();
   }
@@ -1050,13 +1155,22 @@
     var t = o.t || 0, ph = o.phase || 0;
     var sway = Math.sin(t * 1.1 + ph) * 0.02 + (o.breeze || 0);
     ctx.rotate(sway * 0.4);
-    switch (a.form) {
+    var fKey = 'sp:' + sp.id;
+    var fA = spriteAlpha(fKey);
+    if (fA < 0.999) switch (a.form) {
       case 'moss': moss(ctx, c, t, ph, sp.art.fl); break;
       case 'fern': fern(ctx, c, t, ph); break;
       case 'flower': flower(ctx, c, sp.art.fl, t, ph); break;
       case 'reed': reed(ctx, c, t, ph, sp.art.fl); break;
       case 'waterplant': waterplant(ctx, c, t, ph); break;
       default: moss(ctx, c, t, ph, sp.art.fl);
+    }
+    if (fA > 0 && SPRSET[fKey]) {
+      drawSprite(ctx, fKey, {
+        h: SPRSET[fKey].dh / (a.s || 1), alpha: fA,
+        sy: 1 + Math.sin(t * 0.9 + ph) * 0.012,
+        tilt: Math.sin(t * 1.3 + ph + 0.7) * 0.008
+      });
     }
     ctx.restore();
   }
@@ -1231,7 +1345,9 @@
     var s = o.s || 1;
     ctx.scale(s, s);
     var t = o.t || 0, night = o.night;
-    switch (id) {
+    var pKey = 'prop:' + id;
+    var pA = spriteAlpha(pKey);
+    if (pA < 0.999) switch (id) {
       case 'mossrock': propRock(ctx, t); break;
       case 'pebbles': propPebbles(ctx); break;
       case 'waterwheel': propWheel(ctx, t); break;
@@ -1248,6 +1364,9 @@
       case 'lamp': propLamp(ctx, night, t); break;
       case 'stone-tower': propTower(ctx); break;
       default: break;
+    }
+    if (pA > 0 && SPRSET[pKey]) {
+      drawSprite(ctx, pKey, { alpha: pA, tilt: Math.sin(t * 0.7 + (id.length || 0)) * 0.004 });
     }
     ctx.restore();
   }
@@ -1516,7 +1635,9 @@
 
   function drawFood(ctx, itemId, x, y, s) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
-    switch (itemId) {
+    var fKey = 'food:' + itemId;
+    var fdA = spriteAlpha(fKey);
+    if (fdA < 0.999) switch (itemId) {
       case 'anchovy':
         ctx.fillStyle = '#c9c2b0';
         ctx.beginPath(); ctx.ellipse(0, 0, 6, 1.8, -0.2, 0, TAU); ctx.fill();
@@ -1591,13 +1712,16 @@
         break;
       default: ctx.fillStyle = '#c9bda3'; ell(ctx, 0, 0, 2.4, 2); ctx.fill();
     }
+    if (fdA > 0) drawSprite(ctx, fKey, { alpha: fdA });
     ctx.restore();
   }
 
   function drawSouvenir(ctx, gift, x, y, s, t) {
     ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
     sparkle(ctx, 0, -8, 4, 'rgba(255,248,220,.9)', 0.5 + Math.sin(t * 3) * 0.3);
-    switch (gift) {
+    var gKey = 'gift:' + (gift === 'moss' ? 'mossgift' : gift === 'honey' ? 'honeygift' : gift === 'reed' ? 'reedgift' : gift);
+    var gA = spriteAlpha(gKey);
+    if (gA < 0.999) switch (gift) {
       case 'feather':
         ctx.strokeStyle = '#e8e0cf'; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(0, 2); ctx.quadraticCurveTo(-4, -4, 2, -10); ctx.stroke();
@@ -1666,6 +1790,7 @@
         break;
       default: break;
     }
+    if (gA > 0) drawSprite(ctx, gKey, { alpha: gA, dy: Math.sin((t || 0) * 2) * 0.4 });
     ctx.restore();
   }
 
@@ -1703,6 +1828,11 @@
     drawDish: drawDish, drawFood: drawFood, drawSouvenir: drawSouvenir,
     drawIcon: drawIcon, drawPortrait: drawPortrait,
     shadow: shadow, glow: glow, sparkle: sparkle, heart: heart, zzz: zzz, rr: rr, ell: ell,
-    shade: shade, mix: mix, lin: lin, rad: rad, outline: outline, eye: eye
+    shade: shade, mix: mix, lin: lin, rad: rad, outline: outline, eye: eye,
+    sprites: SPRSET, preloadSprites: preloadSprites, spriteAlpha: spriteAlpha,
+    image: image, sprite: drawSprite, onReady: onReady
   };
+
+  /* 그림을 미리 받아 둡니다 (첫 프레임부터 일러스트가 보이도록) */
+  try { preloadSprites(); } catch (e) {}
 }(typeof self !== 'undefined' ? self : this));
