@@ -204,8 +204,8 @@ ul,ol{list-style:none}
 
 /* 통과 도장 — 규칙 카드 위에 찍힙니다 */
 .stamp-hit{
-  position:absolute;right:12px;top:34px;z-index:3;pointer-events:none;
-  width:92px;padding:7px 0 6px;text-align:center;
+  position:absolute;right:8px;top:-16px;z-index:6;pointer-events:none;
+  width:96px;padding:7px 0 6px;text-align:center;
   border:3px solid var(--stamp);border-radius:4px;
   color:var(--stamp);transform:rotate(-11deg);
   background:rgba(255,253,246,.55);
@@ -730,7 +730,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
   .rc-body{font-size:14.5px}
   .temp-read{font-size:42px}
   .done{gap:6px}
-  .stamp-hit{right:18px;top:46px;width:104px}
+  .stamp-hit{right:12px;top:-18px;width:108px}
   .stamp-hit b{font-size:22px}
 }
 
@@ -739,7 +739,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
   .bar{display:none}
   .rc-title{font-size:16.5px}
   .rc-body{font-size:13.5px}
-  .stamp-hit{width:78px;right:9px;top:30px}
+  .stamp-hit{width:82px;right:6px;top:-14px}
   .stamp-hit b{font-size:16px}
 }
 

@@ -153,12 +153,13 @@
     var now = Date.now();
     if (now - state.stampAt < 260) return;
     state.stampAt = now;
-    var old = $('.stamp-hit', el.card);
+    var host = el.card.parentNode;
+    var old = $('.stamp-hit', host);
     if (old) old.remove();
     var s = document.createElement('div');
     s.className = 'stamp-hit';
     s.innerHTML = '<b>통과</b><i>GATE ' + String(idx + 1).padStart(2, '0') + ' · OK</i>';
-    el.card.appendChild(s);
+    host.appendChild(s);
     document.body.classList.remove('slam');
     void document.body.offsetWidth;
     document.body.classList.add('slam');
@@ -298,6 +299,8 @@
 
   function renderCard(idx) {
     var id = state.seq[idx], r = R[id];
+    var prevStamp = $('.stamp-hit', el.card.parentNode);
+    if (prevStamp) prevStamp.remove();
     var body = typeof r.body === 'function' ? r.body(ctx()) : r.body;
 
     if (state.cleanup) { try { state.cleanup(); } catch (e) {} state.cleanup = null; }
