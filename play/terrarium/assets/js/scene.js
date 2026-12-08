@@ -1656,7 +1656,7 @@
     drawSoftWash(now);
     // 땅속은 조금 따뜻하게 — 밤에도 굴과 뿌리가 읽히도록
     var nightish = weather === 'night' || isNightLook();
-    var liftA = nightish ? 0.22 : 0.10;
+    var liftA = nightish ? 0.30 : 0.10;
     var underLift = A.lin(ctx, 0, inner.h * 1.0, 0, inner.h * 2.06,
       [[0, 'rgba(255,214,160,' + liftA + ')'], [0.5, 'rgba(255,200,140,' + (liftA * 0.5) + ')'], [1, 'rgba(255,190,120,0)']]);
     ctx.fillStyle = underLift;
