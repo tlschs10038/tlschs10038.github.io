@@ -890,3 +890,10 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 @media (max-width: 899px) { .guide-banner { margin: -18px -16px 12px; height: 96px; } }
 .modal-banner { margin: -22px -22px 16px; }
 @media (max-width: 899px) { .modal-banner { margin: -18px -16px 14px; height: 104px; } }
+
+/* 패널 내용(광고 포함)이 길어져도 무대 높이가 늘어나지 않도록 고정 */
+.stage { grid-template-rows: minmax(0, 1fr); }
+.stage > .jar-panel, .stage > .panel { min-height: 0; }
+.panel { overflow: hidden; }
+.panel-body { min-height: 0; }
+.panel-ad { flex: 0 0 auto; }
