@@ -1205,9 +1205,9 @@
       // 서 있거나 앉아 있을 때만 시선을 따라 고개를 돌립니다.
       // 걸을 때·먹을 때 방향을 바꾸면 몸이 앞뒤로 흔들려 보입니다.
       var settled = !c.eatDrop && !c.leaving && (anim === 'idle' || anim === 'preen' || anim === 'nap' || anim === 'stretch');
-      if (settled && c.dirHold <= 0 && Math.abs(gaze.x) > 0.6) {
+      if (settled && c.dirHold <= 0 && Math.abs(gaze.x) > 0.75) {
         var nd = gaze.x > 0 ? 1 : -1;
-        if (nd !== c.dir) { c.dir = nd; c.dirHold = 0.45; dir = nd; }
+        if (nd !== c.dir) { c.dir = nd; c.dirHold = 0.95; dir = nd; }
       }
       // 수면 위 오리는 살짝 뜬다
       var bobY = 0;
