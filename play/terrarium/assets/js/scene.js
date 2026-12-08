@@ -1880,10 +1880,10 @@
     var span = WORLD.x1 - WORLD.x0;
     var mw = inner.w * 1.15, mh = inner.h * 0.20;
     var id = biomeId();
-    var a = id === 'snow' ? 0.10 : (id === 'desert' ? 0.06 : (weather === 'fog' ? 0.15 : 0.088));
+    var a = id === 'snow' ? 0.17 : (id === 'desert' ? 0.10 : (weather === 'fog' ? 0.22 : 0.145));
     if (weather === 'night') a *= 0.6;
     for (var L = 0; L < 2; L++) {
-      var off = (now * (0.012 + L * 0.008) + L * 0.53) % 1;
+      var off = (now * (0.022 + L * 0.014) + L * 0.53) % 1;
       var x0 = WORLD.x0 + off * span - 0.2;
       var y0 = inner.h * (0.02 + L * 0.05) + Math.sin(now * 0.11 + L) * inner.h * 0.004;
       tileDraw(AMB.mist, x0, y0, mw, mh, a * (L ? 0.75 : 1), span);
@@ -2053,10 +2053,27 @@
     ctx.restore();
   }
 
+  /* 초원 위를 천천히 지나가는 구름 그늘 — 풍경이 살아 있다는 가장 조용한 신호 */
+  function drawCloudShadow(now) {
+    var vr = viewRect();
+    if (vr.y > inner.h * 0.62) return;
+    ensureAmbTex();
+    var span = WORLD.x1 - WORLD.x0;
+    var sw = inner.w * 1.5, sh = inner.h * 0.55;
+    var night = weather === 'night' || isNightLook();
+    for (var L = 0; L < 2; L++) {
+      var off = (now * (0.006 + L * 0.004) + L * 0.47) % 1;
+      var x0 = WORLD.x0 + off * span - 0.4;
+      var y0 = inner.h * (L ? 0.30 : 0.12);
+      tileDraw(AMB.mist, x0, y0, sw, sh, night ? 0.025 : 0.038, span);
+    }
+  }
+
   function drawAmbient(now) {
     var id = biomeId();
     drawSkyClouds(now);
     drawHorizonMist(now);
+    drawCloudShadow(now);
     if (id === 'forest') drawPollen(now);
     else if (id === 'pond') { drawWaterShimmer(now); drawCaustics(now); }
     else if (id === 'desert') drawHeatShimmer(now);
