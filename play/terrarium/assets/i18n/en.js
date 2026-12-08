@@ -11,6 +11,31 @@ window.TERR_I18N.en = {
     appSub: 'A Korean terrarium field guide',
     dew: 'Dew',
     dewUnit: 'drops',
+    biomeTitle: 'Terrarium',
+    biomeSub: 'Each jar brings its own guests.',
+    biomeChange: 'Change jar',
+    biomeCurrent: 'Visiting now',
+    biomeLockedShort: 'Locked',
+    biomeNeed: 'Needs {n} dew',
+    biomeUnlockTitle: 'Open {name}?',
+    biomeUnlockBody: 'Spend {n} dew to open the {name} terrarium. Once opened you can move between jars freely.',
+    biomeUnlockGo: 'Open for {n} dew',
+    biomeUnlockedToast: '{name} terrarium opened',
+    biomeSwitchedToast: 'Moved to {name}',
+    biomeNoDew: 'Not enough dew — {n} needed',
+    biomeDragHint: 'In the Arrange tab you can drag a placed prop to any spot you like.',
+    biomeMoved: '{name} moved',
+    evRainbow: 'A rainbow arched where the rain stopped.',
+    evSwarm: 'A swarm of fireflies drifted in.',
+    evAurora: 'Aurora light is running over the snowfield.',
+    evGuest: 'Rare guest — {name}',
+    evGuestSub: 'A guest who waited a long time.',
+    meetHeart: '{a} and {b} look at each other fondly',
+    meetNote: '{a} and {b} greet each other in sound',
+    meetGreet: '{a} and {b} quietly size each other up',
+    meetWary: '{a} and {b} face off at a careful distance',
+    meetBonus: 'A friendly meeting — {n} dew',
+    scrambleWin: '{name} got the food first — {n} dew',
     lang: 'KO',
     langTitle: '한국어로 보기',
     soundOn: 'Sound on',
@@ -192,6 +217,7 @@ window.TERR_I18N.en = {
     s1Title: 'How a visit works',
     s1Lead: 'The order is always the same: match the conditions, wait, then greet.',
     s1Steps: [
+      'Pick a jar — the Woods · Pond · Desert · Snow chips above the jar move you between terrariums. The pond is open from the start; the desert (640) and snowfield (920) open with dew. Each jar has its own guests and its own prop spots.',
       'Match — change the weather with the chip at the top, and set out props in Arrange.',
       'Drop food — choose the food tool and tap inside the jar. Food falls where you tapped.',
       'A guest arrives — with the conditions met, a visitor appears and walks to the food. They like being petted while they eat.',
@@ -219,6 +245,7 @@ window.TERR_I18N.en = {
       ['Clear', 'Water edge', 'Fish', 'Kingfisher — rare']
     ],
     s3Tips: [
+      'Two guests who come close turn to face each other (heart, note, greeting, wariness). When several rush the same food the first to finish wins — and after rain a rainbow appears, fireflies swarm at night, and aurora light runs over the snowfield.',
       'A species missing from your guide is 1.5× as likely to come. Today\'s visitor gets another 1.4× on top.',
       'Each time the same creature has visited (three, six times and so on) it becomes a little more likely to return.',
       'The last two guests to visit go quiet for a while. If nothing new is arriving, try changing the weather once.',
@@ -248,7 +275,14 @@ window.TERR_I18N.en = {
   },
   propTag: {
     water: 'water', pond: 'pond', hide: 'hiding place', forest: 'woodland', bloom: 'flowers',
-    field: 'field', city: 'city', damp: 'damp', night: 'lamplight'
+    field: 'field', city: 'city', damp: 'damp', night: 'lamplight',
+    dry: 'dry', snow: 'snow', cold: 'cold', stone: 'stone'
+  },
+  biomes: {
+    forest: { name: 'Moss Jar in the Woods', desc: 'A jar steeped in moss and woodsmoke. Woodland and waterside guests come in equal measure.', short: 'Woods' },
+    pond: { name: 'Pond & Waterweed Bowl', desc: 'A round bowl full of water light, where lilies, fish and frogs live.', short: 'Pond' },
+    desert: { name: 'Desert & Succulent Case', desc: 'A hexagonal glass of red sand and cacti. Fennec foxes and lizards find their way here.', short: 'Desert' },
+    snow: { name: 'Snowfield Winter House', desc: 'A glass house of snow-laden conifers. Stoats and snowy owls live here.', short: 'Snow' }
   },
   slot: {
     groundL: 'Left soil', rock: 'Centre stone', groundR: 'Right soil', branch: 'Branch', water: 'Water edge'
@@ -275,7 +309,10 @@ window.TERR_I18N.en = {
     feed: 'Food dropped · {food}',
     welcome: 'First dew formed in the jar',
     hidden: 'A hidden visitor found — {name}',
-    mission: 'Mission complete · {mission}'
+    mission: 'Mission complete · {mission}',
+    biome: 'Moved to the {name} terrarium',
+    scramble: '{name} got to the food first',
+    guest: 'Rare guest — {name}'
   },
   share: {
     title: 'Little Ecosystem — my jar',
@@ -346,7 +383,19 @@ window.TERR_I18N.en = {
     'late-firefly': { name: 'Late Firefly', hint: 'After the other lights sleep, a slower blink.', note: 'It blinks later and more slowly than the other fireflies.', after: 'One blink takes three seconds. That slowness is this creature\'s name.', say: ['…late, hm?', 'Not asleep yet?'] },
     'golden-carp': { name: 'Golden Carp', hint: 'On rainy days, a fish whose scales turn gold.', note: 'Only on rainy days do its scales turn gold. Since old times it has been a sign of good fortune.', after: 'Each ripple scatters the gold. Reach for it and it moves further away.', say: ['Gold today.', 'A lucky day.'] },
     'moon-moss': { name: 'Moonlit Moss', hint: 'Moss that shines silver only on moonlit nights.', note: 'It shines silver only on moonlit nights. By day it is simply blue-green moss.', after: 'It stores light and gives it back slowly all night. A small lantern.', say: ['Quietly.'] },
-    tiger: { name: 'Korean Tiger', hint: 'It no longer lives in the south, but in old stories it always comes down from these mountains.', note: 'It no longer lives in South Korea, but in old stories it always comes down from these mountains. Perhaps that is why it goes so quiet in this jar.', after: 'When our eyes meet, it blinks first. The courtesy of the mountain lord.', say: ['…you like mountains?', 'Quietly, now.'] }
+    tiger: { name: 'Korean Tiger', hint: 'It no longer lives in the south, but in old stories it always comes down from these mountains.', note: 'It no longer lives in South Korea, but in old stories it always comes down from these mountains. Perhaps that is why it goes so quiet in this jar.', after: 'When our eyes meet, it blinks first. The courtesy of the mountain lord.', say: ['…you like mountains?', 'Quietly, now.'] },
+    'water-strider': { name: 'Water Strider', hint: 'Thin legs standing on the water. Only four shadows.', note: 'It stands on four thread-thin legs. It is not bad at staying afloat — that is simply how it lives.', after: 'One hop sends three ripples along the surface. The quietest greeting in this jar.', say: ['Walking on water.', 'Don’t splash.'] },
+    lotus: { name: 'Lotus', hint: 'A pink flower in the middle of a round pad, lasting three days.', note: 'Water rolls off the lotus leaf and carries the dust with it. The leaf simply refuses to get dirty.', after: 'It opens in the morning and closes at dusk, keeping the same hours as the guests.', say: ['I’m on the water.'] },
+    koi: { name: 'Koi', hint: 'White body with vermilion patches, turning slowly in the water.', note: 'A white body with vermilion patches circles slowly. Not hurrying is the rule of this jar.', after: 'Put a hand in and it comes toward the pattern. Not for food — it is curious about the hand.', say: ['…Slowly.', 'Nice water.'] },
+    fennec: { name: 'Fennec Fox', hint: 'Big footprints in the sand and a shadow drawn by its ears.', note: 'Its ears are as big as its body. It hears too well, so it is grateful for a quiet jar.', after: 'It digs into the sand and sits. That is how it pulls up the covers.', say: ['Warm here.', 'Sorry about the ears?'] },
+    'sand-lizard': { name: 'Sand Lizard', hint: 'A zigzag tail trail left on the sand.', note: 'It left a zigzag trail behind. The tail was longer than the legs.', after: 'It lies flat on a stone for a long time, gathering sun.', say: ['Sand’s hot.', '…Sunbathing now.'] },
+    scorpion: { name: 'Scorpion', hint: 'Under a stone, the tip of a tail just raised.', note: 'It waited under the stone, then lifted only its tail. Not a threat — that is how it says hello.', after: 'It looks at a human hand first. Not out of ill will; that is how a scorpion recognises someone.', say: ['Don’t move suddenly.', 'Not telling you my plans.'] },
+    cactus: { name: 'Barrel Cactus', hint: 'Round and firm, like a back that has saved up its water.', note: 'Round and firm, like a back that has saved every drop. Once a month is plenty.', after: 'The flower lasts a single day. Not lasting long is a virtue here too.', say: ['Save the water.'] },
+    'sand-beetle': { name: 'Desert Beetle', hint: 'A black dot moving across the sand.', note: 'Touch the sand and one black dot moves. It carries a little sand on its back.', after: 'It makes shade and then sits inside it, tail twitching.', say: ['Found shade.', 'Sand isn’t hot.'] },
+    stoat: { name: 'Stoat', hint: 'The brown fur that turns white as snow in winter.', note: 'In winter the brown coat turns white as snow. Only the tail tip stays black.', after: 'It folded itself in the snow to make a chair, then sat in it. That is how the spot became its own.', say: ['Play here.', 'Winter is short.'] },
+    'snowy-owl': { name: 'Snowy Owl', hint: 'Large footprints in the snow and a small feather.', note: 'Large footprints were left in the snow. It must tilt its whole head to look sideways — its eyes do not turn.', after: 'At night it sings first. The largest voice in the jar keeps the smallest profile.', say: ['Winter is longest.', '…Saw that line, didn’t you?'] },
+    'arctic-hare': { name: 'Winter Hare', hint: 'A tuft of fur dropped at the edge of the snowy soil.', note: 'A tuft of fur was left at the edge of the snow. It is changing into its winter coat.', after: 'Startled, it lowers its ears first and runs second. That is why it is almost always silent.', say: ['Quiet now.', '…Listening.'] },
+    'pine-sapling': { name: 'Snowy Sapling Pine', hint: 'A small conifer standing with snow on its shoulders.', note: 'It carries the snow without bending. Ask if it hurts and it shows off the snow instead.', after: 'When the snow melts it shakes the branches and lets the water down, thinking of the next guest.', say: ['…Made it this far.'] },
   },
   items: {
     mossrock: { name: 'Mossy Rock', blurb: 'A stone wearing moss. A small hiding place for damp-loving guests.' },
@@ -364,6 +413,15 @@ window.TERR_I18N.en = {
     'silvergrass-prop': { name: 'Silver Grass', blurb: 'Silver plumes on tall stems. Field guests love them.' },
     lamp: { name: 'Stone Lantern', blurb: 'A small stone lamp. It gives a soft light at night.' },
     'stone-tower': { name: 'Stone Tower', blurb: 'Five pebbles stacked into a tower. Its wish is still unwritten.' },
+    lilypad: { name: 'Lily Pad', blurb: 'A round pad floating on the water. Waterside guests climb up to rest.' },
+    waterweed: { name: 'Waterweed', blurb: 'Green weed swaying under the water. A hiding place for swimmers.' },
+    'mossy-stone': { name: 'Mossy Bank Stone', blurb: 'A round stone at the water’s edge. Frogs climb up to dry off.' },
+    'desert-rock': { name: 'Red Rock', blurb: 'Sandstone warmed by the sun. Shade and a seat for desert guests.' },
+    'dry-branch': { name: 'Dry Branch', blurb: 'A bleached branch without leaves. Desert birds perch on every fork.' },
+    'cactus-pot': { name: 'Potted Cactus', blurb: 'A three-armed cactus in a small pot. It asks for almost no water.' },
+    snowman: { name: 'Snowman', blurb: 'Three balls of snow rolled into a little figure. It grows a little on snowy days.' },
+    'ice-block': { name: 'Block of Ice', blurb: 'A glassy block of ice — a water bowl and a mirror for winter guests.' },
+    'snow-pine': { name: 'Snowy Pine', blurb: 'A young pine carrying snow. The first perch winter birds look for.' },
     anchovy: { name: 'Anchovy', blurb: 'A pinch of crisp dried fish. Water guests approve.' },
     mealworm: { name: 'Mealworms', blurb: 'A small handful of worms. Amphibians and birds approve.' },
     honey: { name: 'Honey Jar', blurb: 'A little jar of honey. Anyone with a sweet tooth comes.' },
