@@ -2043,7 +2043,8 @@
       }
       c.animT -= dt;
       if (c.animT <= 0) {
-        c.animT = rand(1.6, 4.6);
+        c.animT = (zone === 'under' || zone === 'deepwater' || zone === 'sky' || zone === 'canopy')
+          ? rand(1.1, 2.8) : rand(1.6, 4.6);
         if (zone === 'sky' || zone === 'air') {
           // 날개 달린 손님은 가지·바위·수련 위에 내려앉아 편하게 쉽니다
           var pch = (zone === 'air' && Math.random() < 0.55) ? pickPerch(c) : null;
@@ -2060,9 +2061,9 @@
         } else if (zone === 'under') {
           var zu = zoneRect('under');
           var rr2 = Math.random();
-          c.anim = rr2 < 0.55 ? 'walk' : (rr2 < 0.8 ? 'idle' : 'eat');
-          c.tx = clamp(c.x + rand(-0.34, 0.34), zu.x0 + 0.04, zu.x1 - 0.04);
-          c.ty = clamp(c.y + rand(-0.14, 0.14), zu.y0 + 0.04, zu.y1 - 0.04);
+          c.anim = rr2 < 0.72 ? 'walk' : (rr2 < 0.9 ? 'eat' : 'idle');
+          c.tx = clamp(c.x + rand(-0.4, 0.4), zu.x0 + 0.04, zu.x1 - 0.04);
+          c.ty = clamp(c.y + rand(-0.18, 0.18), zu.y0 + 0.04, zu.y1 - 0.04);
         } else if (zone === 'deepwater') {
           var zw = zoneRect('deepwater');
           c.anim = Math.random() < 0.78 ? 'swim' : 'hover';
