@@ -897,3 +897,19 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .panel { overflow: hidden; }
 .panel-body { min-height: 0; }
 .panel-ad { flex: 0 0 auto; }
+
+/* 광고 스크립트가 main.stage 에 height:auto !important 를 넣어도 무대가 무너지지 않도록
+   높이 대신 고정 위치로 잡습니다. */
+main.stage {
+  position: fixed; top: 62px; left: 0; right: 0; bottom: 0;
+  height: auto !important; min-height: 0; overflow: hidden;
+}
+@media (max-width: 899px) {
+  main.stage {
+    top: 52px; bottom: calc(56px + env(safe-area-inset-bottom));
+    display: block; height: auto !important;
+  }
+}
+@media (max-height: 620px) and (min-width: 900px) {
+  main.stage { top: 54px; }
+}
