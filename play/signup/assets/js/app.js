@@ -16,7 +16,8 @@
     ovCanvas: $('#ovCanvas'), share: $('#shareBtn'), save: $('#saveBtn'), ovModes: $('#ovModes'),
     ovClose: $('#ovClose'), sheet: $('#sheet'), sheetClose: $('#sheetClose'), modeList: $('#modeList'),
     toast: $('#toast'), dots: $('#dots'), progLine: $('#progLine'), dateLine: $('#dateLine'), sideDate: $('#sideDate'),
-    bestLine: $('#bestLine'), modeLine: $('#modeLine'), modeOpen: $('#modeOpen'), modeOpen2: $('#modeOpen2')
+    bestLine: $('#bestLine'), modeLine: $('#modeLine'), modeOpen: $('#modeOpen'), modeOpen2: $('#modeOpen2'),
+    flash: $('#flash'), gateBar: $('#gateBar')
   };
 
   var state = {
@@ -24,7 +25,8 @@
     w: {}, pw: '', retired: {},
     hints: 0, t0: 0, tick: null, started: false,
     ended: false, result: null, seconds: 0, steps: 0,
-    revealTimer: null, giveArm: 0, dodge: 0
+    revealTimer: null, giveArm: 0, dodge: 0,
+    lastPassed: 1, denyAt: 0, stampAt: 0, lastStamped: -1
   };
 
   var T = H.kst();
@@ -100,6 +102,10 @@
     state.steps = 0;
     state.giveArm = 0;
     state.dodge = 0;
+    state.lastPassed = 1;
+    state.denyAt = 0;
+    state.stampAt = 0;
+    state.lastStamped = -1;
 
     el.pw.value = '';
     el.pw2.value = '';
@@ -131,9 +137,54 @@
   }
 
   function buildDots(n) {
-    if (!el.dots) return;
-    el.dots.innerHTML = '';
-    for (var i = 0; i < n; i++) el.dots.appendChild(document.createElement('i'));
+    if (el.dots) {
+      el.dots.innerHTML = '';
+      for (var i = 0; i < n; i++) el.dots.appendChild(document.createElement('i'));
+    }
+    if (el.gateBar) {
+      el.gateBar.innerHTML = '';
+      for (var j = 0; j < n; j++) el.gateBar.appendChild(document.createElement('i'));
+    }
+  }
+
+  /* ── 도장·경고 연출 ───────────────────────── */
+  function stampPass(idx) {
+    if (!el.card || idx == null || idx < 0) return;
+    var now = Date.now();
+    if (now - state.stampAt < 260) return;
+    state.stampAt = now;
+    var old = $('.stamp-hit', el.card);
+    if (old) old.remove();
+    var s = document.createElement('div');
+    s.className = 'stamp-hit';
+    s.innerHTML = '<b>통과</b><i>GATE ' + String(idx + 1).padStart(2, '0') + ' · OK</i>';
+    el.card.appendChild(s);
+    document.body.classList.remove('slam');
+    void document.body.offsetWidth;
+    document.body.classList.add('slam');
+    setTimeout(function () { document.body.classList.remove('slam'); }, 320);
+    A.stamp();
+  }
+
+  function denyFlash(soft) {
+    var now = Date.now();
+    if (now - state.denyAt < 700) return;
+    state.denyAt = now;
+    if (!soft && el.flash) {
+      el.flash.classList.remove('on');
+      void el.flash.offsetWidth;
+      el.flash.classList.add('on');
+      setTimeout(function () { el.flash.classList.remove('on'); }, 540);
+    }
+    var form = el.form;
+    form.classList.remove('deny');
+    void form.offsetWidth;
+    form.classList.add('deny');
+    setTimeout(function () { form.classList.remove('deny'); }, 420);
+    el.pw.classList.remove('violate');
+    void el.pw.offsetWidth;
+    el.pw.classList.add('violate');
+    setTimeout(function () { el.pw.classList.remove('violate'); }, 560);
   }
 
   /* ── 규칙 평가 ─────────────────────────────── */
@@ -157,6 +208,11 @@
 
     if (!fails.length) {
       if (state.revealed < state.seq.length) {
+        var idx = state.revealed - 1;
+        if (idx > state.lastStamped) {
+          state.lastStamped = idx;
+          stampPass(idx);
+        }
         scheduleReveal();
         paint(fails);
         return;
@@ -170,7 +226,7 @@
 
   function scheduleReveal() {
     if (state.revealTimer) return;
-    var delay = state.slowReveal ? 860 : 340;
+    var delay = state.slowReveal ? 900 : 640;
     state.slowReveal = false;
     state.revealTimer = setTimeout(function () {
       state.revealTimer = null;
@@ -183,7 +239,7 @@
       A.reveal();
       A.hv(12);
       evaluate();
-    }, 340);
+    }, delay);
   }
 
   /* ── 그리기 ───────────────────────────────── */
@@ -202,13 +258,21 @@
 
   function updateHud(fails) {
     var total = state.seq.length;
-    var passed = state.revealed - fails.length;
-    el.stepPill.textContent = Math.max(0, passed) + ' / ' + total;
-    if (el.progLine) el.progLine.textContent = Math.max(0, passed) + ' / ' + total + '단계';
-    if (el.dots) {
-      $$('i', el.dots).forEach(function (d, i) {
+    var passed = Math.max(0, state.revealed - fails.length);
+    el.stepPill.textContent = passed + ' / ' + total;
+    if (el.progLine) el.progLine.textContent = passed + ' / ' + total + '단계';
+    var paintBar = function (wrap) {
+      if (!wrap) return;
+      $$('i', wrap).forEach(function (d, i) {
         d.className = i < passed ? 'on' : (i === passed ? 'cur' : '');
       });
+    };
+    paintBar(el.dots);
+    paintBar(el.gateBar);
+
+    if (state.lastPassed !== passed) {
+      if (passed < state.lastPassed && state.started) denyFlash(true);
+      state.lastPassed = passed;
     }
   }
 
@@ -346,7 +410,7 @@
       update: evaluate,
       toast: toast,
       ok: function () { state.slowReveal = true; A.ding(); A.hv(24); evaluate(); },
-      no: function () { A.buzz(); A.hv([20, 40, 20]); }
+      no: function () { A.buzz(); A.hv([20, 40, 20]); denyFlash(false); }
     };
   }
 
@@ -649,6 +713,7 @@
       if (left > 0) {
         toast('아직 ' + left + '단계를 통과하지 못했습니다.');
         A.buzz();
+        denyFlash(false);
       }
     });
   })();
@@ -668,16 +733,25 @@
   el.pw.addEventListener('focus', function () {
     if (!window.matchMedia('(max-width: 999px)').matches) return;
     setTimeout(function () {
+      var headerEl = document.querySelector('.top');
+      var header = headerEl ? headerEl.offsetHeight : 56;
+      var vh = window.innerHeight;
+      var roomy = header + el.card.offsetHeight + 132 < vh;
+      if (roomy) {
+        /* 규칙 카드와 비밀번호 칸이 함께 보이는 높이 — 카드를 헤더 바로 아래에 둡니다 */
+        var target = window.scrollY + el.card.getBoundingClientRect().top - header - 10;
+        window.scrollTo({ top: Math.max(0, target), behavior: 'smooth' });
+        return;
+      }
       try { el.card.scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (e) {}
       /* 그래도 입력칸이 화면 밖이면 그만큼만 더 올립니다 */
       setTimeout(function () {
         var r = el.pw.getBoundingClientRect();
-        var vh = window.innerHeight;
-        if (r.bottom > vh - 10) {
-          window.scrollBy({ top: r.bottom - vh + 18, behavior: 'smooth' });
+        if (r.bottom > window.innerHeight - 10) {
+          window.scrollBy({ top: r.bottom - window.innerHeight + 18, behavior: 'smooth' });
         }
-      }, 140);
-    }, 300);
+      }, 160);
+    }, 280);
   });
 
   el.pw.addEventListener('keydown', function (e) {
@@ -767,6 +841,7 @@
     drawCard();
     renderOvModes();
     el.ov.hidden = false;
+    if (win) stampResult();
 
     el.submit.textContent = '다시 하기';
     el.give.textContent = '결과 보기';
@@ -792,6 +867,15 @@
       url: 'tlschs10038.github.io/play/signup',
       footnote: '이 카드는 브라우저에서 만들어졌습니다 · 실제 회원가입이 아닙니다'
     });
+  }
+
+  function stampResult() {
+    var host = $('.ov-canvas');
+    if (!host) return;
+    var s = document.createElement('div');
+    s.className = 'stamp-hit ok ov-stamp';
+    s.innerHTML = '<b>합격</b><i>가입 승인 · APPROVED</i>';
+    host.appendChild(s);
   }
 
   function renderOvModes() {

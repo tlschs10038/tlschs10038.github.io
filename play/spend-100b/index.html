@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>100억을 5분 안에 써라 — 한국 물가로 100억 쓰기 (무료 웹게임)</title>
 <meta name="description" content="100억 원을 3분 안에 다 쓰는 소비 시뮬레이터. 붕어빵 1천 원부터 성수동 꼬마빌딩 9억 5천, 지하철 전 역 내 얼굴 광고까지 한국 물가 그대로 57가지. 돌발 경제 이벤트와 0.01% 소비 영수증을 확인하세요. 가입·설치 없이 바로.">
-<meta name="theme-color" content="#f6f2ea">
+<meta name="theme-color" content="#08080a">
 <link rel="canonical" href="https://tlschs10038.github.io/play/spend-100b/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ko_KR">
@@ -15,6 +15,7 @@
 <meta name="twitter:card" content="summary">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2317130e'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' fill='%23f6f2ea' text-anchor='middle'%3E0.01%3C/text%3E%3C/svg%3E">
+<link rel="preload" href="assets/fonts/serif-Bold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="assets/css/style.css">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"100억을 5분 안에 써라","url":"https://tlschs10038.github.io/play/spend-100b/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"100억 원을 제한 시간 안에 다 쓰는 한국형 소비 시뮬레이터 웹게임."}
@@ -202,7 +203,10 @@
       <button class="res-switch" id="resSwitch" type="button">모드 바꾸기</button>
     </section>
     <section class="paper-wrap">
-      <article class="paper" id="paper"></article>
+      <div class="printer" id="printer">
+        <div class="printer-slot" aria-hidden="true"><em>RECEIPT</em></div>
+        <article class="paper" id="paper"></article>
+      </div>
     </section>
   </div>
 </div>

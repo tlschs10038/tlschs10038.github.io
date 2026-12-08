@@ -23,6 +23,7 @@
     quitGame: $('#quitGame'), roundTrack: $('#roundTrack'), liveScore: $('#liveScore'),
     sceneImg: $('#sceneImg'), sceneFrame: $('#sceneFrame'), sceneLoading: $('#sceneLoading'),
     hintA: $('#hintA'), hintB: $('#hintB'), zoomReset: $('#zoomReset'), hintCaption: $('#hintCaption'),
+    sheetStamp: $('#sheetStamp'),
     yearOut: $('#yearOut'), yearRange: $('#yearRange'), yearState: $('#yearState'),
     regionState: $('#regionState'), koreaMap: $('#koreaMap'), regionGrid: $('#regionGrid'),
     submit: $('#submitGuess'),
@@ -54,6 +55,36 @@
 
   var mapEls = { paths: {}, pins: {}, pinTexts: {} };
   var toastTimer = null;
+  var lens = null;
+
+  /* ───────── 돋보기 렌즈 (PC) ───────── */
+  function setupLens() {
+    if (window.matchMedia('(hover: none)').matches) return;
+    var wrap = $('.scene-img-wrap');
+    if (!wrap) return;
+    lens = document.createElement('div');
+    lens.className = 'lens';
+    lens.setAttribute('aria-hidden', 'true');
+    wrap.appendChild(lens);
+
+    var Z = 2.35;
+    function move(e) {
+      if (el.sceneImg.classList.contains('zoomed')) { lens.classList.remove('on'); return; }
+      var r = wrap.getBoundingClientRect();
+      var x = e.clientX - r.left;
+      var y = e.clientY - r.top;
+      if (x < 0 || y < 0 || x > r.width || y > r.height) { lens.classList.remove('on'); return; }
+      var size = lens.offsetWidth || 132;
+      lens.style.left = (x - size / 2) + 'px';
+      lens.style.top = (y - size / 2) + 'px';
+      lens.style.backgroundImage = 'url("' + el.sceneImg.currentSrc + '")';
+      lens.style.backgroundSize = (r.width * Z) + 'px ' + (r.height * Z) + 'px';
+      lens.style.backgroundPosition = (size / 2 - x * Z) + 'px ' + (size / 2 - y * Z) + 'px';
+      lens.classList.add('on');
+    }
+    wrap.addEventListener('pointermove', move);
+    wrap.addEventListener('pointerleave', function () { lens.classList.remove('on'); });
+  }
 
   /* ───────── 저장소 ───────── */
   function loadStore() {
@@ -205,8 +236,7 @@
     sel.g.removeAttribute('hidden');
   }
 
-  function buildRegionButtons() {
-    el.regionGrid.innerHTML = '';
+  function buildRegionButtons() {    el.regionGrid.innerHTML = '';
     REGIONS.forEach(function (r) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -222,8 +252,7 @@
   }
 
   function selectRegion(id, fromUser) {
-    state.guessRegion = id;
-    Object.keys(mapEls.paths).forEach(function (k) {
+    state.guessRegion = id;    Object.keys(mapEls.paths).forEach(function (k) {
       mapEls.paths[k].classList.toggle('on', k === id);
     });
     Object.keys(mapEls.pins).forEach(function (k) {
@@ -238,6 +267,7 @@
       if (ins) ins.classList.remove('on');
     }
     if (id) placeSelection(id); else mapEls.sel.g.setAttribute('hidden', '');
+    if (fromUser && id) ripplePin(id);
     $$('.region-btn', el.regionGrid).forEach(function (b) {
       var on = b.dataset.region === id;
       b.classList.toggle('on', on);
@@ -251,6 +281,26 @@
     if (fromUser) {
       updateSubmit();
       window.TGAudio && window.TGAudio.tick();
+    }
+  }
+
+  function ripplePin(id) {
+    var M = window.TGMap;
+    var pin = M.pins[id];
+    if (!pin) return;
+    var ns = 'http://www.w3.org/2000/svg';
+    for (var i = 0; i < 2; i++) {
+      var c = document.createElementNS(ns, 'circle');
+      c.setAttribute('cx', pin.x);
+      c.setAttribute('cy', pin.y);
+      c.setAttribute('r', 4);
+      c.setAttribute('class', 'ripple');
+      c.style.animationDelay = (i * 150) + 'ms';
+      el.koreaMap.appendChild(c);
+      (function (node) {
+        setTimeout(function () { node.remove(); }, 1500);
+        requestAnimationFrame(function () { node.classList.add('go'); });
+      })(c);
     }
   }
 
@@ -333,10 +383,12 @@
     el.sceneImg.onload = function () {
       el.sceneImg.classList.remove('loading');
       el.sceneLoading.hidden = true;
+      startDevelop();
     };
     el.sceneImg.onerror = function () {
       el.sceneImg.classList.remove('loading');
       el.sceneLoading.hidden = true;
+      startDevelop();
     };
 
     // 단서 초기화
@@ -369,15 +421,22 @@
     el.liveScore.textContent = S.fmt(state.total);
     el.submit.disabled = true;
 
-    // 장면 전환 연출
+    // 장면 전환 연출 — 인화지가 현상되듯
     el.sceneFrame.classList.remove('enter');
+    el.sceneFrame.dataset.frame = 'TG 35mm · ' + (state.index + 1) + ' / ' + state.scenes.length;
     void el.sceneFrame.offsetWidth;
-    el.sceneFrame.classList.add('enter');
+    if (el.sceneImg.complete && !el.sceneImg.classList.contains('loading')) startDevelop();
     window.TGAudio && window.TGAudio.start();
 
     // 다음 장면 이미지 미리 받기
     var next = state.scenes[state.index + 1];
     if (next) { var im = new Image(); im.src = next.img; }
+  }
+
+  function startDevelop() {
+    el.sceneFrame.classList.remove('enter');
+    void el.sceneFrame.offsetWidth;
+    el.sceneFrame.classList.add('enter');
   }
 
   function updateSubmit() {
@@ -391,6 +450,9 @@
     state.yearTouched = true;
     el.yearOut.innerHTML = y + '<span>년</span>';
     el.yearOut.classList.remove('untouched');
+    el.yearOut.classList.remove('tick');
+    void el.yearOut.offsetWidth;
+    el.yearOut.classList.add('tick');
     el.yearState.textContent = '1년 단위로 조정할 수 있어요';
     el.yearState.classList.add('on');
     updateSubmit();
@@ -462,6 +524,39 @@
     requestAnimationFrame(step);
   }
 
+  function rollYear(node, target, from) {
+    /* 화면 낭독기·검사기에는 최종 연도를 바로 보여 주고,
+       눈에는 그 위를 굴러가는 숫자를 보여 준 뒤 도장을 찍습니다. */
+    node.textContent = target + '년';
+    node.classList.remove('rolling', 'revealed');
+    var start = from || 1980;
+    if (Math.abs(target - start) < 2) start = target - 6;
+    var roll = document.createElement('span');
+    roll.className = 'roll';
+    roll.setAttribute('aria-hidden', 'true');
+    node.appendChild(roll);
+    node.classList.add('rolling');
+    var t0 = performance.now(), dur = 720;
+    function step(now) {
+      var k = Math.min(1, (now - t0) / dur);
+      var e = 1 - Math.pow(1 - k, 3);
+      var wob = Math.sin(k * Math.PI * 3.2) * (1 - k) * Math.min(10, Math.abs(target - start) * .5);
+      var v = Math.round(start + (target - start) * e + wob);
+      roll.textContent = v + '년';
+      if (k < 1) requestAnimationFrame(step);
+      else {
+        roll.remove();
+        node.classList.remove('rolling');
+        node.classList.add('revealed');
+      }
+    }
+    requestAnimationFrame(step);
+    /* 도장은 연도가 멈춘 뒤에 찍힙니다. */
+    el.sheetStamp.style.animation = 'none';
+    void el.sheetStamp.offsetWidth;
+    el.sheetStamp.style.animation = '';
+  }
+
   function regionName(id) {
     var r = REGIONS.filter(function (x) { return x.id === id; })[0];
     return r ? r.name : '';
@@ -470,7 +565,7 @@
   function openSheet(result) {
     var scene = result.scene;
     el.sheetKicker.textContent = (state.index + 1) + '번째 장면 · ' + (state.mode === 'archive' ? '무작위' : '오늘의 장면');
-    el.answerYear.textContent = scene.year + '년';
+    rollYear(el.answerYear, scene.year, result.guessYear);
     el.answerPlace.textContent = scene.place;
     el.sheetGuess.textContent = '내 답 · ' + result.guessYear + '년 · ' + regionName(result.guessRegion);
 
@@ -501,8 +596,7 @@
     el.nextRound.focus();
   }
 
-  function closeSheet() {
-    el.sheet.hidden = true;
+  function closeSheet() {    el.sheet.hidden = true;
     document.body.style.overflow = '';
   }
 
@@ -725,6 +819,7 @@
   buildMap();
   buildRegionButtons();
   bind();
+  setupLens();
   renderHome();
 
   // 테스트·디버깅용 (읽기 전용 접근)

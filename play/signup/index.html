@@ -69,6 +69,7 @@
       <span class="dot">·</span>
       <span class="tip">12단계를 모두 통과해야 가입됩니다</span>
     </div>
+    <div class="gatebar" id="gateBar" aria-hidden="true"></div>
   </header>
 
   <main class="layout">
@@ -84,6 +85,14 @@
         <div><dt>최고 기록</dt><dd id="bestLine">아직 없음</dd></div>
         <div><dt>모드</dt><dd id="modeLine">기본 12단계</dd></div>
       </dl>
+      <div class="badge" aria-hidden="true">
+        <div class="badge-photo"></div>
+        <div class="badge-txt">
+          <b>출입증 · VISITOR</b>
+          <span>가입 희망자</span>
+          <em>등급 미정 / 재심사 대기</em>
+        </div>
+      </div>
       <button class="mode-open" id="modeOpen" type="button">다른 모드로 시작 <span>›</span></button>
     </section>
 
@@ -192,6 +201,7 @@
   </div>
 </div>
 
+<div class="flash" id="flash" aria-hidden="true"></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="assets/js/audio.js?v=1"></script>

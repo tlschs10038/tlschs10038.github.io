@@ -219,6 +219,7 @@ function doBuy(it, node) {
   if (r.ok) {
     sfx.init();
     sfx.buy(r.cost);
+    burst(node);
     floatText(`-${formatWon(r.cost)}`, node, 'is-out');
     node.classList.remove('is-hit');
     void node.offsetWidth;
@@ -251,6 +252,57 @@ el.qtyTen.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty 
 
 /* ── 잔고 · 성향 · 영수증 패널 ─────────────────────── */
 
+/* 자릿수 롤링 카운터 — 각 숫자가 제자리에서 돌아갑니다. */
+function buildOdometer(node, chars) {
+  node.innerHTML = '';
+  const cur = document.createElement('span');
+  cur.className = 'cur';
+  cur.textContent = '₩';
+  node.appendChild(cur);
+  const cols = [];
+  for (const ch of chars) {
+    if (/[0-9]/.test(ch)) {
+      const od = document.createElement('span');
+      od.className = 'od';
+      const strip = document.createElement('i');
+      for (let d = 0; d < 10; d++) {
+        const b = document.createElement('b');
+        b.textContent = String(d);
+        strip.appendChild(b);
+      }
+      od.appendChild(strip);
+      node.appendChild(od);
+      strip.style.transform = `translateY(-${Number(ch)}em)`;
+      cols.push({ el: strip, digit: Number(ch) });
+    } else {
+      const sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = ch;
+      node.appendChild(sep);
+    }
+  }
+  node.__cols = cols;
+  node.__shape = chars;
+  node.dataset.value = '₩' + chars;
+}
+
+function paintOdometer(node, value) {
+  const chars = Math.round(value).toLocaleString('ko-KR');
+  node.dataset.value = '₩' + chars;
+  node.setAttribute('aria-label', '남은 잔고 ' + formatWon(value));
+  if (!node.__shape || node.__shape !== chars) buildOdometer(node, chars);
+  let k = 0;
+  for (const ch of chars) {
+    if (!/[0-9]/.test(ch)) continue;
+    const col = node.__cols[k++];
+    const d = Number(ch);
+    if (col.digit !== d) {
+      col.digit = d;
+      col.el.style.transform = `translateY(-${d}em)`;
+    }
+  }
+}
+
 function paintWallet(instant) {
   const g = G.game;
   if (!g) return;
@@ -259,18 +311,18 @@ function paintWallet(instant) {
   cancelAnimationFrame(G.raf);
   if (instant) {
     G.shown = target;
-    el.balance.textContent = formatWon(target);
+    paintOdometer(el.balance, target);
   } else {
     const from = G.shown;
     const t0 = performance.now();
-    const dur = 420;
+    const dur = 520;
     const step = t => {
       const k = Math.min(1, (t - t0) / dur);
       const e = 1 - Math.pow(1 - k, 3);
       G.shown = from + (target - from) * e;
-      el.balance.textContent = formatWon(Math.round(G.shown));
+      paintOdometer(el.balance, G.shown);
       if (k < 1) G.raf = requestAnimationFrame(step);
-      else { G.shown = target; el.balance.textContent = formatWon(target); }
+      else { G.shown = target; paintOdometer(el.balance, target); }
     };
     G.raf = requestAnimationFrame(step);
   }
@@ -377,7 +429,28 @@ function nextBanner() {
   node.addEventListener('click', () => { clearTimeout(timer); kill(); });
 }
 
-/* ── 떠오르는 금액 ─────────────────────────────────── */
+/* ── 떠오르는 금액 · 골드 버스트 ──────────────────── */
+
+function burst(node) {
+  if (!node) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const r = node.getBoundingClientRect();
+  const wrap = document.createElement('div');
+  wrap.className = 'burst';
+  wrap.style.left = `${Math.round(r.left + r.width / 2)}px`;
+  wrap.style.top = `${Math.round(r.top + r.height / 2)}px`;
+  wrap.appendChild(document.createElement('b'));
+  for (let i = 0; i < 9; i++) {
+    const a = (Math.PI * 2 * i) / 9 + Math.random() * .3;
+    const dist = 26 + Math.random() * 26;
+    const dot = document.createElement('i');
+    dot.style.setProperty('--bx', `${Math.cos(a) * dist}px`);
+    dot.style.setProperty('--by', `${Math.sin(a) * dist}px`);
+    wrap.appendChild(dot);
+  }
+  el.floatLayer.appendChild(wrap);
+  setTimeout(() => wrap.remove(), 720);
+}
 
 function floatText(text, node, cls) {
   const r = node.getBoundingClientRect();
@@ -391,7 +464,6 @@ function floatText(text, node, cls) {
 }
 
 /* ── 전액 기부 ─────────────────────────────────────── */
-
 function donate(btn) {
   const g = G.game;
   if (!g || G.ended) return;
@@ -457,6 +529,7 @@ function endGame(reason) {
   ].filter(Boolean).map(line => `<span>${line}</span>`).join('');
   el.resFine.textContent = `영수증 ${r.receiptNo} · ${r.modeLabel} · 실제 결제는 없었습니다`;
   el.paper.innerHTML = paperHTML(r);
+  printReceipt();
 
   el.result.classList.add('is-on');
   el.result.setAttribute('aria-hidden', 'false');
@@ -464,6 +537,14 @@ function endGame(reason) {
 
   sfx.fanfare(r.left === 0);
   setTimeout(() => sfx.print(), 380);
+}
+
+function printReceipt() {
+  const pr = el.paper.parentElement;
+  if (!pr) return;
+  pr.classList.remove('is-printing');
+  void pr.offsetWidth;
+  pr.classList.add('is-printing');
 }
 
 function dateLabel(d) {
@@ -667,7 +748,7 @@ $('taste').innerHTML = ['bungeoppang', 'chicken', 'seongsu', 'subwayads'].map(id
   const it = itemById(id);
   return `<span class="taste-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-${it.icon}"></use></svg>${it.name}<b>${formatWon(it.price)}</b></span>`;
 }).join('');
-el.balance.textContent = formatWon(START_BALANCE);
+paintOdometer(el.balance, START_BALANCE);
 el.walletKo.textContent = koMoney(START_BALANCE);
 paintGaugeInit();
 

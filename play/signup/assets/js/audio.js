@@ -87,6 +87,12 @@ window.G1 = window.G1 || {};
     tick: function () {
       noise({ t: 0.03, g: 0.03, f: 1500 });
     },
+    /* 도장 찍는 소리 */
+    stamp: function () {
+      tone({ f: 168, t: 0.13, type: 'sine', g: 0.17, slide: -74 });
+      noise({ t: 0.1, g: 0.085, f: 520 });
+      noise({ t: 0.05, g: 0.03, f: 2400, delay: 0.02 });
+    },
     /* 클리어 팡파레 */
     fanfare: function () {
       var notes = [523.25, 659.25, 783.99, 1046.5];
