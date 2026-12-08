@@ -179,7 +179,8 @@
     initAds();
     var ro = new ResizeObserver(function () { S.resize(); });
     ro.observe(document.getElementById('jarPanel'));
-    window.addEventListener('resize', function () { S.resize(); });
+    window.addEventListener('resize', function () { S.resize(); placeToasts(); });
+    window.addEventListener('orientationchange', function () { placeToasts(); });
 
     document.getElementById('panelBody').addEventListener('click', onPanelClick);
     document.getElementById('modalBody').addEventListener('click', onModalClick);
@@ -1922,8 +1923,22 @@
     var t = document.createElement('div');
     t.className = 'toast' + (kind === 'new' ? ' is-new' : '');
     t.innerHTML = html;
+    placeToasts();
     box.appendChild(t);
     setTimeout(function () { t.remove(); }, 4000);
+  }
+
+  /* 모바일에서는 토스트가 하단 도구 막대·힌트·탭 바를 가리지 않도록 그 위로 올립니다 */
+  function placeToasts() {
+    var box = document.getElementById('toasts');
+    if (!box) return;
+    if (!window.matchMedia('(max-width: 899px)').matches) { box.style.bottom = ''; return; }
+    var foot = document.querySelector('.jar-foot');
+    var bar = document.getElementById('mobileBar');
+    var top = window.innerHeight;
+    if (foot) top = Math.min(top, foot.getBoundingClientRect().top);
+    if (bar) top = Math.min(top, bar.getBoundingClientRect().top);
+    box.style.bottom = Math.round(Math.max(12, window.innerHeight - top + 10)) + 'px';
   }
 
   function showBubble(c, text, extraClass, action) {
