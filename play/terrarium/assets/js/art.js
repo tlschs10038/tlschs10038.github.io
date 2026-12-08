@@ -66,9 +66,11 @@
       st = { img: new Image(), p: 0, t0: 0 };
       st.img.decoding = 'async';
       st.img.onload = function () { st.t0 = (root.performance ? performance.now() : Date.now()); };
+      st.img.onerror = function () { st.bad = true; };
       st.img.src = SPRBASE + it.f;
       SPRCACHE[key] = st;
     }
+    if (st.bad) return null;
     if (!st.img.complete || !st.img.naturalWidth) return null;
     if (!st.t0) st.t0 = 1;
     var now = root.performance ? performance.now() : Date.now();
@@ -98,9 +100,18 @@
   }
 
   function preloadSprites() {
-    Object.keys(SPRSET).forEach(function (k) { spriteState(k); });
+    /* 98장을 한꺼번에 요청하면 모바일 브라우저가 ERR_INSUFFICIENT_RESOURCES로
+       몇 장을 놓치므로 조금씩 나눠 받습니다. */
+    var keys = Object.keys(SPRSET);
+    var i = 0;
+    function step() {
+      var n = 0;
+      while (i < keys.length && n < 8) { spriteState(keys[i++]); n++; }
+      if (i < keys.length) root.setTimeout(step, 55);
+    }
+    step();
     // 다 받으면 준비 콜백 (화면에 그려 둔 도감·상점 아이콘을 다시 그립니다)
-    root.setTimeout(flushReady, 2600);
+    root.setTimeout(flushReady, 3200);
   }
 
   var READY_CBS = [], READY_DONE = false, READY_TIMER = null;
