@@ -72,6 +72,8 @@ export class Sfx {
     if (amount >= 100000000) {
       this.tone({ freq: 90, to: 55, dur: 0.5, type: 'sine', gain: 0.16, delay: 0.02 });
       this.noise({ dur: 0.3, gain: 0.03, hp: 300, lp: 2200, delay: 0.03 });
+      /* 큰 지출 — 짧은 팡파르 */
+      [1046, 1318, 1568].forEach((f, i) => this.tone({ freq: f, dur: 0.2, type: 'triangle', gain: 0.05, delay: 0.12 + i * 0.07 }));
     }
   }
 
