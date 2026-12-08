@@ -45,6 +45,7 @@
 
   /* 이동 상수 — 도달 판정(데드존)과 방향 전환 간격을 한 곳에서 관리합니다. */
   var ARRIVE = 0.012;        // 이만큼 가까우면 목표에 닿은 것으로 보고 멈춥니다
+  var FOOD_TTL = (root.TEngine && root.TEngine.FOOD_LIFE) || 180000; // 먹이가 사라지는 시간
   var TURN_GAP = 0.24;       // 방향을 다시 뒤집기까지의 최소 간격(초)
   var GROUND_Y0 = 0.672;     // 지상 생물이 설 수 있는 흙 위 (앞쪽)
   var GROUND_Y1 = 0.760;
@@ -625,6 +626,7 @@
 
   function dropAlive(d, drops) {
     if (!d || (d.bites || 0) <= 0) return false;
+    if (d.at && Date.now() - d.at > FOOD_TTL) return false;
     for (var i = 0; i < drops.length; i++) {
       if (drops[i] === d || (drops[i] && drops[i].id === d.id)) return true;
     }
@@ -852,6 +854,7 @@
         for (var d = 0; d < drops.length; d++) {
           var dr = drops[d];
           if (!dr || dr.bites <= 0) continue;
+          if (dr.at && Date.now() - dr.at > FOOD_TTL) continue;
           if (eatersOf(dr, c) >= 2) continue;
           var spot = foodSpot(c, dr);
           if (!spot) continue;
