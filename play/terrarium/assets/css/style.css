@@ -1232,5 +1232,6 @@ body.is-immersive .jar-overlay { padding: 0; }
 
 /* 말풍선은 안내 문구·도구 막대 위에 */
 .bubbles { z-index: 4; }
-.jar-foot { position: relative; z-index: 3; }
+.jar-foot { z-index: 3; }
+.jar-foot .toolbar { position: relative; z-index: 3; }
 .jar-top { position: relative; z-index: 3; }
