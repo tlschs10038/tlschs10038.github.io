@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>연말정산 환급액 미리보기 2026 — 카드·연금저축·월세 공제 계산</title>
+<meta name="description" content="2026년 귀속 연말정산 예상 환급액을 계산합니다. 총급여·부양가족·신용카드 25% 문턱·연금저축·IRP·월세 세액공제·청약저축을 넣으면 결정세액과 12월에 채울 금액을 바로 보여 줍니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/calc/year-end-tax/">
+<meta name="theme-color" content="#f2f4f6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="생활 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="연말정산 환급액 미리보기 2026 — 카드·연금저축·월세 공제 계산">
+<meta property="og:description" content="총급여와 카드·연금저축·월세를 넣으면 2026년 귀속 예상 환급액과 12월 절세 금액을 계산합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/calc/year-end-tax/">
+<meta property="og:image" content="https://tlschs10038.github.io/calc/year-end-tax/assets/img/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "연말정산 환급액 미리보기",
+  "url": "https://tlschs10038.github.io/calc/year-end-tax/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "모든 웹 브라우저",
+  "inLanguage": "ko",
+  "description": "2026년 귀속 근로소득 연말정산의 예상 환급액과 신용카드·연금계좌·월세·주택청약 공제를 계산하는 무료 도구.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "생활 계산기" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "계산한 환급액과 실제 연말정산 결과가 다른 이유는 무엇인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이 계산기는 총급여, 부양가족·자녀 수, 신용카드·체크카드 사용액, 연금저축·IRP, 월세, 주택청약만 반영합니다. 의료비·교육비·기부금·보장성보험료 세액공제, 주택자금 소득공제, 월세 배우자 추가공제, 혼인·출산 세액공제는 넣지 않았습니다. 이 항목이 있으면 실제 환급액은 계산보다 커지는 경우가 많습니다. 회사가 중간에 정산한 금액이나 부양가족 변동도 결과를 바꿉니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "신용카드 25% 문턱은 어떻게 계산하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "신용카드·체크카드·현금영수증 사용액의 합계가 총급여의 25%를 넘어야 그 초과분부터 소득공제가 됩니다. 총급여 5,000만 원이면 1,250만 원이 문턱입니다. 초과분에 신용카드는 15%, 체크카드·현금영수증은 30%, 전통시장·대중교통은 40%를 곱합니다. 문턱을 채울 때는 공제율이 낮은 신용카드 사용분부터 차감합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "12월에 연금저축을 얼마나 넣는 게 유리한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "연금저축은 600만 원, IRP를 합치면 900만 원까지 세액공제 대상입니다. 총급여 5,500만 원 이하는 15%, 초과는 12%를 세금에서 바로 빼 주고, 지방소득세까지 포함하면 각각 16.5%·13.2%입니다. 총급여 5,000만 원인 사람이 300만 원을 더 넣으면 환급이 49만 5,000원 늘어납니다. 다만 낼 세금이 없으면 넣어도 돌려받을 세금이 없습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "월세 세액공제를 받으려면 어떤 조건이 필요한가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "총급여 8,000만 원 이하(종합소득금액 7,000만 원 이하)인 무주택 세대주여야 하고, 임대차계약서 주소와 주민등록 주소가 같아야 합니다. 국민주택규모(85㎡) 이하 또는 기준시가 4억 원 이하 주택이 대상입니다. 연간 월세 1,000만 원까지 15%(총급여 5,500만 원 이하는 17%)를 세액에서 공제합니다. 계좌이체로 내고 이체 내역을 남겨야 증빙이 됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "체크카드로 바꾸면 실제로 얼마나 돌려받나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이미 신용카드 사용액이 총급여의 25%를 넘긴 상태에서 결제를 체크카드로 옮기면, 옮긴 금액의 15%만큼 소득공제가 늘어납니다. 예를 들어 신용카드 1,500만 원 중 250만 원을 체크카드로 바꾸면 소득공제가 37만 5,000원 늘고, 15% 세율 구간이면 지방소득세를 포함해 약 6만 1,875원을 더 돌려받습니다. 아직 25% 문턱을 못 넘었다면 결제 수단을 바꿔도 공제는 늘지 않습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "기납부세액은 어디서 확인하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "급여명세서의 '소득세' 항목을 1월부터 12월까지 더한 금액입니다. 회사가 연말정산 중간정산을 했다면 정산 후 금액을 기준으로 하세요. 홈택스나 회사 인사시스템의 원천징수영수증에서도 확인할 수 있습니다. 모르면 비워 두세요. 카드·연금·월세 공제가 없다고 보고 자동으로 추정합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "부양가족 수는 누구까지 세나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "본인을 포함해 배우자, 20세 이하 자녀, 60세 이상 부모처럼 생계를 같이하는 사람을 셉니다. 1명당 150만 원을 소득에서 공제합니다. 실제로는 나이와 소득 요건(연 소득금액 100만 원 이하)을 따지므로, 회사에 제출한 부양가족 수를 넣는 것이 가장 비슷합니다. 자녀세액공제는 2026년 귀속부터 9세 이상 자녀를 기준으로 합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "주택청약저축 소득공제는 얼마인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "총급여 7,000만 원 이하 무주택 세대주가 주택청약종합저축에 납입한 금액의 40%를 연 300만 원 한도로 소득공제합니다. 최대 120만 원이 공제되고, 15% 세율 구간이면 지방소득세를 포함해 약 19만 8,000원을 돌려받습니다. 연말까지 추가 납입해 300만 원을 채우면 공제가 늘어납니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#calc">계산기로 바로 가기</a>
+
+<header class="top">
+  <div class="wrap top-in">
+    <a class="brand" href="../">
+      <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="2.5" width="18" height="19" rx="4"/><path d="M7.5 7.5h9M8 12h2M14 12h2M8 16.5h2M14 16.5h2"/></svg>
+      <span>생활 계산기</span>
+    </a>
+    <nav class="nav" aria-label="주요 메뉴">
+      <a href="../">계산기</a>
+      <a href="../salary-net/">연봉 실수령액</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap" id="calc">
+  <div class="head">
+    <p class="kicker">2026년 귀속 · 2027년 1~2월 정산</p>
+    <h1>연말정산 환급액 미리보기</h1>
+    <p class="lede">총급여와 카드·연금저축·월세를 넣으면 예상 환급액과 12월에 채울 금액을 바로 계산합니다.</p>
+    <div class="meta">
+      <span>세법 기준 2026-12-09</span>
+      <span>지방소득세 포함</span>
+      <span>입력값 저장 없음</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <section class="hero" id="hero" aria-label="계산 결과">
+      <div class="hero-top">
+        <p class="hero-cap" id="heroLabel">예상 환급액</p>
+        <p class="hero-tag" id="heroTag">2026년 귀속</p>
+      </div>
+      <p class="hero-amt" id="heroAmount">0<span>원</span></p>
+      <p class="hero-sub" id="heroSub">값을 입력하면 바로 계산됩니다.</p>
+      <dl class="hero-stats">
+        <div><dt>결정세액</dt><dd id="statDetermined">0원</dd></div>
+        <div><dt>기납부세액</dt><dd id="statWithheld">0원</dd></div>
+        <div><dt>실효세율</dt><dd id="statRate">0%</dd></div>
+      </dl>
+      <p class="hero-note" id="heroNote"></p>
+    </section>
+
+    <form class="panel" id="form" autocomplete="off" novalidate>
+      <fieldset class="group">
+        <legend>소득</legend>
+        <label class="field">
+          <span class="flabel">총급여 <em>비과세 제외</em></span>
+          <span class="fbox">
+            <input id="gross" type="text" inputmode="numeric" value="5,000" data-money aria-describedby="grossHint">
+            <span class="unit">만원</span>
+          </span>
+          <span class="fhint" id="grossHint">연봉에서 식대 등 비과세를 뺀 금액. 원천징수영수증의 총급여.</span>
+        </label>
+        <label class="field">
+          <span class="flabel">기납부세액 <em>선택</em></span>
+          <span class="fbox">
+            <input id="withheld" type="text" inputmode="numeric" placeholder="자동 추정" data-money aria-describedby="withheldHint">
+            <span class="unit">만원</span>
+          </span>
+          <span class="fhint" id="withheldHint">급여명세서의 소득세 합계. 비우면 공제 없이 원천징수된 것으로 추정합니다.</span>
+        </label>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>가족</legend>
+        <div class="field">
+          <span class="flabel" id="dependentsLabel">부양가족 수 <em>본인 포함</em></span>
+          <div class="stepper" role="group" aria-labelledby="dependentsLabel">
+            <button type="button" class="step" data-step="dependents" data-dir="-1" aria-label="부양가족 수 줄이기">−</button>
+            <output id="dependents">1</output>
+            <button type="button" class="step" data-step="dependents" data-dir="1" aria-label="부양가족 수 늘리기">+</button>
+          </div>
+          <span class="fhint">1명당 150만 원 소득공제. 배우자·부모·자녀를 셉니다.</span>
+        </div>
+        <div class="field">
+          <span class="flabel" id="childrenLabel">자녀 수 <em>9세 이상</em></span>
+          <div class="stepper" role="group" aria-labelledby="childrenLabel">
+            <button type="button" class="step" data-step="children" data-dir="-1" aria-label="자녀 수 줄이기">−</button>
+            <output id="children">0</output>
+            <button type="button" class="step" data-step="children" data-dir="1" aria-label="자녀 수 늘리기">+</button>
+          </div>
+          <span class="fhint">자녀세액공제와 카드 소득공제 한도 가산에 반영됩니다.</span>
+        </div>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>카드 사용액 <span class="legend-note">올해 1~12월</span></legend>
+        <div class="grid2">
+          <label class="field">
+            <span class="flabel">신용카드</span>
+            <span class="fbox"><input id="credit" type="text" inputmode="numeric" value="1,500" data-money><span class="unit">만원</span></span>
+          </label>
+          <label class="field">
+            <span class="flabel">체크·현금영수증</span>
+            <span class="fbox"><input id="debit" type="text" inputmode="numeric" value="300" data-money><span class="unit">만원</span></span>
+          </label>
+        </div>
+        <p class="inline-status" id="cardStatus">25% 문턱을 계산합니다.</p>
+        <details class="more">
+          <summary>전통시장·대중교통도 넣기</summary>
+          <div class="grid2">
+            <label class="field">
+              <span class="flabel">전통시장</span>
+              <span class="fbox"><input id="market" type="text" inputmode="numeric" value="0" data-money><span class="unit">만원</span></span>
+            </label>
+            <label class="field">
+              <span class="flabel">대중교통</span>
+              <span class="fbox"><input id="transit" type="text" inputmode="numeric" value="0" data-money><span class="unit">만원</span></span>
+            </label>
+          </div>
+          <p class="fhint">전통시장·대중교통은 40% 공제에 추가 한도(총급여 7,000만 원 이하 300만 원)가 따로 있습니다.</p>
+        </details>
+      </fieldset>
+
+      <fieldset class="group">
+        <legend>연금·주거</legend>
+        <div class="grid2">
+          <label class="field">
+            <span class="flabel">연금저축</span>
+            <span class="fbox"><input id="pension" type="text" inputmode="numeric" value="300" data-money><span class="unit">만원</span></span>
+          </label>
+          <label class="field">
+            <span class="flabel">IRP</span>
+            <span class="fbox"><input id="irp" type="text" inputmode="numeric" value="0" data-money><span class="unit">만원</span></span>
+          </label>
+        </div>
+        <p class="fhint">연금저축 600만 + IRP 300만 원까지 세액공제. 12월 31일 납입분까지 인정됩니다.</p>
+
+        <div class="field">
+          <span class="flabel" id="homelessLabel">무주택 세대주</span>
+          <div class="segment" role="group" aria-labelledby="homelessLabel" data-segment="homeless">
+            <button type="button" data-val="false" aria-pressed="false">아니요</button>
+            <button type="button" data-val="true" aria-pressed="false">예</button>
+          </div>
+          <span class="fhint">월세·청약 공제 요건입니다. 12월 31일 기준 무주택이어야 합니다.</span>
+        </div>
+
+        <div class="grid2">
+          <label class="field">
+            <span class="flabel">월세 <em>월</em></span>
+            <span class="fbox"><input id="monthly" type="text" inputmode="numeric" value="0" data-money><span class="unit">만원</span></span>
+          </label>
+          <label class="field">
+            <span class="flabel">납부 개월</span>
+            <span class="fbox"><input id="months" type="text" inputmode="numeric" value="12"><span class="unit">개월</span></span>
+          </label>
+        </div>
+        <div class="grid2">
+          <label class="field">
+            <span class="flabel">청약저축 납입</span>
+            <span class="fbox"><input id="paid" type="text" inputmode="numeric" value="0" data-money><span class="unit">만원</span></span>
+          </label>
+        </div>
+        <p class="fhint">월세는 총급여 8,000만 원 이하 무주택 세대주가 연 1,000만 원까지 15~17%, 청약은 총급여 7,000만 원 이하가 연 300만 원까지 40% 공제됩니다.</p>
+      </fieldset>
+
+      <div class="form-foot">
+        <button type="button" class="btn-reset" id="resetBtn">초기화</button>
+        <p class="privacy">입력한 값은 브라우저 밖으로 나가지 않습니다.</p>
+      </div>
+    </form>
+
+    <div class="side">
+      <section class="card" aria-labelledby="breakdownTitle">
+        <div class="card-head">
+          <h2 id="breakdownTitle">계산 과정</h2>
+          <span class="card-note" id="bracketNote"></span>
+        </div>
+        <div class="table-wrap">
+          <table class="calc-table">
+            <tbody id="calcBody"></tbody>
+          </table>
+        </div>
+        <p class="card-foot">단위: 원 · 2026년 귀속 세법 기준. 지방소득세는 결정세액의 10%로 계산했습니다.</p>
+      </section>
+
+    </div>
+  </div>
+
+  <section class="card plan" id="plan" aria-labelledby="planTitle">
+    <div class="card-head">
+      <h2 id="planTitle">12월에 채우면</h2>
+      <span class="card-note" id="daysLeft"></span>
+    </div>
+    <p class="plan-lead" id="planLead"></p>
+    <div class="plan-body">
+      <div class="plan-left">
+        <div class="levers">
+          <div class="lever">
+            <div class="lever-head">
+              <span>연금저축·IRP 추가 납입</span>
+              <output id="pensionRangeOut">0만 원</output>
+            </div>
+            <input type="range" id="pensionRange" min="0" max="600" step="10" value="0" aria-label="연금저축·IRP 추가 납입액">
+            <p class="lever-gain" id="pensionGain">환급 +0원</p>
+          </div>
+          <div class="lever">
+            <div class="lever-head">
+              <span>신용카드 → 체크카드 전환</span>
+              <output id="cardRangeOut">0만 원</output>
+            </div>
+            <input type="range" id="cardRange" min="0" max="0" step="10" value="0" aria-label="체크카드로 바꿀 금액">
+            <p class="lever-gain" id="cardGain">환급 +0원</p>
+          </div>
+        </div>
+        <div class="plan-total">
+          <span class="cap">두 가지를 모두 하면</span>
+          <strong id="planTotal">+0원</strong>
+          <span class="sub" id="planTotalSub"></span>
+        </div>
+      </div>
+      <figure class="chart-fig">
+        <svg id="chart" viewBox="0 0 720 300" role="img" aria-label="추가 납입·전환 금액에 따른 환급 증가액 그래프"></svg>
+        <figcaption id="chartCaption">금액을 옮기면 선이 어떻게 오르는지 보여 줍니다.</figcaption>
+      </figure>
+    </div>
+    <ul class="actions" id="actions"></ul>
+    <p class="card-foot">새로 쓰는 돈으로 환급을 만들지는 마세요. 이미 낼 결제를 체크카드로 바꾸는 경우만 계산합니다.</p>
+  </section>
+
+  <aside class="ad" aria-label="광고">
+    <span class="ad-label">Advertisement</span>
+    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+  </aside>
+
+  <section class="guide">
+    <h2>2026년 연말정산, 이렇게 계산합니다</h2>
+    <ol class="steps">
+      <li><strong>총급여</strong>에서 근로소득공제를 뺀 근로소득금액을 구합니다.</li>
+      <li>인적공제(1명당 150만 원)와 4대보험료, 신용카드·청약 소득공제를 뺍니다.</li>
+      <li>남은 과세표준에 6~45% 기본세율을 곱해 산출세액을 구합니다.</li>
+      <li>근로소득·연금계좌·월세·자녀·표준 세액공제를 뺀 것이 결정세액입니다.</li>
+      <li>결정세액과 1년간 낸 기납부세액의 차이가 환급 또는 추가 납부액입니다. 지방소득세는 10%를 더합니다.</li>
+    </ol>
+
+    <h2>자주 묻는 질문</h2>
+    <details>
+      <summary>계산한 환급액과 실제 연말정산 결과가 다른 이유는 무엇인가요?</summary>
+      <p>이 계산기는 총급여, 부양가족·자녀 수, 신용카드·체크카드 사용액, 연금저축·IRP, 월세, 주택청약만 반영합니다. 의료비·교육비·기부금·보장성보험료 세액공제, 주택자금 소득공제, 월세 배우자 추가공제, 혼인·출산 세액공제는 넣지 않았습니다. 이 항목이 있으면 실제 환급액은 계산보다 커지는 경우가 많습니다. 회사가 중간에 정산한 금액이나 부양가족 변동도 결과를 바꿉니다.</p>
+    </details>
+    <details>
+      <summary>신용카드 25% 문턱은 어떻게 계산하나요?</summary>
+      <p>신용카드·체크카드·현금영수증 사용액의 합계가 총급여의 25%를 넘어야 그 초과분부터 소득공제가 됩니다. 총급여 5,000만 원이면 1,250만 원이 문턱입니다. 초과분에 신용카드는 15%, 체크카드·현금영수증은 30%, 전통시장·대중교통은 40%를 곱합니다. 문턱을 채울 때는 공제율이 낮은 신용카드 사용분부터 차감합니다.</p>
+    </details>
+    <details>
+      <summary>12월에 연금저축을 얼마나 넣는 게 유리한가요?</summary>
+      <p>연금저축은 600만 원, IRP를 합치면 900만 원까지 세액공제 대상입니다. 총급여 5,500만 원 이하는 15%, 초과는 12%를 세금에서 바로 빼 주고, 지방소득세까지 포함하면 각각 16.5%·13.2%입니다. 총급여 5,000만 원인 사람이 300만 원을 더 넣으면 환급이 49만 5,000원 늘어납니다. 다만 낼 세금이 없으면 넣어도 돌려받을 세금이 없습니다.</p>
+    </details>
+    <details>
+      <summary>월세 세액공제를 받으려면 어떤 조건이 필요한가요?</summary>
+      <p>총급여 8,000만 원 이하(종합소득금액 7,000만 원 이하)인 무주택 세대주여야 하고, 임대차계약서 주소와 주민등록 주소가 같아야 합니다. 국민주택규모(85㎡) 이하 또는 기준시가 4억 원 이하 주택이 대상입니다. 연간 월세 1,000만 원까지 15%(총급여 5,500만 원 이하는 17%)를 세액에서 공제합니다. 계좌이체로 내고 이체 내역을 남겨야 증빙이 됩니다.</p>
+    </details>
+    <details>
+      <summary>체크카드로 바꾸면 실제로 얼마나 돌려받나요?</summary>
+      <p>이미 신용카드 사용액이 총급여의 25%를 넘긴 상태에서 결제를 체크카드로 옮기면, 옮긴 금액의 15%만큼 소득공제가 늘어납니다. 예를 들어 신용카드 1,500만 원 중 250만 원을 체크카드로 바꾸면 소득공제가 37만 5,000원 늘고, 15% 세율 구간이면 지방소득세를 포함해 약 6만 1,875원을 더 돌려받습니다. 아직 25% 문턱을 못 넘었다면 결제 수단을 바꿔도 공제는 늘지 않습니다.</p>
+    </details>
+    <details>
+      <summary>기납부세액은 어디서 확인하나요?</summary>
+      <p>급여명세서의 '소득세' 항목을 1월부터 12월까지 더한 금액입니다. 회사가 연말정산 중간정산을 했다면 정산 후 금액을 기준으로 하세요. 홈택스나 회사 인사시스템의 원천징수영수증에서도 확인할 수 있습니다. 모르면 비워 두세요. 카드·연금·월세 공제가 없다고 보고 자동으로 추정합니다.</p>
+    </details>
+    <details>
+      <summary>부양가족 수는 누구까지 세나요?</summary>
+      <p>본인을 포함해 배우자, 20세 이하 자녀, 60세 이상 부모처럼 생계를 같이하는 사람을 셉니다. 1명당 150만 원을 소득에서 공제합니다. 실제로는 나이와 소득 요건(연 소득금액 100만 원 이하)을 따지므로, 회사에 제출한 부양가족 수를 넣는 것이 가장 비슷합니다. 자녀세액공제는 2026년 귀속부터 9세 이상 자녀를 기준으로 합니다.</p>
+    </details>
+    <details>
+      <summary>주택청약저축 소득공제는 얼마인가요?</summary>
+      <p>총급여 7,000만 원 이하 무주택 세대주가 주택청약종합저축에 납입한 금액의 40%를 연 300만 원 한도로 소득공제합니다. 최대 120만 원이 공제되고, 15% 세율 구간이면 지방소득세를 포함해 약 19만 8,000원을 돌려받습니다. 연말까지 추가 납입해 300만 원을 채우면 공제가 늘어납니다.</p>
+    </details>
+
+    <div class="disclaimer">
+      <h3>계산 기준과 한계</h3>
+      <p>2026년 12월 9일 확인한 2026년 귀속 세법과 2026년 4대보험 요율을 기준으로 한 추정치입니다. 국민연금은 기준소득월액 상한(2026년 1~6월 637만 원, 7월부터 659만 원)을, 건강보험은 보험료율 7.19%의 근로자 절반을 적용했습니다. 실제 환급액은 회사가 받은 간소화자료와 정산 방식에 따라 달라지므로, 최종 금액은 회사 담당자나 홈택스에서 확인하세요.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap foot-in">
+    <div>
+      <strong>생활 계산기</strong>
+      <p>급여·세금·대출을 2026년 기준으로 계산합니다. 모든 계산은 방문자의 브라우저 안에서만 이루어지고, 입력한 값은 저장되거나 전송되지 않습니다.</p>
+    </div>
+    <nav aria-label="바닥 메뉴">
+      <a href="../">계산기 전체</a>
+      <a href="../salary-net/">연봉 실수령액</a>
+      <a href="../privacy.html">개인정보 처리방침</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/js/core.js"></script>
+<script src="assets/js/ads.js"></script>
+<script src="assets/js/app.js"></script>
+</body>
+</html>

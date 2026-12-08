@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>PDF 합치기·페이지 추출·회전·이미지→PDF | PDF Toolkit</title>
+<meta name="description" content="PDF 합치기, 페이지 추출, 90도 회전, 이미지→PDF를 브라우저에서 무료로. Merge, split, rotate PDFs and turn images into a PDF — nothing is uploaded to a server.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/pdf-toolkit/">
+<link rel="alternate" hreflang="ko" href="https://tlschs10038.github.io/tools/pdf-toolkit/?lang=ko">
+<link rel="alternate" hreflang="en" href="https://tlschs10038.github.io/tools/pdf-toolkit/?lang=en">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="파일 도구 · File tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="PDF 합치기·페이지 추출·회전·이미지→PDF 무료 도구">
+<meta property="og:description" content="네 가지 PDF 작업을 한 페이지에서. 파일은 서버로 전송되지 않고 기기 안에서만 처리됩니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/pdf-toolkit/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/filetools/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/filetools/base.css">
+<link rel="stylesheet" href="tool.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "PDF 도구 (PDF Toolkit)",
+  "url": "https://tlschs10038.github.io/tools/pdf-toolkit/",
+  "applicationCategory": "ProductivityApplication",
+  "operatingSystem": "Any",
+  "inLanguage": ["ko", "en"],
+  "browserRequirements": "최신 브라우저 (JavaScript, WebAssembly 미사용)",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "description": "PDF 합치기, 페이지 추출, 회전, 이미지→PDF 변환을 브라우저 안에서 처리하는 무료 도구."
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main" data-i18n="a11y.skip">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="../" aria-label="도구 전체">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z"/><path d="M14 3.5v4h4"/><path d="M9.5 13.5h5M9.5 16.5h3.5"/></svg>
+      </span>
+      <span data-i18n="brand.name">파일 도구</span>
+    </a>
+    <nav class="site-nav" aria-label="도구">
+      <a href="../image-converter/"><span class="nav-long" data-i18n="nav.image">이미지 변환</span><span class="nav-short" data-i18n="nav.imageShort">이미지</span></a>
+      <a href="index.html" aria-current="page"><span class="nav-long" data-i18n="nav.pdf">PDF 도구</span><span class="nav-short" data-i18n="nav.pdfShort">PDF</span></a>
+      <a class="tools-home" href="../" data-i18n="nav.all">도구 전체</a>
+      <span class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-set-lang="ko" aria-pressed="true">KO</button>
+        <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+      </span>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap">
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <p class="eyebrow" data-i18n="hero.eyebrow">PDF 도구</p>
+          <h1>
+            <span data-i18n="hero.title1">PDF, 합치고 나누고 돌리고,</span><br>
+            <span class="thin" data-i18n="hero.title2">올리지는 않고.</span>
+          </h1>
+          <p class="lede" data-i18n="hero.lede">여러 PDF를 순서대로 합치고, 필요한 페이지만 뽑고, 방향을 돌리고, 사진을 PDF로 묶습니다. 모든 처리는 이 브라우저 안에서 일어납니다.</p>
+        </div>
+        <div class="hero-side">
+          <p class="local-badge"><span class="dot" aria-hidden="true"></span><span data-i18n="hero.badge">100% 브라우저 처리 · 서버 전송·저장 없음</span></p>
+          <p class="privacy-line" data-i18n="hero.privacy">새로고침하면 목록과 결과가 모두 사라집니다.</p>
+          <ul class="trust">
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="10" width="15" height="10" rx="2"/><path d="M8 10V7.5a4 4 0 0 1 8 0V10"/></svg>
+              <span data-i18n="hero.trust1">서버 업로드 없음 · 가입 없음</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M4 12h16M4 17h7"/></svg>
+              <span data-i18n="hero.trust2">페이지 수·파일 크기 제한 없음</span>
+            </li>
+            <li>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+              <span data-i18n="hero.trust3">워터마크 없음 · 원본 그대로</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="PDF 도구">
+      <div class="tabs" role="tablist" aria-label="PDF 작업">
+        <button type="button" role="tab" id="tab-merge" aria-selected="true" aria-controls="panel-merge" data-tab="merge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4.5" width="7" height="9" rx="1"/><rect x="13" y="10.5" width="7" height="9" rx="1"/><path d="M11 9h2"/></svg>
+          <span data-i18n="tab.merge">합치기</span>
+        </button>
+        <button type="button" role="tab" id="tab-extract" aria-selected="false" aria-controls="panel-extract" tabindex="-1" data-tab="extract">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4.5h9l4 4V19.5H5z"/><path d="M13.5 4.5v4H18"/><path d="M9 14.5h5"/></svg>
+          <span data-i18n="tab.extract">페이지 추출</span>
+        </button>
+        <button type="button" role="tab" id="tab-rotate" aria-selected="false" aria-controls="panel-rotate" tabindex="-1" data-tab="rotate">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12a7 7 0 1 1-2.1-5"/><path d="M19 4.5V9h-4.5"/></svg>
+          <span data-i18n="tab.rotate">회전</span>
+        </button>
+        <button type="button" role="tab" id="tab-image" aria-selected="false" aria-controls="panel-image" tabindex="-1" data-tab="image">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3.5"/></svg>
+          <span data-i18n="tab.image">이미지→PDF</span>
+        </button>
+      </div>
+
+      <!-- 합치기 -->
+      <div class="tabpanel" id="panel-merge" role="tabpanel" aria-labelledby="tab-merge">
+        <div class="drop-holder">
+          <div class="dropzone" id="dzMerge" role="button" tabindex="0" aria-label="PDF 파일 선택">
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V16"/><path d="M14 3.5v4h4"/><path d="M4 11.5v8a1 1 0 0 0 1 1h8"/><path d="M12.5 20.5v-6"/><path d="m9.8 17 2.7-2.7 2.7 2.7"/></svg>
+            </span>
+            <span class="dz-title"><span data-i18n="dropPdf.title">PDF를 끌어다 놓거나 </span><u data-i18n="drop.browse">파일 선택</u></span>
+            <span class="dz-hint" data-i18n="dropPdf.hint">PDF 여러 개 · 놓은 순서대로 합쳐집니다</span>
+          </div>
+          <input type="file" id="inMerge" accept="application/pdf,.pdf" multiple hidden>
+        </div>
+
+        <div id="mergeArea" hidden>
+          <div class="list-toolbar">
+            <div><strong id="mergeCount">0</strong> <span id="mergeMeta"></span></div>
+            <div class="list-actions">
+              <button type="button" class="btn-text" id="mergeAdd" data-i18n="list.add">파일 추가</button>
+              <button type="button" class="btn-text" id="mergeClear" data-i18n="list.clear">모두 지우기</button>
+            </div>
+          </div>
+          <ul class="filelist ordered" id="mergeList"></ul>
+          <div class="action-row">
+            <p class="action-note" data-i18n="merge.note">위아래 화살표나 끌기로 순서를 바꿀 수 있습니다.</p>
+            <button type="button" class="btn btn-primary btn-lg" id="mergeGo" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+              <span data-i18n="merge.go">PDF 합치기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 페이지 추출 -->
+      <div class="tabpanel" id="panel-extract" role="tabpanel" aria-labelledby="tab-extract" hidden>
+        <div class="drop-holder">
+          <div class="dropzone" id="dzExtract" role="button" tabindex="0" aria-label="PDF 파일 선택">
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/><path d="M9 12h6M9 15.5h4"/></svg>
+            </span>
+            <span class="dz-title"><span data-i18n="dropPdfOne.title">PDF를 끌어다 놓거나 </span><u data-i18n="drop.browse">파일 선택</u></span>
+            <span class="dz-hint" data-i18n="dropPdfOne.hint">PDF 한 개 · 페이지를 골라 새 PDF로 저장</span>
+          </div>
+          <input type="file" id="inExtract" accept="application/pdf,.pdf" hidden>
+        </div>
+
+        <div id="extractArea" hidden>
+          <div class="loaded-file">
+            <span class="file-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/></svg></span>
+            <div class="lf-info"><b id="extractName"></b><span id="extractMeta"></span></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="extractChange" data-i18n="file.change">다른 파일</button>
+          </div>
+          <div class="page-tools">
+            <button type="button" class="btn-text" id="extractAll" data-i18n="page.all">전체 선택</button>
+            <button type="button" class="btn-text" id="extractNone" data-i18n="page.none">선택 해제</button>
+            <span class="spacer"></span>
+            <span class="range-input">
+              <input type="text" id="extractRange" autocomplete="off" aria-label="페이지 범위" placeholder="1-3, 5" data-i18n-placeholder="page.rangePh">
+              <button type="button" class="btn-text" id="extractApply" data-i18n="page.apply">적용</button>
+            </span>
+          </div>
+          <div class="page-grid" id="extractGrid"></div>
+          <div class="action-row">
+            <p class="action-note" id="extractNote"></p>
+            <button type="button" class="btn btn-primary btn-lg" id="extractGo" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+              <span data-i18n="extract.go">선택한 페이지 저장</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 회전 -->
+      <div class="tabpanel" id="panel-rotate" role="tabpanel" aria-labelledby="tab-rotate" hidden>
+        <div class="drop-holder">
+          <div class="dropzone" id="dzRotate" role="button" tabindex="0" aria-label="PDF 파일 선택">
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 12a7.5 7.5 0 1 1-2.2-5.3"/><path d="M19.5 4v4.5H15"/></svg>
+            </span>
+            <span class="dz-title"><span data-i18n="dropPdfOne.title">PDF를 끌어다 놓거나 </span><u data-i18n="drop.browse">파일 선택</u></span>
+            <span class="dz-hint" data-i18n="rot.hint">한 페이지씩 또는 전체를 90° 단위로 회전</span>
+          </div>
+          <input type="file" id="inRotate" accept="application/pdf,.pdf" hidden>
+        </div>
+
+        <div id="rotateArea" hidden>
+          <div class="loaded-file">
+            <span class="file-glyph" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h8l4 4V20.5H6z"/><path d="M14 3.5v4h4"/></svg></span>
+            <div class="lf-info"><b id="rotateName"></b><span id="rotateMeta"></span></div>
+            <button type="button" class="btn btn-ghost btn-sm" id="rotateChange" data-i18n="file.change">다른 파일</button>
+          </div>
+          <div class="page-tools">
+            <button type="button" class="btn-text" id="rotateAll" data-i18n="page.all">전체 선택</button>
+            <button type="button" class="btn-text" id="rotateNone" data-i18n="page.none">선택 해제</button>
+            <span class="spacer"></span>
+            <div class="segmented angle" id="angleGroup" role="group" aria-label="회전 방향">
+              <button type="button" data-angle="90" aria-pressed="true" data-i18n="rot.cw">오른쪽 90°</button>
+              <button type="button" data-angle="180" aria-pressed="false" data-i18n="rot.half">180°</button>
+              <button type="button" data-angle="270" aria-pressed="false" data-i18n="rot.ccw">왼쪽 90°</button>
+            </div>
+          </div>
+          <div class="page-grid" id="rotateGrid"></div>
+          <div class="action-row">
+            <p class="action-note" id="rotateNote"></p>
+            <button type="button" class="btn btn-primary btn-lg" id="rotateGo" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+              <span data-i18n="rot.go">회전해서 저장</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 이미지 → PDF -->
+      <div class="tabpanel" id="panel-image" role="tabpanel" aria-labelledby="tab-image" hidden>
+        <div class="drop-holder">
+          <div class="dropzone" id="dzImage" role="button" tabindex="0" aria-label="이미지 파일 선택">
+            <span class="dz-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="m5 17 4.5-4.5 3 3L16 12l3 3.5"/></svg>
+            </span>
+            <span class="dz-title"><span data-i18n="dropImg.title">사진을 끌어다 놓거나 </span><u data-i18n="drop.browse">파일 선택</u></span>
+            <span class="dz-hint" data-i18n="dropImg.hint">JPG · PNG · WebP · 장마다 한 페이지</span>
+          </div>
+          <input type="file" id="inImage" accept="image/jpeg,image/png,image/webp" multiple hidden>
+        </div>
+
+        <div id="imageArea" hidden>
+          <div class="list-toolbar">
+            <div><strong id="imageCount">0</strong> <span id="imageMeta"></span></div>
+            <div class="list-actions">
+              <button type="button" class="btn-text" id="imageAdd" data-i18n="list.add">파일 추가</button>
+              <button type="button" class="btn-text" id="imageClear" data-i18n="list.clear">모두 지우기</button>
+            </div>
+          </div>
+          <ul class="filelist ordered imglist" id="imageList"></ul>
+          <div class="img-options">
+            <div class="field">
+              <div class="field-label"><label for="pageSize" data-i18n="img.pageSize">용지 크기</label></div>
+              <div class="select-wrap">
+                <select id="pageSize">
+                  <option value="fit" data-i18n="img.sizeFit">이미지에 맞춤</option>
+                  <option value="a4" data-i18n="img.sizeA4">A4</option>
+                  <option value="letter" data-i18n="img.sizeLetter">Letter</option>
+                </select>
+              </div>
+            </div>
+            <div class="field">
+              <div class="field-label"><label for="imgMargin" data-i18n="img.margin">여백</label></div>
+              <div class="select-wrap">
+                <select id="imgMargin">
+                  <option value="0" data-i18n="img.marginNone">없음</option>
+                  <option value="10" data-i18n="img.marginSmall">10 mm</option>
+                  <option value="20" data-i18n="img.marginBig">20 mm</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="action-row">
+            <p class="action-note" data-i18n="img.note">사진 비율은 유지되고, 남는 공간은 가운데 정렬됩니다.</p>
+            <button type="button" class="btn btn-primary btn-lg" id="imageGo" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v11"/><path d="m7.5 11.5 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/></svg>
+              <span data-i18n="img.go">PDF 만들기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="info">
+      <div class="info-grid">
+        <div>
+          <span class="step-no">A</span>
+          <h3 data-i18n="info.a">합치기</h3>
+          <p data-i18n="info.ad">PDF를 여러 개 놓고 순서를 정한 뒤 한 번에 합칩니다. 페이지 번호와 서식은 그대로 남습니다.</p>
+        </div>
+        <div>
+          <span class="step-no">B</span>
+          <h3 data-i18n="info.b">추출·회전</h3>
+          <p data-i18n="info.bd">필요한 페이지만 골라 새 PDF로 만들거나, 스캔본 방향을 90° 단위로 돌립니다.</p>
+        </div>
+        <div>
+          <span class="step-no">C</span>
+          <h3 data-i18n="info.c">이미지→PDF</h3>
+          <p data-i18n="info.cd">사진을 모아 한 개의 PDF로 묶습니다. A4·Letter 또는 사진에 딱 맞는 크기를 고르세요.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq">
+      <h2 data-i18n="faq.title">자주 묻는 질문</h2>
+      <div class="faq-list">
+        <details>
+          <summary data-i18n="faq.q1">파일이 서버로 전송되나요?</summary>
+          <p data-i18n="faq.a1">아니요. PDF를 읽고 쓰는 일은 자바스크립트 라이브러리(pdf-lib)가 이 브라우저 안에서 처리합니다. 업로드도, 저장도 없습니다.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q2">암호가 걸린 PDF도 되나요?</summary>
+          <p data-i18n="faq.a2">지원하지 않습니다. 암호를 먼저 푼 뒤에 사용해 주세요. 손상된 파일은 읽는 단계에서 걸러집니다.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q3">페이지 순서는 어떻게 정하나요?</summary>
+          <p data-i18n="faq.a3">합치기 목록에서 파일을 끌어다 놓거나 화살표 버튼으로 위아래를 바꿀 수 있습니다. 목록의 순서가 그대로 PDF 순서가 됩니다.</p>
+        </details>
+        <details>
+          <summary data-i18n="faq.q4">큰 파일도 처리되나요?</summary>
+          <p data-i18n="faq.a4">기기 메모리가 허용하는 만큼 처리됩니다. 수백 페이지 문서는 데스크톱에서, 아주 큰 스캔본은 나눠서 처리하는 편이 안전합니다.</p>
+        </details>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <a class="brand" href="../">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3.5h7l4 4V20a.5.5 0 0 1-.5.5h-10A.5.5 0 0 1 7 20V3.5Z"/><path d="M14 3.5v4h4"/><path d="M9.5 13.5h5M9.5 16.5h3.5"/></svg>
+      </span>
+      <span data-i18n="brand.name">파일 도구</span>
+    </a>
+    <span data-i18n="foot.note">모든 처리는 브라우저에서. 쿠키로 파일을 추적하지 않습니다.</span>
+    <nav class="foot-nav" aria-label="바닥글">
+      <a href="../image-converter/"><span class="nav-long" data-i18n="nav.image">이미지 변환</span><span class="nav-short" data-i18n="nav.imageShort">이미지</span></a>
+      <a href="index.html"><span class="nav-long" data-i18n="nav.pdf">PDF 도구</span><span class="nav-short" data-i18n="nav.pdfShort">PDF</span></a>
+      <a href="../" data-i18n="nav.all">도구 전체</a>
+    </nav>
+  </div>
+</footer>
+
+<div class="toast-host" id="toastHost" role="status" aria-live="polite"></div>
+
+<script src="../assets/filetools/i18n.js"></script>
+<script src="vendor/pdf-lib.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

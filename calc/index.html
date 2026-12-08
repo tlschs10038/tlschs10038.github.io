@@ -5,15 +5,15 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
-<title>생활 계산기 — 연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
-<meta name="description" content="연봉 실수령액, 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 8종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<title>생활 계산기 — 연말정산·연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
+<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 10종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활 계산기">
 <meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="생활 계산기 — 연봉 실수령액·대출·퇴직금·예금·시급 계산">
-<meta property="og:description" content="연봉 실수령액, 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 8종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta property="og:title" content="생활 계산기 — 연말정산·연봉 실수령액·대출·퇴직금·예금·시급 계산">
+<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 10종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -85,7 +85,8 @@
     </a>
     <nav class="site-nav" aria-label="계산기 목록">
       <a href="index.html" aria-current="page">홈</a>
-      <a href="salary.html">실수령액</a>
+      <a href="salary-net/">실수령액</a>
+      <a href="year-end-tax/">연말정산</a>
       <a href="loan.html">대출</a>
       <a href="severance.html">퇴직금</a>
       <a href="savings.html">예금·적금</a>
@@ -104,7 +105,7 @@
   <div class="wrap page-head">
     <p class="eyebrow">2026년 기준 · 무료</p>
     <h1>생활 계산기</h1>
-    <p class="lede">연봉, 대출, 퇴직금, 예금, 시급, 실업급여, 전월세, 중개보수. 돈이 오가는 순간마다 확인하게 되는 숫자를 2026년 기준으로 계산합니다. 회원가입도, 앱 설치도 필요 없습니다.</p>
+    <p class="lede">연말정산 환급액, 연봉 실수령액, 대출, 퇴직금, 예금, 시급, 실업급여, 전월세, 중개보수. 돈이 오가는 순간마다 확인하게 되는 숫자를 2026년 기준으로 계산합니다. 회원가입도, 앱 설치도 필요 없습니다.</p>
     <p class="meta-line"><span>2026년 요율·세율 기준</span><span>입력값 저장 없음</span><span>광고 외 비용 없음</span></p>
   </div>
 
@@ -113,9 +114,9 @@
       <h2 id="tools-title" class="eyebrow">계산기</h2>
       <ul class="cards">
       <li class="card">
-        <a href="salary.html">
+        <a href="salary-net/">
           <span class="card-top"><span class="card-title">연봉·월급 실수령액</span><span class="num">01</span></span>
-          <span class="card-desc">4대보험과 소득세를 빼고 통장에 들어오는 금액. 부양가족 수와 비과세 식대를 반영합니다.</span>
+          <span class="card-desc">4대보험과 소득세를 빼고 통장에 들어오는 금액. 부양가족·비과세 식대를 반영하고, 이직 제안과 월 실수령 차이도 비교합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
@@ -165,6 +166,13 @@
         <a href="brokerage.html">
           <span class="card-top"><span class="card-title">중개보수 (복비)</span><span class="num">08</span></span>
           <span class="card-desc">매매·전세·월세 계약의 상한 보수를 한도액과 부가세까지 반영해 계산합니다.</span>
+          <span class="card-go">계산하기 →</span>
+        </a>
+      </li>
+      <li class="card">
+        <a href="year-end-tax/">
+          <span class="card-top"><span class="card-title">연말정산 환급액</span><span class="num">09</span></span>
+          <span class="card-desc">총급여·부양가족·카드·연금저축·월세·청약을 넣어 2026년 귀속 예상 환급액과 12월에 채울 금액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
@@ -227,6 +235,7 @@
   <details>
     <summary>계산 결과를 인용하거나 링크해도 되나요?</summary>
     <p>링크는 자유롭게 걸어 주셔도 됩니다. 결과를 인용할 때는 참고용 추정치라는 점과 기준 연도를 함께 적어 주세요. 화면과 코드를 그대로 복제해 다른 사이트로 옮기는 것은 허용하지 않습니다.</p>
+  </details>
   <details>
     <summary>실업급여·전월세·중개보수는 어떤 기준으로 계산하나요?</summary>
     <p>실업급여는 고용보험법과 2026년 고시 기준(1일 상한 68,100원, 하한 66,048원)을 쓰고, 전월세 전환율은 주택임대차보호법의 법정 상한(기준금리 3.25% + 2%p = 5.25%)과 비교합니다. 중개보수는 공인중개사법 시행규칙의 주택 요율표를 그대로 적용합니다. 세 계산 모두 참고용 추정치이며, 실제 금액은 계약 조건과 담당 기관의 판단에 따라 달라질 수 있습니다.</p>
@@ -257,7 +266,8 @@
       <div>
         <h3>계산기</h3>
         <ul>
-          <li><a href="salary.html">연봉 실수령액</a></li>
+          <li><a href="salary-net/">연봉 실수령액</a></li>
+          <li><a href="year-end-tax/">연말정산 환급액</a></li>
           <li><a href="loan.html">대출 이자·상환액</a></li>
           <li><a href="severance.html">퇴직금</a></li>
           <li><a href="savings.html">예금·적금 만기</a></li>

@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Compound Interest Calculator with Monthly Contributions &amp; Inflation</title>
+<meta name="description" content="Project an investment with monthly contributions, inflation, fees and taxes, compare an S&P 500 return, and see the year-by-year chart. Free, no sign-up.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/compound-interest/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Compound Interest Calculator with Monthly Contributions">
+<meta property="og:description" content="Monthly contributions, inflation, fees, dividends and capital gains tax in one projection, with a year-by-year chart and table.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/compound-interest/">
+<meta property="og:image" content="https://tlschs10038.github.io/tools/compound-interest/assets/img/og-compound.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script>
+  (function () {
+    try {
+      var m = document.documentElement.getAttribute('data-theme');
+      if (!m && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Compound Interest Calculator with Monthly Contributions",
+      "url": "https://tlschs10038.github.io/tools/compound-interest/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Projects an investment with a starting amount, monthly contributions, a chosen annual return, inflation, fund fees, dividend reinvestment and capital gains tax, with a year-by-year chart and table.",
+      "featureList": [
+        "Monthly contributions and monthly compounding",
+        "S&P 500 and portfolio return presets",
+        "Inflation-adjusted (today's dollars) results",
+        "Fund fee, dividend and capital gains tax inputs",
+        "Year-by-year table and shareable result link"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Are contributions added at the start or the end of each month?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "At the end. Each month the existing balance earns one twelfth of the annual return, then the contribution is added. Adding at the end is the conservative assumption and matches how a deposit made from a paycheck behaves. If you contribute at the start of the month instead, the result is higher, by about one extra month of return on each contribution."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are dividends handled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The dividend yield is treated as part of the total return you enter, and it is set to 1.4% by default, close to the S&P 500's recent yield. With dividend reinvestment (DRIP) on, dividends buy more shares and compound. With it off, dividends collect as cash that does not grow, which is what happens if you take them as income."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What return should I use for the S&P 500?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Since 1957 the index has returned about 10% a year before inflation with dividends reinvested, and roughly 6.5% to 7% after inflation. Enter the nominal figure (around 10%) and set inflation to about 3% to see both numbers, or enter 7% and set inflation to 0 if you only want an inflation-adjusted view. Do not enter 7% and also subtract 3% inflation: that counts inflation twice."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is this different from my brokerage's projection?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Small differences come from contribution timing, whether returns are applied monthly or annually, and whether fees are taken from the return each year or charged separately. A larger difference usually means a different return assumption. Brokerage projections often show a range, because a single average hides how much the order of good and bad years matters."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the tax figure reflect real tax rules?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is a single flat rate on the final gain, applied once at the end, to show roughly what a long-term capital gains bill does to the result. Real rules depend on your country, your account type, your holding period and your other income, and dividends in a taxable account are usually taxed each year. Treat the after-tax line as a planning allowance, not a tax return."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this financial advice?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It is an arithmetic model of assumptions you choose. Historical averages describe the past and are not a forecast. Markets can fall for years, inflation can run higher than you expect, and fees and tax rules can change. Use the result to compare scenarios, not to promise an outcome."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Compound interest calculator", "item": "https://tlschs10038.github.io/tools/compound-interest/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">Compound interest</a>
+      <a href="../subscription-audit/">Subscription audit</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Investing · Compound interest</p>
+      <h1>See what compound interest could grow to</h1>
+      <p class="lede">Monthly contributions, a long horizon, inflation, fees and taxes decide the final number. Start from the S&amp;P 500's long-run return or enter your own, and watch the year-by-year balance change as you type.</p>
+    </div>
+  </section>
+
+  <div class="wrap app app-top">
+    <form class="panel controls" id="calcForm" novalidate>
+      <div class="panel-head">
+        <h2>Your inputs</h2>
+        <button type="button" class="link" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="field">
+        <label for="principal">Starting amount</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="principal" name="principal" type="text" inputmode="decimal" autocomplete="off" value="10,000" aria-describedby="principalHint">
+        </div>
+        <span class="hint" id="principalHint">What you invest today</span>
+      </div>
+
+      <div class="field">
+        <label for="monthly">Monthly contribution</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="monthly" name="monthly" type="text" inputmode="decimal" autocomplete="off" value="500" aria-describedby="monthlyHint">
+        </div>
+        <span class="hint" id="monthlyHint">Added at the end of each month</span>
+      </div>
+
+      <div class="field">
+        <label for="annualReturn">Annual return</label>
+        <div class="input-group">
+          <input id="annualReturn" name="annualReturn" type="text" inputmode="decimal" autocomplete="off" value="8.0">
+          <span class="suffix">%</span>
+        </div>
+        <div class="chips" id="returnPresets" role="group" aria-label="Return presets">
+          <button type="button" class="chip" data-return="10.3" data-dividend="1.3" aria-pressed="false">S&amp;P 500 · 10.3%</button>
+          <button type="button" class="chip" data-return="8.0" data-dividend="1.4" aria-pressed="true">60/40 · 8.0%</button>
+          <button type="button" class="chip" data-return="4.5" data-dividend="0" aria-pressed="false">Bonds · 4.5%</button>
+          <button type="button" class="chip" data-return="4.0" data-dividend="0" aria-pressed="false">Savings · 4.0%</button>
+        </div>
+        <span class="hint">Before inflation and fees. The S&amp;P 500 figure is its long-run total return with dividends reinvested.</span>
+      </div>
+
+      <div class="field">
+        <label for="years">Years invested</label>
+        <div class="range-row">
+          <div class="input-group">
+            <input id="years" name="years" type="number" min="1" max="40" step="1" value="30" inputmode="numeric">
+          </div>
+          <input id="yearsRange" type="range" min="1" max="40" step="1" value="30" aria-label="Years invested">
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="inflation">Inflation</label>
+        <div class="input-group">
+          <input id="inflation" name="inflation" type="text" inputmode="decimal" value="2.5">
+          <span class="suffix">% a year</span>
+        </div>
+        <span class="hint">Used for the "today's dollars" figures</span>
+      </div>
+
+      <details class="adv" id="advanced">
+        <summary>Fees, dividends and tax <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="fee">Fund fee (expense ratio)</label>
+            <div class="input-group">
+              <input id="fee" name="fee" type="text" inputmode="decimal" value="0.05">
+              <span class="suffix">% a year</span>
+            </div>
+            <span class="hint">Index funds often charge 0.03%–0.10%; an advised account can add 1%.</span>
+          </div>
+
+          <div class="field">
+            <label for="dividend">Dividend yield</label>
+            <div class="input-group">
+              <input id="dividend" name="dividend" type="text" inputmode="decimal" value="1.4">
+              <span class="suffix">% a year</span>
+            </div>
+            <span class="hint">Part of the annual return, not extra</span>
+          </div>
+
+          <div class="switch-row">
+            <span class="switch-label" id="dripLabel">Reinvest dividends (DRIP)
+              <small>Off: dividends collect as cash and stop compounding.</small>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="drip" name="drip" checked aria-labelledby="dripLabel">
+              <span class="track" aria-hidden="true"></span>
+            </span>
+          </div>
+
+          <div class="field" style="margin-top:8px">
+            <label for="tax">Capital gains tax at the end</label>
+            <div class="input-group">
+              <input id="tax" name="tax" type="text" inputmode="decimal" value="0">
+              <span class="suffix">%</span>
+            </div>
+            <span class="hint">One flat rate on the final gain. 0 turns it off.</span>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <div class="results">
+      <section class="summary">
+        <p class="summary-label">Projected balance in <span id="endYear">2056</span></p>
+        <p class="summary-big" id="finalTotal">$0</p>
+        <p class="summary-real">About <b id="finalReal">$0</b> in today's dollars</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="k">You put in</span>
+            <span class="v" id="contribTotal">$0</span>
+          </div>
+          <div>
+            <span class="k">Growth</span>
+            <span class="v" id="growthTotal">$0</span>
+          </div>
+          <div id="afterTaxBox" class="is-hidden">
+            <span class="k">After tax</span>
+            <span class="v" id="afterTaxVal">$0</span>
+          </div>
+        </div>
+
+        <div class="split-bar" id="splitBar" role="img" aria-label="Share of the final balance that is your money versus growth">
+          <span class="bar-a" id="barContrib" style="width:40%"></span>
+          <span class="bar-b" id="barGrowth" style="width:60%"></span>
+        </div>
+        <div class="split-foot">
+          <span id="footContrib">40% your money</span>
+          <span id="footGrowth">60% growth</span>
+        </div>
+        <p class="summary-note" id="summaryNote">At 8.0% a year for 30 years, with 0.05% in fees.</p>
+      </section>
+
+      <section class="panel chart-card">
+        <div class="chart-head">
+          <div>
+            <h2>Balance by year</h2>
+            <p class="chart-sub" id="chartSub">Your contributions in grey, growth in green.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Chart units">
+            <button type="button" class="seg-btn is-on" data-units="nominal" aria-pressed="true">Nominal</button>
+            <button type="button" class="seg-btn" data-units="real" aria-pressed="false">Today's dollars</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <canvas id="chart" role="img" aria-label="Stacked area chart of contributions and compound growth by year"></canvas>
+          <div class="tooltip" id="tooltip" hidden></div>
+        </div>
+        <ul class="legend">
+          <li><i class="sw sw-contrib"></i>Your contributions</li>
+          <li><i class="sw sw-growth"></i>Growth</li>
+          <li class="legend-note" id="legendNote">Returns spread evenly, month to month.</li>
+        </ul>
+      </section>
+
+      <section class="panel table-card">
+        <details id="tableDetails">
+          <summary>
+            <span>Year-by-year breakdown</span>
+            <span class="sum-meta"><span id="rowCount">30</span> rows</span>
+            <span class="chev" aria-hidden="true"></span>
+          </summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">Contributions</th>
+                  <th scope="col">Growth</th>
+                  <th scope="col">Balance</th>
+                  <th scope="col">Today's dollars</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <p>End-of-year balances, before tax.</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyCsv">Copy as CSV</button>
+          </div>
+        </details>
+      </section>
+
+      <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <button type="button" class="btn" id="shareBtn">Copy link to this calculation</button>
+        <p class="note">The inputs live in the address bar. Nothing is sent to a server.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="math-title">
+      <h2 id="math-title">How the number is calculated</h2>
+      <p>Each month the balance earns one twelfth of the annual return, then your contribution is added at the end of the month. A 30-year projection is 360 of those steps, and the early steps do most of the work: money invested in year 3 has 27 more years to compound than money invested in year 30.</p>
+      <p>The closed form for the same thing, with <var>P</var> as the starting amount, <var>C</var> as the monthly contribution, <var>i</var> as the monthly rate and <var>n</var> as the number of months:</p>
+      <div class="formula" role="img" aria-label="Balance equals P times (1 plus i) to the n, plus C times ((1 plus i) to the n minus 1) divided by i">
+        B<sub>n</sub> = P(1 + i)<sup>n</sup> + C × ((1 + i)<sup>n</sup> − 1) ÷ i<br>
+        i = (annual return − fee) ÷ 12
+      </div>
+      <p>The calculator runs the monthly loop rather than the closed form, so it can change the dividend treatment partway through and keep cents intact. With the default inputs, $10,000 to start and $500 a month at 8% for 30 years, the balance reaches about <strong>$845,000</strong>: $190,000 of your money and roughly $655,000 of growth.</p>
+      <p>Inflation changes what that is worth. At 2.5% a year, $845,000 in 2056 buys about what $403,000 buys today. The summary card shows both figures for that reason: the nominal number is what the statement will say, and the real number is what it will feel like.</p>
+    </section>
+
+    <section aria-labelledby="sp-title">
+      <h2 id="sp-title">What the S&amp;P 500 has actually returned</h2>
+      <p>Since 1957 the S&amp;P 500 has returned roughly 10% a year with dividends reinvested. Inflation over the same stretch ran near 3.7% a year on average, which leaves about 6.5% a year in buying power. Mixing those two numbers up is one of the most common mistakes in retirement projections.</p>
+      <p>The average also hides the path. The index fell about 37% in 2008 and 18% in 2022, and rose 26% in 2023. From 2000 through 2009 it lost money over the decade. A 10% average is what you get by surviving those years, not by avoiding them.</p>
+      <ul>
+        <li><strong>One year</strong> has ranged from roughly −37% to +43% since 1957.</li>
+        <li><strong>Ten years</strong> is usually positive, but the 2000s ended slightly below where they started.</li>
+        <li><strong>Thirty years</strong> has been positive in every window in the US data so far, which is a fact about the past, not a guarantee.</li>
+      </ul>
+      <p>If your horizon is shorter than ten years, a stock-heavy return assumption is doing more guessing than planning. The bond and savings presets are there for that case.</p>
+      <p>One more check worth doing: the same monthly money often goes to subscriptions first. The <a href="../subscription-audit/">subscription cost calculator</a> shows what those renewals add up to over ten years.</p>
+    </section>
+
+    <section aria-labelledby="fees-title">
+      <h2 id="fees-title">Fees, dividends and tax</h2>
+      <p>A fund fee looks tiny in percentage terms and is not tiny in dollars. On the same $10,000 plus $500 a month over 30 years, a 0.05% index fund ends near $845,000, while a 1% fee leaves about $691,000. The 0.95 percentage point difference costs roughly 18% of the final balance, and the gap widens with time.</p>
+      <p>Dividends are part of the total return, not a bonus on top of it. The S&amp;P 500's yield has been around 1.3% to 1.5% in recent years, so a 10.3% total return is roughly 9% price growth plus 1.3% dividends. With reinvestment on, those dividends buy more shares and compound. With it off, they arrive as cash that sits still, which is fine if you spend them and costly if you leave them idle.</p>
+      <p>Tax is the last subtraction. The default of 0% shows the pre-tax result. Setting it to 15% approximates the US long-term capital gains rate for many investors, charged once on the final gain. In reality a taxable account is also taxed on dividends each year, and a 401(k) or IRA moves the tax to withdrawal instead. Those details are worth more than the last decimal of a return assumption.</p>
+      <div class="callout"><b>Order of returns matters.</b> Two portfolios with the same average return can end in different places if the bad years arrive while the balance is large. This model spreads returns evenly, which flatters real life. Compare a pessimistic return instead of shaving the average.</div>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Are contributions added at the start or the end of each month?</summary>
+          <div class="answer"><p>At the end. Each month the existing balance earns one twelfth of the annual return, then the contribution is added. Adding at the end is the conservative assumption and matches a deposit made from a paycheck. Contributing at the start raises the result by about one extra month of return per contribution, which is small relative to the total.</p></div>
+        </details>
+        <details>
+          <summary>How are dividends handled?</summary>
+          <div class="answer"><p>The dividend yield is part of the annual return you enter, set to 1.4% by default. With reinvestment on, dividends buy more shares and compound. With it off, they collect as cash that does not grow, which is what happens when you take them as income. If you set the yield to 0, the whole return is treated as price growth.</p></div>
+        </details>
+        <details>
+          <summary>What return should I use for the S&amp;P 500?</summary>
+          <div class="answer"><p>About 10% before inflation, or about 7% after it. Enter the nominal figure and set inflation near 3% to see both, or enter 7% and set inflation to 0 if you only want the inflation-adjusted view. Entering 7% and also subtracting 3% counts inflation twice.</p></div>
+        </details>
+        <details>
+          <summary>Why is this different from my brokerage's projection?</summary>
+          <div class="answer"><p>Contribution timing, monthly versus annual compounding, and whether fees come out of the return explain most small differences. A big difference is usually a different return assumption, or a projection that shows a range rather than one average.</p></div>
+        </details>
+        <details>
+          <summary>Does the tax figure reflect real tax rules?</summary>
+          <div class="answer"><p>No. It is one flat rate on the final gain, applied once at the end, to show what a capital gains bill does to the result. Real rules depend on your country, account type, holding period and other income, and dividends in a taxable account are usually taxed each year. Treat the after-tax line as a planning allowance.</p></div>
+        </details>
+        <details>
+          <summary>Is this financial advice?</summary>
+          <div class="answer"><p>No. It is arithmetic on assumptions you choose. Historical averages describe the past and are not a forecast. Markets can fall for years, inflation can run higher than expected, and fees and tax rules change. Use it to compare scenarios, not to promise an outcome.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>Returns are spread evenly across months. Real markets deliver them in lumps, including long bad stretches.</li>
+        <li>Contributions are at the end of each month and never change. No raises, no missed months, no withdrawals.</li>
+        <li>The fee is subtracted from the annual return, not charged on the balance separately.</li>
+        <li>Tax is a single flat rate on the final gain; annual dividend tax and account rules are not modelled.</li>
+        <li>Inflation is a constant rate, applied to convert the nominal balance into today's dollars.</li>
+        <li>Everything runs in your browser. The inputs are stored in the URL only when you copy the link.</li>
+      </ul>
+      <p class="source-note">Historical return and inflation figures are long-run averages for US large-cap stocks with dividends reinvested (S&amp;P 500, 1957 onward) and are rounded. They are included to give the presets a defensible starting point, not as a prediction. Nothing on this page is investment, tax or legal advice. Last updated 9 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Compound interest calculator</span>
+      <div class="foot-links">
+        <a href="../subscription-audit/">Subscription audit</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for planning, not financial advice. Calculated in your browser; no account, no upload, no tracking beyond the ad script.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/ads.js" defer></script>
+<script type="module" src="assets/js/compound-page.js"></script>
+</body>
+</html>

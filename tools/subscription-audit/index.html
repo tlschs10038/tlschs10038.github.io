@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Subscription Cost Calculator with Opportunity Cost</title>
+<meta name="description" content="See what your subscriptions cost per month, per year and over 10 years, and what the same money would be worth invested at 8%. Free and private.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/subscription-audit/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Subscription Cost &amp; Opportunity Cost Calculator">
+<meta property="og:description" content="What your subscriptions cost over 1, 5 and 10 years, and what that money could have been worth invested instead.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/subscription-audit/">
+<meta property="og:image" content="https://tlschs10038.github.io/tools/subscription-audit/assets/img/og-subscription.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="assets/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="assets/css/site.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Subscription Cost and Opportunity Cost Calculator",
+      "url": "https://tlschs10038.github.io/tools/subscription-audit/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Adds up recurring subscriptions per month, per year, over five and ten years, and projects what the same monthly amount would be worth invested at 8% a year.",
+      "featureList": [
+        "One-tap presets for common subscriptions",
+        "Monthly, annual, 5-year and 10-year totals",
+        "Opportunity cost at an 8% annual return",
+        "Cancel simulator with savings over 10 years",
+        "Saved in your browser, never uploaded"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Where is my subscription list stored?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In your browser's local storage, on your device. Nothing is sent to a server and there is no account. Clearing the list with the Clear button, or clearing site data in your browser, removes it. Because it is local, the list does not follow you to another device or browser."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the calculator include price increases?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. It uses the prices you enter, held flat. That makes the long-run figures conservative: most services raise prices every year or two, so the real ten-year cost is usually higher than the number shown. Update an amount when your bill changes to keep the total honest."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the invested value so much higher than what I paid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Because the comparison invests each month's amount and lets it compound. At 8% a year, $20 a month becomes about $3,659 after ten years, of which $2,400 is your money and $1,259 is growth. That growth is an assumption about market returns, not a guaranteed result."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why use 8% rather than the S&P 500's 10%?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "8% is a round, moderately conservative planning figure for a global stock index fund after fees and before inflation. The S&P 500 has returned about 10% a year before inflation since 1957, but that average includes decades of strong US performance and long bad stretches. Using a lower number keeps the comparison from flattering itself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What if I cancel but spend the money instead?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Then you keep the monthly cash and lose the opportunity cost. The calculator shows both: the total freed up over ten years, and the higher figure if that money is invested at 8%. The second number only applies if the money is actually invested."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use this for annual plans?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Add an item and set the billing period to per year; the calculator divides it by twelve so it sits alongside monthly plans. If a service charges $139 a year, that is about $11.58 a month, and the annual total is shown as you entered it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Subscription cost calculator", "item": "https://tlschs10038.github.io/tools/subscription-audit/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../compound-interest/">Compound interest</a>
+      <a href="./" aria-current="page">Subscription audit</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Personal finance · Subscriptions</p>
+      <h1>What your subscriptions really cost</h1>
+      <p class="lede">List what you pay for and see the monthly total, the ten-year cost, and what the same money would be worth if it went into an index fund instead. Your list never leaves your browser.</p>
+    </div>
+  </section>
+
+  <div class="wrap app app-sub app-top">
+    <form class="panel controls" id="subForm" novalidate>
+      <div class="panel-head">
+        <h2>What you pay for</h2>
+        <button type="button" class="link" id="clearBtn">Clear all</button>
+      </div>
+
+      <div class="chips" id="presetChips" role="group" aria-label="Common subscriptions"></div>
+      <span class="hint">Typical US list prices, late 2025. Tap to add, then edit to match your bill.</span>
+
+      <p class="hint list-hint">Tick the box next to a plan you would cancel to see what it frees up.</p>
+      <ul class="sub-list" id="subList" aria-label="Your subscriptions"></ul>
+
+      <div class="empty-state" id="emptyState">
+        <b>No subscriptions yet</b>
+        Tap a preset above, or add your own below.
+      </div>
+
+      <div class="add-form">
+        <div class="add-grid">
+          <input id="newName" type="text" placeholder="Name" autocomplete="off" aria-label="Subscription name">
+          <input id="newAmount" type="text" inputmode="decimal" placeholder="0.00" autocomplete="off" aria-label="Amount">
+          <select id="newPeriod" aria-label="Billing period">
+            <option value="month">per month</option>
+            <option value="year">per year</option>
+          </select>
+        </div>
+        <div class="add-actions">
+          <button type="submit" class="btn btn-sm" id="addBtn">Add subscription</button>
+          <span class="hint">Annual plans are divided by 12.</span>
+        </div>
+      </div>
+    </form>
+
+    <div class="results">
+      <section class="summary sub-summary">
+        <p class="summary-label">Your subscriptions, per month</p>
+        <p class="summary-big"><span id="monthlyTotal">$0.00</span><span class="permo"> /mo</span></p>
+        <p class="summary-real"><b id="annualTotal">$0.00</b> a year at today's prices</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="k">5 years</span>
+            <span class="v" id="fiveTotal">$0</span>
+          </div>
+          <div>
+            <span class="k">10 years</span>
+            <span class="v" id="tenTotal">$0</span>
+          </div>
+          <div>
+            <span class="k">Count</span>
+            <span class="v" id="countTotal">0</span>
+          </div>
+        </div>
+        <p class="summary-note" id="subNote">Prices held flat. Most services raise them, so the long-run cost is usually higher.</p>
+      </section>
+
+      <section class="panel opp-card">
+        <h2>If you invested it instead</h2>
+        <p class="opp-lede">The same monthly amount into a broad index fund returning 8% a year, before inflation.</p>
+        <p class="opp-big"><span id="investedTotal">$0</span> <small>after 10 years</small></p>
+        <div class="opp-rows">
+          <div class="opp-row"><span>Money paid in over 10 years</span><b id="paidIn">$0</b></div>
+          <div class="opp-row"><span>Investment growth</span><b class="pos" id="growthTotal">$0</b></div>
+        </div>
+      </section>
+
+      <section class="savings" id="savings">
+        <h2 id="savingsTitle">If you cut the ticked ones</h2>
+        <p id="savingsText">Tick the ones you would cancel to see what it frees up.</p>
+      </section>
+
+      <section class="panel chart-card">
+        <div class="chart-head">
+          <div>
+            <h2>Paying vs investing</h2>
+            <p class="chart-sub" id="subChartSub">Cumulative cost in grey, invested value in green.</p>
+          </div>
+        </div>
+        <div class="chart-wrap" id="subChartWrap">
+          <canvas id="subChart" role="img" aria-label="Line chart comparing cumulative subscription spending with the invested value of the same contributions"></canvas>
+          <div class="tooltip" id="subTooltip" hidden></div>
+        </div>
+        <ul class="legend">
+          <li><i class="sw sw-cost"></i>Total spent</li>
+          <li><i class="sw sw-growth"></i>If invested at 8%</li>
+          <li class="legend-note">Ten years, monthly contributions.</li>
+        </ul>
+      </section>
+
+      <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <p class="note">Saved in this browser only. No account, no upload. <a href="#method" style="text-decoration:underline;text-underline-offset:2px">How it is calculated</a></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="method" id="method">
+      <h2>How the numbers are worked out</h2>
+      <p>Each subscription is converted to a monthly amount. A plan billed at $139 a year counts as $11.58 a month. The monthly figures are added up, and the longer totals are simply that sum multiplied out: twelve months for a year, sixty for five years, one hundred and twenty for ten. Prices are held flat, so these are lower bounds rather than worst cases.</p>
+      <p>The invested figure is the future value of the same monthly amount, added at the end of each month, at 8% a year:</p>
+      <div class="formula" role="img" aria-label="Future value equals monthly amount times ((1 plus i) to the n minus 1) divided by i">
+        FV = C × ((1 + i)<sup>n</sup> − 1) ÷ i<br>
+        i = 0.08 ÷ 12, &nbsp; n = 120 months
+      </div>
+      <p>For example, $20 a month becomes about $3,659 after ten years at 8%. You paid in $2,400. The extra $1,259 is compounding, and it only exists if the money is actually invested and the return shows up.</p>
+    </section>
+
+    <section aria-labelledby="table-title">
+      <h2 id="table-title">What small monthly charges add up to</h2>
+      <p>A $15 subscription feels like a coffee a week. Over ten years that is $1,800, and $2,744 if the same $15 a month went into an index fund instead.</p>
+      <div class="data-table">
+        <table>
+          <caption>Cost at today's price, held flat. Invested value assumes 8% a year.</caption>
+          <thead>
+            <tr>
+              <th scope="col">Per month</th>
+              <th scope="col">Per year</th>
+              <th scope="col">10 years</th>
+              <th scope="col">Invested 10 years at 8%</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>$10</td><td>$120</td><td>$1,200</td><td>$1,829</td></tr>
+            <tr><td>$15</td><td>$180</td><td>$1,800</td><td>$2,744</td></tr>
+            <tr><td>$20</td><td>$240</td><td>$2,400</td><td>$3,659</td></tr>
+            <tr><td>$30</td><td>$360</td><td>$3,600</td><td>$5,488</td></tr>
+            <tr><td>$50</td><td>$600</td><td>$6,000</td><td>$9,147</td></tr>
+            <tr><td>$100</td><td>$1,200</td><td>$12,000</td><td>$18,295</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The pattern is the point: the invested column grows faster than the spent column, and the gap widens with every year and every dollar. A subscription you barely notice is the one that costs the most, because it is the one you never review.</p>
+    </section>
+
+    <section aria-labelledby="why-title">
+      <h2 id="why-title">Why 8%, and what it is not</h2>
+      <p>Eight percent is a round planning number, not a promise. It is close to the long-run return of a global stock index fund after fees, and below the S&amp;P 500's roughly 10% annual return before inflation since 1957. Using a number below the historical average keeps the comparison honest, because an opportunity-cost figure that assumes perfect market timing is easy to dismiss.</p>
+      <p>Three things it ignores: taxes on the investment, inflation, and the fact that markets fall. It also assumes you invest every month for the whole period, starting now. If you would spend the freed-up money instead, use the ten-year total rather than the invested figure — that is the number that actually applies.</p>
+      <div class="callout"><b>The comparison is not an argument for cancelling everything.</b> A service you use daily can be good value at any price on this page. The number worth acting on is the one you pay for and do not use.</div>
+    </section>
+
+    <section aria-labelledby="audit-title">
+      <h2 id="audit-title">Auditing your own list</h2>
+      <ol>
+        <li><strong>Go through three months of statements</strong>, not your memory. Recurring charges hide between groceries and fuel, and a yearly plan can appear once and then vanish for eleven months.</li>
+        <li><strong>Search for the renewal amount, not the sign-up price.</strong> Introductory rates expire quietly, and many services now raise prices annually.</li>
+        <li><strong>Divide annual plans by twelve</strong> so they sit honestly next to monthly ones. A $139 yearly plan is not "free" because it did not appear last month.</li>
+        <li><strong>Count shared and family plans once</strong>, then note who pays. Splitting a plan with three people changes the per-person cost by a lot.</li>
+        <li><strong>Cancel one for a month as a test.</strong> If nobody in the household notices, that is your answer. If you miss it, resubscribe — the cost of the test is one month.</li>
+        <li><strong>Ask for the annual price.</strong> Many services charge one to four months less for a year paid upfront. That is a real discount, but only if you are sure you will keep it.</li>
+      </ol>
+      <p>Run the list again in six months. Subscriptions accumulate the way clutter does: one at a time, each one reasonable on the day it was added.</p>
+      <p>If you do free up a monthly amount, the <a href="../compound-interest/">compound interest calculator</a> shows what investing it could become over 20 or 30 years.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Where is my subscription list stored?</summary>
+          <div class="answer"><p>In your browser's local storage, on this device. Nothing is sent to a server and there is no account. "Clear all" removes it, as does clearing site data in your browser. Because it is local, the list does not follow you to another device.</p></div>
+        </details>
+        <details>
+          <summary>Does it include price increases?</summary>
+          <div class="answer"><p>No. It uses the amounts you enter, held flat. That makes the long-run figures conservative, because most services raise prices every year or two. Update an amount when your bill changes.</p></div>
+        </details>
+        <details>
+          <summary>Why is the invested value higher than what I paid?</summary>
+          <div class="answer"><p>Because the comparison invests each month's amount and lets it compound. At 8% a year, $20 a month becomes about $3,659 after ten years: $2,400 of your money and $1,259 of growth. The growth is an assumption about markets, not a guaranteed result.</p></div>
+        </details>
+        <details>
+          <summary>Why 8% and not the S&amp;P 500's 10%?</summary>
+          <div class="answer"><p>Eight percent is a moderately conservative planning figure for a stock index fund after fees. The S&amp;P 500 has returned about 10% a year before inflation since 1957, but that average includes long bad stretches. A lower number keeps the comparison from flattering itself.</p></div>
+        </details>
+        <details>
+          <summary>What if I cancel but spend the money?</summary>
+          <div class="answer"><p>Then you keep the monthly cash and lose the invested figure. The calculator shows both: what is freed up over ten years, and the higher amount if it is invested at 8%. The second only applies if the money is actually invested.</p></div>
+        </details>
+        <details>
+          <summary>Can I use this for annual plans?</summary>
+          <div class="answer"><p>Yes. Set the billing period to per year when adding an item; it is divided by twelve so it sits alongside monthly plans. A $139 annual plan shows as about $11.58 a month.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>Amounts are held flat. No price rises, no discounts, no cancelled-then-restarted gaps.</li>
+        <li>The invested figure assumes 8% a year, compounded monthly, with contributions at the end of each month.</li>
+        <li>Taxes, inflation and fund fees on the investment are not deducted.</li>
+        <li>Shared plans count as the full amount unless you edit the amount down to your share.</li>
+        <li>Preset prices are typical US list prices from late 2025 for reference only; every service sets its own price and changes it. No affiliation with any brand named.</li>
+        <li>The list is saved in this browser. It is not an account and does not sync.</li>
+      </ul>
+      <p class="source-note">This page is a calculator, not financial advice. Return assumptions describe the past and are not forecasts. Check current prices and terms with each service before acting on them. Last updated 9 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Subscription cost calculator</span>
+      <div class="foot-links">
+        <a href="../compound-interest/">Compound interest</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for planning, not financial advice. Your list stays in this browser; nothing is uploaded.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="assets/js/ads.js" defer></script>
+<script type="module" src="assets/js/sub-page.js"></script>
+</body>
+</html>
