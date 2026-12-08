@@ -317,6 +317,7 @@
     D.SPECIES.forEach(function (sp) {
       if (seenIds.indexOf(sp.id) >= 0) return;
       if (sp.art.zone === 'flora' && (st.flora.indexOf(sp.id) >= 0 || st.discovered[sp.id])) return;
+      if (opts.noFlora && sp.art.zone === 'flora') return;
       var m = match(st, sp, now);
       if (!m) return;
       var wt = GRADE_BASE[sp.grade];

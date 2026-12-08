@@ -1455,7 +1455,8 @@
       eatDrop: null, eatT: 0, affinity: (opts && opts.affinity) || 0,
       leaving: 0, heart: 0, startle: 0, pet: 0,
       dirHold: 0, eatSpot: null,
-      perch: null, perchT: 0, meet: 0, meetWith: null, mood: null, meetCd: rand(0.6, 3), sayCd: rand(1, 5), variant: (opts && opts.variant) || null,
+      perch: null, perchT: 0, meet: 0, meetWith: null, mood: null, meetCd: rand(0.6, 3), sayCd: rand(1, 5),
+      variant: (opts && opts.variant) || null, ambient: !!(opts && opts.ambient),
       rush: 0, win: 0, rippleT: rand(0.2, 1)
     };
     var fl = floorOf();
@@ -1945,6 +1946,11 @@
         }
       }
 
+      // 손님이 자리를 잡고 조금 지나면 '찾아왔다'고 알립니다
+      if (!c.arrived && !c.ambient && !c.hidden && c.age > 5.5) {
+        c.arrived = true;
+        if (hooks.onArrive) hooks.onArrive(c);
+      }
       if (c.hidden) {
         // 손전등으로 찾기
         if (beam.on) {

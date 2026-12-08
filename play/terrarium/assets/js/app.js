@@ -18,6 +18,7 @@
   var panelOpen = false, modalOpen = false, modalKind = null;
   var currentLayer = 'ground';
   var lastSnapAt = 0;
+  var lastVisitAt = Date.now(), quietHintAt = 0;
   var todayStr = E.dateKey(Date.now());
 
   /* ── 저장 ─────────────────────────────────────────────── */
@@ -103,6 +104,7 @@
       trySpawn();
       maybeRareGuest();
       ensureLayerLife();
+      markLayerLife();
       updateClock();
       updateEnvLive();
     }, 2400);
@@ -204,7 +206,8 @@
       onMoveProp: onMoveProp,
       onBiome: function () { renderEnvIfOpen(); },
       onLayer: function (name) { syncLayerRail(name); },
-      onMoment: onMoment
+      onMoment: onMoment,
+      onArrive: function (c) { if (c && !state.discovered[c.sp.id]) registerVisit(c, false); }
     });
     S.setWeather(state.weather, false);
     S.setBiome(state.biome || 'forest', true);
@@ -224,6 +227,7 @@
       syncLayerRail(name);
       if (name === 'under') Au.drip();
       if (name === 'sky') Au.wing();
+      markLayerLife();
     }
     var hint = { sky: 'ui.layerHintSky', under: 'ui.layerHintUnder', all: 'ui.layerHintAll' }[name];
     if (hint) showHint(I.t(hint), null, 4600);
@@ -236,6 +240,28 @@
       var on = b.getAttribute('data-layer') === which;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    markLayerLife();
+  }
+
+  /* 다른 층에 손님이 있으면 칩에 작은 점을 띄웁니다 — 구경하러 가고 싶어지도록 */
+  function markLayerLife() {
+    var rail = document.getElementById('layerRail');
+    if (!rail) return;
+    var count = { sky: 0, ground: 0, under: 0 };
+    S.creatures().forEach(function (c) {
+      var z = c.sp.art.zone;
+      if (z === 'sky' || z === 'air' || z === 'canopy') count.sky += 1;
+      else if (z === 'under' || z === 'deepwater') count.under += 1;
+      else if (z !== 'flora') count.ground += 1;
+    });
+    rail.querySelectorAll('[data-layer]').forEach(function (b) {
+      var id = b.getAttribute('data-layer');
+      var dot = b.querySelector('.ldot');
+      if (!dot) { dot = document.createElement('i'); dot.className = 'ldot'; b.appendChild(dot); }
+      var n = count[id] || 0;
+      dot.hidden = !(n > 0);
+      dot.className = 'ldot' + (n > 1 ? ' ldot-2' : '');
     });
   }
 
@@ -261,6 +287,7 @@
       if (want === 'under' && under >= cap) return;
       if (live.some(function (c) { return c.sp.id === id; })) return;
       var c = S.addCreature(id, { ambient: true, variant: rollVariant(SPEC[id], true) });
+      if (c) c.ambient = true;
       if (c) { if (want === 'sky') sky++; else under++; }
     });
   }
@@ -508,7 +535,7 @@
     if (!nextRareAt) { nextRareAt = now + (3 + Math.random() * 2) * 60000; return; }
     if (now < nextRareAt) return;
     nextRareAt = now + (4 + Math.random() * 4) * 60000;
-    var live = S.creatures();
+    var live = S.creatures().filter(function (c) { return !c.ambient; });
     if (live.length >= jarCap()) return;
     var exclude = live.map(function (c) { return c.sp.id; });
     var list = E.eligible(state, now, { exclude: exclude }).filter(function (e) {
@@ -550,12 +577,13 @@
     if (!state) return;
     if (window.__TERR_NO_SPAWN__) return;
     if (!force && Date.now() < nextSpawnAt) return;
-    var live = S.creatures();
+    // 깜짝 손님(층마다 늘 있는 작은 생물)은 병의 자리를 차지하지 않습니다
+    var live = S.creatures().filter(function (c) { return !c.ambient; });
     if (live.length >= jarCap()) return;
     ensureDay();
     var exclude = live.map(function (c) { return c.sp.id; });
     var res = E.pickVisitor(state, Date.now(), Math.random, { exclude: exclude, excludeRecent: lastSpawned.slice(-2) });
-    nextSpawnAt = Date.now() + 4200 + Math.random() * 4200;
+    nextSpawnAt = Date.now() + 3400 + Math.random() * 3600;
     if (!res) return;
     spawn(res);
   }
@@ -610,6 +638,7 @@
       showToast(I.t('ui.secretFound', { name: I.sp(sp.id).name }), 'new');
       Au.level();
     }
+    lastVisitAt = Date.now();
     lastSpawned.push(res.id);
     if (lastSpawned.length > 6) lastSpawned.shift();
     if (res.hidden) {
@@ -637,6 +666,10 @@
       Au.chime();
       showDiscovery(sp.id);
       showToast(I.t('ui.newTitle') + ' · <b>' + I.sp(sp.id).name + '</b>');
+      if (!state.nameTip) {
+        state.nameTip = true;
+        setTimeout(function () { showToast(I.t('ui.nameTip')); }, 2600);
+      }
     } else {
       Au.softChime();
     }
@@ -727,6 +760,7 @@
   }
 
   function onLeave(c) {
+    setTimeout(markLayerLife, 400);
     if (!c || !c.sp) return;
     var sp = c.sp;
     if (sp.art.zone === 'flora') return;
@@ -1009,6 +1043,13 @@
     var hidden = S.creatures().some(function (c) { return c.hidden; });
     if (hidden) {
       showHint(I.t('ui.hiddenHint'), { label: I.t('ui.toolLight'), onClick: function () { setTool('light'); } });
+      return;
+    }
+    // 층 구경 안내 (한 번만)
+    if (state.tut.step >= 3 && !state.layerIntro) {
+      state.layerIntro = true;
+      persist();
+      showHint(I.t('ui.layerIntro'), { label: I.t('ui.layerSky'), onClick: function () { pickLayer('sky'); } });
       return;
     }
     // 도구 안내
@@ -1366,7 +1407,10 @@
     if (!el) return;
     var col = E.collection(state);
     var html = '<div class="dex-head"><div><div class="big">' + col.got + ' / ' + col.total + '</div><div class="pct">' + I.t('ui.collection') + ' · ' + col.pct + '%</div></div>';
-    html += '<div class="tiny muted" style="text-align:right">' + I.t('grade.common') + ' ' + col.byGrade.common + ' · ' + I.t('grade.rare') + ' ' + col.byGrade.rare + ' · ' + I.t('grade.legend') + ' ' + col.byGrade.legend + '</div></div>';
+    var secretAll = D.SPECIES.filter(function (s) { return s.secret; });
+    var secretGot = secretAll.filter(function (s) { return state.discovered[s.id]; }).length;
+    html += '<div class="tiny muted" style="text-align:right">' + I.t('grade.common') + ' ' + col.byGrade.common + ' · ' + I.t('grade.rare') + ' ' + col.byGrade.rare + ' · ' + I.t('grade.legend') + ' ' + col.byGrade.legend;
+    html += '<br><span class="secret-count">🔍 ' + I.t('ui.secretTitle') + ' ' + secretGot + '/' + secretAll.length + '</span></div></div>';
     html += '<div class="meter" style="margin:0 0 12px"><i style="width:' + col.pct + '%"></i></div>';
     html += '<div class="dex-filters">';
     [['all', I.t('ui.filterAll')], ['common', I.t('ui.filterCommon')], ['rare', I.t('ui.filterRare')], ['legend', I.t('ui.filterLegend')]].forEach(function (f) {

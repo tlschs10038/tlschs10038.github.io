@@ -1088,3 +1088,12 @@ main.stage {
 
 /* 시계·층 안내 글자가 밝은 배경 위에서도 읽히도록 */
 .clock { text-shadow: 0 1px 3px rgba(12, 20, 14, .55), 0 0 8px rgba(12, 20, 14, .35); }
+
+/* 층 칩의 작은 점 — 그 층에 손님이 있다는 표시 */
+.layer-btn .ldot {
+  position: absolute; top: 5px; right: 6px; width: 6px; height: 6px; border-radius: 50%;
+  background: #f0d68a; box-shadow: 0 0 6px rgba(240, 214, 138, .8);
+}
+.layer-btn .ldot-2 { background: #f6e6b4; }
+.layer-btn { position: relative; }
+.dex-head .secret-count { color: #a8853c; }
