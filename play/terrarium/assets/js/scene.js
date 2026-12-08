@@ -1821,7 +1821,7 @@
   }
   function ensureAmbTex() {
     if (AMB.clouds) return;
-    AMB.clouds = makeBlobTex(512, 240, 14, 913, 0.16, 0.34, '184,198,204');
+    AMB.clouds = makeBlobTex(512, 240, 14, 913, 0.18, 0.40, '172,188,198');
     AMB.cloudsN = makeBlobTex(512, 240, 12, 917, 0.12, 0.26, '226,234,246');
     AMB.mist = makeBlobTex(512, 96, 9, 531, 0.12, 0.28);
     var rng = mulberry32(77);
