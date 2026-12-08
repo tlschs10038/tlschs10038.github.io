@@ -1132,6 +1132,7 @@
     html += '<div class="stat-line" style="padding-top:8px"><span>' + I.t('ui.collection') + '</span><b>' + col.got + ' / ' + col.total + ' · ' + col.pct + '%</b></div>';
     html += '</div>';
 
+    html += '<p class="tab-disclaimer">' + I.t('guide.disclaimer') + '</p>';
     html += '<div class="card-soft"><div class="jar-line"><b>' + I.t('jarLevels.' + state.jarLevel) + ' · ' + I.t('ui.jarLevel') + ' ' + state.jarLevel + '</b>';
     if (nx) html += '<button class="btn" id="btnUpgrade"' + (state.dew < nx.cost ? ' disabled' : '') + '>' + I.t('ui.upgrade') + '</button>';
     html += '</div>';
@@ -1739,6 +1740,7 @@
     arr(body).forEach(function (b) { html += '<li>' + b + '</li>'; });
     html += '</ul><p class="guide-note">' + I.t('guide.s4Note') + '</p></section>';
 
+    html += '<p class="guide-disclaimer">' + I.t('guide.disclaimer') + '</p>';
     html += '<div class="modal-actions"><button class="btn" data-close>' + I.t('ui.close') + '</button></div>';
     openModal(html, function (body) {
       body.querySelectorAll('[data-gl]').forEach(function (b) {
@@ -1989,14 +1991,30 @@
       b.appendChild(btn);
     }
     var panelEl = document.getElementById('panel');
-    var limitR = window.innerWidth - 120;
-    if (panelEl && window.matchMedia('(min-width: 900px)').matches) {
-      var pr = panelEl.getBoundingClientRect();
-      limitR = Math.min(limitR, pr.left - 24);
-    }
-    b.style.left = Math.max(118, Math.min(limitR, sc.x)) + 'px';
+    // 실제로 그려 본 뒤 폭을 재서, 병 안쪽·데스크톱 우측 패널 왼쪽으로 확실히 밀어 넣습니다
+    b.style.visibility = 'hidden';
+    b.style.left = Math.max(118, sc.x) + 'px';
     b.style.top = (sc.y - 18) + 'px';
     layer.appendChild(b);
+    var layerRect = layer.getBoundingClientRect();
+    var leftLimit = 10;
+    var rightLimit = (layer.clientWidth || window.innerWidth) - 10;
+    if (panelEl && window.matchMedia('(min-width: 900px)').matches) {
+      var pr = panelEl.getBoundingClientRect();
+      rightLimit = Math.min(rightLimit, pr.left - layerRect.left - 16);
+    }
+    var bw = b.offsetWidth;
+    var minC = leftLimit + bw / 2, maxC = rightLimit - bw / 2;
+    if (maxC < minC) {
+      // 자리가 모자라면 말풍선을 두 줄로 접습니다
+      b.style.whiteSpace = 'normal';
+      b.style.maxWidth = Math.max(96, rightLimit - leftLimit) + 'px';
+      bw = b.offsetWidth;
+      minC = leftLimit + bw / 2; maxC = rightLimit - bw / 2;
+      if (maxC < minC) { minC = maxC = (leftLimit + rightLimit) / 2; }
+    }
+    b.style.left = Math.round(Math.max(minC, Math.min(maxC, sc.x))) + 'px';
+    b.style.visibility = '';
     setTimeout(function () { b.remove(); }, action ? 6000 : 3700);
   }
 

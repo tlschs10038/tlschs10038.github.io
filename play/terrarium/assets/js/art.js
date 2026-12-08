@@ -117,14 +117,22 @@
    * 매 프레임 필터를 거는 대신 처음 쓸 때 한 장 만들어 캐시합니다.
    */
   var TINT_DEF = {
-    forest: { f: 'saturate(.86) brightness(.985) contrast(.97)', c: '255,246,216', a: .10 },
-    pond:   { f: 'saturate(.84) brightness(.975) contrast(.98)', c: '198,228,214', a: .13 },
-    sand:   { f: 'saturate(.88) brightness(1.0) contrast(.97)', c: '255,216,158', a: .16 },
-    snow:   { f: 'saturate(.74) brightness(1.045) contrast(.96)', c: '226,240,255', a: .17 },
-    dusk:   { f: 'saturate(.82) brightness(.90) contrast(.98)', c: '255,150,86', a: .19 },
-    night:  { f: 'saturate(.66) brightness(.80) contrast(1.02)', c: '52,78,142', a: .26 },
-    soil:   { f: 'saturate(.86) brightness(.86) contrast(1.02)', c: '126,88,52', a: .24 },
-    aqua:   { f: 'saturate(.82) brightness(.84) contrast(1.0)', c: '44,116,120', a: .28 }
+    /* 생물 고유의 빛깔이 살아 있도록 환경 색조는 아주 옅게만 입힙니다 */
+    forest: { f: 'saturate(.94) brightness(1.0) contrast(.99)', c: '255,246,216', a: .045 },
+    pond:   { f: 'saturate(.93) brightness(.995) contrast(.99)', c: '198,228,214', a: .055 },
+    sand:   { f: 'saturate(.95) brightness(1.01) contrast(.99)', c: '255,216,158', a: .065 },
+    snow:   { f: 'saturate(.88) brightness(1.03) contrast(.98)', c: '226,240,255', a: .075 },
+    dusk:   { f: 'saturate(.9) brightness(.94) contrast(.99)', c: '255,150,86', a: .085 },
+    night:  { f: 'saturate(.84) brightness(.86) contrast(1.0)', c: '52,78,142', a: .12 },
+    soil:   { f: 'saturate(.95) brightness(.97) contrast(1.0)', c: '126,88,52', a: .06 },
+    aqua:   { f: 'saturate(.94) brightness(.97) contrast(1.0)', c: '44,116,120', a: .07 },
+    /* 전경(생물 앞) 풀은 조금 어둡고 짙게 — 화면 가까이 있다는 느낌 */
+    frontforest: { f: 'saturate(.9) brightness(.82) contrast(1.06)', c: '40,56,34', a: .14 },
+    frontsand:   { f: 'saturate(.92) brightness(.86) contrast(1.05)', c: '96,70,36', a: .16 },
+    frontsnow:   { f: 'saturate(.8) brightness(.95) contrast(1.02)', c: '120,146,170', a: .14 },
+    frontpond:   { f: 'saturate(.88) brightness(.84) contrast(1.05)', c: '36,66,56', a: .15 },
+    frontdusk:   { f: 'saturate(.86) brightness(.76) contrast(1.04)', c: '70,40,26', a: .2 },
+    frontnight:  { f: 'saturate(.7) brightness(.62) contrast(1.05)', c: '28,44,80', a: .26 }
   };
   var TINTED = {}, TINT_Q = [], TINT_MAX = 72;
   function tintedSprite(key, name) {

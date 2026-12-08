@@ -28,8 +28,20 @@
   var canvas, ctx, hooks = {};
   var W = 0, H = 0, dpr = 1;
   var jar = null, inner = null;
-  /* 세계 좌표 — 1 = 한 층의 크기. 가로 2.32, 세로 3.24 (하늘·지상·땅속) */
-  var WORLD = { x0: -0.66, x1: 1.66, y0: -1.12, y1: 2.12 };
+  /* 세계 좌표 — 1 = 한 층의 크기. 세로 3.24 (하늘·지상·땅속), 가로는 4.40.
+     가로를 넓혀 좌우로 끌어 넓은 생태계를 둘러볼 수 있습니다. */
+  var WORLD = { x0: -1.70, x1: 2.70, y0: -1.12, y1: 2.12 };
+  /* 파노라마 한 장이 차지하는 가로 폭(세계 단위) — 그림을 늘리지 않고 이어 붙입니다 */
+  var PANO_TW = 2.32;
+  var PANO_SEAM = -0.62;   // 파노라마를 이어 붙이는 자리(세계 x)
+  /* 병 안 기본 배치(0~1)를 넓어진 세계에 고르게 펴는 배율 */
+  var SPX = (WORLD.x1 - WORLD.x0) / PANO_TW;
+  function spreadX(v) { return 0.5 + (v - 0.5) * SPX; }
+  function unspreadX(x) { return 0.5 + (x - 0.5) / SPX; }
+  /* 소품·물그릇은 병의 '집' 자리 근처에 — 넓어진 세계에서도 한눈에 들어오도록 */
+  var SPX_SLOT = 1.2;
+  function slotSpreadX(v) { return 0.5 + (v - 0.5) * SPX_SLOT; }
+  function unspreadSlotX(x) { return 0.5 + (x - 0.5) / SPX_SLOT; }
   var LAYER_Y = { sky: -0.5, ground: 0.5, under: 1.5 };
   var cam = { cx: 0.5, cy: 0.5, z: 1 };
   var camGoal = { cx: 0.5, cy: 0.5, z: 1 };
@@ -59,6 +71,8 @@
   var dewTimer = 2;
 
   /* 이동 상수 — 도달 판정(데드존)과 방향 전환 간격을 한 곳에서 관리합니다. */
+  var CREATURE_ZOOM = 1.55;     // 병 안 생물은 화면에서 1.4배 크게 — 배경에 묻히지 않도록
+  var MIN_CREATURE_PX = 44;     // 아무리 작은 종도 이만큼은 보입니다
   var ARRIVE = 0.012;        // 이만큼 가까우면 목표에 닿은 것으로 보고 멈춥니다
   var FOOD_TTL = (root.TEngine && root.TEngine.FOOD_LIFE) || 180000; // 먹이가 사라지는 시간
   var TURN_GAP = 0.24;       // 방향을 다시 뒤집기까지의 최소 간격(초)
@@ -70,14 +84,27 @@
   var WATER_Y1 = 0.902;
 
   /* 병마다 생물이 딛는 땅·물 범위가 다릅니다 */
+  function pondPlaced() {
+    var st = getState();
+    var has = false;
+    if (st && st.slots) D.SLOTS.forEach(function (s) { if (s.id === 'water' && st.slots[s.id] === 'pond') has = true; });
+    return has;
+  }
   function floorOf() {
     var f = biome && biome.floor;
-    return {
+    var out = {
       gy0: f ? f.gy[0] : GROUND_Y0, gy1: f ? f.gy[1] : GROUND_Y1,
-      gx0: (f && f.gx) ? f.gx[0] : 0.075, gx1: (f && f.gx) ? f.gx[1] : 0.925,
-      wx0: f ? f.wx[0] : WATER_X0, wx1: f ? f.wx[1] : WATER_X1,
+      gx0: spreadX((f && f.gx) ? f.gx[0] : 0.075), gx1: spreadX((f && f.gx) ? f.gx[1] : 0.925),
+      wx0: spreadX(f ? f.wx[0] : WATER_X0), wx1: spreadX(f ? f.wx[1] : WATER_X1),
       wy0: f ? f.wy[0] : WATER_Y0, wy1: f ? f.wy[1] : WATER_Y1
     };
+    // 물그릇을 놓았다면 그 물그릇 안에서 헤엄칩니다
+    if (pondPlaced()) {
+      var pp = slotPos('water');
+      out.wx0 = pp.x - 0.125; out.wx1 = pp.x + 0.135;
+      out.wy0 = pp.y - 0.030; out.wy1 = pp.y + 0.022;
+    }
+    return out;
   }
   /* 지상 생물이 딛는 면 — 멀수록 작고 흐리게, 가까울수록 크고 또렷하게 */
   function depthK(y) {
@@ -116,10 +143,10 @@
   function slotPos(slotId) {
     var st = getState();
     if (st && root.TEngine && root.TEngine.propPos) {
-      try { return root.TEngine.propPos(st, slotId); } catch (e) {}
+      try { var pp = root.TEngine.propPos(st, slotId); return { x: slotSpreadX(pp.x), y: pp.y }; } catch (e) {}
     }
     var s = D.SLOTS.filter(function (x) { return x.id === slotId; })[0];
-    return s ? { x: s.x, y: s.y } : { x: 0.5, y: 0.78 };
+    return s ? { x: slotSpreadX(s.x), y: s.y } : { x: 0.5, y: 0.78 };
   }
 
   function init(cv, h) {
@@ -327,6 +354,15 @@
     if (ph === 'sunset' || ph === 'evening') return 'dusk';
     return biomeId() === 'desert' ? 'sand' : (biomeId() === 'snow' ? 'snow' : (biomeId() === 'pond' ? 'pond' : 'forest'));
   }
+  /* 생물 앞을 가리는 전경 풀의 빛깔 — 배경 원화와 같은 톤에서 한 단계 짙게 */
+  function frontTint() {
+    var night = weather === 'night' || isNightLook();
+    if (night) return 'frontnight';
+    var ph = timePhase();
+    if (ph === 'sunset' || ph === 'evening') return 'frontdusk';
+    return biomeId() === 'desert' ? 'frontsand'
+      : (biomeId() === 'snow' ? 'frontsnow' : (biomeId() === 'pond' ? 'frontpond' : 'frontforest'));
+  }
 
 
   /* 방 — 화면에 고정된 바깥 배경 */
@@ -386,11 +422,11 @@
       [[0, 'rgba(10,18,14,.14)'], [1, 'rgba(10,18,14,0)']]);
     c.fillStyle = vgTop; c.fillRect(xL, yTop, wS, inner.h * 0.42);
     var vgBot = A.lin(c, 0, yBot - inner.h * 0.5, 0, yBot,
-      [[0, 'rgba(6,10,8,0)'], [1, 'rgba(6,10,8,.16)']]);
+      [[0, 'rgba(6,10,8,0)'], [1, 'rgba(6,10,8,.10)']]);
     c.fillStyle = vgBot; c.fillRect(xL, yBot - inner.h * 0.5, wS, inner.h * 0.5);
-    var sideShade = A.lin(c, xL, 0, xL + wS * 0.10, 0, [[0, 'rgba(12,22,16,.18)'], [1, 'rgba(12,22,16,0)']]);
+    var sideShade = A.lin(c, xL, 0, xL + wS * 0.10, 0, [[0, 'rgba(12,22,16,.13)'], [1, 'rgba(12,22,16,0)']]);
     c.fillStyle = sideShade; c.fillRect(xL, yTop, wS * 0.10, yBot - yTop);
-    var sideShade2 = A.lin(c, xR, 0, xR - wS * 0.10, 0, [[0, 'rgba(12,22,16,.18)'], [1, 'rgba(12,22,16,0)']]);
+    var sideShade2 = A.lin(c, xR, 0, xR - wS * 0.10, 0, [[0, 'rgba(12,22,16,.13)'], [1, 'rgba(12,22,16,0)']]);
     c.fillStyle = sideShade2; c.fillRect(xR - wS * 0.10, yTop, wS * 0.10, yBot - yTop);
     c.restore();  // 유리 클립
 
@@ -426,17 +462,34 @@
     if (soil <= hz + 0.02) soil = hz + 0.02;
     var mood = clamp(bgMood(), 0, 1);
     var yG0 = 0, yG1 = inner.h;
+    /* 그림 한 장을 늘리지 않고 이어 붙입니다. 홀수 장은 좌우를 뒤집어
+       이음매가 어긋나지 않게 하고, 배율은 예전과 같아 그림이 찌그러지지 않습니다. */
+    var TW = inner.w * PANO_TW;
+    /* 이음매가 병 가운데(0~1 구역)에 걸리지 않도록 시작점을 잡습니다 */
+    var seamPx = inner.x + inner.w * PANO_SEAM;
+    var t0 = seamPx + Math.floor((xL - seamPx) / TW) * TW;
+    var nTile = Math.max(1, Math.ceil((xR - t0) / TW) + 1);
 
     function band(a, b2, dy, dh) {
       if (dh <= 0.4 || b2 <= a) return;
-      var sw = imgD.width, sh = imgD.height * (b2 - a);
-      c.globalAlpha = 1;
-      c.drawImage(imgD, 0, imgD.height * a, sw, sh, xL, dy, wW, dh);
-      if (imgN && imgN !== imgD && mood > 0.01) {
-        c.globalAlpha = mood;
-        c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, xL, dy, wW, dh);
+      var sy = imgD.height * a, sh = imgD.height * (b2 - a);
+      for (var ti = 0; ti < nTile; ti++) {
+        var tx = t0 + ti * TW;
+        if (tx >= xR || tx + TW <= xL) continue;
+        c.globalAlpha = 1;
+        c.save();
+        if (ti % 2) { c.translate(tx + TW, 0); c.scale(-1, 1); c.drawImage(imgD, 0, sy, imgD.width, sh, 0, dy, TW, dh); }
+        else c.drawImage(imgD, 0, sy, imgD.width, sh, tx, dy, TW, dh);
+        c.restore();
+        if (imgN && imgN !== imgD && mood > 0.01) {
+          c.save();
+          c.globalAlpha = mood;
+          if (ti % 2) { c.translate(tx + TW, 0); c.scale(-1, 1); c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, 0, dy, TW, dh); }
+          else c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, tx, dy, TW, dh);
+          c.restore();
+          c.globalAlpha = 1;
+        }
       }
-      c.globalAlpha = 1;
     }
 
     // 하늘 띠 — 지평선 위로 아주 조금만 남겨 두어 지상 화면에도 공기가 있게
@@ -453,6 +506,25 @@
     }
     // 땅속 띠
     band(soil, 1, yG1, yBot - yG1);
+
+    // ── 이어 붙인 자리 — 안개와 그늘로 부드럽게 덮어 이음매를 감춥니다 ──
+    var mw = inner.w * 0.34;
+    for (var ti2 = 0; ti2 <= nTile; ti2++) {
+      var sx0 = t0 + ti2 * TW;
+      if (sx0 < xL - mw || sx0 > xR + mw) continue;
+      var mg = c.createLinearGradient(sx0 - mw / 2, 0, sx0 + mw / 2, 0);
+      mg.addColorStop(0, 'rgba(255,250,236,0)');
+      mg.addColorStop(0.5, 'rgba(255,250,236,.30)');
+      mg.addColorStop(1, 'rgba(255,250,236,0)');
+      c.fillStyle = mg;
+      c.fillRect(sx0 - mw / 2, yTop, mw, inner.h * 1.02 - yTop);
+      var mg2 = c.createLinearGradient(sx0 - mw / 2, 0, sx0 + mw / 2, 0);
+      mg2.addColorStop(0, 'rgba(58,38,22,0)');
+      mg2.addColorStop(0.5, 'rgba(58,38,22,.26)');
+      mg2.addColorStop(1, 'rgba(58,38,22,0)');
+      c.fillStyle = mg2;
+      c.fillRect(sx0 - mw / 2, inner.h * 1.02, mw, yBot - inner.h * 1.02);
+    }
   }
 
   /* 가장자리를 부드럽게 지운 배경 그림 — 층과 층 사이에 선이 남지 않습니다 */
@@ -607,57 +679,86 @@
 
   /* ── 기본 식물 ─────────────────────────────────────────── */
   var baseFlora = [];
+  var frontFlora = [];      // 생물보다 앞에 서는 전경 풀·바위 (생물을 살짝 가립니다)
   var BIOME_FLORA = {
     forest: ['grass', 'grass', 'moss', 'grass', 'clover', 'fern', 'moss', 'mushroom', 'grass', 'clover'],
     pond: ['grass', 'reed', 'moss', 'grass', 'reed', 'clover', 'grass', 'moss', 'reed', 'grass'],
     desert: ['tuft', 'tuft', 'stone', 'tuft', 'tuft', 'stone', 'tuft', 'tuft', 'stone', 'tuft'],
     snow: ['tufsnow', 'snowmound', 'fern', 'tufsnow', 'tufsnow', 'snowmound', 'fern', 'tufsnow', 'tufsnow', 'snowmound']
   };
+  /* 0~1 비율을 세계 가로폭 전체에 고르게 폅니다 */
+  function spanX(nx) { return WORLD.x0 + 0.04 + nx * (WORLD.x1 - WORLD.x0 - 0.08); }
+
   function buildBaseFlora() {
     var rng = mulberry32(20261208);
     var id = (biome && biome.id) || 'forest';
     var kinds = BIOME_FLORA[id] || BIOME_FLORA.forest;
-    baseFlora = [];
+    var wideK = (WORLD.x1 - WORLD.x0) / 2.32;      // 넓어진 만큼 더 심습니다
+    baseFlora = []; frontFlora = [];
     // 뒤 줄 — 멀리 있는 작은 풀. 조금 작고 옅게 그립니다.
-    for (var b = 0; b < 9; b++) {
+    var nBack = Math.round(9 * wideK);
+    for (var b = 0; b < nBack; b++) {
       baseFlora.push({
-        x: 0.035 + rng() * 0.93,
+        x: spanX(rng()),
         y: 0.772 + rng() * 0.042,
         s: 0.62 + rng() * 0.34,
         kind: kinds[Math.floor(rng() * kinds.length)],
-        phase: rng() * TAU,
+        phase: rng() * TAU, bend: 0,
         tint: rng(), far: true
       });
     }
     // 앞 줄 — 생물이 서는 앞 계단의 키 작은 풀·이끼
-    for (var i = 0; i < 18; i++) {
+    var nMid = Math.round(18 * wideK);
+    for (var i = 0; i < nMid; i++) {
       baseFlora.push({
-        x: 0.035 + rng() * 0.93,
+        x: spanX(rng()),
         y: 0.862 + rng() * 0.072,
         s: 0.78 + rng() * 0.62,
         kind: kinds[Math.floor(rng() * kinds.length)],
-        phase: rng() * TAU,
+        phase: rng() * TAU, bend: 0,
         tint: rng()
       });
     }
-    // 앞쪽 큰 풀 — 화면 가장자리를 부드럽게 감싸는 전경
-    baseFlora.push({ x: 0.045, y: 0.925, s: 1.45, kind: kinds[0], phase: 1.2, tint: 0.6 });
-    baseFlora.push({ x: 0.955, y: 0.930, s: 1.35, kind: kinds[1], phase: 2.4, tint: 0.3 });
-    [{ x: 0.245, y: 0.878, s: 1.7, p: 0.4 }, { x: 0.575, y: 0.886, s: 1.45, p: 1.8 }, { x: 0.79, y: 0.880, s: 1.3, p: 3.1 }, { x: 0.405, y: 0.892, s: 1.1, p: 2.2 }].forEach(function (m) {
-      baseFlora.push({ x: m.x, y: m.y, s: m.s, kind: id === 'desert' ? 'stone' : (id === 'snow' ? 'snowmound' : 'moss'), phase: m.p, tint: 0.5 });
+    // 이끼·바위·꽃 무리 — 세계 곳곳에 드문드문
+    [{ x: 0.05, s: 1.45, p: 1.2 }, { x: 0.22, s: 1.7, p: 0.4 }, { x: 0.40, s: 1.1, p: 2.2 },
+     { x: 0.58, s: 1.45, p: 1.8 }, { x: 0.73, s: 1.3, p: 3.1 }, { x: 0.90, s: 1.6, p: 0.9 }].forEach(function (m) {
+      baseFlora.push({ x: spanX(m.x), y: 0.878 + (m.s - 1.3) * 0.02, s: m.s, kind: id === 'desert' ? 'stone' : (id === 'snow' ? 'snowmound' : 'moss'), phase: m.p, tint: 0.5, bend: 0 });
     });
     if (id !== 'desert') {
-      [{ x: 0.30, y: 0.872 }, { x: 0.66, y: 0.876 }, { x: 0.87, y: 0.884 }].forEach(function (fl, i) {
-        baseFlora.push({ x: fl.x, y: fl.y, s: 0.66, kind: id === 'snow' ? 'tufsnow' : 'flower', phase: i * 1.4, tint: 0.5 });
+      [{ x: 0.12, y: 0.872 }, { x: 0.30, y: 0.876 }, { x: 0.47, y: 0.884 }, { x: 0.64, y: 0.874 },
+       { x: 0.78, y: 0.880 }, { x: 0.93, y: 0.876 }].forEach(function (fl, i) {
+        baseFlora.push({ x: spanX(fl.x), y: fl.y, s: 0.66, kind: id === 'snow' ? 'tufsnow' : 'flower', phase: i * 1.4, tint: 0.5, bend: 0 });
       });
     }
+
+    // ── 전경 — 화면 가까이에 서서 생물의 발을 살짝 가리는 풀·돌 ──
+    var nFront = Math.round(16 * wideK);
+    for (var q = 0; q < nFront; q++) {
+      frontFlora.push({
+        x: spanX(rng()),
+        y: 0.918 + rng() * 0.062,
+        s: 1.05 + rng() * 0.95,
+        kind: kinds[Math.floor(rng() * kinds.length)],
+        phase: rng() * TAU, bend: 0,
+        tint: rng(), near: 0.9
+      });
+    }
+    // 가장자리를 크게 감싸는 큰 포기
+    [{ x: 0.015, s: 2.15 }, { x: 0.16, s: 1.8 }, { x: 0.36, s: 1.55 }, { x: 0.55, s: 1.9 },
+     { x: 0.72, s: 1.6 }, { x: 0.86, s: 2.05 }, { x: 0.985, s: 1.75 }].forEach(function (f2, i) {
+      frontFlora.push({
+        x: spanX(f2.x), y: 0.944 + (i % 3) * 0.014, s: f2.s,
+        kind: id === 'desert' ? 'stone' : (id === 'snow' ? 'snowmound' : kinds[i % kinds.length]),
+        phase: i * 0.9, tint: 0.45 + (i % 4) * 0.1, bend: 0, near: 0.55
+      });
+    });
   }
 
   var FLORA_SPOTS = [
     { x: 0.078, y: 0.902 }, { x: 0.300, y: 0.908 }, { x: 0.600, y: 0.914 }, { x: 0.880, y: 0.904 },
     { x: 0.215, y: 0.862 }, { x: 0.520, y: 0.874 }, { x: 0.680, y: 0.864 }, { x: 0.945, y: 0.872 },
     { x: 0.130, y: 0.812 }, { x: 0.380, y: 0.806 }, { x: 0.640, y: 0.810 }, { x: 0.850, y: 0.818 }
-  ];
+  ].map(function (s) { return { x: spreadX(s.x), y: s.y }; });
 
   /* ── 입자 ─────────────────────────────────────────────── */
   function seedParticles() {
@@ -750,6 +851,15 @@
     } else if (zone === 'under') {
       c.x = rand(WORLD.x0 + 0.16, WORLD.x1 - 0.16); c.y = rand(1.12, 1.84);
       c.tx = c.x; c.ty = c.y; c.anim = 'walk';
+      // 땅속에서 처음 모습을 드러낼 때 — 굴 입구를 뚫고 나오며 흙이 튑니다
+      var e0 = px(c.x, c.y);
+      for (var ei = 0; ei < 12; ei++) {
+        puffs.push({ x: e0.x + rand(-6, 6), y: e0.y + rand(-2, 5), vx: rand(-26, 26), vy: rand(-42, -8),
+          life: rand(0.5, 1.15), age: 0, r: rand(1, 2.9), tint: soilTint(), grain: true });
+      }
+      tunnels.push({ id: c.id, x1: e0.x - c.dir * 4 * unit(), y1: e0.y - burrowLift(c), x2: e0.x, y2: e0.y - burrowLift(c),
+        age: 0, life: 30, w: burrowWidth(c), form: c.sp.art.form });
+      c.tunX = c.x; c.tunY = c.y;
     } else if (zone === 'deepwater') {
       c.x = rand(WORLD.x0 + 0.34, WORLD.x1 - 0.34); c.y = rand(1.36, 1.84);
       c.tx = c.x; c.ty = c.y; c.anim = 'swim';
@@ -904,6 +1014,20 @@
     return n;
   }
 
+  /* 가까운 소품 — 생물이 그 곁으로 놀러 갑니다 */
+  function nearestPropSpot(c, reach) {
+    var st = getState();
+    if (!st || !st.slots) return null;
+    var best = null, bd = reach || 0.18;
+    D.SLOTS.forEach(function (sl) {
+      if (!st.slots[sl.id]) return;
+      var pp = slotPos(sl.id);
+      var d = Math.hypot(pp.x - c.x, (pp.y - c.y) * 0.7);
+      if (d < bd) { bd = d; best = { x: pp.x, y: pp.y, id: sl.id }; }
+    });
+    return best;
+  }
+
   function nearestFirefly(c) {
     var p = creaturePos(c), best = null, bd = 1e9;
     creatures.forEach(function (o) {
@@ -948,7 +1072,16 @@
 
   function showHeart(nx, ny) {
     var p = px(nx, ny);
-    for (var i = 0; i < 3; i++) sparks.push({ x: p.x + rand(-8, 8), y: p.y - 30, vx: rand(-10, 10), vy: rand(-50, -26), life: rand(0.8, 1.3), age: 0, tint: '#e5807f', heart: true });
+    for (var i = 0; i < 4; i++) {
+      sparks.push({ x: p.x + rand(-9, 9), y: p.y - 30 + rand(-4, 4), vx: rand(-14, 14), vy: rand(-56, -26),
+        life: rand(0.8, 1.35), age: 0, tint: i === 3 ? '#f6c9c4' : '#e5807f', heart: true });
+    }
+    // 반짝이는 결 + 발밑으로 퍼지는 이슬 물결
+    for (var j = 0; j < 3; j++) {
+      sparks.push({ x: p.x + rand(-16, 16), y: p.y - 26 + rand(-10, 8), vx: rand(-8, 8), vy: rand(-22, -8),
+        life: rand(0.5, 0.9), age: 0, tint: '#fff4d2', spark: true, r: rand(2.2, 3.6) });
+    }
+    ripples.push({ x: p.x, y: p.y + 2, age: 0, life: 0.55, max: 24 * unit(), color: 'rgba(255,246,214,' });
   }
 
   var sparks = [];
@@ -1081,7 +1214,7 @@
       }
       if (drag) {
         var w0 = screenToWorld(x, y);
-        var nx0 = clamp(w0.x, 0.06, 0.94);
+        var nx0 = clamp(unspreadSlotX(w0.x), 0.06, 0.94);
         var ny0 = clamp(w0.y, 0.24, 0.93);
         var st1 = getState();
         if (st1 && root.TEngine && root.TEngine.moveRange) {
@@ -1380,7 +1513,15 @@
           if (climbSpot) {
             c.perch = climbSpot; c.perchT = rand(2.5, 5.5); c.anim = 'walk';
           } else {
-            if (r < 0.3) c.anim = 'walk';
+            // 소품 곁에서 놀기 — 물그릇에 다가가 물을 들이켜고, 바위·화분을 맴돕니다
+            var fl4 = floorOf();
+            var nsp = nearestPropSpot(c, 0.22);
+            if (nsp && r < 0.55) {
+              c.anim = 'walk';
+              c.tx = clamp(nsp.x + rand(-0.05, 0.05), fl4.gx0 + 0.01, fl4.gx1 - 0.01);
+              c.ty = clamp(nsp.y + (nsp.id === 'water' ? -0.012 : rand(-0.008, 0.014)), fl4.gy0, fl4.gy1);
+              if (nsp.id === 'water') c.drink = 1;
+            } else if (r < 0.3) c.anim = 'walk';
             else if (r < 0.42) c.anim = 'nap';
             else if (r < 0.5) c.anim = 'stretch';
             else c.anim = 'idle';
@@ -1389,7 +1530,10 @@
               if (c.anim === 'nap') hooks.onMoment(c, 'nap');
               else if (c.anim === 'stretch') hooks.onMoment(c, 'stretch');
             }
-            if (c.anim === 'walk') c.tx = clamp(c.x + rand(-0.16, 0.16), 0.1, 0.9);
+            if (c.anim === 'walk') {
+              var zg0 = zoneRect('ground');
+              c.tx = clamp(c.x + rand(-0.16, 0.16), zg0.x0 + 0.01, zg0.x1 - 0.01);
+            }
           }
         }
       }
@@ -1404,7 +1548,10 @@
           setDir(c, tdx);
         } else {
           c.x = tx;
-          if (!(zone === 'under' && c.ty != null && Math.abs(c.ty - c.y) > ARRIVE)) c.anim = 'idle';
+          if (!(zone === 'under' && c.ty != null && Math.abs(c.ty - c.y) > ARRIVE)) {
+            if (c.drink) { c.drink = 0; c.anim = 'eat'; c.animT = rand(1.4, 2.4); }
+            else c.anim = 'idle';
+          }
         }
         if (zone === 'under' && c.ty != null) {
           var tdy = c.ty - c.y;
@@ -1421,7 +1568,8 @@
           c.x = c.tx; c.y = c.ty;
           c.anim = 'perch'; c.perchT = rand(2.6, 5.6);
         } else if (!c.perch && Math.abs(c.tx - c.x) < 0.02 && Math.abs(c.ty - c.y) < 0.02 && Math.random() < 0.01) {
-          c.tx = rand(0.2, 0.8); c.ty = zone === 'air' ? rand(0.2, 0.55) : c.y;
+          var zr3 = zoneRect(zone);
+          c.tx = rand(zr3.x0 + 0.05, zr3.x1 - 0.05); c.ty = zone === 'air' ? rand(0.2, 0.55) : c.y;
         }
         if ((zone === 'air' || zone === 'sky') && !c.perch) {
           var zr2 = zoneRect(zone);
@@ -1476,7 +1624,7 @@
         }
       }
       var zc = zoneRect(zone);
-      c.x = clamp(c.x, Math.max(0.02, zc.x0), Math.min(0.98, zc.x1));
+      c.x = clamp(c.x, zc.x0, zc.x1);
     }
 
     // ── 땅속 생물의 굴 궤적 · 물고기 기포 · 개미 줄지어 걷기 ──
@@ -1488,14 +1636,22 @@
       var cpz = creaturePos(cc);
       if (cz === 'under') {
         if (cc.tunX == null) { cc.tunX = cpz.x; cc.tunY = cpz.y; }
-        else if (Math.hypot(cpz.x - cc.tunX, cpz.y - cc.tunY) > 7 * unit()) {
-          tunnels.push({ id: cc.id, x1: cc.tunX, y1: cc.tunY, x2: cpz.x, y2: cpz.y, age: 0, life: 13,
-            w: (cc.sp.art.s || 1) * (cf === 'salamander' ? 5.5 : 7) * unit() });
-          if (tunnels.length > 90) tunnels.shift();
+        else if (Math.hypot((cpz.x - cc.tunX) / inner.w, (cpz.y - cc.tunY) / inner.h) > 0.16) {
+          // 순간적으로 멀리 옮겨진 경우(등장·이동)에는 굴을 길게 긋지 않습니다
           cc.tunX = cpz.x; cc.tunY = cpz.y;
-          if (Math.random() < 0.5) {
-            puffs.push({ x: cpz.x + rand(-3, 3), y: cpz.y + rand(-1, 2), vx: rand(-12, 12), vy: rand(-26, -6),
-              life: rand(0.45, 0.9), age: 0, r: rand(0.9, 2.3), tint: soilTint() });
+        }
+        else if (Math.hypot(cpz.x - cc.tunX, cpz.y - cc.tunY) > 4.5 * unit()) {
+          var lift = burrowLift(cc);
+          tunnels.push({ id: cc.id, x1: cc.tunX, y1: cc.tunY - lift, x2: cpz.x, y2: cpz.y - lift, age: 0, life: 30,
+            w: burrowWidth(cc), form: cf });
+          if (tunnels.length > 520) tunnels.shift();
+          cc.tunX = cpz.x; cc.tunY = cpz.y;
+          // 머리 앞으로 파헤친 흙·모래 알갱이가 톡톡 튀어 오릅니다
+          var nGrain = cf === 'mammal' ? 3 : 2;
+          for (var gg2 = 0; gg2 < nGrain; gg2++) {
+            puffs.push({ x: cpz.x + cc.dir * rand(2, 7) * unit() + rand(-3, 3), y: cpz.y + rand(-2, 3),
+              vx: rand(-16, 16) - cc.dir * 10, vy: rand(-34, -8),
+              life: rand(0.5, 1.05), age: 0, r: rand(0.9, 2.6), tint: soilTint(), grain: true });
           }
         }
       }
@@ -1508,6 +1664,21 @@
         if (cc.bubbleT <= 0) {
           cc.bubbleT = rand(0.75, 1.7);
           bubbles.push({ x: cpz.x + cc.dir * 12 * unit(), y: cpz.y - 2, r: rand(0.8, 1.7), age: 0, life: rand(1.1, 2.0) });
+        }
+      }
+      // 물가를 지나는 지상 생물 — 발 닿는 자리에 물결이 번집니다
+      if (cz === 'ground' && !cc.eatDrop) {
+        var PE = pondEllipse();
+        if (PE) {
+          var dpx = (cpz.x - PE.x) / (PE.rx * 1.5), dpy = (cpz.y - PE.y) / (PE.ry * 2.2);
+          if (dpx * dpx + dpy * dpy < 1 && (cc.rippleT2 == null || (cc.rippleT2 -= dt) <= 0)) {
+            cc.rippleT2 = rand(0.55, 1.1);
+            ripples.push({ x: cpz.x, y: cpz.y + 1.5, age: 0, life: 1.0, max: 16 * unit(), color: 'rgba(226,246,246,' });
+            if (Math.random() < 0.4) {
+              puffs.push({ x: cpz.x + rand(-3, 3), y: cpz.y, vx: rand(-8, 8), vy: rand(-18, -5),
+                life: rand(0.3, 0.6), age: 0, r: rand(0.8, 1.6), tint: 'rgba(224,244,244,.6)' });
+            }
+          }
         }
       }
       // 개미는 앞선 개미를 따라 줄지어 걷습니다
@@ -1762,11 +1933,15 @@
     drawBackPlants();
     ctx.save(); drawBaseFlora(st); ctx.restore();
     ctx.save(); drawWater(st); ctx.restore();
-    ctx.save(); drawFlora(st); ctx.restore();
-    ctx.save(); drawProps(st); ctx.restore();
+    ctx.save(); drawFlora(st, false); ctx.restore();
+    ctx.save(); drawProps(st, false); ctx.restore();
     ctx.save(); drawDrops(st); ctx.restore();
     ctx.save(); drawGifts(now); ctx.restore();
     ctx.save(); drawCreatures(st, now); ctx.restore();
+    // 물속 생물은 수면·물빛 아래로 잠기고, 앞줄 식물은 생물 앞을 스칩니다
+    ctx.save(); drawWaterOver(st); ctx.restore();
+    ctx.save(); drawFlora(st, true); ctx.restore();
+    ctx.save(); drawFrontFlora(); ctx.restore();
     ctx.save(); drawFrontVeil(now); ctx.restore();
     ctx.save(); drawMoteBits(); ctx.restore();
     ctx.save(); drawParticles(st); ctx.restore();
@@ -2270,35 +2445,72 @@
   }
 
 
-  function drawBaseFlora(st) {
+  /* 지금 화면에 걸치는 가로 범위인지 (넓은 세계에서 필요한 것만 그립니다) */
+  function inViewX(x, pad) {
+    var hw = 0.5 / Math.max(0.14, cam.z);
+    pad = pad == null ? 0.10 : pad;
+    return x > cam.cx - hw - pad && x < cam.cx + hw + pad;
+  }
+
+  /* 생물이 풀숲을 지나가면 그 쪽 풀잎이 젖혀집니다 */
+  function floraBend(f) {
+    var push = 0;
+    for (var i = 0; i < creatures.length; i++) {
+      var c = creatures[i];
+      if (c.hidden || c.leaving || c.sp.art.zone !== 'ground') continue;
+      var dx = c.x - f.x;
+      if (Math.abs(dx) > 0.05) continue;
+      var dy = Math.abs(c.y - f.y);
+      if (dy > 0.06) continue;
+      var k = (1 - Math.abs(dx) / 0.05) * (1 - dy / 0.06);
+      push += (dx >= 0 ? -1 : 1) * k * (c.anim === 'walk' ? 1 : 0.6);
+    }
+    f.bend = f.bend * 0.80 + push * 0.20;
+    return f.bend;
+  }
+
+  function drawFloraItem(f, ftint, opts) {
+    opts = opts || {};
+    if (!inViewX(f.x, 0.12)) return;
+    var p = px(f.x, f.y);
+    var dk = depthK(f.y);
+    var s = f.s * propScale() * (f.far ? 0.92 : (opts.front ? 1 : dk.s));
     var swayBase = weather === 'fog' ? 0 : 0.02;
+    var sway = Math.sin(time * 1.2 + f.phase) * (opts.front ? 0.045 : 0.03) + swayBase + floraBend(f) * (opts.front ? 1.15 : 0.9);
+    if (f.kind === 'tuft') { drawDryTuft(p.x, p.y, s, f.phase); return; }
+    if (f.kind === 'snowmound') { drawSnowMound(p.x, p.y, s, f.phase); return; }
+    if (f.kind === 'tufsnow') { drawSnowTuft(p.x, p.y, s, f.phase); return; }
     var DECO = {
       grass: 'deco:gc-grass', clover: 'deco:gc-clover', fern: 'deco:gc-fern',
       flower: 'deco:gc-flower', mushroom: 'prop:mushrooms', moss: 'deco:gc-moss',
       reed: 'prop:reeds', stone: 'prop:pebbles'
     };
+    var key = DECO[f.kind] || 'deco:gc-moss';
+    var it = A.sprites[key];
+    if (!it || !A.spriteAlpha(key)) return;
+    if (!opts.front) A.softShadow(ctx, p.x, p.y + 1.2, 9.5 * s, 2.9 * s, (f.far ? 0.10 : 0.20) * dk.a);
+    ctx.save();
+    ctx.globalAlpha = f.far ? 0.88 : 1;
+    ctx.translate(p.x, p.y);
+    ctx.rotate(sway);
+    ctx.scale(s, s);
+    if (f.kind === 'grass') ctx.rotate((f.tint - 0.5) * 0.9);
+    A.sprite(ctx, key, { h: it.dh * (f.kind === 'mushroom' ? 0.45 : 1), tint: opts.tint || ftint });
+    ctx.restore();
+  }
+
+  function drawBaseFlora(st) {
     var ftint = floraTint();
-    baseFlora.forEach(function (f) {
-      var p = px(f.x, f.y);
-      var dk = depthK(f.y);
-      var s = f.s * propScale() * (f.far ? 0.92 : dk.s);
-      var sway = Math.sin(time * 1.2 + f.phase) * 0.03 + swayBase;
-      if (f.kind === 'tuft') { drawDryTuft(p.x, p.y, s, f.phase); return; }
-      if (f.kind === 'snowmound') { drawSnowMound(p.x, p.y, s, f.phase); return; }
-      if (f.kind === 'tufsnow') { drawSnowTuft(p.x, p.y, s, f.phase); return; }
-      var key = DECO[f.kind] || 'deco:gc-moss';
-      var it = A.sprites[key];
-      if (!it || !A.spriteAlpha(key)) return;
-      A.softShadow(ctx, p.x, p.y + 1.2, 9.5 * s, 2.9 * s, (f.far ? 0.10 : 0.20) * dk.a);
-      ctx.save();
-      ctx.globalAlpha = f.far ? 0.88 : 1;
-      ctx.translate(p.x, p.y);
-      ctx.rotate(sway);
-      ctx.scale(s, s);
-      if (f.kind === 'grass') ctx.rotate((f.tint - 0.5) * 0.9);
-      A.sprite(ctx, key, { h: it.dh * (f.kind === 'mushroom' ? 0.45 : 1), tint: ftint });
-      ctx.restore();
-    });
+    for (var i = 0; i < baseFlora.length; i++) drawFloraItem(baseFlora[i], ftint, {});
+  }
+
+  /* 생물보다 나중에 그리는 전경 — 발과 몸 하단이 풀잎 뒤로 살짝 가립니다 */
+  function drawFrontFlora() {
+    var vr = viewRect();
+    if (vr.y > inner.h * 0.95 || vr.y + vr.h < inner.h * 0.80) return;   // 지상 앞자리를 볼 때만
+    var tint = frontTint();
+    var list = frontFlora.slice().sort(function (a, b) { return a.y - b.y; });
+    for (var i = 0; i < list.length; i++) drawFloraItem(list[i], tint, { front: true, tint: tint });
   }
 
   /* 마른 풀포기 (사막) */
@@ -2351,13 +2563,14 @@
   }
 
 
-  function drawFlora(st) {
+  function drawFlora(st, front) {
     var slotsUsed = [];
     (st.flora || []).forEach(function (id, idx) {
       var sp = SPEC[id]; if (!sp) return;
       // 이 병에 살지 않는 식물은 그 병에서 보이지 않습니다
       if (sp.bio && biome && sp.bio.indexOf(biome.id) < 0) return;
       var spot = FLORA_SPOTS[idx % FLORA_SPOTS.length];
+      if (!!front !== (spot.y >= 0.888)) return;   // 앞줄 식물은 생물 앞에 서서 일부를 가립니다
       var water = sp.art.form === 'waterplant';
       var wspot = water ? slotPos('water') : null;
       var p = px(water ? wspot.x + (spot.x - 0.5) * 0.16 : spot.x, water ? wspot.y - 0.004 : spot.y);
@@ -2431,6 +2644,121 @@
     }
   }
 
+  /* 연못 물그릇의 자리 (세계 → 화면 픽셀) */
+  function pondEllipse() {
+    var st = getState();
+    var has = false;
+    if (st && st.slots) D.SLOTS.forEach(function (s) { if (s.id === 'water' && st.slots[s.id] === 'pond') has = true; });
+    if (!has) return null;
+    var wp2 = slotPos('water');
+    var p = px(wp2.x, wp2.y);
+    return { x: p.x, y: p.y, rx: inner.w * 0.145, ry: inner.h * 0.048 };
+  }
+
+  /* 물속 생물은 수면 아래로 잠기게 — 물빛 너머로 보이도록 수면을 한 겹 덮습니다 */
+  function drawWaterOver(st) {
+    var P = pondEllipse();
+    if (P) {
+      ctx.save();
+      ctx.beginPath(); A.ell(ctx, P.x, P.y, P.rx * 1.02, P.ry * 1.04); ctx.clip();
+      var g = A.lin(ctx, 0, P.y - P.ry * 1.1, 0, P.y + P.ry * 1.1,
+        [[0, 'rgba(176,224,224,.26)'], [0.45, 'rgba(78,146,156,.16)'], [1, 'rgba(34,92,104,.22)']]);
+      ctx.fillStyle = g;
+      ctx.fillRect(P.x - P.rx * 1.1, P.y - P.ry * 1.2, P.rx * 2.2, P.ry * 2.4);
+      // 잔물결이 스치는 물빛
+      for (var i = 0; i < 3; i++) {
+        var kk = (time * 0.22 + i * 0.34) % 1;
+        ctx.strokeStyle = 'rgba(236,252,250,' + (0.20 * (1 - kk)).toFixed(3) + ')';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(P.x + Math.sin(time * 0.7 + i) * P.rx * 0.12, P.y + (i - 1) * P.ry * 0.34,
+          P.rx * (0.18 + kk * 0.6), P.ry * (0.16 + kk * 0.5), 0, 0, TAU);
+        ctx.stroke();
+      }
+      ctx.restore();
+      // 수면의 밝은 선 — 물 위/아래가 갈립니다
+      ctx.save();
+      ctx.strokeStyle = 'rgba(246,255,252,.42)';
+      ctx.lineWidth = Math.max(1, 1.6 * unit() * 0.8);
+      ctx.beginPath();
+      ctx.ellipse(P.x, P.y - P.ry * 0.34, P.rx * 0.94, P.ry * 0.12, 0, 0, TAU);
+      ctx.stroke();
+      ctx.restore();
+    }
+    // 물가·연못의 물속 — 헤엄치는 생물 위로 물빛을 한 겹 덮습니다
+    var flw = floorOf();
+    var zw0 = zoneRect('water');
+    if (zw0.x1 > zw0.x0) {
+      var q0 = px(zw0.x0, (flw.wy0 + flw.wy1) / 2);
+      var q1 = px(zw0.x1, (flw.wy0 + flw.wy1) / 2);
+      var wyT = px(0, flw.wy0 - 0.012).y, wyB = px(0, flw.wy1 + 0.03).y;
+      if (q1.x > q0.x) {
+        ctx.save();
+        // 가로로는 양 끝이 스러지고, 아래로 갈수록 물빛이 짙어지는 결
+        var qg = ctx.createLinearGradient(q0.x, 0, q1.x, 0);
+        qg.addColorStop(0, 'rgba(150,210,214,0)');
+        qg.addColorStop(0.18, 'rgba(150,210,214,.16)');
+        qg.addColorStop(0.82, 'rgba(150,210,214,.16)');
+        qg.addColorStop(1, 'rgba(150,210,214,0)');
+        ctx.fillStyle = qg;
+        ctx.fillRect(q0.x, wyT, q1.x - q0.x, (wyB - wyT) * 0.62);
+        var qg2 = ctx.createLinearGradient(0, wyT + (wyB - wyT) * 0.5, 0, wyB + (wyB - wyT) * 0.5);
+        qg2.addColorStop(0, 'rgba(60,130,146,0)');
+        qg2.addColorStop(1, 'rgba(60,130,146,.22)');
+        ctx.fillStyle = qg2;
+        ctx.fillRect(q0.x, wyT + (wyB - wyT) * 0.5, q1.x - q0.x, (wyB - wyT) * 0.9);
+        // 수면에 비치는 잔물결
+        ctx.strokeStyle = 'rgba(240,252,250,.30)';
+        ctx.lineWidth = Math.max(0.8, 1.0 * unit());
+        for (var qi = 0; qi < 3; qi++) {
+          var kq = (time * 0.2 + qi * 0.33) % 1;
+          ctx.beginPath();
+          A.ell(ctx, (q0.x + q1.x) / 2 + Math.sin(time * 0.6 + qi * 2) * (q1.x - q0.x) * 0.18,
+            wyT + (wyB - wyT) * 0.18 + qi * (wyB - wyT) * 0.26,
+            (q1.x - q0.x) * (0.06 + kq * 0.16), Math.max(1, (wyB - wyT) * 0.018));
+          ctx.stroke();
+        }
+        ctx.restore();
+        // 물가의 밝은 수면선
+        ctx.save();
+        ctx.strokeStyle = 'rgba(246,255,252,.34)';
+        ctx.lineWidth = Math.max(1, 1.2 * unit());
+        ctx.beginPath();
+        ctx.moveTo(q0.x, wyT);
+        ctx.lineTo(q1.x, wyT);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+    // 병 바닥의 물속 심층 — 물빛 아래로 잠긴 느낌
+    var vr = viewRect();
+    if (vr.y + vr.h > inner.h * 1.02 && biomeId() !== 'desert') {
+      var id = biomeId();
+      var deepA = id === 'pond' ? 0.13 : (id === 'snow' ? 0.10 : 0.0);
+      // 숲·사막은 아래가 흙, 연못·설원은 물속입니다
+      if (deepA > 0) {
+        var y0 = inner.h * 1.02, y1 = inner.h * 2.04;
+        var dg = A.lin(ctx, 0, y0, 0, y1,
+          [[0, 'rgba(120,196,204,' + deepA + ')'], [0.45, 'rgba(56,124,140,' + (deepA * 0.8) + ')'], [1, 'rgba(24,66,84,' + (deepA * 0.9) + ')']]);
+        ctx.fillStyle = dg;
+        ctx.fillRect(Math.max(vr.x, inner.x), Math.max(y0, vr.y), vr.w, Math.min(y1, vr.y + vr.h) - Math.max(y0, vr.y));
+        // 물속에 스미는 빛줄기
+        ctx.save();
+        ctx.globalCompositeOperation = 'lighter';
+        for (var b2 = 0; b2 < 5; b2++) {
+          var bx = inner.w * (WORLD.x0 + 0.2 + ((b2 * 0.23 + time * 0.008) % 1) * (WORLD.x1 - WORLD.x0 - 0.4));
+          var bw = inner.w * 0.05;
+          var lg = A.lin(ctx, 0, y0, 0, y1, [[0, 'rgba(190,240,246,.07)'], [1, 'rgba(190,240,246,0)']]);
+          ctx.fillStyle = lg;
+          ctx.beginPath();
+          ctx.moveTo(bx, y0); ctx.lineTo(bx + bw, y0); ctx.lineTo(bx + bw * 2.2, y1); ctx.lineTo(bx - bw * 0.6, y1);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.restore();
+      }
+    }
+  }
+
   function drawDrops(st) {
     var s = propScale();
     (st.drops || []).forEach(function (d) {
@@ -2477,17 +2805,128 @@
     if (moteBits.length > 80) moteBits.splice(0, moteBits.length - 80);
   }
 
-  /* 땅속 생물이 지나간 굴 자국 — 흙을 헤집은 어둡고 부드러운 궤적 */
+  /* ── 땅굴 ────────────────────────────────────────────────
+   * 지나간 자리의 지층을 실제로 파낸 것처럼 그립니다.
+   * 밀려난 흙 둑 → 굴 속(깊은 암흑) → 천장 그림자 → 바닥에 스민 빛 →
+   * 지층 결 → 테두리 흙 → 알갱이 순서로 겹칩니다.
+   */
+  var SOIL_COL = {
+    forest: { rim: '120,90,56', rimHi: '216,190,148', cav: '20,12,6', floor: '170,132,86' },
+    desert: { rim: '188,150,98', rimHi: '246,222,178', cav: '46,28,12', floor: '216,174,116' },
+    pond:   { rim: '96,88,60', rimHi: '198,192,152', cav: '14,14,8', floor: '148,140,100' },
+    snow:   { rim: '170,186,196', rimHi: '248,252,255', cav: '44,56,68', floor: '200,214,224' }
+  };
+  function soilCol() { return SOIL_COL[biomeId()] || SOIL_COL.forest; }
+
+  /* 화면에 그려지는 생물의 몸 높이(px)와, 굴 중심이 놓일 높이 */
+  function creatureBodyPx(c) {
+    var spr = A.sprites['sp:' + c.sp.id];
+    var dh = spr ? spr.dh : 20;
+    return Math.max(dh * unit() * (c.sp.art.s || 1) * CREATURE_ZOOM, MIN_CREATURE_PX);
+  }
+  function creatureSpriteW(c) {
+    var spr = A.sprites['sp:' + c.sp.id];
+    return spr ? creatureBodyPx(c) * spr.w / spr.h : creatureBodyPx(c);
+  }
+  function burrowLift(c) {
+    var spr = A.sprites['sp:' + c.sp.id];
+    var ay = spr ? spr.ay : 1;
+    // 아래를 딛고 서는 그림(ay=1)은 몸통이 발 위쪽에, 가운데 그림은 발 높이에 놓입니다
+    return creatureBodyPx(c) * (ay >= 0.9 ? 0.27 : 0.02);
+  }
+  /* 생물 몸통 두께에 맞춘 굴 폭 */
+  function burrowWidth(c) {
+    var f = c.sp.art.form;
+    var k = f === 'mammal' ? 1.15 : (f === 'salamander' ? 1.0 : (f === 'cricket' ? 0.95 : (f === 'ant' ? 0.9 : 1.0)));
+    var spr = A.sprites['sp:' + c.sp.id];
+    var centered = spr && spr.ay < 0.9;
+    return creatureBodyPx(c) * (centered ? 0.56 : 0.46) * k;
+  }
+
+  /* 점 목록을 부드럽게 다듬습니다 — 급하게 꺾인 굴이 각지지 않도록 */
+  function smoothPts(pts, iter) {
+    for (var it = 0; it < iter; it++) {
+      if (pts.length < 3) break;
+      var out = [pts[0]];
+      for (var i = 1; i < pts.length - 1; i++) {
+        out.push([(pts[i - 1][0] + pts[i][0] * 2 + pts[i + 1][0]) / 4,
+                  (pts[i - 1][1] + pts[i][1] * 2 + pts[i + 1][1]) / 4]);
+      }
+      out.push(pts[pts.length - 1]);
+      pts = out;
+    }
+    return pts;
+  }
+
+  /* 점 목록으로 폭이 일렁이는 굴 띠를 만듭니다 (곧은 관처럼 보이지 않게) */
+  function burrowRibbon(pts, w, seed, k) {
+    var n = pts.length;
+    var top = [], bot = [];
+    for (var i = 0; i < n; i++) {
+      var a = pts[Math.max(0, i - 1)], b = pts[Math.min(n - 1, i + 1)];
+      var tx = b[0] - a[0], ty = b[1] - a[1];
+      var len = Math.hypot(tx, ty) || 1;
+      var nx = -ty / len, ny = tx / len;
+      // 폭이 천천히 일렁이고, 알갱이 때문에 살짝 거칠어집니다
+      var half = w * 0.5 * (0.90 + 0.17 * Math.sin(i * 0.8 + seed) + 0.09 * Math.sin(i * 2.3 + seed * 1.7));
+      top.push([pts[i][0] + nx * half, pts[i][1] + ny * half]);
+      bot.push([pts[i][0] - nx * half, pts[i][1] - ny * half]);
+    }
+    return { top: top, bot: bot };
+  }
+
+  function traceRibbon(rb) {
+    var top = rb.top, bot = rb.bot, n = top.length;
+    ctx.beginPath();
+    ctx.moveTo(top[0][0], top[0][1]);
+    for (var i = 1; i < n; i++) {
+      var mx = (top[i][0] + top[i - 1][0]) / 2, my = (top[i][1] + top[i - 1][1]) / 2;
+      ctx.quadraticCurveTo(top[i - 1][0], top[i - 1][1], mx, my);
+    }
+    ctx.lineTo(top[n - 1][0], top[n - 1][1]);
+    for (var j = n - 1; j >= 0; j--) {
+      var bx = j ? (bot[j][0] + bot[j - 1][0]) / 2 : bot[0][0];
+      var by = j ? (bot[j][1] + bot[j - 1][1]) / 2 : bot[0][1];
+      if (j === n - 1) ctx.lineTo(bot[j][0], bot[j][1]);
+      else { ctx.quadraticCurveTo(bot[j + 1][0], bot[j + 1][1], bx, by); }
+    }
+    ctx.closePath();
+  }
+
+  function fillRibbon(rb, style) {
+    traceRibbon(rb);
+    ctx.fillStyle = style;
+    ctx.fill();
+    // 양 끝을 둥글게
+    var n = rb.top.length;
+    [[rb.top[0], rb.bot[0]], [rb.top[n - 1], rb.bot[n - 1]]].forEach(function (e) {
+      var r = Math.hypot(e[0][0] - e[1][0], e[0][1] - e[1][1]) / 2;
+      if (r < 0.4) return;
+      ctx.beginPath();
+      ctx.arc((e[0][0] + e[1][0]) / 2, (e[0][1] + e[1][1]) / 2, r, 0, TAU);
+      ctx.fillStyle = style;
+      ctx.fill();
+    });
+  }
+
   function drawTunnels() {
     if (!tunnels.length) return;
+    var vr = viewRect();
+    if (vr.y + vr.h < inner.h * 0.92) return;          // 땅속이 보이지 않으면 그리지 않습니다
+    var C = soilCol();
     // 한 생물이 지나간 자취를 하나의 이어진 굴로 그립니다
     var groups = {}, order = [];
     for (var i = 0; i < tunnels.length; i++) {
       var t = tunnels[i];
       if (t.age >= t.life) continue;
       var g = groups[t.id];
-      if (!g) { g = groups[t.id] = { pts: [], age: t.age, life: t.life, w: t.w }; order.push(t.id); }
-      g.pts.push([t.x1, t.y1], [t.x2, t.y2]);
+      if (!g) {
+        g = groups[t.id] = { pts: [], age: t.age, life: t.life, w: t.w, form: t.form,
+          seed: (Math.abs(Math.round(t.x1 * 7 + t.y1 * 13)) % 977) / 97 };
+        order.push(t.id);
+      }
+      g.pts.push([t.x1, t.y1]);
+      g.pts.push([t.x2, t.y2]);
       g.age = Math.max(g.age, t.age);
       g.w = t.w;
     }
@@ -2497,21 +2936,138 @@
     for (var oi = 0; oi < order.length; oi++) {
       var gg = groups[order[oi]];
       if (!gg || gg.pts.length < 2) continue;
-      var k = Math.max(0, 1 - gg.age / gg.life);
-      if (k <= 0) continue;
-      function path(dy) {
-        ctx.beginPath();
-        ctx.moveTo(gg.pts[0][0], gg.pts[0][1] + (dy || 0));
-        for (var pi = 1; pi < gg.pts.length; pi++) ctx.lineTo(gg.pts[pi][0], gg.pts[pi][1] + (dy || 0));
+      // 중복 점을 덜어냅니다
+      var pts = [gg.pts[0]];
+      for (var pi = 1; pi < gg.pts.length; pi++) {
+        var a0 = pts[pts.length - 1];
+        if (Math.abs(gg.pts[pi][0] - a0[0]) + Math.abs(gg.pts[pi][1] - a0[1]) > 0.4) pts.push(gg.pts[pi]);
       }
-      // 파인 굴 — 어두운 홈
-      ctx.strokeStyle = 'rgba(20,12,6,' + (0.42 * k) + ')';
-      ctx.lineWidth = gg.w * 1.05; path(0); ctx.stroke();
-      // 파낸 흙의 부드러운 결 — 홈 위쪽으로 밝은 테
-      ctx.strokeStyle = 'rgba(206,172,118,' + (0.34 * k) + ')';
-      ctx.lineWidth = gg.w * 0.5; path(-gg.w * 0.34); ctx.stroke();
-      ctx.strokeStyle = 'rgba(248,232,200,' + (0.16 * k) + ')';
-      ctx.lineWidth = Math.max(0.7, gg.w * 0.16); path(-gg.w * 0.5); ctx.stroke();
+      if (pts.length < 2) continue;
+      pts = smoothPts(pts, 3);
+      // 굴이 곧게 뻗지 않도록 살짝 일렁이게 (지금 생물이 있는 끝은 그대로)
+      var nP = pts.length;
+      for (var wi2 = 1; wi2 < nP; wi2++) {
+        var taper = Math.min(1, (nP - 1 - wi2) / 2.2);
+        pts[wi2] = [pts[wi2][0], pts[wi2][1] + Math.sin(wi2 * 0.62 + gg.seed * 3.1) * gg.w * 0.14 * taper];
+      }
+      var ageK = gg.age / gg.life;
+      var k = ageK < 0.62 ? 1 : Math.max(0, 1 - (ageK - 0.62) / 0.38);
+      k = k * k * (3 - 2 * k);
+      if (k <= 0) continue;
+      var w = gg.w;
+      var rb = burrowRibbon(pts, w, gg.seed, k);
+      var yLo = 1e9, yHi = -1e9;
+      for (var yi = 0; yi < pts.length; yi++) {
+        if (pts[yi][1] < yLo) yLo = pts[yi][1];
+        if (pts[yi][1] > yHi) yHi = pts[yi][1];
+      }
+      // 1) 굴 위로 밀려 올라온 흙더미 — 파낸 흙이 볕을 받아 밝습니다
+      var rbRidge = burrowRibbon(pts, w * 0.70, gg.seed + 1.7, k);
+      for (var ri = 0; ri < rbRidge.top.length; ri++) {
+        rbRidge.top[ri][1] -= w * 0.46; rbRidge.bot[ri][1] -= w * 0.46;
+      }
+      ctx.save();
+      ctx.shadowColor = 'rgba(' + C.rimHi + ',' + (0.30 * k).toFixed(3) + ')';
+      ctx.shadowBlur = w * 0.45;
+      fillRibbon(rbRidge, 'rgba(' + C.rimHi + ',' + (0.20 * k).toFixed(3) + ')');
+      ctx.restore();
+      // 2) 굴 아래로 드리우는 접촉 그늘 — 굴이 땅에 앉아 있게
+      var rbSh = burrowRibbon(pts, w * 0.95, gg.seed + 2.4, k);
+      for (var si = 0; si < rbSh.top.length; si++) { rbSh.top[si][1] += w * 0.46; rbSh.bot[si][1] += w * 0.46; }
+      ctx.save();
+      ctx.shadowColor = 'rgba(' + C.cav + ',' + (0.22 * k).toFixed(3) + ')';
+      ctx.shadowBlur = w * 0.5;
+      fillRibbon(rbSh, 'rgba(' + C.cav + ',' + (0.10 * k).toFixed(3) + ')');
+      ctx.restore();
+      // 3) 굴 속 — 가장자리가 흙에 스며들 듯 부드럽게
+      var cg = ctx.createLinearGradient(0, yLo - w * 0.6, 0, yHi + w * 0.6);
+      cg.addColorStop(0, 'rgba(' + C.cav + ',' + (0.88 * k).toFixed(3) + ')');
+      cg.addColorStop(0.62, 'rgba(' + C.cav + ',' + (0.78 * k).toFixed(3) + ')');
+      cg.addColorStop(1, 'rgba(' + C.cav + ',' + (0.60 * k).toFixed(3) + ')');
+      ctx.save();
+      ctx.shadowColor = 'rgba(' + C.cav + ',' + (0.55 * k).toFixed(3) + ')';
+      ctx.shadowBlur = w * 0.60;
+      fillRibbon(rb, cg);
+      ctx.restore();
+      // 천장 그늘과 바닥에 스민 빛
+      var rbIn = burrowRibbon(pts, w * 0.50, gg.seed + 5.3, k);
+      for (var ii = 0; ii < rbIn.top.length; ii++) { rbIn.top[ii][1] -= w * 0.18; rbIn.bot[ii][1] -= w * 0.18; }
+      ctx.save();
+      ctx.shadowBlur = 0;
+      fillRibbon(rbIn, 'rgba(0,0,0,' + (0.22 * k).toFixed(3) + ')');
+      var rbFl = burrowRibbon(pts, w * 0.40, gg.seed + 8.1, k);
+      for (var fi = 0; fi < rbFl.top.length; fi++) { rbFl.top[fi][1] += w * 0.24; rbFl.bot[fi][1] += w * 0.24; }
+      fillRibbon(rbFl, 'rgba(' + C.floor + ',' + (0.11 * k).toFixed(3) + ')');
+      ctx.restore();
+      // 4) 단면 지층의 결 — 파낸 벽을 따라 남은 층리
+      ctx.save();
+      traceRibbon(rb);
+      ctx.clip();
+      for (var st = 0; st < 3; st++) {
+        var sy0 = yLo + (yHi - yLo) * (0.15 + st * 0.28);
+        ctx.strokeStyle = 'rgba(' + C.rimHi + ',' + ((0.10 - st * 0.02) * k).toFixed(3) + ')';
+        ctx.lineWidth = Math.max(0.7, w * 0.05);
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0] - w, sy0);
+        for (var qi = 1; qi < pts.length; qi++) {
+          ctx.lineTo(pts[qi][0], sy0 + Math.sin(qi * 1.3 + st) * w * 0.10);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+      // 5) 굴 가장자리 — 밝은 흙 테와 어두운 그늘을 점으로 찍어 거칠게
+      var rng = mulberry32((Math.floor(gg.seed * 97) & 0x7fffffff) || 11);
+      var nG = Math.min(90, Math.round(pts.length * 3.4));
+      for (var gi = 0; gi < nG; gi++) {
+        var pi2 = Math.floor(rng() * pts.length);
+        var tang = pts[Math.min(pts.length - 1, pi2 + 1)];
+        var ang0 = Math.atan2(tang[1] - pts[pi2][1], tang[0] - pts[pi2][0]) + Math.PI / 2;
+        var upSide = rng() < 0.55;
+        var dist0 = w * (0.42 + rng() * 0.30) * (upSide ? 1 : -1);
+        var px0 = pts[pi2][0] + Math.cos(ang0) * dist0 + (rng() - 0.5) * w * 0.5;
+        var py0 = pts[pi2][1] + Math.sin(ang0) * dist0 + (rng() - 0.5) * w * 0.2;
+        var rr0 = (0.5 + rng() * 1.2) * unit() * 0.7;
+        ctx.fillStyle = upSide
+          ? 'rgba(' + C.rimHi + ',' + (0.40 * k).toFixed(3) + ')'
+          : 'rgba(' + C.cav + ',' + (0.26 * k).toFixed(3) + ')';
+        ctx.beginPath();
+        ctx.ellipse(px0, py0, rr0, rr0 * 0.78, rng() * 2, 0, TAU);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  /* 생물 앞을 덮는 굴 앞 턱 — 몸 아래쪽이 흙에 반쯤 묻힌 것처럼 보입니다 */
+  function drawBurrowLip(c, x0, yBase) {
+    var C = soilCol();
+    var lift = burrowLift(c);
+    var bw = burrowWidth(c);
+    var rx = Math.min(creatureSpriteW(c) * 0.42, bw * 1.45);
+    var ry = bw * 0.42;
+    var cy = yBase - lift + bw * 0.30;
+    ctx.save();
+    // 가장자리로 사라지는 부드러운 흙더미 — 몸의 아랫부분을 반쯤 덮습니다
+    var g = ctx.createRadialGradient(x0, cy - ry * 0.15, 0, x0, cy - ry * 0.15, Math.max(rx, ry * 1.6));
+    g.addColorStop(0, 'rgba(' + C.rim + ',' + (0.80 * c.alpha) + ')');
+    g.addColorStop(0.48, 'rgba(' + C.rim + ',' + (0.62 * c.alpha) + ')');
+    g.addColorStop(0.80, 'rgba(' + C.rimHi + ',' + (0.20 * c.alpha) + ')');
+    g.addColorStop(1, 'rgba(' + C.rimHi + ',0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(x0, cy, rx, ry, 0, 0, TAU);
+    ctx.fill();
+    // 굴러나온 알갱이 — 흙더미 가장자리에 흩어져 있습니다
+    var rng = mulberry32(Math.round(x0 * 13 + yBase));
+    for (var i = 0; i < 14; i++) {
+      var a0 = rng() * TAU;
+      var r0 = 0.42 + rng() * 0.62;
+      var gx0 = x0 + Math.cos(a0) * rx * r0;
+      var gy0 = cy + Math.sin(a0) * ry * (r0 + 0.25);
+      ctx.fillStyle = rng() < 0.5 ? 'rgba(' + C.rimHi + ',.46)' : 'rgba(' + C.cav + ',.22)';
+      ctx.beginPath();
+      ctx.ellipse(gx0, gy0, (0.6 + rng() * 1.1) * unit() * 0.75, (0.5 + rng() * 0.9) * unit() * 0.65, 0, 0, TAU);
+      ctx.fill();
     }
     ctx.restore();
   }
@@ -2542,11 +3098,11 @@
       var underK = (z === 'under' ? 1.3 : 1);
       // 가까운 앞자리 생물은 조금 크고 또렷하게, 먼 뒤쪽은 작고 은은하게
       var dk = (z === 'ground') ? depthK(c.y) : { t: 0.5, s: 1, a: 1 };
-      var us = unit() * gs * underK * dk.s;
+      var us = unit() * gs * underK * dk.s * CREATURE_ZOOM;
       var spr = A.sprites['sp:' + c.sp.id];
       var dh0 = spr ? spr.dh : 20;
-      // 점처럼 작던 생물(개미·새우·나비)은 눈에 들어오는 만큼만 키웁니다
-      if (dh0 * us < 25) us = 25 / dh0;
+      // 점처럼 작던 생물(개미·새우·나비·작은 새)도 한눈에 알아볼 만큼은 키웁니다
+      if (dh0 * us < MIN_CREATURE_PX) us = MIN_CREATURE_PX / dh0;
       var s = us * (c.sp.art.s || 1);
       var tintNow = c.hidden ? null : lightTint(z);
       var anim = c.anim;
@@ -2652,6 +3208,15 @@
       }
       if (c.startle > 0) jump = -6 * s * (c.startle);
       if (c.pet > 0) jump = -Math.abs(Math.sin(c.t * 9)) * 3 * s;
+      // 땅속 생물 — 몸을 좌우로 비틀며 실제로 땅을 뚫고 나아가는 리듬
+      var bobX = 0;
+      if (z === 'under') {
+        var wg = Math.sin(c.t * 3.4 + c.phase);
+        bobX = wg * 1.9 * s;
+        rotK += wg * 0.085;
+        syK *= 1 + Math.sin(c.t * 5.6 + c.phase) * 0.035;
+        if (anim === 'walk') bobY += Math.abs(Math.cos(c.t * 4.2 + c.phase)) * 0.8 * s;
+      }
       if (z === 'ground' || z === 'branch') {
         // 발밑의 부드러운 접지 그림자 — 뜨거나 뛰면 작아지고 옅어집니다
         var lift = Math.max(0, jump) + Math.max(0, -bobY);
@@ -2660,10 +3225,13 @@
         var shw = Math.min(30 * s, Math.max(8 * s, (spr ? (spr.w / spr.h) * dh0 * s * 0.80 : 11 * s)));
         var shy = shw * 0.30 * jk;
         var scy = p.y + shy * 0.55;
+        // 배경 풀숲·모래·눈에 묻히지 않도록 몸 뒤에 옅은 그늘을 한 겹 깔아 둡니다
+        A.softShadow(ctx, p.x + sway2, p.y - dh0 * us * 0.28, shw * 0.92, dh0 * us * 0.40,
+          c.alpha * 0.16, 'soil');
         A.softShadow(ctx, p.x + sway2, scy, shw * jk, shy,
-          c.alpha * (0.40 + 0.22 * dk.t) * (0.55 + 0.45 * jk));
+          c.alpha * (0.46 + 0.22 * dk.t) * (0.55 + 0.45 * jk));
         A.softShadow(ctx, p.x + sway2 + shw * 0.06, scy + shy * 0.18, shw * 0.62 * jk, shy * 0.62,
-          c.alpha * 0.34 * (0.5 + 0.5 * jk));
+          c.alpha * 0.38 * (0.5 + 0.5 * jk));
       }
       if (z === 'under' || z === 'deepwater') {
         // 어두운 흙·물속에서도 또렷이 보이도록 — 파낸 테와 아주 옅은 빛
@@ -2672,10 +3240,12 @@
         A.glow(ctx, 'rgba(255,226,176,1)', p.x, p.y - 8 * s, 30 * s, 0.13 * c.alpha);
       }
       A.drawCreature(ctx, c.sp, {
-        x: p.x, y: p.y + bobY - jump, s: us, dir: dir, t: c.t, anim: anim,
+        x: p.x + bobX, y: p.y + bobY - jump, s: us, dir: dir, t: c.t, anim: anim,
         phase: c.phase, blink: c.blink, gaze: gaze, alpha: c.alpha * dk.a, variant: c.variant,
         sx: sxK, sy: syK, rot: rotK, tint: tintNow
       });
+      // 굴 앞 턱이 몸 아래를 덮어, 굴 속에 들어가 있는 것처럼 보입니다
+      if (z === 'under' && !c.hidden) drawBurrowLip(c, p.x + bobX, p.y + bobY - jump);
       if (c.eatDrop) {
         var caf = Math.max(0.4, (c.eatDrop.bites || 1) / 4);
         A.drawFood(ctx, c.eatDrop.item, p.x + (dir > 0 ? 15 : -15) * s, p.y - 3 * s, s * 0.9 * (0.72 + 0.28 * caf));
@@ -2826,9 +3396,16 @@
     sparks.forEach(function (s) {
       var a = 1 - s.age / s.life;
       if (s.heart) {
-        A.heart(ctx, s.x, s.y, 0.7, 'rgba(229,128,127,' + Math.max(0, a) + ')');
+        A.heart(ctx, s.x, s.y, s.big ? 1.1 : 0.7, 'rgba(229,128,127,' + Math.max(0, a) + ')');
+      } else if (s.spark) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, a);
+        A.glow(ctx, 'rgba(255,246,214,1)', s.x, s.y, s.r * 3.2, 0.35 * a);
+        A.sparkle(ctx, s.x, s.y, s.r, s.tint, a);
+        ctx.restore();
       } else {
         A.sparkle(ctx, s.x, s.y, s.big ? 5 : 2.4, s.tint, Math.max(0, a) * 0.9);
+        A.glow(ctx, 'rgba(255,250,220,1)', s.x, s.y, 7, 0.14 * a);
       }
     });
   }
@@ -2882,12 +3459,14 @@
     });
   }
 
-  function drawProps(st) {
+  function drawProps(st, front) {
     var s = propScale();
     var night = weather === 'night' || isNightLook();
     D.SLOTS.forEach(function (slot) {
       var id = st.slots[slot.id];
       if (!id) return;
+      var sy0 = slotPos(slot.id).y;
+      if (!!front !== (sy0 >= 0.84)) return;   // 앞자리 소품은 생물보다 나중에
       var pos = slotPos(slot.id);
       var p = px(drag && drag.slot === slot.id ? drag.x : pos.x, drag && drag.slot === slot.id ? drag.y : pos.y);
       if (id === 'pond') return; // 물은 drawWater에서
@@ -3004,7 +3583,7 @@
     ctx.quadraticCurveTo(jar.x + jar.w * 0.955, jar.y + jar.h * 0.42, jar.x + jar.w * 0.925, jar.y + jar.h * 0.52);
     ctx.stroke();
     // 안쪽 그림자
-    var vg = A.rad(ctx, jar.x + jar.w / 2, jar.y + jar.h * 0.55, jar.h * 0.26, jar.w * 0.78, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(6,14,10,.20)']]);
+    var vg = A.rad(ctx, jar.x + jar.w / 2, jar.y + jar.h * 0.55, jar.h * 0.26, jar.w * 0.78, [[0, 'rgba(0,0,0,0)'], [1, 'rgba(6,14,10,.13)']]);
     ctx.fillStyle = vg; ctx.fillRect(jar.x, jar.y, jar.w, jar.h);
     ctx.restore();
     // 테두리 하이라이트
@@ -3090,12 +3669,25 @@
     setBiome: setBiome, biome: function () { return biome; }, triggerEvent: triggerEvent,
     clearEvents: function () { ev.rainbow = 0; ev.aurora = 0; ev.swarm = 0; ev.next = 30; },
     eventState: function () { return { rainbow: +ev.rainbow.toFixed(1), aurora: +ev.aurora.toFixed(1), swarm: +ev.swarm.toFixed(1) }; },
-    slotScreen: function (id) { var p = px(slotPos(id).x, slotPos(id).y); return { x: p.x, y: p.y }; },
+    slotScreen: function (id) {
+      var s0 = slotPos(id);
+      return { x: inner.x + inner.w * (0.5 + (s0.x - cam.cx) * cam.z),
+               y: inner.y + inner.h * (0.5 + (s0.y - cam.cy) * cam.z) };
+    },
+    slotWorld: function (id) { return slotPos(id); },
+    focusOn: function (x, y) {
+      camGoal.cx = x; if (y != null) camGoal.cy = y;
+      clampGoal();
+      return camera().goal;
+    },
     debugWeather: function () { return { weather: weather, mix: weatherMix, rain: particles.rain.length, sample: particles.rain[0] }; },
-    debugFx: function () { return { tunnels: tunnels.length, motes: moteBits.length, bubbles: bubbles.length }; },
+    debugFx: function () { return { tunnels: tunnels.length, motes: moteBits.length, bubbles: bubbles.length, last: tunnels.slice(-4), w: (function(){ var c = creatures.filter(function(x){return x.sp.art.zone==='under';})[0]; return c ? burrowWidth(c) : 0; })(), unit: unit() }; },
     screenOf: function (c) {
-      var p = creaturePos(c);
-      return { x: p.x, y: p.y - 30 * unit() * (c.sp.art.s || 1) };
+      // 카메라(이동·확대)를 반영한 화면 좌표 — 넓은 세계를 둘러봐도 말풍선이 생물을 따라갑니다
+      var p = px(c.x, c.y);
+      var sx = inner.x + inner.w * (0.5 + (c.x - cam.cx) * cam.z);
+      var sy = inner.y + inner.h * (0.5 + (c.y - cam.cy) * cam.z);
+      return { x: sx, y: sy - 30 * unit() * (c.sp.art.s || 1) * cam.z };
     },
     clear: function () { creatures = []; gifts = []; dews = []; onomas = []; },
     setLayer: setLayer, fitAll: fitAll, resetZoom: resetZoom, camera: camera,

@@ -331,6 +331,7 @@ window.TERR_I18N.en = {
       'The last two guests to visit go quiet for a while. If nothing new is arriving, try changing the weather once.',
       'The hour changes only the light and mood of the jar. At night the room goes dark and pale creatures show up better.'
     ],
+    disclaimer: 'This is a fictional ecosystem simulation. It may differ from real care or ecological information, and your progress is saved only in your browser.',
     s4Title: 'Regulars, keepsakes and records',
     s4Body: [
       'The third visit makes a creature familiar, the sixth a regular, the tenth family. Familiar unlocks the backstory in its guide entry; a regular greets you in a second voice.',
