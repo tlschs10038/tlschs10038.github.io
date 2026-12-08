@@ -801,8 +801,9 @@
       });
       // 눈 덮인 전나무 — 뒤쪽은 흐리게, 앞쪽은 또렷하게
       if (A.spriteAlpha('prop:snow-pine')) {
-        [[0.12, -0.34, 0.34, 0.5], [1.38, -0.42, 0.32, 0.55], [0.72, -0.3, 0.22, 0.3],
-         [-0.36, -0.36, 0.26, 0.4], [1.0, -0.2, 0.18, 0.26]].forEach(function (sp) {
+        // 능선(지평선)에 뿌리를 내린 전나무 — 허공에 떠 있지 않게 바닥을 지면에 맞춥니다
+        [[0.12, -0.02, 0.34, 0.5], [1.38, -0.03, 0.3, 0.55], [0.72, -0.01, 0.2, 0.32],
+         [-0.36, -0.02, 0.25, 0.42], [1.0, -0.01, 0.17, 0.3]].forEach(function (sp) {
           c.save(); c.globalAlpha = sp[3];
           c.translate(inner.w * sp[0], inner.h * sp[1]);
           var itp = A.sprites['prop:snow-pine'];
@@ -836,9 +837,9 @@
           c.lineTo(xR, my); c.lineTo(xR, my + inner.h * 0.2); c.lineTo(xL, my + inner.h * 0.2); c.closePath();
           c.fillStyle = mz[1]; c.fill();
         });
-      // 마른 가지 — 병 벽 바깥에서 안쪽으로 뻗어 듭니다
-      wallSprite(c, 'prop:dry-branch', 'r', -0.62, 0.26, 0.7, 'bottom');
-      wallSprite(c, 'prop:dry-branch', 'l', -0.44, 0.2, 0.5, 'bottom');
+      // 마른 가지 — 병 벽 바깥에서 안쪽으로 길게 뻗어 듭니다
+      wallSprite(c, 'prop:dry-branch', 'l', -0.62, 0.52, 0.62, 'bottom');
+      wallSprite(c, 'prop:dry-branch', 'r', -0.34, 0.34, 0.44, 'bottom');
       // 아지랑이와 먼지 기둥
       var hz = A.lin(c, 0, yGround - inner.h * 0.26, 0, yGround,
         [[0, 'rgba(255,238,200,0)'], [1, 'rgba(255,238,200,.46)']]);
