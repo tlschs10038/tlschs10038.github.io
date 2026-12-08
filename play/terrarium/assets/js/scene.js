@@ -43,6 +43,16 @@
   var finger = { x: 0, y: 0 };
   var dewTimer = 2;
 
+  /* 이동 상수 — 도달 판정(데드존)과 방향 전환 간격을 한 곳에서 관리합니다. */
+  var ARRIVE = 0.012;        // 이만큼 가까우면 목표에 닿은 것으로 보고 멈춥니다
+  var TURN_GAP = 0.24;       // 방향을 다시 뒤집기까지의 최소 간격(초)
+  var GROUND_Y0 = 0.672;     // 지상 생물이 설 수 있는 흙 위 (앞쪽)
+  var GROUND_Y1 = 0.760;
+  var WATER_X0 = 0.688;      // 물속에서 헤엄칠 수 있는 범위
+  var WATER_X1 = 0.905;
+  var WATER_Y0 = 0.842;
+  var WATER_Y1 = 0.902;
+
   function init(cv, h) {
     canvas = cv; ctx = cv.getContext('2d'); hooks = h || {};
     buildBaseFlora();
@@ -515,7 +525,8 @@
       alpha: hidden ? 0.14 : 1, life: rand(50, 82) * (opts && opts.stayLong ? 1.4 : 1),
       age: 0, nextBlink: rand(2, 6), blink: false, blinkT: 0,
       eatDrop: null, eatT: 0, affinity: (opts && opts.affinity) || 0,
-      leaving: 0, heart: 0, startle: 0, pet: 0
+      leaving: 0, heart: 0, startle: 0, pet: 0,
+      dirHold: 0, eatSpot: null
     };
     if (zone === 'water') {
       c.x = 0.80 + rand(-0.09, 0.09);
@@ -565,10 +576,69 @@
   }
 
   function creaturePos(c) {
-    var grow = c.sp.art.zone === 'ground' || c.sp.art.zone === 'branch' ? inner.ground : null;
     var ny = c.y;
-    if (c.sp.art.zone === 'ground') ny = clamp(c.y, 0.665, 0.755);
+    if (c.sp.art.zone === 'ground') ny = clamp(c.y, 0.665, 0.788);
     return { x: inner.x + inner.w * c.x, y: inner.y + inner.h * ny };
+  }
+
+  /* 걸음 속도 (초당 병 안 비율). 먹이에 다가갈 때와 그냥 거닐 때 함께 씁니다. */
+  function moveSpeed(c) {
+    var f = c.sp.art.form;
+    if (f === 'snail') return 0.030;
+    if (f === 'salamander') return 0.034;
+    if (f === 'frog') return 0.115;
+    if (c.sp.art.zone === 'water') return 0.095;
+    return clamp(0.150 * (0.9 + (c.sp.art.s || 1) * 0.1), 0.11, 0.19);
+  }
+
+  /* 방향 전환에 최소 간격을 두어, 목표 근처에서 매 프레임 뒤집히지 않게 합니다. */
+  function setDir(c, dx) {
+    if (!dx || Math.abs(dx) < 0.002) return;
+    var d = dx > 0 ? 1 : -1;
+    if (c.dir === d) return;
+    if (c.dirHold > 0) return;
+    c.dir = d; c.dirHold = TURN_GAP;
+  }
+
+  /* 먹이에 다가가 설 자리 — 지상 생물은 흙 위, 수생 생물은 물속에서만 닿습니다. */
+  function foodSpot(c, d) {
+    if (!d) return null;
+    var zone = c.sp.art.zone;
+    if (zone === 'ground') {
+      if (d.y < 0.60 || d.y > 0.965) return null;
+      return { x: clamp(d.x, 0.10, 0.90), y: clamp(d.y, GROUND_Y0, GROUND_Y1) };
+    }
+    if (zone === 'water') {
+      if (d.x < 0.62 || d.x > 0.97 || d.y < 0.78 || d.y > 0.965) return null;
+      return { x: clamp(d.x, WATER_X0, WATER_X1), y: clamp(d.y, WATER_Y0, WATER_Y1) };
+    }
+    return null;
+  }
+
+  /* 좋아하는 먹이면 더 멀리서도 알아챕니다. */
+  function noticeRadius(c, d) {
+    var it = ITEM[d.item];
+    var tags = (it && it.tags) || [];
+    var likes = (c.sp.need.food || []).some(function (t) { return tags.indexOf(t) >= 0; });
+    return (likes ? 300 : 170) * unit();
+  }
+
+  function dropAlive(d, drops) {
+    if (!d || (d.bites || 0) <= 0) return false;
+    for (var i = 0; i < drops.length; i++) {
+      if (drops[i] === d || (drops[i] && drops[i].id === d.id)) return true;
+    }
+    return false;
+  }
+
+  function eatersOf(d, except) {
+    var n = 0;
+    for (var i = 0; i < creatures.length; i++) {
+      var c = creatures[i];
+      if (c === except) continue;
+      if (c.eatDrop && (c.eatDrop === d || c.eatDrop.id === d.id)) n += 1;
+    }
+    return n;
   }
 
   function nearestFirefly(c) {
@@ -738,6 +808,7 @@
       if (c.heart > 0) c.heart -= dt;
       if (c.pet > 0) c.pet -= dt;
       if (c.startle > 0) c.startle -= dt;
+      if (c.dirHold > 0) c.dirHold -= dt;
       if (c.blinkT > 0) { c.blinkT -= dt; if (c.blinkT <= 0) c.blink = false; }
       else { c.nextBlink -= dt; if (c.nextBlink <= 0) { c.blink = true; c.blinkT = 0.14; c.nextBlink = rand(2.6, 7); } }
 
@@ -771,35 +842,50 @@
       if (c.reveal < 1) c.reveal = Math.min(1, c.reveal + dt * 2.4);
       c.alpha = c.leaving ? c.alpha : Math.max(c.hidden ? 0.14 : 0.2, c.reveal);
 
-      // 먹이 찾기
-      var target = null;
-      for (var d = 0; d < drops.length; d++) {
-        var dr = drops[d];
-        if (dr.bites <= 0) continue;
-        var dx = inner.x + inner.w * dr.x, dy = inner.y + inner.h * dr.y;
-        var cp = creaturePos(c);
-        if (dist(cp.x, cp.y, dx, dy) < 210 * unit()) { target = dr; break; }
+      // 먹이 찾기 — 발이 닿는 자리에 떨어진 먹이만 노립니다 (지상은 흙 위, 수생은 물속)
+      if (c.eatDrop && !dropAlive(c.eatDrop, drops)) {
+        c.eatDrop = null; c.eatSpot = null; c.eatT = 0;
+        c.anim = 'idle'; c.animT = rand(0.7, 1.8); c.tx = c.x;
       }
-      if (target && !c.eatDrop) {
-        if (c.sp.art.zone === 'ground' || c.sp.art.zone === 'water') { c.eatDrop = target; c.anim = 'walk'; }
+      if (!c.eatDrop && (c.sp.art.zone === 'ground' || c.sp.art.zone === 'water')) {
+        var cp0 = creaturePos(c);
+        for (var d = 0; d < drops.length; d++) {
+          var dr = drops[d];
+          if (!dr || dr.bites <= 0) continue;
+          if (eatersOf(dr, c) >= 2) continue;
+          var spot = foodSpot(c, dr);
+          if (!spot) continue;
+          var fp = px(spot.x, spot.y);
+          if (dist(cp0.x, cp0.y, fp.x, fp.y) > noticeRadius(c, dr)) continue;
+          c.eatDrop = dr; c.eatSpot = spot; c.eatT = 0; c.anim = 'walk';
+          if (Math.abs(spot.x - c.x) > 0.004) { c.dir = spot.x > c.x ? 1 : -1; c.dirHold = TURN_GAP; }
+          break;
+        }
       }
-      if (c.eatDrop) {
-        var ex = c.eatDrop.x, ey = c.eatDrop.y;
+      if (c.eatDrop && !c.eatSpot) c.eatSpot = foodSpot(c, c.eatDrop);
+      if (c.eatDrop && c.eatSpot) {
+        var ex = c.eatSpot.x, ey = c.eatSpot.y;
         var ddx = ex - c.x, ddy = ey - c.y;
         var dd = Math.hypot(ddx, ddy);
-        if (dd < 0.035) {
-          c.anim = 'eat'; c.dir = ddx >= 0 ? 1 : -1;
+        if (dd > ARRIVE) {
+          // 부드럽게 다가가기: 멀면 빠르게, 가까울수록 느리게
+          c.anim = 'walk';
+          var spd = moveSpeed(c) * (dd < 0.05 ? 0.55 : 1);
+          var step = Math.min(dd - ARRIVE * 0.55, spd * dt);
+          if (step > 0) {
+            c.x += (ddx / dd) * step;
+            c.y += (ddy / dd) * step;
+          }
+          if (Math.abs(ddx) > 0.004) setDir(c, ddx);
+        } else {
+          // 도착: 그 자리에 멈춰 서서 먹습니다
+          c.anim = 'eat';
           c.eatT += dt;
           if (c.eatT > 0.9) {
             c.eatT = 0;
             if (hooks.onBite) hooks.onBite(c.eatDrop.id, c);
           }
-        } else {
-          c.anim = 'walk';
-          c.x += (ddx > 0 ? 1 : -1) * Math.min(0.08, dt * 0.045);
-          c.dir = ddx >= 0 ? 1 : -1;
         }
-        if (c.eatDrop && (c.eatDrop.bites || 0) <= 0) c.eatDrop = null;
         continue;
       }
 
@@ -827,16 +913,21 @@
 
       if (c.anim === 'walk') {
         var tx = c.tx == null ? c.x : c.tx;
-        if (Math.abs(tx - c.x) > 0.008) {
-          var sp2 = (c.sp.art.form === 'snail' ? 0.012 : 0.05) * (c.sp.art.s || 1);
-          c.x += Math.sign(tx - c.x) * dt * sp2;
-          c.dir = Math.sign(tx - c.x);
-        } else c.anim = 'idle';
+        var tdx = tx - c.x;
+        if (Math.abs(tdx) > ARRIVE) {
+          var sp2 = moveSpeed(c) * 0.62 * (Math.abs(tdx) < 0.05 ? 0.6 : 1);
+          var st2 = Math.min(Math.abs(tdx) - ARRIVE * 0.55, sp2 * dt);
+          if (st2 > 0) c.x += Math.sign(tdx) * st2;
+          setDir(c, tdx);
+        } else {
+          c.x = tx; c.anim = 'idle';
+        }
       } else if (c.anim === 'fly' || c.anim === 'swim') {
         var speed = c.anim === 'fly' ? 0.06 : 0.045;
         c.x += (c.tx - c.x) * Math.min(1, dt * speed * 2);
         c.y += (c.ty - c.y) * Math.min(1, dt * speed * 2);
-        if (Math.abs(c.tx - c.x) > 0.02) c.dir = c.tx > c.x ? 1 : -1;
+        if (Math.abs(c.tx - c.x) > 0.02) setDir(c, c.tx - c.x);
+        if (Math.abs(c.tx - c.x) < 0.006 && Math.abs(c.ty - c.y) < 0.006) { c.x = c.tx; c.y = c.ty; }
         if (Math.abs(c.tx - c.x) < 0.02 && Math.abs(c.ty - c.y) < 0.02 && Math.random() < 0.01) {
           c.tx = rand(0.2, 0.8); c.ty = zone === 'air' ? rand(0.2, 0.55) : c.y;
         }
@@ -847,13 +938,19 @@
         }
       }
 
-      // 개체 간 간격
+      // 먹이를 먹고 난 뒤에는 원래 걷던 자리로 천천히 돌아옵니다
+      if (zone === 'ground' && Math.abs(c.y - clamp(c.y, 0.688, 0.735)) > 0.001) {
+        c.y += (clamp(c.y, 0.688, 0.735) - c.y) * Math.min(1, dt * 1.6);
+      }
+
+      // 개체 간 간격 — 겹치면 살짝 비켜섭니다 (먹는 중인 개체는 건드리지 않음)
       for (var o = 0; o < creatures.length; o++) {
         var q = creatures[o];
-        if (q === c || q.sp.art.zone !== zone) continue;
-        var gap = 0.055;
+        if (q === c || q.sp.art.zone !== zone || q.eatDrop) continue;
+        var gap = 0.05;
         if (Math.abs(q.x - c.x) < gap && Math.abs(q.y - c.y) < gap * 0.7) {
-          c.x += (c.x >= q.x ? 1 : -1) * dt * 0.012;
+          var away = c.x === q.x ? (c.id > q.id ? 1 : -1) : (c.x > q.x ? 1 : -1);
+          c.x += away * dt * 0.008;
         }
       }
       c.x = clamp(c.x, 0.08, 0.93);
@@ -1312,7 +1409,13 @@
         gaze.y = clamp((pointer.y - p.y) / (240 * unit()), -1, 1);
       }
       var dir = c.dir;
-      if (gaze.x > 0.55) dir = 1; else if (gaze.x < -0.55) dir = -1;
+      // 서 있거나 앉아 있을 때만 시선을 따라 고개를 돌립니다.
+      // 걸을 때·먹을 때 방향을 바꾸면 몸이 앞뒤로 흔들려 보입니다.
+      var settled = !c.eatDrop && !c.leaving && (anim === 'idle' || anim === 'preen' || anim === 'nap' || anim === 'stretch');
+      if (settled && c.dirHold <= 0 && Math.abs(gaze.x) > 0.6) {
+        var nd = gaze.x > 0 ? 1 : -1;
+        if (nd !== c.dir) { c.dir = nd; c.dirHold = 0.45; dir = nd; }
+      }
       // 수면 위 오리는 살짝 뜬다
       var bobY = 0;
       if (z === 'water' && c.sp.art.form === 'bird') bobY = Math.sin(c.t * 1.6 + c.phase) * 2;
@@ -1325,7 +1428,8 @@
         phase: c.phase, blink: c.blink, gaze: gaze, alpha: c.alpha
       });
       if (c.eatDrop) {
-        A.drawFood(ctx, c.eatDrop.item, p.x + (dir > 0 ? 16 : -16) * s, p.y - 2, propScale() * 0.8);
+        var caf = Math.max(0.4, (c.eatDrop.bites || 1) / 4);
+        A.drawFood(ctx, c.eatDrop.item, p.x + (dir > 0 ? 15 : -15) * s, p.y - 3 * s, s * 0.9 * (0.72 + 0.28 * caf));
       }
       // 감정 표현
       if (anim === 'nap') A.zzz(ctx, p.x + 12 * s, p.y - 32 * s, c.t, 'rgba(80,95,90,.6)');

@@ -13,7 +13,7 @@
   var selectedFood = null;
   var lastDewTap = 0, lastSprayAt = 0, saveTimer = null;
   var nextSpawnAt = 0, lastSpawned = [], hintTimer = null;
-  var panelOpen = false, modalOpen = false;
+  var panelOpen = false, modalOpen = false, modalKind = null;
   var todayStr = E.dateKey(Date.now());
 
   /* ── 저장 ─────────────────────────────────────────────── */
@@ -110,14 +110,7 @@
 
   function bindStatic() {
     document.getElementById('btnLang').addEventListener('click', function () {
-      var next = I.lang() === 'ko' ? 'en' : 'ko';
-      I.setLang(next);
-      applyStatic();
-      closeModal();
-      updatePanelChrome();
-      renderAll();
-      renderJarHint();
-      showToast(I.lang() === 'ko' ? '한국어로 바꿨습니다' : 'Switched to English');
+      switchLang(I.lang() === 'ko' ? 'en' : 'ko');
     });
     document.getElementById('btnSound').addEventListener('click', function () {
       var m = !Au.isMuted();
@@ -128,6 +121,7 @@
       persist();
     });
     document.getElementById('btnCard').addEventListener('click', openCard);
+    document.getElementById('btnGuide').addEventListener('click', openGuide);
     document.getElementById('btnHelp').addEventListener('click', openHelp);
     document.getElementById('panelClose').addEventListener('click', closePanel);
     document.getElementById('weatherChip').addEventListener('click', function () {
@@ -374,13 +368,16 @@
 
   function doDrop(nx, ny) {
     if (!selectedFood) { openFoodPicker(); return; }
-    var res = E.feed(state, selectedFood, nx, ny, Date.now());
+    // 먹이는 병 바닥까지 떨어집니다. 허공을 누르면 흙 위에, 연못을 누르면 물속에 내려앉습니다.
+    var landY = Math.max(ny, 0.70);
+    if (!(nx > 0.64 && ny > 0.80)) landY = Math.min(landY, 0.80);
+    var res = E.feed(state, selectedFood, nx, landY, Date.now());
     if (!res.ok) {
       showToast(I.t('ui.feedEmpty'));
       openShop('food');
       return;
     }
-    S.feedAt(nx, ny, selectedFood);
+    S.feedAt(nx, landY, selectedFood);
     Au.drop();
     if (!state.inventory[selectedFood]) ensureFoodSelection();
     if (state.tut.step === 1) { state.tut.step = 2; }
@@ -391,9 +388,20 @@
   }
 
   function doBite(dropId, c) {
-    E.bite(state, dropId, Date.now());
+    var eaten = E.bite(state, dropId, Date.now());
+    if (!eaten) return;
+    // 먹이 한 입마다 이슬이 맺히고, 단골일수록 조금 더 줍니다.
+    var aff = E.affinityLevel(state.counts[c.sp.id] || 0);
+    var gain = 2 + aff;
+    E.gain(state, gain);
+    c.heart = Math.max(c.heart, 1.2);
+    c.pet = Math.max(c.pet, 0.5);
     var sc = S.screenOf(c);
-    if (sc) S.showFloat(sc.x, sc.y - 14, '냠', '#e8dcb8');
+    if (sc) S.showFloat(sc.x, sc.y - 12, I.t('ui.eat') + ' +' + gain, '#efddaa');
+    S.showHeart(c.x, c.y - 0.06);
+    Au.blip();
+    if (eaten.bites <= 0 && aff >= 2) c.life += 12; // 단골은 먹고 나서 조금 더 머뭅니다
+    updateHUD();
     persist();
   }
 
@@ -1108,6 +1116,87 @@
     }
   }
 
+  /* ── 가이드북 ─────────────────────────────────────────── */
+  function switchLang(next) {
+    I.setLang(next);
+    applyStatic();
+    if (modalOpen && modalKind === 'guide') renderGuide();
+    else closeModal();
+    updatePanelChrome();
+    renderAll();
+    renderJarHint();
+    showToast(I.lang() === 'ko' ? '한국어로 바꿨습니다' : 'Switched to English');
+  }
+
+  function openGuide() { renderGuide(); }
+
+  function renderGuide() {
+    var quick = I.t('guide.quickSteps');
+    var steps = I.t('guide.s1Steps');
+    var tools = I.t('guide.s2Tools');
+    var cols = I.t('guide.s3Cols');
+    var rows = I.t('guide.s3Rows');
+    var tips = I.t('guide.s3Tips');
+    var body = I.t('guide.s4Body');
+    var arr = function (v) { return Array.isArray(v) ? v : []; };
+
+    var html = '<div class="guide-hero"><span class="gi"><svg aria-hidden="true"><use href="#i-guide"/></svg></span>';
+    html += '<div style="flex:1 1 auto;min-width:0"><h2>' + I.t('guide.title') + '</h2><p class="sub" style="margin:2px 0 0">' + I.t('guide.sub') + '</p></div>';
+    html += '<span class="guide-lang">';
+    html += '<button data-gl="ko" aria-pressed="' + (I.lang() === 'ko') + '">한국어</button>';
+    html += '<button data-gl="en" aria-pressed="' + (I.lang() === 'en') + '">EN</button>';
+    html += '</span></div>';
+    html += '<p class="guide-intro">' + I.t('guide.intro') + '</p>';
+
+    html += '<div class="guide-quick"><h3>' + I.t('guide.quickTitle') + '</h3><ol class="guide-steps">';
+    arr(quick).forEach(function (s) { html += '<li>' + s + '</li>'; });
+    html += '</ol></div>';
+
+    html += '<section class="guide-sec"><h3>① ' + I.t('guide.s1Title') + '</h3>';
+    html += '<p class="lead">' + I.t('guide.s1Lead') + '</p><ol class="guide-steps">';
+    arr(steps).forEach(function (s) { html += '<li>' + s + '</li>'; });
+    html += '</ol><p class="guide-note">' + I.t('guide.s1Note') + '</p></section>';
+
+    html += '<section class="guide-sec"><h3>② ' + I.t('guide.s2Title') + '</h3><div class="guide-tools">';
+    arr(tools).forEach(function (t) {
+      html += '<div class="guide-tool"><b>' + (t.name || '') + '</b><p>' + (t.desc || '') + '</p></div>';
+    });
+    html += '</div></section>';
+
+    html += '<section class="guide-sec"><h3>③ ' + I.t('guide.s3Title') + '</h3>';
+    html += '<p class="lead">' + I.t('guide.s3Lead') + '</p>';
+    html += '<table class="guide-table"><thead><tr>';
+    arr(cols).forEach(function (c) { html += '<th>' + c + '</th>'; });
+    html += '</tr></thead><tbody>';
+    arr(rows).forEach(function (r) {
+      html += '<tr>';
+      arr(r).forEach(function (cell) { html += '<td>' + cell + '</td>'; });
+      html += '</tr>';
+    });
+    html += '</tbody></table>';
+    if (arr(tips).length) {
+      html += '<ul class="guide-tips">';
+      arr(tips).forEach(function (t) { html += '<li>' + t + '</li>'; });
+      html += '</ul>';
+    }
+    html += '</section>';
+
+    html += '<section class="guide-sec"><h3>④ ' + I.t('guide.s4Title') + '</h3>';
+    html += '<ul class="guide-body">';
+    arr(body).forEach(function (b) { html += '<li>' + b + '</li>'; });
+    html += '</ul><p class="guide-note">' + I.t('guide.s4Note') + '</p></section>';
+
+    html += '<div class="modal-actions"><button class="btn" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('[data-gl]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var next = b.getAttribute('data-gl');
+          if (next !== I.lang()) switchLang(next);
+        });
+      });
+    }, 'guide');
+  }
+
   /* ── 포토카드 ─────────────────────────────────────────── */
   function openCard() {
     var snap = S.snapshot();
@@ -1219,8 +1308,9 @@
   }
 
   /* ── 모달/토스트/말풍선 ───────────────────────────────── */
-  function openModal(inner, after) {
+  function openModal(inner, after, kind) {
     var m = document.getElementById('modal');
+    modalKind = kind || null;
     document.getElementById('modalBody').innerHTML = inner;
     m.hidden = false;
     modalOpen = true;
@@ -1231,6 +1321,7 @@
   function closeModal() {
     document.getElementById('modal').hidden = true;
     modalOpen = false;
+    modalKind = null;
     document.getElementById('modalBody').innerHTML = '';
   }
 
@@ -1339,7 +1430,7 @@
       return c;
     },
     spawnNow: function () { trySpawn(true); return S.creatures().map(function (c) { return c.sp.id; }); },
-    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y }; }); },
+    creatures: function () { return S.creatures().map(function (c) { return { id: c.sp.id, hidden: c.hidden, x: c.x, y: c.y, dir: c.dir, anim: c.anim, eating: !!c.eatDrop }; }); },
     placeCreature: function (id, x, y) {
       var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
       if (!c) return false;
@@ -1376,6 +1467,7 @@
     },
     openDetail: openDetail,
     openCard: openCard,
+    openGuide: openGuide,
     tab: function () { return activeTab; }
   };
 

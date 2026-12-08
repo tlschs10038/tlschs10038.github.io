@@ -16,6 +16,9 @@ window.TERR_I18N.en = {
     soundOn: 'Sound on',
     soundOff: 'Sound off',
     card: 'Photo card',
+    guide: 'Guidebook',
+    guideTitle: 'Open the guidebook',
+    eat: 'nom',
     help: 'Guide',
     close: 'Close',
     cancel: 'Cancel',
@@ -174,6 +177,62 @@ window.TERR_I18N.en = {
     timeNight: 'Night',
     satisfied: 'Content',
     journal: 'Field journal'
+  },
+  guide: {
+    title: 'Guidebook',
+    sub: 'Four pages on keeping a jar.',
+    intro: 'Your jar already holds soil, moss and a water dish. Add props and food on top of that and visitors start arriving. No rush — take it a page at a time.',
+    quickTitle: 'Your first minute',
+    quickSteps: [
+      'Place one prop in Arrange. A mossy rock or a tile fragment is a good start.',
+      'Pick the food tool and tap the soil. The food stays for three minutes and can be eaten four times.',
+      'If the weather, food and props fit, a guest arrives within seconds and walks to the food. Pet it while it eats.',
+      'Spend the dew you gather in the Shop. At 420 the jar can be widened.'
+    ],
+    s1Title: 'How a visit works',
+    s1Lead: 'The order is always the same: match the conditions, wait, then greet.',
+    s1Steps: [
+      'Match — change the weather with the chip at the top, and set out props in Arrange.',
+      'Drop food — choose the food tool and tap inside the jar. Food falls where you tapped.',
+      'A guest arrives — with the conditions met, a visitor appears and walks to the food. They like being petted while they eat.',
+      'Gather dew — petting a creature gives +2 (up to +5 with a closer bond), tapping empty glass +1, and dew beads on the glass give +4 to +7.'
+    ],
+    s1Note: 'Dew also gathers slowly while you are away (up to 10 hours). When you return, the journal tells you who stopped by.',
+    s2Title: 'The four tools',
+    s2Tools: [
+      { name: 'Touch', desc: 'Pet a creature to lift its mood and gather dew. Tapping empty glass beads a little dew too.' },
+      { name: 'Mister', desc: 'Sprays the glass and adds 10 humidity. Above 68% guests that like damp places come more often; below 50% amphibians grow shy.' },
+      { name: 'Food', desc: 'Drops one of twelve foods into the jar. Each food tag (fish, nuts, sweet…) matches different guests, and a favourite food is noticed from further away.' },
+      { name: 'Torch', desc: 'At night and in fog, rare and legendary guests hide in the greenery about half the time. Hold the light on one for half a second and it startles into view. Once a guest is a regular (bond level 2) it stops hiding.' }
+    ],
+    s3Title: 'Calling rare and legendary guests',
+    s3Lead: 'Legends need two conditions at once: a weather plus a prop, and food that must be there. Water is already covered by the default dish; food and prop tags are the small labels in the shop list.',
+    s3Cols: ['Weather', 'Prop', 'Food', 'Guest'],
+    s3Rows: [
+      ['Fog · night', 'Woodland (cherry, camellia, nest, mushrooms)', 'Sweet (honey, peach)', 'Moon Bear — legend'],
+      ['Rain', 'Pond', 'Fish (anchovy, shrimp)', 'Golden Carp — legend'],
+      ['Clear', 'Woodland (cherry, camellia, nest)', '—', 'Jewel Beetle — legend'],
+      ['Snow', 'Hiding place (mossy rock, tile, stone tower)', '—', 'Serow — legend'],
+      ['Snow · night', 'Woodland or a hiding place', '—', 'Korean Tiger — legend'],
+      ['Fog', 'Water edge', 'Fish', 'Crested Ibis — legend'],
+      ['Night', 'Woodland · hiding place', 'Nuts (acorn)', 'Flying Squirrel — rare'],
+      ['Clear', 'Water edge', 'Fish', 'Kingfisher — rare']
+    ],
+    s3Tips: [
+      'A species missing from your guide is 1.5× as likely to come. Today\'s visitor gets another 1.4× on top.',
+      'Each time the same creature has visited (three, six times and so on) it becomes a little more likely to return.',
+      'The last two guests to visit go quiet for a while. If nothing new is arriving, try changing the weather once.',
+      'The hour changes only the light and mood of the jar. At night the room goes dark and pale creatures show up better.'
+    ],
+    s4Title: 'Regulars, keepsakes and records',
+    s4Body: [
+      'The third visit makes a creature familiar, the sixth a regular, the tenth family. Familiar unlocks the backstory in its guide entry; a regular greets you in a second voice.',
+      'A regular (six visits or more) always leaves a keepsake when it goes. Rare and legendary guests often leave one even earlier.',
+      'There are twelve keepsakes. Any left unclaimed for 45 seconds are quietly picked up for you, and the Journal tab shows your collection.',
+      'The photo card (camera button at the top) captures the jar and your collection as a 1080×1350 PNG you can save or share. It also completes the photo mission.'
+    ],
+    s4Note: 'Everything is kept in this browser only. There is no server, so clearing browser data clears the guide too.',
+    more: 'The full rules are under Guide at the bottom of the panel.'
   },
   weather: {
     sun: { name: 'Clear', desc: 'Long shafts of light. Flowers and wings are busy.' },
