@@ -258,12 +258,13 @@
     var rad = jar.r;
     c.beginPath();
     if (jar.style === 'bowl') {
-      // 둥근 어항: 위는 완만하고 바닥이 둥글게 좁아집니다
-      var rr2 = Math.min(w * 0.26, h * 0.4);
-      c.moveTo(x + w * 0.06, y);
-      c.lineTo(x + w * 0.94, y);
-      c.bezierCurveTo(x + w * 1.02, y + h * 0.30, x + w * 0.94, y + h - rr2 * 0.62, x + w / 2, y + h);
-      c.bezierCurveTo(x + w * 0.06, y + h - rr2 * 0.62, x - w * 0.02, y + h * 0.30, x + w * 0.06, y);
+      // 둥근 어항: 옆으로 완만하게 불룩하고 바닥은 넓게 — 화면을 가두지 않도록
+      var rr2 = Math.min(w * 0.10, h * 0.12);
+      c.moveTo(x + w * 0.03, y);
+      c.lineTo(x + w * 0.97, y);
+      c.bezierCurveTo(x + w * 1.015, y + h * 0.42, x + w * 1.005, y + h - rr2, x + w * 0.93, y + h);
+      c.lineTo(x + w * 0.07, y + h);
+      c.bezierCurveTo(x - w * 0.005, y + h - rr2, x - w * 0.015, y + h * 0.42, x + w * 0.03, y);
       c.closePath();
       return;
     }
