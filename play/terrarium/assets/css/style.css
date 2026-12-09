@@ -1350,13 +1350,15 @@ body.is-immersive .jar-overlay { padding: 0; }
 @media (max-height: 470px) and (orientation: landscape) {
   .hdr { height: 44px; }
   .stage { height: calc(100dvh - 44px); }
-  .jar-overlay { padding: 50px 8px 4px; }
+  .jar-overlay { padding: 50px 8px calc(46px + env(safe-area-inset-bottom)); }
   .jar-hidden-brand .brand-text { display: none; }
   .biome-strip .chip { font-size: 10.5px; padding: 4px 8px; min-height: 30px; }
   .view-rail { right: 4px; left: auto; top: 50px; bottom: auto; transform: none;
     flex-direction: row; flex-wrap: wrap; width: 128px; gap: 3px; justify-content: flex-end; }
   .view-rail .rail-sep { display: none; }
-  .view-btn { width: 40px; min-height: 30px; font-size: 7.5px; }
+  .view-btn { width: 38px; min-height: 30px; font-size: 7.5px; padding: 2px; }
+  .view-btn span { display: none; }
+  .view-btn svg { width: 15px; height: 15px; }
   .speed-group { width: 124px; grid-template-columns: repeat(4, 1fr); padding: 2px; }
   .speed-btn { min-height: 18px; font-size: 8px; }
   .view-btn { width: 40px; min-height: 32px; font-size: 8px; padding: 2px; }
