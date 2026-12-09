@@ -1279,9 +1279,6 @@ body.is-immersive .jar-overlay { padding: 0; }
   transition: background .18s, color .18s, border-color .18s, transform .12s;
 }
 .view-btn svg { width: 17px; height: 17px; }
-/* 카메라 조작 — 회전 / 이동 1탭 토글 */
-.cam-seg { display: flex; flex-direction: column; gap: 3px; }
-.cam-btn.is-on { background: linear-gradient(180deg, rgba(150, 194, 226, .34), rgba(88, 132, 168, .28)); border-color: rgba(196, 224, 246, .55); }
 /* 지하(굴 속)에 들어가 있으면 지하 버튼이 켜져 있습니다 */
 .view-btn.burrow-on { background: linear-gradient(180deg, rgba(226, 180, 120, .30), rgba(150, 106, 60, .26)); border-color: rgba(240, 208, 170, .5); }
 .view-btn:hover { background: linear-gradient(180deg, rgba(34, 50, 38, .8), rgba(18, 28, 21, .84)); color: #f4fae9; }
