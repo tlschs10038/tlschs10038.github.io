@@ -19,7 +19,7 @@
 /* 면책 및 이용 안내 */
 .legal {
   max-width: 820px;
-  margin: 30px auto 8px;
+  margin: 30px 0 8px;
   padding: 16px 18px;
   border: 1px solid var(--line, rgba(128, 128, 128, 0.3));
   border-radius: 10px;
