@@ -2117,6 +2117,12 @@
       c.x = x; c.y = y; c.tx = x; c.ty = y; c.anim = 'idle';
       return true;
     },
+    say: function (id, text) {
+      var c = S.creatures().filter(function (x) { return x.sp.id === id; })[0];
+      if (!c) return false;
+      showBubble(c, text || '안녕');
+      return true;
+    },
     creatureScreen: function (id) {
       var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
       return c ? S.screenOf(c) : null;
