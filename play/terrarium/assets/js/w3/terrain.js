@@ -15,25 +15,31 @@
   var AIR = 0;
   var M = { grass: 1, soil: 2, clay: 3, rock: 4, sand: 5, gravel: 6, snow: 7, moss: 8, mud: 9 };
 
+  /* 흙 단면 팔레트 — 표토(어두운 부식토) → 심토 → 점토 → 암반 순으로 색이 이어집니다.
+     잔디(풀)는 지표 캡에서만 보이고, 흙 칸의 옆면은 모두 흙색입니다. */
   var PAL = {
     forest: {
-      grass: [0x6a9548, 0x79a552, 0x5b8540], soil: 0x4a3826, clay: 0x684f36,
-      rock: 0x6e6a60, sand: 0xc8b083, gravel: 0x8b8378, snow: 0xe8f0f4, moss: 0x5d8a4a, mud: 0x54432f,
+      grass: [0x6a9548, 0x79a552, 0x5b8540], soil: 0x4b3120, clay: 0x8a6340,
+      rock: 0x6f6a61, sand: 0xc8b083, sandSide: 0xa88c62, gravel: 0x6b5844,
+      snow: 0xe8f0f4, snowSide: 0xc9d8e2, moss: 0x5d8a4a, mud: 0x6b4a2b,
       top: 0x6f9c4c, sky: [0xd9ecf4, 0x9fc6d6], fog: 0xc9dfe2
     },
     pond: {
-      grass: [0x578a4c, 0x68a05a, 0x477a42], soil: 0x443828, clay: 0x5c4e34,
-      rock: 0x646a63, sand: 0xb9ad8a, gravel: 0x7f8378, snow: 0xe8f0f4, moss: 0x54824a, mud: 0x4a4230,
+      grass: [0x578a4c, 0x68a05a, 0x477a42], soil: 0x483522, clay: 0x7d5a36,
+      rock: 0x67695f, sand: 0xb9ad8a, sandSide: 0x9c8f6c, gravel: 0x62564a,
+      snow: 0xe8f0f4, snowSide: 0xc9d8e2, moss: 0x54824a, mud: 0x644a2c,
       top: 0x5d8f52, sky: [0xcfe6ea, 0x8fb8c2], fog: 0xbfd8da
     },
     desert: {
-      grass: [0xb99a5f, 0xc2a468, 0xa98b54], soil: 0x9a7444, clay: 0xb08a58,
-      rock: 0x8c6a48, sand: 0xd9b678, gravel: 0xa98d64, snow: 0xe8f0f4, moss: 0x8a8a52, mud: 0x8a6a42,
+      grass: [0xb99a5f, 0xc2a468, 0xa98b54], soil: 0x83602f, clay: 0xa87f4a,
+      rock: 0x8a6a4a, sand: 0xd9b678, sandSide: 0xb28f5c, gravel: 0x8b7048,
+      snow: 0xe8f0f4, snowSide: 0xcdd8e0, moss: 0x8a8a52, mud: 0x96703c,
       top: 0xcfae74, sky: [0xf3e3c8, 0xe0c49c], fog: 0xe6d3b4
     },
     snow: {
-      grass: [0xe6eef4, 0xdfeaf1, 0xccdce8], soil: 0x5d5348, clay: 0x6d6459,
-      rock: 0x726f72, sand: 0xc9d4dc, gravel: 0x8f939a, snow: 0xf2f7fa, moss: 0x7d9484, mud: 0x534c44,
+      grass: [0xe6eef4, 0xdfeaf1, 0xccdce8], soil: 0x4c4238, clay: 0x776a58,
+      rock: 0x6f6c6b, sand: 0xc9d4dc, sandSide: 0xa9b7c2, gravel: 0x5f574c,
+      snow: 0xf2f7fa, snowSide: 0xc3d3e0, moss: 0x7d9484, mud: 0x5f5545,
       top: 0xecf3f8, sky: [0xdceaf6, 0xb9cddd], fog: 0xd6e4ee
     }
   };
@@ -47,8 +53,19 @@
     };
   }
   function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
-  function rand(a, b) { return a + Math.random() * (b - a); }
   function lerp(a, b, t) { return a + (b - a) * t; }
+
+  /* 칸 좌표 기반 결정론적 해시 — 같은 칸은 몇 번을 다시 만들어도 같은 값.
+     장식(풀·돌·꽃)의 위치·회전·크기를 이 값으로만 정하므로 파고 메워도 제자리에 남습니다. */
+  function hash2(x, z, salt) {
+    var h = Math.imul(x + 0x9e37, 0x85ebca6b) ^ Math.imul(z + 0x3c6f, 0xc2b2ae35) ^
+      Math.imul((salt | 0) + 0x27d4, 0x27d4eb2f);
+    h ^= h >>> 15; h = Math.imul(h, 0x2545f491);
+    h ^= h >>> 13; h = Math.imul(h, 0x3b9aca07);
+    h ^= h >>> 16;
+    return (h >>> 0) / 4294967296;
+  }
+  function hrange(x, z, salt, a, b) { return a + hash2(x, z, salt) * (b - a); }
 
   /* 부드러운 값 노이즈 (지형 언덕) */
   function noise2(seed) {
@@ -116,9 +133,10 @@
       }
     });
     for (var j = 0; j < S2 * S2; j++) {
-      var base = 214 + grid[j] * 70;
-      var grain = (r() - 0.5) * 26;
-      var v = Math.max(120, Math.min(255, base + grain));
+      /* 흙 알갱이 — 색을 하얗게 날리지 않도록 0.80~1.0 사이에서만 진동합니다 */
+      var base = 224 + grid[j] * 34;
+      var grain = (r() - 0.5) * 22;
+      var v = Math.max(196, Math.min(255, base + grain));
       var k4 = j * 4;
       img.data[k4] = v;
       img.data[k4 + 1] = v * (0.985 + r() * 0.03);
@@ -126,10 +144,10 @@
       img.data[k4 + 3] = 255;
     }
     c.putImageData(img, 0, 0);
-    /* 작은 자갈·이끼 점 */
-    for (var p2 = 0; p2 < 90; p2++) {
-      var px2 = r() * S2, py2 = r() * S2, rr2 = 1 + r() * 2.4;
-      c.fillStyle = 'rgba(' + (r() < 0.5 ? '150,140,120' : '120,130,100') + ',' + (0.18 + r() * 0.25) + ')';
+    /* 작은 자갈·이끼 점 — 흙 알갱이처럼 어둡게 */
+    for (var p2 = 0; p2 < 120; p2++) {
+      var px2 = r() * S2, py2 = r() * S2, rr2 = 0.8 + r() * 2.2;
+      c.fillStyle = 'rgba(' + (r() < 0.5 ? '120,104,82' : '96,92,66') + ',' + (0.20 + r() * 0.30) + ')';
       c.beginPath(); c.arc(px2, py2, rr2, 0, Math.PI * 2); c.fill();
     }
     var tex = new THREE.CanvasTexture(cv);
@@ -152,19 +170,67 @@
 
   P._initChunks = function () {
     var cap = CW * CD * NY;
+    /* 투시(X-ray) 때 흔의 외곽선이 남도록 같은 인스턴스 행렬을 공유하는 선 메시를 준비합니다 */
+    this.edgeMat = new THREE.LineBasicMaterial({
+      color: 0x2b1c10, transparent: true, opacity: 0.45, depthWrite: false
+    });
     for (var ci = 0; ci < CX * CZ; ci++) {
       var im = new THREE.InstancedMesh(this.boxGeo, this.cubeMat, cap);
       im.castShadow = true; im.receiveShadow = true;
       im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       im.count = 0;
-      im.frustumCulled = true;
+      im.frustumCulled = false;   /* r149 InstancedMesh 는 인스턴스 경계를 못 구해 화면 밖으로 컬링되므로 */
       im.userData.chunk = ci;
       var col = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
       col.setUsage(THREE.DynamicDrawUsage);
       im.instanceColor = col;
       im.instanceColor.needsUpdate = true;
       this.scene.add(im);
-      this.chunks.push({ mesh: im, n: 0, filled: 0 });
+
+      var em = new THREE.LineSegments(new THREE.BufferGeometry(), this.edgeMat);
+      em.frustumCulled = false;
+      em.visible = false;
+      em.renderOrder = 3;
+      this.scene.add(em);
+
+      this.chunks.push({ mesh: im, edges: em, n: 0, filled: 0 });
+    }
+  };
+
+  /* 투시(X-ray)용 흙 외곽선 — 지금 그려진 복셀의 모서리만 뽑아 선으로.
+     버퍼는 투시를 처음 켜는 순간에만 만듭니다(메모리·업로드 절약). */
+  P.buildEdges = function () {
+    var h = CELL * 0.5;
+    var corners = [
+      [-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1],
+      [-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]
+    ];
+    var pairs = [
+      [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4],
+      [0, 4], [1, 5], [2, 6], [3, 7]
+    ];
+    for (var ci = 0; ci < this.chunks.length; ci++) {
+      var ch = this.chunks[ci];
+      if (!ch.edges) continue;
+      var cap = CW * CD * NY;
+      if (!ch.edges.geometry.attributes.position) {
+        ch.edges.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 72), 3));
+        ch.edges.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+      }
+      var src = ch.mesh.instanceMatrix.array, n = ch.mesh.count;
+      var arr = ch.edges.geometry.attributes.position.array;
+      var k = 0;
+      for (var i = 0; i < n; i++) {
+        var o = i * 16;
+        var cx = src[o + 12], cy = src[o + 13], cz = src[o + 14];
+        for (var p = 0; p < 12; p++) {
+          var a = corners[pairs[p][0]], b = corners[pairs[p][1]];
+          arr[k++] = cx + a[0] * h; arr[k++] = cy + a[1] * h; arr[k++] = cz + a[2] * h;
+          arr[k++] = cx + b[0] * h; arr[k++] = cy + b[1] * h; arr[k++] = cz + b[2] * h;
+        }
+      }
+      ch.edges.geometry.setDrawRange(0, n * 24);
+      ch.edges.geometry.attributes.position.needsUpdate = true;
     }
   };
 
@@ -253,18 +319,20 @@
           var m;
           if (depth === 0) {
             m = biomeId === 'desert' ? M.sand : (biomeId === 'snow' ? M.snow : M.grass);
-          } else if (depth === 1) {
+          } else if (depth <= 2) {
+            /* 표토 — 부식토 */
             m = biomeId === 'desert' ? M.sand : (biomeId === 'snow' ? M.snow : M.soil);
-          } else if (depth < 4) {
-            m = biomeId === 'desert' ? M.sand : (biomeId === 'snow' ? M.clay : M.soil);
-          } else if (depth < 6) {
+          } else if (depth <= 5) {
+            /* 심토 */
+            m = biomeId === 'desert' ? M.sand : M.mud;
+          } else if (depth <= 8) {
+            /* 점토층 */
             m = M.clay;
-          } else if (depth < 9) {
-            m = M.soil;
           } else {
+            /* 암반 */
             m = M.rock;
           }
-          if (depth > 2 && Math.random() < 0.06) m = M.gravel;
+          /* 자갈 알갱이 — 칸 해시로 정해 항상 같은 자리에 */
           this.mat[(y * NZ + z) * NX + x] = m;
         }
       }
@@ -432,6 +500,7 @@
       m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
       m.count = 0;
       m.castShadow = false; m.receiveShadow = false;
+      m.frustumCulled = false;
       var col = new THREE.InstancedBufferAttribute(new Float32Array(count * 3), 3);
       m.instanceColor = col;
       self.scene.add(m);
@@ -442,6 +511,31 @@
     blade.translate(0, 0.12, 0);
     blade.scale(1, 1, 0.55);
     this.decorBlade = inst(blade, 9000, { side: THREE.DoubleSide });
+
+    /* 지표 윗면 — 칸마다 박스 대신 하나로 이어진 잔디면(쿼드 병합)을 깝니다.
+       흙 칸의 옆면은 전부 흙색이고, 초록은 이 윗면에만 보입니다. */
+    this._turfQuadCap = NX * NZ * 5;
+    var nq = this._turfQuadCap;
+    var tg = new THREE.BufferGeometry();
+    tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
+    tg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
+    tg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nq * 12), 2));
+    tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
+    tg.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    tg.attributes.normal.setUsage(THREE.DynamicDrawUsage);
+    tg.attributes.uv.setUsage(THREE.DynamicDrawUsage);
+    tg.attributes.color.setUsage(THREE.DynamicDrawUsage);
+    tg.setDrawRange(0, 0);
+    var capMat = new THREE.MeshStandardMaterial({
+      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.05,
+      roughness: 0.97, metalness: 0, vertexColors: true, side: THREE.DoubleSide
+    });
+    this.turfCap = new THREE.Mesh(tg, capMat);
+    this.turfCap.receiveShadow = true;
+    this.turfCap.castShadow = false;
+    this.turfCap.frustumCulled = false;
+    this.scene.add(this.turfCap);
+
     var peb = new THREE.IcosahedronGeometry(0.075, 0);
     this.decorPeb = inst(peb, 500);
     var fl = new THREE.SphereGeometry(0.055, 6, 5);
@@ -449,16 +543,98 @@
     this.decorMush = inst(new THREE.ConeGeometry(0.07, 0.09, 7), 120);
   };
 
+  /* 지표 잔디면 만들기 — 파기·메우기 뒤에 다시 부릅니다 */
+  P._buildTurf = function () {
+    var cap = this.turfCap;
+    if (!cap) return;
+    var pal = this.pal, gA = pal.grass;
+    var P3 = cap.geometry.attributes.position.array;
+    var N3 = cap.geometry.attributes.normal.array;
+    var U2 = cap.geometry.attributes.uv.array;
+    var C3 = cap.geometry.attributes.color.array;
+    var c0 = new THREE.Color(), c1 = new THREE.Color(), c = new THREE.Color();
+    var v = 0, uq = 0, capQ = this._turfQuadCap;
+    var lift = 0.012;
+
+    function quad(pts, uvs, nx, ny, nz, vert) {
+      if (uq >= capQ) return;
+      for (var i = 0; i < 6; i++) {
+        P3[v * 3] = pts[i * 3]; P3[v * 3 + 1] = pts[i * 3 + 1]; P3[v * 3 + 2] = pts[i * 3 + 2];
+        N3[v * 3] = nx; N3[v * 3 + 1] = ny; N3[v * 3 + 2] = nz;
+        U2[v * 2] = uvs[i * 2]; U2[v * 2 + 1] = uvs[i * 2 + 1];
+        C3[v * 3] = vert.r; C3[v * 3 + 1] = vert.g; C3[v * 3 + 2] = vert.b;
+        v++;
+      }
+      uq++;
+    }
+
+    for (var z = 0; z < NZ; z++) {
+      for (var x = 0; x < NX; x++) {
+        var top = this.colTop(x, z);
+        if (top < 0) continue;
+        var m = this.mat[(top * NZ + z) * NX + x];
+        if (m !== M.grass && m !== M.snow && m !== M.sand && m !== M.moss) continue;
+        var wl = this.water[z * NX + x];
+        if (wl > 0 && wl * CELL > top * CELL + 0.02) continue;
+        var y = (top + 1) * CELL + lift;
+        var x0 = x * CELL, x1 = (x + 1) * CELL, z0 = z * CELL, z1 = (z + 1) * CELL;
+        if (m === M.snow) { c0.setHex(0xf0f6fa); c1.setHex(0xdae6f0); }
+        else if (m === M.sand) { c0.setHex(pal.sand); c1.setHex(pal.grass[2]); }
+        else if (m === M.moss) { c0.setHex(pal.moss); c1.setHex(pal.grass[2]); }
+        else { c0.setHex(gA[0]); c1.setHex(gA[1]); }
+        var t = clamp((Math.sin(x * 0.9 + z * 0.35) + Math.cos(z * 0.7 - x * 0.45)) * 0.25 + 0.5, 0, 1);
+        c.copy(c0).lerp(c1, t);
+        c.multiplyScalar(hrange(x, z, 91, 0.96, 1.04));
+        /* 윗면 */
+        quad([x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0],
+          [x0 * 2, z1 * 2, x1 * 2, z1 * 2, x1 * 2, z0 * 2, x0 * 2, z1 * 2, x1 * 2, z0 * 2, x0 * 2, z0 * 2],
+          0, 1, 0, c);
+        /* 턱 — 옆 칸이 낮으면 잔디 가장자리를 그 칸 높이만큼 내립니다 */
+        var sk = CELL;
+        var csk = c.clone().multiplyScalar(0.88);
+        var off = 0.008;   /* 복셀 면보다 살짝 바깥 — 흙 면과 겹쳐 보이지 않게 */
+        var nb = [[-1, 0], [1, 0], [0, -1], [0, 1]];
+        for (var k = 0; k < 4; k++) {
+          var nx2 = x + nb[k][0], nz2 = z + nb[k][1];
+          var nt = (nx2 < 0 || nx2 >= NX || nz2 < 0 || nz2 >= NZ) ? -1 : this.colTop(nx2, nz2);
+          if (nt >= top) continue;
+          var yy = y - Math.min(sk, (top - nt) * CELL);
+          if (nb[k][0] === -1) {
+            quad([x0 - off, y, z0, x0 - off, y, z1, x0 - off, yy, z1, x0 - off, y, z0, x0 - off, yy, z1, x0 - off, yy, z0],
+              [z0 * 2, y * 2, z1 * 2, y * 2, z1 * 2, yy * 2, z0 * 2, y * 2, z1 * 2, yy * 2, z0 * 2, yy * 2], -1, 0, 0, csk);
+          } else if (nb[k][0] === 1) {
+            quad([x1 + off, y, z1, x1 + off, y, z0, x1 + off, yy, z0, x1 + off, y, z1, x1 + off, yy, z0, x1 + off, yy, z1],
+              [z1 * 2, y * 2, z0 * 2, y * 2, z0 * 2, yy * 2, z1 * 2, y * 2, z0 * 2, yy * 2, z1 * 2, yy * 2], 1, 0, 0, csk);
+          } else if (nb[k][1] === -1) {
+            quad([x1, y, z0 - off, x0, y, z0 - off, x0, yy, z0 - off, x1, y, z0 - off, x0, yy, z0 - off, x1, yy, z0 - off],
+              [x1 * 2, y * 2, x0 * 2, y * 2, x0 * 2, yy * 2, x1 * 2, y * 2, x0 * 2, yy * 2, x1 * 2, yy * 2], 0, 0, -1, csk);
+          } else {
+            quad([x0, y, z1 + off, x1, y, z1 + off, x1, yy, z1 + off, x0, y, z1 + off, x1, yy, z1 + off, x0, yy, z1 + off],
+              [x0 * 2, y * 2, x1 * 2, y * 2, x1 * 2, yy * 2, x0 * 2, y * 2, x1 * 2, yy * 2, x0 * 2, yy * 2], 0, 0, 1, csk);
+          }
+        }
+      }
+    }
+    cap.geometry.setDrawRange(0, v);
+    cap.geometry.attributes.position.needsUpdate = true;
+    cap.geometry.attributes.normal.needsUpdate = true;
+    cap.geometry.attributes.uv.needsUpdate = true;
+    cap.geometry.attributes.color.needsUpdate = true;
+    cap.visible = v > 0 && !this.hideTurf;
+  };
+
+  /* 표면 장식 재배치. 난수를 한 번도 쓰지 않고 칸 좌표 해시만 쓰므로
+     파기·메우기로 다시 만들어도 같은 칸의 풀은 언제나 같은 자리에 섭니다. */
   P._rebuildDecor = function () {
     var pal = this.pal;
-    var rnd = mulberry32(4242);
     var blade = this.decorBlade, peb = this.decorPeb, flow = this.decorFlower, mush = this.decorMush;
     var nb = 0, np = 0, nf = 0, nm = 0;
-    var gA = pal.grass, snowC = pal.snow, sandC = pal.sand;
+    var gA = pal.grass;
     var c = new THREE.Color();
     var capB = blade.instanceMatrix.count, capP = peb.instanceMatrix.count,
       capF = flow.instanceMatrix.count, capM = mush.instanceMatrix.count;
     var isSnow = this.biome === 'snow', isDesert = this.biome === 'desert';
+    this._buildTurf();
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
         var top = this.colTop(x, z);
@@ -469,67 +645,68 @@
         var m = this.mat[(top * NZ + z) * NX + x];
         var y = (top + 1) * CELL;
         var wx = (x + 0.5) * CELL, wz = (z + 0.5) * CELL;
-        var r = rnd();
-        var blades = isDesert ? (r < 0.22 ? 2 + Math.floor(rnd() * 2) : 0)
-          : (isSnow ? (r < 0.12 ? 3 : 0) : (r < 0.72 ? 3 + Math.floor(rnd() * 4) : 0));
+
+        var r = hash2(x, z, 1);
+        var blades = isDesert ? (r < 0.16 ? 2 : 0)
+          : (isSnow ? (r < 0.10 ? 2 : 0) : (r < 0.70 ? 3 + Math.floor(hash2(x, z, 2) * 4) : 0));
         for (var b = 0; b < blades && nb < capB; b++) {
-          var ox = rand(-0.18, 0.18), oz = rand(-0.18, 0.18);
-          var s = rand(0.6, 1.25) * (isDesert ? 0.9 : 1);
-          var lean = rand(-0.28, 0.28);
+          var k = 11 + b * 6;
+          var ox = hrange(x, z, k, -0.18, 0.18), oz = hrange(x, z, k + 1, -0.18, 0.18);
+          var s = hrange(x, z, k + 2, 0.6, 1.25) * (isDesert ? 0.9 : 1);
+          var lean = hrange(x, z, k + 3, -0.28, 0.28);
+          var rot = hrange(x, z, k + 4, 0, Math.PI * 2);
           var o = nb * 16, mtx = blade.instanceMatrix.array;
-          var rot = rnd() * Math.PI * 2;
           var sx = Math.cos(rot) * s, sz = Math.sin(rot) * s;
           mtx[o] = sx; mtx[o + 1] = 0; mtx[o + 2] = -sz * 0.3; mtx[o + 3] = 0;
           mtx[o + 4] = lean * 0.35; mtx[o + 5] = s; mtx[o + 6] = lean * 0.2; mtx[o + 7] = 0;
           mtx[o + 8] = sz * 0.3; mtx[o + 9] = 0; mtx[o + 10] = sx; mtx[o + 11] = 0;
-          mtx[o + 12] = wx + ox; mtx[o + 13] = y - 0.02; mtx[o + 14] = wz + oz; mtx[o + 15] = 1;
+          mtx[o + 12] = wx + ox; mtx[o + 13] = y + 0.006; mtx[o + 14] = wz + oz; mtx[o + 15] = 1;
           c.setHex(isSnow ? 0xd9e6ee : (isDesert ? pal.grass[1] : gA[(x + z + b) % 3]));
-          c.multiplyScalar(0.82 + rnd() * 0.4);
+          c.multiplyScalar(hrange(x, z, k + 5, 0.82, 1.18));
           blade.instanceColor.array[nb * 3] = c.r; blade.instanceColor.array[nb * 3 + 1] = c.g; blade.instanceColor.array[nb * 3 + 2] = c.b;
           nb++;
         }
         if (r > 0.90 && np < capP) {
           var o2 = np * 16, mx2 = peb.instanceMatrix.array;
-          var sc = rand(0.5, 1.3);
+          var sc = hrange(x, z, 31, 0.5, 1.3);
           mx2[o2] = sc; mx2[o2 + 1] = 0; mx2[o2 + 2] = 0; mx2[o2 + 3] = 0;
           mx2[o2 + 4] = 0; mx2[o2 + 5] = sc * 0.8; mx2[o2 + 6] = 0; mx2[o2 + 7] = 0;
           mx2[o2 + 8] = 0; mx2[o2 + 9] = 0; mx2[o2 + 10] = sc; mx2[o2 + 11] = 0;
-          mx2[o2 + 12] = wx + rand(-0.15, 0.15); mx2[o2 + 13] = y - 0.01; mx2[o2 + 14] = wz + rand(-0.15, 0.15); mx2[o2 + 15] = 1;
-          c.setHex(isDesert ? 0xa9865c : (isSnow ? 0xc3d2dc : 0x8d8578));
-          c.multiplyScalar(0.85 + rnd() * 0.3);
+          mx2[o2 + 12] = wx + hrange(x, z, 32, -0.15, 0.15); mx2[o2 + 13] = y + 0.02; mx2[o2 + 14] = wz + hrange(x, z, 33, -0.15, 0.15); mx2[o2 + 15] = 1;
+          c.setHex(isDesert ? 0x9c7c52 : (isSnow ? 0xb8c8d4 : 0x7d7466));
+          c.multiplyScalar(hrange(x, z, 34, 0.85, 1.15));
           peb.instanceColor.array[np * 3] = c.r; peb.instanceColor.array[np * 3 + 1] = c.g; peb.instanceColor.array[np * 3 + 2] = c.b;
           np++;
         }
         if (!isDesert && !isSnow && r > 0.965 && nf < capF) {
           var o3 = nf * 16, mx3 = flow.instanceMatrix.array;
-          var fs = rand(0.7, 1.1);
+          var fs = hrange(x, z, 41, 0.7, 1.1);
           mx3[o3] = fs; mx3[o3 + 1] = 0; mx3[o3 + 2] = 0; mx3[o3 + 3] = 0;
           mx3[o3 + 4] = 0; mx3[o3 + 5] = fs; mx3[o3 + 6] = 0; mx3[o3 + 7] = 0;
           mx3[o3 + 8] = 0; mx3[o3 + 9] = 0; mx3[o3 + 10] = fs; mx3[o3 + 11] = 0;
-          mx3[o3 + 12] = wx + rand(-0.1, 0.1); mx3[o3 + 13] = y + 0.12; mx3[o3 + 14] = wz + rand(-0.1, 0.1); mx3[o3 + 15] = 1;
+          mx3[o3 + 12] = wx + hrange(x, z, 42, -0.1, 0.1); mx3[o3 + 13] = y + 0.15; mx3[o3 + 14] = wz + hrange(x, z, 43, -0.1, 0.1); mx3[o3 + 15] = 1;
           var petals = [0xfaf3e2, 0xf7d9e2, 0xf2e39a, 0xe9c8f0];
-          c.setHex(petals[Math.floor(rnd() * petals.length)]);
+          c.setHex(petals[Math.floor(hash2(x, z, 44) * petals.length) % petals.length]);
           flow.instanceColor.array[nf * 3] = c.r; flow.instanceColor.array[nf * 3 + 1] = c.g; flow.instanceColor.array[nf * 3 + 2] = c.b;
           nf++;
         }
         if (!isDesert && r > 0.978 && nm < capM) {
           var o4 = nm * 16, mx4 = mush.instanceMatrix.array;
-          var ms = rand(0.7, 1.2);
+          var ms = hrange(x, z, 51, 0.7, 1.2);
           mx4[o4] = ms; mx4[o4 + 1] = 0; mx4[o4 + 2] = 0; mx4[o4 + 3] = 0;
           mx4[o4 + 4] = 0; mx4[o4 + 5] = ms; mx4[o4 + 6] = 0; mx4[o4 + 7] = 0;
           mx4[o4 + 8] = 0; mx4[o4 + 9] = 0; mx4[o4 + 10] = ms; mx4[o4 + 11] = 0;
-          mx4[o4 + 12] = wx + rand(-0.12, 0.12); mx4[o4 + 13] = y + 0.02; mx4[o4 + 14] = wz + rand(-0.12, 0.12); mx4[o4 + 15] = 1;
-          c.setHex(rnd() < 0.5 ? 0xd8b48a : 0xc98a6a);
+          mx4[o4 + 12] = wx + hrange(x, z, 52, -0.12, 0.12); mx4[o4 + 13] = y + 0.05; mx4[o4 + 14] = wz + hrange(x, z, 53, -0.12, 0.12); mx4[o4 + 15] = 1;
+          c.setHex(hash2(x, z, 54) < 0.5 ? 0xd8b48a : 0xc98a6a);
           mush.instanceColor.array[nm * 3] = c.r; mush.instanceColor.array[nm * 3 + 1] = c.g; mush.instanceColor.array[nm * 3 + 2] = c.b;
           nm++;
         }
       }
     }
     blade.count = nb; peb.count = np; flow.count = nf; mush.count = nm;
-    [blade, peb, flow, mush].forEach(function (m) {
-      m.instanceMatrix.needsUpdate = true;
-      m.instanceColor.needsUpdate = true;
-      m.computeBoundingSphere && m.computeBoundingSphere();
+    [blade, peb, flow, mush].forEach(function (m2) {
+      m2.instanceMatrix.needsUpdate = true;
+      m2.instanceColor.needsUpdate = true;
     });
   };
 
@@ -539,9 +716,6 @@
     if (!force && now - this.dirtyAt < 110) return;
     this.dirtyAt = now;
     var pal = this.pal;
-    var rnd = mulberry32(7);
-    var noiseCache = this._noiseCache || (this._noiseCache = new Float32Array(NX * NZ));
-    for (var i = 0; i < noiseCache.length; i++) noiseCache[i] = (rnd() - 0.5) * 0.10;
 
     for (var ci = 0; ci < 4; ci++) {
       if (!this.dirty[ci] && !force) continue;
@@ -567,19 +741,15 @@
               (z < NZ - 1 && this.mat[(y * NZ + z + 1) * NX + x])) continue;
             var topCell = !this.mat[((y + 1) * NZ + z) * NX + x];
             var base;
-            if (m === M.grass) {
-              if (topCell) {
-                var nn = (Math.sin(x * 0.9 + z * 0.4) + Math.cos(z * 0.8 - x * 0.3)) * 0.5;
-                base = nn > 0.28 ? pal.grass[1] : (nn < -0.3 ? pal.grass[2] : pal.grass[0]);
-              } else base = pal.soil;
-            }
+            /* 잔디·눈·모래는 지표 캡이 덮으므로, 흙 칸의 옆면은 전부 흙색입니다. */
+            if (m === M.grass) base = pal.soil;
             else if (m === M.moss) base = pal.moss;
+            else if (m === M.snow) base = pal.snowSide || pal.snow;
+            else if (m === M.sand) base = pal.sandSide || pal.sand;
             else if (m === M.soil) base = pal.soil;
             else if (m === M.clay) base = pal.clay;
             else if (m === M.rock) base = pal.rock;
-            else if (m === M.sand) base = pal.sand;
             else if (m === M.gravel) base = pal.gravel;
-            else if (m === M.snow) base = pal.snow;
             else if (m === M.mud) base = pal.mud;
             else base = pal.soil;
             cA.setHex(base);
@@ -590,14 +760,18 @@
             if (x < NX - 1 && !this.mat[(y * NZ + z) * NX + x + 1]) occl++;
             if (z > 0 && !this.mat[(y * NZ + z - 1) * NX + x]) occl++;
             if (z < NZ - 1 && !this.mat[(y * NZ + z + 1) * NX + x]) occl++;
-            var jitter = noiseCache[z * NX + x] + (topCell ? 0.03 : 0) + (occl >= 3 ? 0.05 : (occl === 0 ? -0.16 : 0));
-            var shade = 1 + jitter + (y < 6 ? -0.10 : 0) + (y > NY - 5 ? 0.03 : 0);
+            /* 층 경계(위 칸과 재질이 다름)는 살짝 어둡게 — 지층 선 */
+            var above = (y + 1 < NY) ? this.mat[((y + 1) * NZ + z) * NX + x] : AIR;
+            var seam = (above !== AIR && above !== m) ? -0.17 : 0;
+            /* 깊을수록 조금씩 어두워지되 읽히는 범위 안에서 */
+            var depthT = 1 - (y / NY);
+            var jitter = hrange(x, z, 300 + y, -0.05, 0.05) + (occl >= 4 ? 0.05 : 0);
+            var shade = 1 + jitter + seam - depthT * 0.16 + (topCell ? 0.04 : 0);
             cA.multiplyScalar(shade);
-            if (m === M.rock) cA.offsetHSL(0, 0, (rnd() - 0.5) * 0.05);
             var o = n * 16;
-            var micro = topCell ? 1.03 : 1.005;
+            var micro = topCell ? 1.02 : 1.004;
             mtx[o] = micro; mtx[o + 1] = 0; mtx[o + 2] = 0; mtx[o + 3] = 0;
-            mtx[o + 4] = 0; mtx[o + 5] = micro + (topCell ? (rnd() - 0.5) * 0.05 : 0); mtx[o + 6] = 0; mtx[o + 7] = 0;
+            mtx[o + 4] = 0; mtx[o + 5] = micro + (topCell ? (hrange(x, z, 77, -0.02, 0.02)) : 0); mtx[o + 6] = 0; mtx[o + 7] = 0;
             mtx[o + 8] = 0; mtx[o + 9] = 0; mtx[o + 10] = micro; mtx[o + 11] = 0;
             mtx[o + 12] = (x + 0.5) * CELL;
             mtx[o + 13] = (y + 0.5) * CELL;
@@ -613,10 +787,9 @@
       ch.mesh.count = n;
       ch.mesh.instanceMatrix.needsUpdate = true;
       ch.mesh.instanceColor.needsUpdate = true;
-      ch.mesh.boundingSphere = null;
-      ch.mesh.computeBoundingSphere && ch.mesh.computeBoundingSphere();
     }
     if (this.decorBlade) this._rebuildDecor();
+    if (this.showEdges) this.buildEdges();
   };
 
   /* ── 물 표면 메시 ────────────────────────────────────── */

@@ -242,12 +242,17 @@
     sunLight.target.position.set(WX / 2, 3, WZ / 2);
     scene3.add(sunLight.target);
     var fill = new THREE.DirectionalLight(0xcfe4ff, 0.45);
-    fill.position.set(-14, 12, 18);
+    fill.position.set(-12, 10, 22);
     scene3.add(fill);
+    /* 흙 단면을 읽히게 하는 약한 전면광 — 해가 뒤쪽에 있어도 흙벽이 새까맣지 않게 */
+    var front = new THREE.DirectionalLight(0xffe8cc, 0.30);
+    front.position.set(WX * 1.2, 5, WZ * 1.8);
+    scene3.add(front);
     moonLight = new THREE.DirectionalLight(0x9db8e0, 0.0);
     moonLight.position.set(-10, 16, -8);
     scene3.add(moonLight);
     W.fill = fill;
+    W.front = front;
   }
 
   /* ── 물 ──────────────────────────────────────────────── */
@@ -405,12 +410,13 @@
     var li = lightLevel();
     sunLight.intensity = night ? 0.1 : 0.95 * li;
     sunLight.color.set(night ? 0x94aee0 : (duskT > 0 ? 0xffc38f : (weather === 'rain' ? 0xd6e2e8 : 0xfff3d8)));
-    hemi.intensity = night ? 0.24 : 0.16 + li * 0.16;
+    hemi.intensity = night ? 0.30 : 0.22 + li * 0.22;
     hemi.color.copy(skyTop);
-    hemi.groundColor.set(new THREE.Color(pal.soil).multiplyScalar(night ? 0.5 : 1.1));
-    ambient.intensity = night ? 0.10 : 0.05 + li * 0.04;
+    hemi.groundColor.set(new THREE.Color(pal.soil).multiplyScalar(night ? 0.6 : 1.25));
+    ambient.intensity = night ? 0.14 : 0.09 + li * 0.05;
     moonLight.intensity = night ? 0.22 : 0;
-    if (W.fill) W.fill.intensity = night ? 0.12 : 0.4;
+    if (W.fill) W.fill.intensity = night ? 0.14 : 0.42;
+    if (W.front) W.front.intensity = night ? 0.10 : 0.30;
     waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x4f9e9e : 0x69b2c0);
     if (night) {
       waterMat.uniforms.uShallow.value.multiplyScalar(0.55);
@@ -486,6 +492,15 @@
       cam.tz + Math.cos(cam.theta) * sp * cam.dist
     );
     camera.lookAt(cam.tx, cam.ty, cam.tz);
+    /* 카메라가 흙 속으로 들어가면 흙벽의 뒷면이 컬링되어 뻘뚫린 하늘로 보입니다.
+       항상 지표 위에 머물게 해서 단면이 막힌 흙벽으로 읽히게 합니다. */
+    if (W && W.terrain) {
+      var gh = W.terrain.heightAt(camera.position.x, camera.position.z) + 0.7;
+      if (camera.position.y < gh) {
+        camera.position.y = gh;
+        camera.lookAt(cam.tx, cam.ty, cam.tz);
+      }
+    }
   }
 
   function setLayer(name) {
@@ -520,9 +535,22 @@
     if (!W || !W.terrain) return;
     var m = W.terrain.cubeMat;
     m.transparent = !!xray;
-    m.opacity = xray ? 0.34 : 1;
+    m.opacity = xray ? 0.30 : 1;
     m.depthWrite = !xray;
+    m.side = xray ? THREE.DoubleSide : THREE.FrontSide;
     m.needsUpdate = true;
+    /* 흙 외곽선을 남겨 반투명해도 공간이 읽히게 */
+    W.terrain.showEdges = !!xray;
+    if (xray) W.terrain.buildEdges();
+    W.terrain.chunks.forEach(function (ch) {
+      if (ch.edges) ch.edges.visible = !!xray;
+    });
+    W.terrain.hideTurf = !!xray;
+    if (W.terrain.turfCap) W.terrain.turfCap.visible = !xray;
+    if (W.terrain.decorBlade) {
+      [W.terrain.decorBlade, W.terrain.decorPeb, W.terrain.decorFlower, W.terrain.decorMush]
+        .forEach(function (d2) { if (d2) d2.visible = !xray; });
+    }
     glassGroup.visible = !xray;
   }
 
