@@ -1,0 +1,219 @@
+{
+  "id": "berlin",
+  "city": "Berlin",
+  "country": "DE",
+  "label": { "en": "Berlin, Germany" },
+  "version": "2026.12",
+  "effective": "2026-12-09",
+  "verified": true,
+  "note": {
+    "en": "Berlin's five-stream system as described by BSR: Wertstofftonne (yellow/orange), Papiertonne (blue), Altglas by colour, Biogut-Tonne (brown), Restabfall (grey), plus BSR recycling centres for everything else."
+  },
+  "sources": [
+    {
+      "id": "bsr-trennen",
+      "title": "BSR — „Weißt du die Tonne?“ Abfalltrennung in Berlin",
+      "url": "https://www.bsr.de/trennen",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "bsr-wertstoffe",
+      "title": "BSR — Wertstoffe richtig sammeln und Rohstoffe sparen",
+      "url": "https://www.bsr.de/wertstoffe",
+      "retrieved": "2026-12-09"
+    }
+  ],
+  "bins": {
+    "wertstoff": { "label": { "en": "Yellow bin — packaging & materials" }, "color": "#C9A227", "impact": "diverted" },
+    "papier": { "label": { "en": "Blue bin — paper & card" }, "color": "#1B5FA8", "impact": "diverted" },
+    "glas": { "label": { "en": "Glass container — by colour" }, "color": "#4E7F6B", "impact": "diverted" },
+    "biogut": { "label": { "en": "Brown bin — Biogut" }, "color": "#6E8B3D", "impact": "diverted" },
+    "rest": { "label": { "en": "Grey bin — Restabfall" }, "color": "#4A4A4A", "impact": "landfill" },
+    "schadstoff": { "label": { "en": "Schadstoffannahme / Recyclinghof" }, "color": "#B4560F", "impact": "special" }
+  },
+  "fallback": {
+    "bin": "rest",
+    "reason": { "en": "Whatever no stream claims goes in the grey bin, which is burned for heat and power in Berlin." },
+    "cite": ["bsr-trennen"]
+  },
+  "questions": {
+    "condition": {
+      "label": { "en": "How clean is it?" },
+      "options": [
+        { "value": "clean", "label": { "en": "Clean and dry" } },
+        { "value": "soiled", "label": { "en": "Food residue on it" } },
+        { "value": "greasy", "label": { "en": "Soaked in grease or oil" } }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "de-battery",
+      "priority": 96,
+      "when": { "attr": "material", "in": ["battery"] },
+      "bin": "schadstoff",
+      "reason": { "en": "Batteries are banned from every bin; shops and recycling centres take them back." },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-ewaste",
+      "priority": 95,
+      "when": { "attr": "material", "in": ["ewaste"] },
+      "bin": "schadstoff",
+      "reason": { "en": "Electrical goods go to a BSR recycling centre or back to a shop." },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-bulb",
+      "priority": 94,
+      "when": { "attr": "material", "in": ["bulb"] },
+      "bin": "schadstoff",
+      "reason": { "en": "Energy-saving lamps and LEDs are pollutant waste, not glass and not grey bin." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-hazardous",
+      "priority": 93,
+      "when": { "attr": "material", "in": ["hazardous"] },
+      "bin": "schadstoff",
+      "reason": { "en": "Paint, solvents, and medicines are pollutant waste with a collection point of their own." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-textile",
+      "priority": 92,
+      "when": { "attr": "material", "in": ["textile"] },
+      "bin": "schadstoff",
+      "reason": { "en": "Textiles are collected in clothing containers or by the BSR bulky-waste service for old clothes." },
+      "prep": { "en": ["Clean and bag them; use a clothing bank or BSR collection"] },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-glassware",
+      "priority": 90,
+      "when": { "all": [{ "attr": "material", "in": ["glass_clear", "glass_colored", "ceramic"] }, { "attr": "itemId", "in": ["broken-glass", "pyrex", "mug"] }] },
+      "bin": "rest",
+      "reason": {
+        "en": "Dishes, porcelain, ceramics, and drinking glasses do not melt with packaging glass; they go in the grey bin."
+      },
+      "prep": { "en": ["Wrap sharp pieces in paper"] },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-dirty-paper",
+      "priority": 88,
+      "when": { "all": [{ "attr": "material", "in": ["cardboard", "paper", "soiled_paper"] }, { "attr": "condition", "in": ["greasy", "soiled", "wet"] }] },
+      "bin": "rest",
+      "reason": {
+        "en": "BSR on the pizza box: without food and not soaked through it belongs in the paper bin; if it is very dirty, the grey bin."
+      },
+      "mistake": { "en": "A soaked box also ruins the clean paper around it." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-foam",
+      "priority": 86,
+      "when": { "attr": "material", "in": ["eps"] },
+      "bin": "wertstoff",
+      "reason": { "en": "Foam trays for food are listed as Wertstofftonne material." },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-film",
+      "priority": 84,
+      "when": { "attr": "material", "in": ["plastic_film"] },
+      "bin": "wertstoff",
+      "reason": { "en": "Films and plastic bags belong in the yellow bin in Berlin — a stream the US cities refuse." },
+      "prep": { "en": ["Loose, not nested inside each other — the sorter scans them one by one"] },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-carton",
+      "priority": 82,
+      "when": { "attr": "material", "in": ["composite_carton"] },
+      "bin": "wertstoff",
+      "reason": { "en": "Beverage cartons are Verbund material: yellow bin, never the paper bin." },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-coffee-cup",
+      "priority": 80,
+      "when": { "attr": "material", "in": ["paper_cup"] },
+      "bin": "wertstoff",
+      "reason": {
+        "en": "A coated coffee cup is a Verbundverpackung — plastic-lined paper is exactly what the paper bin refuses."
+      },
+      "prep": { "en": ["Empty it; the lid is plastic, same bin"] },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-cup-clean-paper",
+      "priority": 79,
+      "when": { "all": [{ "attr": "material", "in": ["paper"] }, { "attr": "itemId", "in": ["office-paper", "newspaper"] }] },
+      "bin": "papier",
+      "reason": { "en": "Newspapers and writing paper are the blue bin's core." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-tissue",
+      "priority": 78,
+      "when": { "attr": "material", "in": ["tissue"] },
+      "bin": "rest",
+      "reason": { "en": "Used tissues are hygiene waste; only clean kitchen paper is advised for the Biogut bin." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-bioplastic",
+      "priority": 77,
+      "when": { "attr": "material", "in": ["bioplastic"] },
+      "bin": "rest",
+      "reason": { "en": "BSR explicitly refuses bioplastic in the Biogut bin." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-organics",
+      "priority": 76,
+      "when": { "attr": "material", "in": ["organic", "yard"] },
+      "bin": "biogut",
+      "reason": { "en": "Food scraps, coffee grounds and filters, eggshells, and garden waste go in the Biogut bin." },
+      "prep": { "en": ["Wrap wet scraps in newspaper", "No plastic bags, no bioplastic"] },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-glass",
+      "priority": 70,
+      "when": { "attr": "material", "in": ["glass_clear", "glass_colored"] },
+      "bin": "glas",
+      "reason": { "en": "Bottles and jars are collected by colour: white, green, and brown must not be mixed." },
+      "prep": { "en": ["Sort by colour", "Rinse; caps go to the yellow bin"] },
+      "mistake": { "en": "A blue bottle belongs with green, not with white." },
+      "cite": ["bsr-trennen"]
+    },
+    {
+      "id": "de-metal",
+      "priority": 68,
+      "when": { "attr": "material", "in": ["aluminum", "steel", "aerosol"] },
+      "bin": "wertstoff",
+      "reason": { "en": "Cans, foil, lids, pots, and tools are all Wertstofftonne metal." },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-rigid-plastic",
+      "priority": 66,
+      "when": { "attr": "material", "in": ["pet", "hdpe", "pp", "ps", "other_plastic"] },
+      "bin": "wertstoff",
+      "reason": { "en": "Packaging and similar plastic goods go in the yellow bin, loose." },
+      "prep": { "en": ["Empty and scrape, no need to wash", "Loose — never stacked or nested"] },
+      "cite": ["bsr-wertstoffe"]
+    },
+    {
+      "id": "de-paper",
+      "priority": 64,
+      "when": { "attr": "material", "in": ["paper", "cardboard"] },
+      "bin": "papier",
+      "reason": { "en": "Clean paper and cardboard are recycled up to seven times." },
+      "prep": { "en": ["Flatten boxes", "No coated or waxed paper"] },
+      "cite": ["bsr-trennen"]
+    }
+  ]
+}

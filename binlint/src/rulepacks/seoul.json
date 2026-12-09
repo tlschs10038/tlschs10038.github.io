@@ -1,0 +1,431 @@
+{
+  "id": "seoul",
+  "city": "Seoul",
+  "country": "KR",
+  "label": { "en": "Seoul, South Korea", "ko": "서울특별시" },
+  "version": "2026.12",
+  "effective": "2026-12-09",
+  "verified": true,
+  "note": {
+    "en": "Apartment and detached-house collection as described by the Seoul Metropolitan Government and the Ministry of Environment. District offices (gu) set collection days.",
+    "ko": "서울시와 환경부 안내에 따른 공동주택·단독주택 배출 기준. 수거 요일은 자치구별로 다릅니다."
+  },
+  "sources": [
+    {
+      "id": "seoul-pet",
+      "title": "서울시 탄소중립 라이프 #8 — 가정 자원순환",
+      "url": "https://news.seoul.go.kr/env/archives/560708",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "kr-pet-qa",
+      "title": "환경부 Q&A — 투명 페트병 분리배출 (대한민국 정책브리핑)",
+      "url": "https://www.korea.kr/multi/visualNewsView.do?newsId=148881706",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "kr-food",
+      "title": "구로구청 — 음식물쓰레기 배출 방법 및 음식물쓰레기가 아닌 것",
+      "url": "https://www.guro.go.kr/www/contents.do?key=2693",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "kr-seocho-food",
+      "title": "서초구청 — 음식물쓰레기(가정) 배출방법",
+      "url": "https://www.seocho.go.kr/site/seocho/04/10408030201002015070706.jsp",
+      "retrieved": "2026-12-09"
+    }
+  ],
+  "bins": {
+    "pet": {
+      "label": { "en": "Clear PET bottle bin", "ko": "투명 페트병 전용 수거함" },
+      "color": "#2E7DBF",
+      "impact": "diverted"
+    },
+    "plastic": {
+      "label": { "en": "Plastics", "ko": "플라스틱류" },
+      "color": "#3F8FD0",
+      "impact": "diverted"
+    },
+    "vinyl": {
+      "label": { "en": "Vinyl / film", "ko": "비닐류" },
+      "color": "#5AA0D8",
+      "impact": "diverted"
+    },
+    "paper": {
+      "label": { "en": "Paper", "ko": "종이류" },
+      "color": "#9A8B6B",
+      "impact": "diverted"
+    },
+    "carton": {
+      "label": { "en": "Cartons (drink packs)", "ko": "종이팩" },
+      "color": "#B3A184",
+      "impact": "diverted"
+    },
+    "glass": {
+      "label": { "en": "Glass bottles", "ko": "유리병류" },
+      "color": "#4E7F6B",
+      "impact": "diverted"
+    },
+    "metal": {
+      "label": { "en": "Cans & scrap metal", "ko": "캔·고철류" },
+      "color": "#7B7F86",
+      "impact": "diverted"
+    },
+    "styrofoam": {
+      "label": { "en": "Styrofoam", "ko": "스티로폼" },
+      "color": "#8FA0A8",
+      "impact": "diverted"
+    },
+    "food": {
+      "label": { "en": "Food waste bin", "ko": "음식물 전용봉투 / RFID" },
+      "color": "#6E8B3D",
+      "impact": "diverted"
+    },
+    "trash": {
+      "label": { "en": "Pay-as-you-throw bag", "ko": "종량제 봉투" },
+      "color": "#55585C",
+      "impact": "landfill"
+    },
+    "special": {
+      "label": { "en": "Drop-off point", "ko": "전용 수거함·판매점" },
+      "color": "#B4560F",
+      "impact": "special"
+    }
+  },
+  "fallback": {
+    "bin": "trash",
+    "reason": {
+      "en": "Mixed or unclear material. In Seoul, anything you cannot separate cleanly goes in the pay-as-you-throw bag.",
+      "ko": "재질이 섞였거나 불분명합니다. 서울에서는 깨끗하게 분리할 수 없는 품목은 종량제 봉투로 배출합니다."
+    },
+    "cite": ["seoul-pet"]
+  },
+  "questions": {
+    "condition": {
+      "label": { "en": "How clean is it?", "ko": "얼마나 깨끗한가요?" },
+      "options": [
+        { "value": "clean", "label": { "en": "Clean and dry", "ko": "깨끗하고 말라 있음" } },
+        { "value": "soiled", "label": { "en": "Food residue on it", "ko": "음식물이 묻어 있음" } },
+        { "value": "greasy", "label": { "en": "Soaked in grease or oil", "ko": "기름에 젖어 있음" } }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "kr-clear-pet",
+      "priority": 95,
+      "when": { "attr": "material", "in": ["pet"] },
+      "bin": "pet",
+      "reason": {
+        "en": "Clear PET drinks bottles are collected separately from other plastics in Seoul.",
+        "ko": "무색 투명 페트병은 다른 플라스틱과 분리해 전용 수거함에 배출합니다."
+      },
+      "prep": {
+        "en": ["Empty and rinse", "Peel the label off (the label goes in vinyl)", "Crush it and screw the cap back on"],
+        "ko": ["내용물을 비우고 헹군다", "라벨을 떼어 비닐류로 배출한다", "찌그러뜨린 뒤 뚜껑을 닫아 배출한다"]
+      },
+      "mistake": {
+        "en": "Coloured PET bottles are not clear PET: put those with plastics.",
+        "ko": "유색 페트병은 투명 페트병이 아닙니다. 플라스틱류로 배출하세요."
+      },
+      "cite": ["seoul-pet", "kr-pet-qa"]
+    },
+    {
+      "id": "kr-battery",
+      "priority": 94,
+      "when": { "attr": "material", "in": ["battery"] },
+      "bin": "special",
+      "reason": {
+        "en": "Batteries contain metals that are recovered separately and must never go in a bin.",
+        "ko": "폐건전지는 금속을 회수하며, 일반 봉투에 버리면 안 됩니다."
+      },
+      "prep": {
+        "en": ["Take to the collection box at your district office, bank branch, or apartment lobby"],
+        "ko": ["주민센터·은행·아파트 수거함에 배출한다"]
+      },
+      "cite": ["seoul-pet"]
+    },
+    {
+      "id": "kr-bulb",
+      "priority": 93,
+      "when": { "attr": "material", "in": ["bulb"] },
+      "bin": "special",
+      "reason": {
+        "en": "Fluorescent tubes and bulbs are collected at designated boxes because of the mercury.",
+        "ko": "폐형광등은 수은 때문에 전용 수거함에 배출합니다."
+      },
+      "prep": {
+        "en": ["Apartment lobby or district office collection box", "Do not break it"],
+        "ko": ["아파트 입구·주민센터 수거함에 배출한다", "깨뜨리지 않는다"]
+      }
+    },
+    {
+      "id": "kr-ewaste",
+      "priority": 92,
+      "when": { "attr": "material", "in": ["ewaste"] },
+      "bin": "special",
+      "reason": {
+        "en": "Small electronics are taken back at collection points or by appointment.",
+        "ko": "폐소형가전은 수거함 또는 무상 방문수거로 배출합니다."
+      },
+      "prep": {
+        "en": ["E-waste box at the district office or apartment complex", "Erase personal data first"],
+        "ko": ["주민센터·아파트 폐가전 수거함", "개인정보는 미리 삭제"]
+      }
+    },
+    {
+      "id": "kr-medicine",
+      "priority": 91,
+      "when": { "all": [{ "attr": "material", "in": ["hazardous"] }, { "attr": "itemId", "in": ["medicine"] }] },
+      "bin": "special",
+      "reason": {
+        "en": "Expired medicine goes back to a pharmacy collection box, not the sink and not the bag.",
+        "ko": "폐의약품은 약국 수거함으로 돌려보냅니다. 하수구나 종량제 봉투에 버리지 않습니다."
+      },
+      "prep": {
+        "en": ["Take to any pharmacy or district health centre"],
+        "ko": ["약국 또는 보건소 수거함에 배출한다"]
+      }
+    },
+    {
+      "id": "kr-paint",
+      "priority": 90,
+      "when": { "all": [{ "attr": "material", "in": ["hazardous"] }, { "attr": "itemId", "in": ["paint"] }] },
+      "bin": "special",
+      "reason": {
+        "en": "Paint and solvents are household hazardous waste; districts collect them on set days.",
+        "ko": "페인트·유해물질은 지자체 수거일에 따로 배출합니다."
+      },
+      "prep": {
+        "en": ["Check your district office's hazardous waste day"],
+        "ko": ["자치구 유해폐기물 수거일을 확인한다"]
+      }
+    },
+    {
+      "id": "kr-textile",
+      "priority": 89,
+      "when": { "attr": "material", "in": ["textile"] },
+      "bin": "special",
+      "reason": {
+        "en": "Clothing and shoes go to a clothing bank, not the recycling bin.",
+        "ko": "의류·신발은 헌옷 수거함으로 배출합니다."
+      },
+      "prep": {
+        "en": ["Clean and bag it", "Use the clothing bank on your street or at the district office"],
+        "ko": ["깨끗이 정리해 봉투에 담는다", "길거리·주민센터 헌옷 수거함을 이용한다"]
+      }
+    },
+    {
+      "id": "kr-greasy-paper",
+      "priority": 85,
+      "when": { "all": [{ "attr": "material", "in": ["cardboard", "paper", "soiled_paper", "tissue"] }, { "attr": "condition", "in": ["greasy", "soiled", "wet"] }] },
+      "bin": "trash",
+      "reason": {
+        "en": "Paper soaked with food or oil cannot be repulped, so it is not recyclable in Korea.",
+        "ko": "음식물이나 기름에 젖은 종이는 재활용이 되지 않습니다."
+      },
+      "prep": {
+        "en": ["Bag it with general waste"],
+        "ko": ["종량제 봉투에 담는다"]
+      },
+      "mistake": {
+        "en": "A greasy pizza box in the paper bin can spoil the whole bundle.",
+        "ko": "기름진 피자 상자를 종이류에 넣으면 함께 배출된 종이까지 재활용이 어려워집니다."
+      },
+      "cite": ["seoul-pet"]
+    },
+    {
+      "id": "kr-carton",
+      "priority": 80,
+      "when": { "attr": "material", "in": ["composite_carton"] },
+      "bin": "carton",
+      "reason": {
+        "en": "Drink cartons are collected as their own grade; they are not ordinary paper.",
+        "ko": "종이팩은 일반 종이류와 구분해 따로 배출합니다."
+      },
+      "prep": {
+        "en": ["Empty and rinse", "Flatten it open and let it dry", "Take it to a carton collection point"],
+        "ko": ["내용물을 비우고 헹군다", "펼쳐서 말린다", "종이팩 수거함에 배출한다"]
+      }
+    },
+    {
+      "id": "kr-foam",
+      "priority": 78,
+      "when": { "attr": "material", "in": ["eps"] },
+      "bin": "styrofoam",
+      "reason": {
+        "en": "Clean styrofoam is recycled separately in Seoul.",
+        "ko": "깨끗한 스티로폼은 따로 배출하면 재활용됩니다."
+      },
+      "prep": {
+        "en": ["Remove labels and tape", "Wipe off food", "Break it into smaller pieces if large"],
+        "ko": ["라벨·테이프를 제거한다", "음식물을 닦아낸다", "큰 것은 잘게 부순다"]
+      }
+    },
+    {
+      "id": "kr-food",
+      "priority": 77,
+      "when": { "attr": "material", "in": ["organic"] },
+      "bin": "food",
+      "reason": {
+        "en": "Food scraps go in the food-waste bag or the RFID bin, not with general waste.",
+        "ko": "음식물류는 전용봉투 또는 RFID 종량기에 배출합니다."
+      },
+      "prep": {
+        "en": ["Drain the liquid", "Remove plastic, sticks, and tea bags"],
+        "ko": ["물기를 최대한 뺀다", "비닐·이쑤시개·티백 등 이물질을 제거한다"]
+      },
+      "mistake": {
+        "en": "Bones, shells, and hard pits are NOT food waste in Korea — those go in the general bag.",
+        "ko": "뼈·조개껍데기·계란껍질·복숭아씨 등은 음식물이 아니므로 종량제 봉투에 버립니다."
+      },
+      "cite": ["kr-food", "kr-seocho-food"]
+    },
+    {
+      "id": "kr-yard",
+      "priority": 76,
+      "when": { "attr": "material", "in": ["yard"] },
+      "bin": "trash",
+      "reason": {
+        "en": "Gardening waste is not accepted in the food-waste stream; use the district's green waste service.",
+        "ko": "정원 쓰레기는 음식물류로 배출할 수 없습니다. 자치구 녹지 폐기물 수거를 이용합니다."
+      },
+      "cite": ["kr-food"]
+    },
+    {
+      "id": "kr-vinyl",
+      "priority": 70,
+      "when": { "attr": "material", "in": ["plastic_film"] },
+      "bin": "vinyl",
+      "reason": {
+        "en": "Plastic film and bags are a separate grade in Korea.",
+        "ko": "비닐류는 따로 배출하면 재활용됩니다."
+      },
+      "prep": {
+        "en": ["Shake out crumbs and liquid", "Tie it into one bundle"],
+        "ko": ["내용물과 물기를 제거한다", "한데 묶어 배출한다"]
+      }
+    },
+    {
+      "id": "kr-plastic",
+      "priority": 68,
+      "when": { "attr": "material", "in": ["hdpe", "pp", "ps", "other_plastic", "bioplastic"] },
+      "bin": "plastic",
+      "reason": {
+        "en": "Rigid plastics of any resin go together, once they are clean.",
+        "ko": "경질 플라스틱은 재질 표시와 상관없이 깨끗하면 함께 배출합니다."
+      },
+      "prep": {
+        "en": ["Empty and rinse", "Remove the label and any food", "Crush it to save space"],
+        "ko": ["내용물을 비우고 헹군다", "라벨·이물질을 제거한다", "부피를 줄여 배출한다"]
+      },
+      "mistake": {
+        "en": "A sauce-covered tub is not recycled: rinse matters more than material here.",
+        "ko": "양념이 묻은 통은 헹구지 않으면 재활용되지 않습니다."
+      }
+    },
+    {
+      "id": "kr-glass",
+      "priority": 66,
+      "when": { "attr": "material", "in": ["glass_clear", "glass_colored"] },
+      "bin": "glass",
+      "reason": {
+        "en": "Bottles are collected as glass. Drinking glasses and heat-proof glass are a different material.",
+        "ko": "유리병은 유리병류로 배출합니다. 유리컵·내열유리는 다른 재질입니다."
+      },
+      "prep": {
+        "en": ["Take the cap off (cap goes to metal)", "Empty and rinse", "Do not mix in broken drinking glass"],
+        "ko": ["뚜껑을 분리한다(뚜껑은 캔·고철류)", "내용물을 비우고 헹군다", "깨진 유리컵은 섞지 않는다"]
+      }
+    },
+    {
+      "id": "kr-glassware",
+      "priority": 84,
+      "when": { "all": [{ "attr": "material", "in": ["glass_clear"] }, { "attr": "itemId", "in": ["broken-glass", "pyrex"] }] },
+      "bin": "trash",
+      "reason": {
+        "en": "Drinking glasses and heat-proof cookware melt at a different temperature and ruin a bottle batch.",
+        "ko": "유리컵·내열유리는 녹는 온도가 달라 유리병 재활용을 방해합니다."
+      },
+      "prep": {
+        "en": ["Wrap in newspaper and mark it sharp", "Put it in the general waste bag"],
+        "ko": ["신문지에 싸서 '깨진 유리' 표시를 한다", "종량제 봉투에 넣는다"]
+      },
+      "mistake": {
+        "en": "One Pyrex dish can contaminate a tonne of bottle glass.",
+        "ko": "내열유리 한 조각이 유리병 재활용 전체를 망칠 수 있습니다."
+      }
+    },
+    {
+      "id": "kr-ceramic",
+      "priority": 64,
+      "when": { "attr": "material", "in": ["ceramic"] },
+      "bin": "trash",
+      "reason": {
+        "en": "Ceramics are not glass and are not recycled with bottles.",
+        "ko": "도자기는 유리가 아니며 유리병류로 재활용되지 않습니다."
+      },
+      "prep": {
+        "en": ["Wrap it so it does not cut the collector", "General waste bag"],
+        "ko": ["다치지 않게 싸서 종량제 봉투에 넣는다"]
+      }
+    },
+    {
+      "id": "kr-metal",
+      "priority": 62,
+      "when": { "attr": "material", "in": ["aluminum", "steel", "aerosol"] },
+      "bin": "metal",
+      "reason": {
+        "en": "Cans and scrap metal are one of the highest-value grades in the Korean system.",
+        "ko": "캔·고철류는 재활용 가치가 높은 품목입니다."
+      },
+      "prep": {
+        "en": ["Empty and rinse", "Crush cans", "Puncture aerosol cans and use them up first"],
+        "ko": ["내용물을 비우고 헹군다", "캔은 찌그러뜨린다", "에어로졸은 내용물을 다 쓴 뒤 구멍을 뚫는다"]
+      }
+    },
+    {
+      "id": "kr-paper",
+      "priority": 60,
+      "when": { "attr": "material", "in": ["paper", "cardboard"] },
+      "bin": "paper",
+      "reason": {
+        "en": "Clean, dry paper and cardboard are recycled; tape and plastic windows are not.",
+        "ko": "깨끗하고 마른 종이·골판지는 재활용됩니다. 테이프와 비닐창은 떼어냅니다."
+      },
+      "prep": {
+        "en": ["Remove tape, staples, and plastic windows", "Flatten boxes", "Keep it dry"],
+        "ko": ["테이프·스테이플러·비닐창을 제거한다", "상자는 펼쳐서 묶는다", "젖지 않게 한다"]
+      }
+    },
+    {
+      "id": "kr-tissue",
+      "priority": 58,
+      "when": { "attr": "material", "in": ["tissue"] },
+      "bin": "trash",
+      "reason": {
+        "en": "Tissue and napkins are too short-fibred to recycle.",
+        "ko": "휴지·냅킨은 섬유가 짧아 재활용되지 않습니다."
+      }
+    },
+    {
+      "id": "kr-cup",
+      "priority": 56,
+      "when": { "attr": "material", "in": ["paper_cup"] },
+      "bin": "paper",
+      "reason": {
+        "en": "A paper cup is recyclable in Seoul once it is empty and rinsed.",
+        "ko": "종이컵은 내용물을 비우고 헹구면 종이류로 재활용됩니다."
+      },
+      "prep": {
+        "en": ["Empty it, rinse, and shake dry", "Press it flat"],
+        "ko": ["내용물을 비우고 헹군 뒤 물기를 털어낸다", "납작하게 눌러 배출한다"]
+      },
+      "mistake": {
+        "en": "Coffee left inside turns the cup into general waste.",
+        "ko": "커피가 남아 있으면 종량제 봉투로 가야 합니다."
+      }
+    }
+  ]
+}

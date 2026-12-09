@@ -1,0 +1,220 @@
+{
+  "id": "san-francisco",
+  "city": "San Francisco",
+  "country": "US",
+  "label": { "en": "San Francisco, USA" },
+  "version": "2026.12",
+  "effective": "2026-12-09",
+  "verified": true,
+  "note": {
+    "en": "Recology San Francisco curbside programme: blue recycling, green composting, black landfill."
+  },
+  "sources": [
+    {
+      "id": "sf-wgw",
+      "title": "Recology San Francisco — What Goes Where",
+      "url": "https://www.recology.com/recology-san-francisco/what-goes-where/",
+      "retrieved": "2026-12-09"
+    }
+  ],
+  "bins": {
+    "recycle": { "label": { "en": "Blue bin — recycling" }, "color": "#1B5FA8", "impact": "diverted" },
+    "compost": { "label": { "en": "Green bin — compost" }, "color": "#3F7A2E", "impact": "diverted" },
+    "trash": { "label": { "en": "Black bin — landfill" }, "color": "#4A4A4A", "impact": "landfill" },
+    "special": { "label": { "en": "Drop-off / take-back" }, "color": "#B4560F", "impact": "special" }
+  },
+  "fallback": {
+    "bin": "trash",
+    "reason": { "en": "If it cannot be composted or recycled cleanly, it belongs in the black bin." },
+    "cite": ["sf-wgw"]
+  },
+  "questions": {
+    "condition": {
+      "label": { "en": "How clean is it?" },
+      "options": [
+        { "value": "clean", "label": { "en": "Clean and dry" } },
+        { "value": "soiled", "label": { "en": "Food residue on it" } },
+        { "value": "greasy", "label": { "en": "Soaked in grease or oil" } }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "sf-battery",
+      "priority": 96,
+      "when": { "attr": "material", "in": ["battery"] },
+      "bin": "special",
+      "reason": { "en": "Batteries are explicitly not accepted in any Recology cart." },
+      "prep": { "en": ["Take to a hardware store or HHW drop-off", "Tape the terminals"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-hhw",
+      "priority": 95,
+      "when": { "all": [{ "attr": "material", "in": ["hazardous"] }, { "attr": "itemId", "in": ["paint"] }] },
+      "bin": "special",
+      "reason": { "en": "Household hazardous waste is collected separately; it is not a cart item." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-medicine",
+      "priority": 94,
+      "when": { "attr": "itemId", "in": ["medicine"] },
+      "bin": "special",
+      "reason": { "en": "Medicines go to a pharmacy take-back kiosk, not the cart." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-ewaste",
+      "priority": 93,
+      "when": { "attr": "material", "in": ["ewaste"] },
+      "bin": "special",
+      "reason": { "en": "Electronics are banned from the landfill cart in California." },
+      "prep": { "en": ["Recology transfer station or a certified e-waste drop-off"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-bulb",
+      "priority": 92,
+      "when": { "attr": "material", "in": ["bulb"] },
+      "bin": "special",
+      "reason": {
+        "en": "Fluorescent and HID bulbs are hazardous waste and are listed as unacceptable in every cart. Incandescent bulbs are the exception and go in the trash."
+      },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-textile",
+      "priority": 91,
+      "when": { "attr": "material", "in": ["textile"] },
+      "bin": "special",
+      "reason": { "en": "Recology does not take clothing; donate it or use a textile recycler." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-glassware",
+      "priority": 90,
+      "when": { "all": [{ "attr": "material", "in": ["glass_clear", "glass_colored", "ceramic"] }, { "attr": "itemId", "in": ["broken-glass", "pyrex", "mug"] }] },
+      "bin": "trash",
+      "reason": {
+        "en": "Only bottles and jars are glass recycling. Drinking glasses, mirrors, and cookware are landfill."
+      },
+      "prep": { "en": ["Wrap broken glass in a double brown paper bag and smash it small"] },
+      "mistake": { "en": "Ceramic and Pyrex are listed as unacceptable in the blue cart." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-foam",
+      "priority": 86,
+      "when": { "attr": "material", "in": ["eps"] },
+      "bin": "trash",
+      "reason": {
+        "en": "Styrofoam is landfill at the curb. Large clean blocks can be dropped at the Transfer Station on Tunnel Avenue."
+      },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-greasy-paper",
+      "priority": 85,
+      "when": { "all": [{ "attr": "material", "in": ["cardboard", "paper", "soiled_paper", "tissue", "paper_cup"] }, { "attr": "condition", "in": ["greasy", "soiled", "wet"] }] },
+      "bin": "compost",
+      "reason": {
+        "en": "Soiled paper is compost feedstock in San Francisco: greasy pizza boxes, take-out containers, napkins, tissues, and paper towels are all on the green list."
+      },
+      "prep": { "en": ["Scrape the food in too — no need to rinse", "Loose in the green cart, not bagged"] },
+      "mistake": {
+        "en": "The same pizza box in the blue cart is listed as unacceptable recycling."
+      },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-coffee-cup-clean",
+      "priority": 83,
+      "when": { "all": [{ "attr": "material", "in": ["paper_cup"] }, { "attr": "condition", "in": ["clean"] }] },
+      "bin": "recycle",
+      "reason": { "en": "Empty coffee cups appear on the clean-paper recycling list (with the plastic lid)." },
+      "prep": { "en": ["Empty it and shake it dry", "Lid goes in recycling as plastic"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-carton",
+      "priority": 80,
+      "when": { "attr": "material", "in": ["composite_carton"] },
+      "bin": "recycle",
+      "reason": { "en": "Soup cartons, juice boxes, and milk cartons are recycled with paper here — unlike in the compost list, where they are refused." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-film",
+      "priority": 78,
+      "when": { "attr": "material", "in": ["plastic_film"] },
+      "bin": "trash",
+      "reason": {
+        "en": "Plastic bags, wrappers, and film are landfill in San Francisco — recyclables must be loose, not bagged."
+      },
+      "mistake": { "en": "Bagging your recyclables is itself a contamination error here." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-compostable-plastic",
+      "priority": 77,
+      "when": { "attr": "material", "in": ["bioplastic"] },
+      "bin": "trash",
+      "reason": { "en": "Plastic labelled 'compostable' or 'biodegradable' is explicitly not accepted in either cart." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-organics",
+      "priority": 74,
+      "when": { "attr": "material", "in": ["organic", "yard"] },
+      "bin": "compost",
+      "reason": { "en": "All food scraps, including meat, bones, dairy, and shells, plus plants go in the green cart." },
+      "prep": { "en": ["No liquids, no plastic bags — BPI-certified compostable bags only"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-glass",
+      "priority": 70,
+      "when": { "attr": "material", "in": ["glass_clear", "glass_colored"] },
+      "bin": "recycle",
+      "reason": { "en": "Glass bottles and jars only, and metal caps and lids go in with them." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-metal",
+      "priority": 68,
+      "when": { "attr": "material", "in": ["aluminum", "steel", "aerosol"] },
+      "bin": "recycle",
+      "reason": { "en": "Cans, foil, and empty aerosol cans are all blue-bin metal." },
+      "prep": { "en": ["Empty and rinse", "Ball foil up to the size of a softball so it sorts"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-rigid-plastic",
+      "priority": 66,
+      "when": { "attr": "material", "in": ["pet", "hdpe", "pp", "ps", "other_plastic"] },
+      "bin": "recycle",
+      "reason": { "en": "Rigid plastic containers, tubs, cups, and clamshells are blue-bin items." },
+      "prep": { "en": ["Empty and rinse", "Leave the cap on bottles"] },
+      "mistake": { "en": "Black plastic may not be sorted by the optical scanner — when in doubt, ask Recology." },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-paper",
+      "priority": 64,
+      "when": { "attr": "material", "in": ["paper", "cardboard"] },
+      "bin": "recycle",
+      "reason": { "en": "Clean, dry paper and non-waxed cardboard are recycled." },
+      "prep": { "en": ["Flatten and bundle cardboard to 2 ft × 2 ft"] },
+      "cite": ["sf-wgw"]
+    },
+    {
+      "id": "sf-tissue",
+      "priority": 62,
+      "when": { "attr": "material", "in": ["tissue"] },
+      "bin": "compost",
+      "reason": { "en": "Tissues and paper towels are compostable here, not recyclable." },
+      "cite": ["sf-wgw"]
+    }
+  ]
+}

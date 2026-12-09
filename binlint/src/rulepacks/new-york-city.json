@@ -1,0 +1,234 @@
+{
+  "id": "new-york-city",
+  "city": "New York City",
+  "country": "US",
+  "label": { "en": "New York City, USA" },
+  "version": "2026.12",
+  "effective": "2026-12-09",
+  "verified": true,
+  "note": {
+    "en": "DSNY curbside programme: metal/glass/plastic/cartons, mixed paper and cardboard, curbside composting (citywide and mandatory since April 2025)."
+  },
+  "sources": [
+    {
+      "id": "nyc-mgp",
+      "title": "DSNY — Metal, Glass, Plastic, and Cartons",
+      "url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/metal-glass-plastic-cartons.page",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "nyc-paper",
+      "title": "DSNY — Mixed Paper and Cardboard",
+      "url": "https://www.nyc.gov/site/dsny/collection/get-rid-of/mixed-paper-cardboard.page",
+      "retrieved": "2026-12-09"
+    },
+    {
+      "id": "nyc-compost",
+      "title": "DSNY — Curbside Composting",
+      "url": "https://www.nyc.gov/site/dsny/collection/residents/curbside-composting.page",
+      "retrieved": "2026-12-09"
+    }
+  ],
+  "bins": {
+    "mgp": { "label": { "en": "Metal, glass, plastic & cartons" }, "color": "#1B5FA8", "impact": "diverted" },
+    "paper": { "label": { "en": "Mixed paper & cardboard" }, "color": "#9A8B6B", "impact": "diverted" },
+    "compost": { "label": { "en": "Brown bin — compost" }, "color": "#3F7A2E", "impact": "diverted" },
+    "trash": { "label": { "en": "Trash" }, "color": "#4A4A4A", "impact": "landfill" },
+    "special": { "label": { "en": "Special waste drop-off" }, "color": "#B4560F", "impact": "special" }
+  },
+  "fallback": {
+    "bin": "trash",
+    "reason": { "en": "If it is not on a recycling or composting list, DSNY wants it in the trash." },
+    "cite": ["nyc-mgp"]
+  },
+  "questions": {
+    "condition": {
+      "label": { "en": "How clean is it?" },
+      "options": [
+        { "value": "clean", "label": { "en": "Clean and dry" } },
+        { "value": "soiled", "label": { "en": "Food residue on it" } },
+        { "value": "greasy", "label": { "en": "Soaked in grease or oil" } }
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "nyc-battery",
+      "priority": 96,
+      "when": { "attr": "material", "in": ["battery"] },
+      "bin": "special",
+      "reason": { "en": "Lithium-ion and other non-alkaline batteries must be dropped off, never binned." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-hazardous",
+      "priority": 95,
+      "when": { "all": [{ "attr": "material", "in": ["hazardous"] }, { "attr": "itemId", "in": ["paint"] }] },
+      "bin": "special",
+      "reason": { "en": "Anything labelled hazardous or flammable goes to a special waste drop-off site." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-medicine",
+      "priority": 94,
+      "when": { "attr": "itemId", "in": ["medicine"] },
+      "bin": "special",
+      "reason": { "en": "Medical waste and medicines have their own take-back route." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-ewaste",
+      "priority": 93,
+      "when": { "attr": "material", "in": ["ewaste"] },
+      "bin": "special",
+      "reason": { "en": "E-waste is banned from curbside trash in New York State." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-bulb",
+      "priority": 92,
+      "when": { "attr": "material", "in": ["bulb"] },
+      "bin": "trash",
+      "reason": {
+        "en": "DSNY lists light bulbs among things you cannot recycle and says to set them out with trash. (Fluorescent tubes still belong at a special waste site.)"
+      },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-textile",
+      "priority": 91,
+      "when": { "attr": "material", "in": ["textile"] },
+      "bin": "special",
+      "reason": { "en": "Clothing and shoes are not collected as recycling; use a donation or textile bin." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-glassware",
+      "priority": 90,
+      "when": { "all": [{ "attr": "material", "in": ["glass_clear", "glass_colored", "ceramic"] }, { "attr": "itemId", "in": ["broken-glass", "pyrex", "mug"] }] },
+      "bin": "trash",
+      "reason": {
+        "en": "Drinking glasses, dishes, mugs, mirrors, and windows are set out with trash; only bottles and jars are recycled."
+      },
+      "prep": { "en": ["Tape up large pieces and double-bag broken glass"] },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-foam",
+      "priority": 88,
+      "when": { "attr": "material", "in": ["eps"] },
+      "bin": "trash",
+      "reason": { "en": "Foam products are on the cannot-recycle list." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-greasy-paper",
+      "priority": 86,
+      "when": { "all": [{ "attr": "material", "in": ["cardboard", "paper", "soiled_paper"] }, { "attr": "condition", "in": ["greasy"] }] },
+      "bin": "compost",
+      "reason": {
+        "en": "A greasy, uncoated pizza box is compostable in NYC, and only a lightly-soiled one is accepted in mixed paper."
+      },
+      "prep": { "en": ["Scrape leftovers into the brown bin too"] },
+      "mistake": { "en": "Heavily soiled paper plates are refused by both paper and trash lists' logic — compost is the right home." },
+      "cite": ["nyc-compost", "nyc-paper"]
+    },
+    {
+      "id": "nyc-carton",
+      "priority": 82,
+      "when": { "attr": "material", "in": ["composite_carton"] },
+      "bin": "mgp",
+      "reason": {
+        "en": "Cartons are recycled with metal, glass, and plastic — DSNY explicitly warns not to put them with paper."
+      },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-coffee-cup",
+      "priority": 80,
+      "when": { "all": [{ "attr": "material", "in": ["paper_cup"] }, { "attr": "condition", "in": ["clean"] }] },
+      "bin": "paper",
+      "reason": { "en": "Paper cups that are empty and dry are accepted with mixed paper." },
+      "cite": ["nyc-paper"]
+    },
+    {
+      "id": "nyc-coffee-cup-soiled",
+      "priority": 79,
+      "when": { "attr": "material", "in": ["paper_cup"] },
+      "bin": "trash",
+      "reason": {
+        "en": "A paper cup that still holds liquid is neither clean paper nor compostable (the lining is plastic)."
+      },
+      "prep": { "en": ["Pour out the liquid first — an empty dry cup is recyclable"] },
+      "cite": ["nyc-paper"]
+    },
+    {
+      "id": "nyc-film",
+      "priority": 78,
+      "when": { "attr": "material", "in": ["plastic_film"] },
+      "bin": "trash",
+      "reason": { "en": "Soft plastics tangle the sorting machinery; store drop-off is the only recycling route." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-bioplastic",
+      "priority": 77,
+      "when": { "attr": "material", "in": ["bioplastic"] },
+      "bin": "compost",
+      "reason": { "en": "Products certified or labelled compostable are accepted in curbside composting." },
+      "cite": ["nyc-compost"]
+    },
+    {
+      "id": "nyc-organics",
+      "priority": 75,
+      "when": { "attr": "material", "in": ["organic", "yard"] },
+      "bin": "compost",
+      "reason": { "en": "Food scraps, bones, shells, dairy, and yard waste go in the brown bin; separation is mandatory." },
+      "cite": ["nyc-compost"]
+    },
+    {
+      "id": "nyc-glass",
+      "priority": 70,
+      "when": { "attr": "material", "in": ["glass_clear", "glass_colored"] },
+      "bin": "mgp",
+      "reason": { "en": "Glass bottles and jars are recycled together with metal and plastic." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-metal",
+      "priority": 68,
+      "when": { "attr": "material", "in": ["aluminum", "steel", "aerosol"] },
+      "bin": "mgp",
+      "reason": { "en": "All kinds of metal are recyclable, including foil, empty aerosols, and empty paint cans." },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-rigid-plastic",
+      "priority": 66,
+      "when": { "attr": "material", "in": ["pet", "hdpe", "pp", "ps", "other_plastic"] },
+      "bin": "mgp",
+      "reason": {
+        "en": "Most rigid plastics are recycled and the resin number does not matter — a black tray is just as recyclable as a clear bottle."
+      },
+      "prep": { "en": ["Empty and rinse; caps can stay on"] },
+      "cite": ["nyc-mgp"]
+    },
+    {
+      "id": "nyc-paper",
+      "priority": 64,
+      "when": { "attr": "material", "in": ["paper", "cardboard"] },
+      "bin": "paper",
+      "reason": { "en": "Newspapers, office paper, and corrugated cardboard are mixed-paper recycling." },
+      "prep": { "en": ["Flatten and tie cardboard; do not use boxes as bins"] },
+      "cite": ["nyc-paper"]
+    },
+    {
+      "id": "nyc-tissue",
+      "priority": 62,
+      "when": { "attr": "material", "in": ["tissue"] },
+      "bin": "trash",
+      "reason": { "en": "Tissues, napkins, and paper towels are not recyclable in NYC." },
+      "cite": ["nyc-paper"]
+    }
+  ]
+}
