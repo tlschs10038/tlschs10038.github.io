@@ -738,7 +738,7 @@
       E.gain(state, gain);
       state.day.taps = (state.day.taps || 0) + 1;
       var sc = S.screenOf(c);
-      S.showFloat(sc.x, sc.y - 10, '+' + gain);
+      S.showFloat(sc.x, sc.y - 10, '+' + gain, '#eafaff', true);
       checkMissions();
       updateHUD();
       persist();
@@ -761,7 +761,8 @@
   function dewTap(x, y) {
     var gain = 4 + Math.floor(Math.random() * 4);
     E.gain(state, gain);
-    S.showFloat(x, y, '+' + gain, '#cfeaf0');
+    S.showFloat(x, y, '+' + gain, '#cfeaf0', true);
+    S.dewBurst(x, y);
     Au.drop();
     updateHUD();
     checkMissions();
@@ -2115,6 +2116,12 @@
       var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
       if (!c) return false;
       c.x = x; c.y = y; c.tx = x; c.ty = y; c.anim = 'idle';
+      return true;
+    },
+    pet: function (id) {
+      var c = S.creatures().filter(function (c) { return c.sp.id === id; })[0];
+      if (!c) return false;
+      petCreature(c);
       return true;
     },
     say: function (id, text) {

@@ -31,11 +31,10 @@
   /* 세계 좌표 — 1 = 한 층의 크기. 세로 3.24 (하늘·지상·땅속), 가로는 4.40.
      가로를 넓혀 좌우로 끌어 넓은 생태계를 둘러볼 수 있습니다. */
   var WORLD = { x0: -1.70, x1: 2.70, y0: -1.12, y1: 2.12 };
-  /* 파노라마 한 장이 차지하는 가로 폭(세계 단위) — 그림을 늘리지 않고 이어 붙입니다 */
-  var PANO_TW = 2.32;
-  var PANO_SEAM = -0.62;   // 파노라마를 이어 붙이는 자리(세계 x)
-  /* 병 안 기본 배치(0~1)를 넓어진 세계에 고르게 펴는 배율 */
-  var SPX = (WORLD.x1 - WORLD.x0) / PANO_TW;
+  /* 파노라마는 병 폭(4.40)을 한 장으로 덮는 넓은 원화입니다 — 이어 붙이지 않고,
+     좌우를 뒤집지도 않아 대칭 이음매가 없습니다. */
+  /* 병 안 기본 배치(0~1)를 넓어진 세계에 고르게 펴는 배율 — 놀이 공간은 가운데 1.9 폭 */
+  var SPX = 1.9;
   function spreadX(v) { return 0.5 + (v - 0.5) * SPX; }
   function unspreadX(x) { return 0.5 + (x - 0.5) / SPX; }
   /* 소품·물그릇은 병의 '집' 자리 근처에 — 넓어진 세계에서도 한눈에 들어오도록 */
@@ -71,7 +70,7 @@
   var dewTimer = 2;
 
   /* 이동 상수 — 도달 판정(데드존)과 방향 전환 간격을 한 곳에서 관리합니다. */
-  var CREATURE_ZOOM = 1.55;     // 병 안 생물은 화면에서 1.4배 크게 — 배경에 묻히지 않도록
+  var CREATURE_ZOOM = 1.75;     // 병 안 생물은 화면에서 1.4배 크게 — 배경에 묻히지 않도록
   var MIN_CREATURE_PX = 44;     // 아무리 작은 종도 이만큼은 보입니다
   var ARRIVE = 0.012;        // 이만큼 가까우면 목표에 닿은 것으로 보고 멈춥니다
   var FOOD_TTL = (root.TEngine && root.TEngine.FOOD_LIFE) || 180000; // 먹이가 사라지는 시간
@@ -413,8 +412,19 @@
     // ── 한 폭의 수채화 파노라마 (하늘·지상·땅속이 이어진 한 장) ──
     paintPanorama(c, xL, xR, yTop, yBot);
 
-    // ── 빛과 깊이 — 그림을 덮지 않는 아주 옅은 결만 ──
+    // ── 종이 결 — 넓은 원화가 물감 종이 위에 그린 그림처럼 보이게 ──
     var wS = xR - xL;
+    var gp = grainPattern(c);
+    if (gp) {
+      c.save();
+      c.globalCompositeOperation = 'soft-light';
+      c.globalAlpha = 0.55;
+      c.fillStyle = gp;
+      c.fillRect(xL, yTop, wS, yBot - yTop);
+      c.restore();
+    }
+
+    // ── 빛과 깊이 — 그림을 덮지 않는 아주 옅은 결만 ──
     var pool = A.rad(c, xL + wS * 0.6, yTop + (yBot - yTop) * 0.1, 10, wS * 0.38,
       [[0, 'rgba(255,248,220,.07)'], [0.55, 'rgba(255,240,200,.02)'], [1, 'rgba(255,240,200,0)']]);
     c.fillStyle = pool; c.fillRect(xL, yTop, wS, yBot - yTop);
@@ -462,33 +472,19 @@
     if (soil <= hz + 0.02) soil = hz + 0.02;
     var mood = clamp(bgMood(), 0, 1);
     var yG0 = 0, yG1 = inner.h;
-    /* 그림 한 장을 늘리지 않고 이어 붙입니다. 홀수 장은 좌우를 뒤집어
-       이음매가 어긋나지 않게 하고, 배율은 예전과 같아 그림이 찌그러지지 않습니다. */
-    var TW = inner.w * PANO_TW;
-    /* 이음매가 병 가운데(0~1 구역)에 걸리지 않도록 시작점을 잡습니다 */
-    var seamPx = inner.x + inner.w * PANO_SEAM;
-    var t0 = seamPx + Math.floor((xL - seamPx) / TW) * TW;
-    var nTile = Math.max(1, Math.ceil((xR - t0) / TW) + 1);
+    /* 넓은 원화 한 장을 병 폭에 그대로 폅니다 — 반복도, 뒤집힌 이음매도 없습니다.
+       그림의 왼쪽·가운데·오른쪽이 각각 다른 풍경이라 좌우 대칭이 생기지 않습니다. */
+    var pw = xR - xL;
 
     function band(a, b2, dy, dh) {
       if (dh <= 0.4 || b2 <= a) return;
       var sy = imgD.height * a, sh = imgD.height * (b2 - a);
-      for (var ti = 0; ti < nTile; ti++) {
-        var tx = t0 + ti * TW;
-        if (tx >= xR || tx + TW <= xL) continue;
+      c.globalAlpha = 1;
+      c.drawImage(imgD, 0, sy, imgD.width, sh, xL, dy, pw, dh);
+      if (imgN && imgN !== imgD && mood > 0.01) {
+        c.globalAlpha = mood;
+        c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, xL, dy, pw, dh);
         c.globalAlpha = 1;
-        c.save();
-        if (ti % 2) { c.translate(tx + TW, 0); c.scale(-1, 1); c.drawImage(imgD, 0, sy, imgD.width, sh, 0, dy, TW, dh); }
-        else c.drawImage(imgD, 0, sy, imgD.width, sh, tx, dy, TW, dh);
-        c.restore();
-        if (imgN && imgN !== imgD && mood > 0.01) {
-          c.save();
-          c.globalAlpha = mood;
-          if (ti % 2) { c.translate(tx + TW, 0); c.scale(-1, 1); c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, 0, dy, TW, dh); }
-          else c.drawImage(imgN, 0, imgN.height * a, imgN.width, sh, tx, dy, TW, dh);
-          c.restore();
-          c.globalAlpha = 1;
-        }
       }
     }
 
@@ -506,29 +502,29 @@
     }
     // 땅속 띠
     band(soil, 1, yG1, yBot - yG1);
-
-    // ── 이어 붙인 자리 — 안개와 그늘로 부드럽게 덮어 이음매를 감춥니다 ──
-    var mw = inner.w * 0.34;
-    for (var ti2 = 0; ti2 <= nTile; ti2++) {
-      var sx0 = t0 + ti2 * TW;
-      if (sx0 < xL - mw || sx0 > xR + mw) continue;
-      var mg = c.createLinearGradient(sx0 - mw / 2, 0, sx0 + mw / 2, 0);
-      mg.addColorStop(0, 'rgba(255,250,236,0)');
-      mg.addColorStop(0.5, 'rgba(255,250,236,.30)');
-      mg.addColorStop(1, 'rgba(255,250,236,0)');
-      c.fillStyle = mg;
-      c.fillRect(sx0 - mw / 2, yTop, mw, inner.h * 1.02 - yTop);
-      var mg2 = c.createLinearGradient(sx0 - mw / 2, 0, sx0 + mw / 2, 0);
-      mg2.addColorStop(0, 'rgba(58,38,22,0)');
-      mg2.addColorStop(0.5, 'rgba(58,38,22,.26)');
-      mg2.addColorStop(1, 'rgba(58,38,22,0)');
-      c.fillStyle = mg2;
-      c.fillRect(sx0 - mw / 2, inner.h * 1.02, mw, yBot - inner.h * 1.02);
-    }
   }
 
   /* 가장자리를 부드럽게 지운 배경 그림 — 층과 층 사이에 선이 남지 않습니다 */
   var FADE = {};
+
+  /* 종이 결 — 넓은 원화가 물감 종이 위에 그린 그림처럼 보이게 하는 미세한 입자 */
+  var grainTile = null;
+  function grainPattern(c) {
+    if (!grainTile) {
+      grainTile = document.createElement('canvas');
+      grainTile.width = grainTile.height = 96;
+      var g = grainTile.getContext('2d');
+      var img = g.createImageData(96, 96);
+      for (var i = 0; i < 96 * 96; i++) {
+        var v = Math.random();
+        var k = i * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = v < 0.5 ? 0 : 255;
+        img.data[k + 3] = Math.round(26 * Math.random());
+      }
+      g.putImageData(img, 0, 0);
+    }
+    return c.createPattern(grainTile, 'repeat');
+  }
 
 
   function boughW(t, w0) {
@@ -834,7 +830,8 @@
       dirHold: 0, eatSpot: null,
       perch: null, perchT: 0, meet: 0, meetWith: null, mood: null, meetCd: rand(0.6, 3), sayCd: rand(1, 5),
       variant: (opts && opts.variant) || null, ambient: !!(opts && opts.ambient),
-      rush: 0, win: 0, rippleT: rand(0.2, 1), bubbleT: rand(0.5, 1.6)
+      rush: 0, win: 0, rippleT: rand(0.2, 1), bubbleT: rand(0.5, 1.6),
+      path: null, act: null, actT: 0
     };
     var fl = floorOf();
     if (zone === 'water') {
@@ -1028,6 +1025,77 @@
     return best;
   }
 
+  /* ── 서식지 ─────────────────────────────────────────
+   * 물그릇·바위·화분 자리에 따라 저마다 다른 몸짓을 보입니다.
+   * 물가에서 물장구, 다신 바위 위 일광욕, 화분 곁 냄새 맡기.
+   */
+  function habitatOf(slotId) {
+    var st = getState();
+    if (!st || !st.slots || !st.slots[slotId]) return null;
+    var id = st.slots[slotId], it = ITEM[id];
+    var tags = (it && it.tags) || [];
+    if (slotId === 'water') return 'water';
+    if (id === 'fernpot' || id === 'cactus-pot' || id === 'mushrooms' || tags.indexOf('bloom') >= 0) return 'pot';
+    return null;
+  }
+  function pickHabitat(c) {
+    var out = [];
+    D.SLOTS.forEach(function (sl) {
+      var kind = habitatOf(sl.id);
+      if (!kind) return;
+      var p = slotPos(sl.id);
+      out.push({ slot: sl.id, kind: kind, x: p.x, y: p.y });
+    });
+    if (!out.length) return null;
+    var near = out.filter(function (h) { return Math.abs(h.x - c.x) < 0.42; });
+    return pick(near.length ? near : out);
+  }
+  function startHabitat(c, hb) {
+    var fl = floorOf();
+    var ax = hb.x, ay = fl.gy1 - 0.002;
+    if (hb.kind === 'water') { ax = fl.wx0 - 0.028; ay = fl.gy1 - 0.003; }
+    ax = clamp(ax, fl.gx0 + 0.012, fl.gx1 - 0.012);
+    ay = clamp(ay, fl.gy0 + 0.004, fl.gy1);
+    c.act = { kind: hb.kind, x: hb.x, y: hb.y, on: 0 };
+    c.actT = 0; c.actFx = 0;
+    c.anim = 'walk'; c.tx = ax; c.ty = ay;
+    if (Math.abs(ax - c.x) > 0.006) setDir(c, ax - c.x);
+  }
+  /* 서식지에서 노는 동안의 작은 몸짓과 잔물결·반짝임 */
+  function actTick(c, dt) {
+    var p = creaturePos(c);
+    c.actFx = (c.actFx || 0) - dt;
+    if (c.act.kind === 'water') {
+      c.anim = 'drink';
+      if (c.actFx <= 0) {
+        c.actFx = rand(0.40, 0.75);
+        var wx = inner.x + inner.w * c.act.x, wy = inner.y + inner.h * (c.act.y - 0.004);
+        ripples.push({ x: wx + (c.dir > 0 ? 10 : -10) * unit(), y: wy, age: 0, life: 0.8, max: 18 * unit(), color: 'rgba(226,246,246,' });
+        for (var i = 0; i < 3; i++) {
+          puffs.push({ x: wx + rand(-6, 6), y: wy - 1, vx: rand(-16, 16), vy: rand(-34, -10),
+            life: rand(0.32, 0.62), age: 0, r: rand(0.7, 1.7), tint: 'rgba(228,248,248,.8)', grain: true });
+        }
+      }
+    } else if (c.act.kind === 'rock') {
+      c.anim = 'bask';
+      if (c.actFx <= 0) {
+        c.actFx = rand(0.7, 1.2);
+        sparks.push({ x: p.x + rand(-14, 14) * unit(), y: p.y - 22 * unit(), vx: rand(-5, 5), vy: rand(-16, -4),
+          life: rand(0.8, 1.3), age: 0, tint: '#fff3c8', spark: true, r: rand(2.6, 4.2) * unit() });
+      }
+    } else if (c.act.kind === 'pot') {
+      c.anim = 'sniff';
+      if (c.actFx <= 0) {
+        c.actFx = rand(0.55, 1.0);
+        for (var j = 0; j < 3; j++) {
+          puffs.push({ x: p.x + rand(-11, 11) * unit(), y: p.y - rand(0, 8), vx: rand(-12, 12), vy: rand(-24, -6),
+            life: rand(0.5, 0.95), age: 0, r: rand(1.0, 2.0), tint: 'rgba(206,224,182,.75)', grain: true });
+        }
+        if (Math.random() < 0.4) sayOnoma(c, pick(['킁킁', '킁킁', '냄새냄새']));
+      }
+    }
+  }
+
   function nearestFirefly(c) {
     var p = creaturePos(c), best = null, bd = 1e9;
     creatures.forEach(function (o) {
@@ -1066,22 +1134,66 @@
     dews.push({ x: x, y: y, r: rand(4, 7), age: 0, life: rand(22, 40), sway: rand(0, TAU) });
   }
 
-  function showFloat(x, y, text, color) {
-    floats.push({ x: x, y: y, text: text, age: 0, life: 1.4, color: color || '#f6efd8' });
+  function showFloat(x, y, text, color, drop) {
+    floats.push({ x: x, y: y, text: text, age: 0, life: 1.4, color: color || '#f6efd8', drop: !!drop });
   }
 
-  function showHeart(nx, ny) {
+  /* 이슬 방울 — 동글동글한 물방울 */
+  function dropShape(x, y, r, color, a) {
+    ctx.save();
+    ctx.globalAlpha = a;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(x, y - r * 1.8);
+    ctx.quadraticCurveTo(x + r, y - r * 0.3, x + r * 0.9, y + r * 0.35);
+    ctx.arc(x, y + r * 0.35, r * 0.9, 0, Math.PI);
+    ctx.quadraticCurveTo(x - r, y - r * 0.3, x, y - r * 1.8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.75)';
+    ctx.beginPath();
+    ctx.ellipse(x - r * 0.3, y + r * 0.1, r * 0.28, r * 0.38, -0.5, 0, TAU);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  /* 이슬을 톡 터뜨렸을 때 — 방울이 사방으로 튀고 반짝입니다 */
+  function dewBurst(x, y) {
+    var u = unit();
+    for (var i = 0; i < 9; i++) {
+      var a = i / 9 * TAU + rand(-0.4, 0.4);
+      sparks.push({ x: x, y: y, vx: Math.cos(a) * rand(30, 70) * u, vy: Math.sin(a) * rand(24, 50) * u - 26 * u,
+        life: rand(0.45, 0.9), age: 0, tint: '#e6f8fb', drop: true, r: rand(1.6, 2.9) * u });
+    }
+    for (var j = 0; j < 4; j++) {
+      sparks.push({ x: x + rand(-8, 8), y: y + rand(-6, 6), vx: rand(-8, 8), vy: rand(-24, -8),
+        life: rand(0.4, 0.8), age: 0, tint: '#fffbe8', spark: true, r: rand(2.2, 3.6) * u });
+    }
+    ripples.push({ x: x, y: y, age: 0, life: 0.7, max: 26 * unit(), color: 'rgba(226,247,250,' });
+  }
+
+  function showHeart(nx, ny, n) {
     var p = px(nx, ny);
-    for (var i = 0; i < 4; i++) {
-      sparks.push({ x: p.x + rand(-9, 9), y: p.y - 30 + rand(-4, 4), vx: rand(-14, 14), vy: rand(-56, -26),
-        life: rand(0.8, 1.35), age: 0, tint: i === 3 ? '#f6c9c4' : '#e5807f', heart: true });
+    var cnt = n || 3;
+    var u = unit();
+    for (var i = 0; i < cnt; i++) {
+      sparks.push({ x: p.x + rand(-14, 14) * u, y: p.y - 30 * u + rand(-6, 6), vx: rand(-22, 22) * u, vy: rand(-74, -36) * u,
+        life: rand(0.9, 1.5), age: 0, tint: i === 0 ? '#f6c9c4' : '#e5807f', heart: true, big: i === 0 });
     }
-    // 반짝이는 결 + 발밑으로 퍼지는 이슬 물결
-    for (var j = 0; j < 3; j++) {
-      sparks.push({ x: p.x + rand(-16, 16), y: p.y - 26 + rand(-10, 8), vx: rand(-8, 8), vy: rand(-22, -8),
-        life: rand(0.5, 0.9), age: 0, tint: '#fff4d2', spark: true, r: rand(2.2, 3.6) });
+    // 반짝이는 결이 둥글게 퍼지고
+    for (var j = 0; j < 6; j++) {
+      var ang = j / 6 * TAU + rand(-0.3, 0.3);
+      sparks.push({ x: p.x + Math.cos(ang) * 12 * u, y: p.y - 28 * u + Math.sin(ang) * 7 * u,
+        vx: Math.cos(ang) * 40 * u, vy: Math.sin(ang) * 22 * u - 18 * u,
+        life: rand(0.5, 0.95), age: 0, tint: '#fff4d2', spark: true, r: rand(2.4, 3.9) * u });
     }
-    ripples.push({ x: p.x, y: p.y + 2, age: 0, life: 0.55, max: 24 * unit(), color: 'rgba(255,246,214,' });
+    // 이슬 방울이 톡톡 튀어 오르고
+    for (var d2 = 0; d2 < 5; d2++) {
+      sparks.push({ x: p.x + rand(-10, 10) * u, y: p.y - 22 * u, vx: rand(-18, 18) * u, vy: rand(-46, -20) * u,
+        life: rand(0.5, 0.95), age: 0, tint: '#dff2f6', drop: true, r: rand(1.9, 3.1) * u });
+    }
+    ripples.push({ x: p.x, y: p.y + 2, age: 0, life: 0.6, max: 28 * unit(), color: 'rgba(255,246,214,' });
+    ripples.push({ x: p.x, y: p.y + 2, age: 0, life: 0.9, max: 40 * unit(), color: 'rgba(255,250,232,' });
   }
 
   var sparks = [];
@@ -1414,7 +1526,7 @@
           if (!spot) continue;
           var fp = px(spot.x, spot.y);
           if (dist(cp0.x, cp0.y, fp.x, fp.y) > noticeRadius(c, dr)) continue;
-          c.eatDrop = dr; c.eatSpot = spot; c.eatT = 0; c.anim = 'walk'; c.won = 0;
+          c.eatDrop = dr; c.eatSpot = spot; c.eatT = 0; c.anim = 'walk'; c.won = 0; c.act = null;
           if (Math.abs(spot.x - c.x) > 0.004) { c.dir = spot.x > c.x ? 1 : -1; c.dirHold = TURN_GAP; }
           break;
         }
@@ -1465,12 +1577,20 @@
           if (cst > 0) { c.x += cdx / cdd * cst; c.y += cdy / cdd * cst; }
           setDir(c, cdx);
         } else {
-          c.anim = 'perch';
+          // 바위·가지 위에 올라가면 잠시 앉아 있다가 볕을 쬐며 눕습니다
+          var onRest = (c.perch.kind === 'rock' || c.perch.kind === 'branch');
+          c.anim = onRest && c.perchT < c.perchT0 * 0.45 ? 'bask' : 'perch';
           c.perchT -= dt;
           if (c.perchT <= 0) { c.perch = null; c.anim = 'idle'; c.animT = rand(0.8, 2.4); }
         }
         continue;
       }
+      // 서식지에서 노는 중 — 물장구·일광욕·냄새 맡기
+      if (c.act && c.act.on) {
+        c.actT -= dt;
+        actTick(c, dt);
+        if (c.actT <= 0) { c.act = null; c.anim = 'idle'; c.animT = rand(0.6, 1.6); }
+      } else {
       c.animT -= dt;
       if (c.animT <= 0 && c.perch && (zone === 'air' || zone === 'sky') && c.anim === 'fly') {
         // 앉을 자리로 내려가는 중 — 도착할 때까지 목적지를 바꾸지 않습니다
@@ -1494,9 +1614,13 @@
         } else if (zone === 'under') {
           var zu = zoneRect('under');
           var rr2 = Math.random();
-          c.anim = rr2 < 0.72 ? 'walk' : (rr2 < 0.9 ? 'eat' : 'idle');
-          c.tx = clamp(c.x + rand(-0.4, 0.4), zu.x0 + 0.04, zu.x1 - 0.04);
-          c.ty = clamp(c.y + rand(-0.18, 0.18), zu.y0 + 0.04, zu.y1 - 0.04);
+          c.anim = rr2 < 0.80 ? 'walk' : (rr2 < 0.93 ? 'eat' : 'idle');
+          /* 목표를 향해 곧게 뻗지 않고, 굽이치는 길을 그려 파고들어 갑니다 */
+          var uAng = rand(0, TAU), uD = rand(0.16, 0.46);
+          var uX = clamp(c.x + Math.cos(uAng) * uD, zu.x0 + 0.04, zu.x1 - 0.04);
+          var uY = clamp(c.y + Math.sin(uAng) * uD * 0.52, zu.y0 + 0.04, zu.y1 - 0.04);
+          c.tx = uX; c.ty = uY;
+          c.path = c.anim === 'walk' ? makeUnderPath(c.x, c.y, uX, uY) : null;
         } else if (zone === 'deepwater') {
           var zw = zoneRect('deepwater');
           c.anim = Math.random() < 0.78 ? 'swim' : 'hover';
@@ -1509,36 +1633,59 @@
           c.anim = Math.random() < 0.35 ? 'preen' : 'idle';
         } else {
           var r = Math.random();
-          var climbSpot = r > 0.88 ? pickPerch(c, true) : null;
-          if (climbSpot) {
-            c.perch = climbSpot; c.perchT = rand(2.5, 5.5); c.anim = 'walk';
-          } else {
-            // 소품 곁에서 놀기 — 물그릇에 다가가 물을 들이켜고, 바위·화분을 맴돕니다
-            var fl4 = floorOf();
-            var nsp = nearestPropSpot(c, 0.22);
-            if (nsp && r < 0.55) {
-              c.anim = 'walk';
-              c.tx = clamp(nsp.x + rand(-0.05, 0.05), fl4.gx0 + 0.01, fl4.gx1 - 0.01);
-              c.ty = clamp(nsp.y + (nsp.id === 'water' ? -0.012 : rand(-0.008, 0.014)), fl4.gy0, fl4.gy1);
-              if (nsp.id === 'water') c.drink = 1;
-            } else if (r < 0.3) c.anim = 'walk';
-            else if (r < 0.42) c.anim = 'nap';
-            else if (r < 0.5) c.anim = 'stretch';
-            else c.anim = 'idle';
-            if (c.anim !== 'idle' && c.sayCd <= 0 && hooks.onMoment) {
-              c.sayCd = rand(6, 14);
-              if (c.anim === 'nap') hooks.onMoment(c, 'nap');
-              else if (c.anim === 'stretch') hooks.onMoment(c, 'stretch');
-            }
-            if (c.anim === 'walk') {
-              var zg0 = zoneRect('ground');
-              c.tx = clamp(c.x + rand(-0.16, 0.16), zg0.x0 + 0.01, zg0.x1 - 0.01);
+            var climbSpot = r > 0.80 ? pickPerch(c, true) : null;
+            if (climbSpot) {
+              c.perch = climbSpot; c.perchT0 = c.perchT = rand(3.2, 6.2); c.anim = 'walk';
+            } else {
+              // 서식지(물그릇·화분)에서만 보이는 저마다의 몸짓
+              var hb = pickHabitat(c);
+              if (hb && Math.random() < 0.72) {
+                startHabitat(c, hb);
+              } else {
+              // 소품 곁에서 놀기 — 물그릇에 다가가 물을 들이켜고, 바위·화분을 맴돕니다
+              var fl4 = floorOf();
+              var nsp = nearestPropSpot(c, 0.22);
+              if (nsp && r < 0.55) {
+                c.anim = 'walk';
+                c.tx = clamp(nsp.x + rand(-0.05, 0.05), fl4.gx0 + 0.01, fl4.gx1 - 0.01);
+                c.ty = clamp(nsp.y + (nsp.id === 'water' ? -0.012 : rand(-0.008, 0.014)), fl4.gy0, fl4.gy1);
+                if (nsp.id === 'water') c.drink = 1;
+              } else if (r < 0.3) c.anim = 'walk';
+              else if (r < 0.42) c.anim = 'nap';
+              else if (r < 0.5) c.anim = 'stretch';
+              else c.anim = 'idle';
+              if (c.anim !== 'idle' && c.sayCd <= 0 && hooks.onMoment) {
+                c.sayCd = rand(6, 14);
+                if (c.anim === 'nap') hooks.onMoment(c, 'nap');
+                else if (c.anim === 'stretch') hooks.onMoment(c, 'stretch');
+              }
+              if (c.anim === 'walk') {
+                var zg0 = zoneRect('ground');
+                c.tx = clamp(c.x + rand(-0.16, 0.16), zg0.x0 + 0.01, zg0.x1 - 0.01);
+              }
             }
           }
         }
       }
+      }
 
-      if (c.anim === 'walk') {
+      if (c.anim === 'walk' && zone === 'under') {
+        /* 베지어 곡선을 따라 몸을 비틀며 나아갑니다 — 굴이 사인 곡선처럼 굽이칩니다 */
+        if (!c.path) c.path = makeUnderPath(c.x, c.y, c.tx == null ? c.x : c.tx, c.ty == null ? c.y : c.ty);
+        var spU = moveSpeed(c) * 0.52;
+        c.path.t = Math.min(1, c.path.t + (spU * dt) / Math.max(0.05, c.path.L * 1.12));
+        var uPt = pathPoint(c.path, c.path.t);
+        var uPv = pathPoint(c.path, Math.max(0, c.path.t - 0.03));
+        var zcU = zoneRect('under');
+        c.x = clamp(uPt[0], zcU.x0, zcU.x1);
+        c.y = clamp(uPt[1], zcU.y0, zcU.y1);
+        setDir(c, uPt[0] - uPv[0]);
+        if (c.path.t >= 1) {
+          c.path = null;
+          c.anim = Math.random() < 0.3 ? 'eat' : 'idle';
+          c.animT = rand(0.5, 1.4);
+        }
+      } else if (c.anim === 'walk') {
         var tx = c.tx == null ? c.x : c.tx;
         var tdx = tx - c.x;
         if (Math.abs(tdx) > ARRIVE) {
@@ -1549,7 +1696,12 @@
         } else {
           c.x = tx;
           if (!(zone === 'under' && c.ty != null && Math.abs(c.ty - c.y) > ARRIVE)) {
-            if (c.drink) { c.drink = 0; c.anim = 'eat'; c.animT = rand(1.4, 2.4); }
+            if (c.act && !c.act.on) {
+              c.act.on = 1;
+              c.actT = rand(2.8, 5.2); c.actFx = 0;
+              c.anim = c.act.kind === 'water' ? 'drink' : (c.act.kind === 'rock' ? 'bask' : 'sniff');
+            }
+            else if (c.drink) { c.drink = 0; c.anim = 'eat'; c.animT = rand(1.4, 2.4); }
             else c.anim = 'idle';
           }
         }
@@ -1795,7 +1947,10 @@
         var p = slotPos(slot.id);
         var lift = slot.id === 'branch' ? 0.052 : (slot.id === 'water' ? 0.010 : 0.034);
         if (ground) lift = 0.045;
-        out.push({ x: p.x + rand(-0.012, 0.012), y: p.y - lift, kind: slot.id, ground: !!ground });
+        var cand = { x: p.x + rand(-0.012, 0.012), y: p.y - lift, kind: slot.id, ground: !!ground };
+        out.push(cand);
+        // 둥지에는 새들이 유난히 먼저 찾아가 오래 엉겨 붙습니다
+        if (it && it.id === 'nest') { out.push(cand); out.push(cand); }
       });
     }
     if (!out.length) {
@@ -2843,6 +2998,32 @@
     return creatureBodyPx(c) * (centered ? 0.56 : 0.46) * k;
   }
 
+  /* ── 땅속 생물의 굽이치는 길 ───────────────────────────
+   * 곧은 막대처럼 뻗지 않도록, 두 조절점을 진행 방향의 옆으로 밀어
+   * 베지어 곡선을 만듭니다. 굴 괘적도 이 곡선을 그대로 따라갑니다.
+   */
+  function makeUnderPath(x0, y0, x1, y1) {
+    var dx = x1 - x0, dy = y1 - y0;
+    var L = Math.hypot(dx, dy) || 0.001;
+    var nx = -dy / L, ny = dx / L;
+    var s1 = Math.random() < 0.5 ? -1 : 1, s2 = Math.random() < 0.5 ? -1 : 1;
+    var a1 = (0.14 + Math.random() * 0.22) * L * s1;
+    var a2 = (0.05 + Math.random() * 0.20) * L * s2;
+    return {
+      p0: [x0, y0],
+      p1: [x0 + dx * 0.33 + nx * a1, y0 + dy * 0.33 + ny * a1],
+      p2: [x0 + dx * 0.68 + nx * a2, y0 + dy * 0.68 + ny * a2],
+      p3: [x1, y1], t: 0, L: L, ph: rand(0, TAU)
+    };
+  }
+  function pathPoint(p, t) {
+    var mt = 1 - t, mt2 = mt * mt, t2 = t * t;
+    return [
+      mt2 * mt * p.p0[0] + 3 * mt2 * t * p.p1[0] + 3 * mt * t2 * p.p2[0] + t2 * t * p.p3[0],
+      mt2 * mt * p.p0[1] + 3 * mt2 * t * p.p1[1] + 3 * mt * t2 * p.p2[1] + t2 * t * p.p3[1]
+    ];
+  }
+
   /* 점 목록을 부드럽게 다듬습니다 — 급하게 꺾인 굴이 각지지 않도록 */
   function smoothPts(pts, iter) {
     for (var it = 0; it < iter; it++) {
@@ -2858,8 +3039,28 @@
     return pts;
   }
 
+  /* 점 목록을 촘촘한 곡선으로 다시 썰어 넣습니다 (Catmull-Rom)
+   * 꺾인 자리가 남지 않고, 굴이 흔들리며 굽이치는 선이 됩니다. */
+  function splinePts(pts, step) {
+    if (pts.length < 3) return pts;
+    var out = [pts[0]];
+    for (var i = 0; i < pts.length - 1; i++) {
+      var p0 = pts[i > 0 ? i - 1 : 0], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2 < pts.length ? i + 2 : pts.length - 1];
+      var seg = Math.hypot(p2[0] - p1[0], p2[1] - p1[1]);
+      var n = Math.max(1, Math.min(18, Math.round(seg / Math.max(0.5, step))));
+      for (var k = 1; k <= n; k++) {
+        var t = k / n, t2 = t * t, t3 = t2 * t;
+        out.push([
+          0.5 * (2 * p1[0] + (-p0[0] + p2[0]) * t + (2 * p0[0] - 5 * p1[0] + 4 * p2[0] - p3[0]) * t2 + (-p0[0] + 3 * p1[0] - 3 * p2[0] + p3[0]) * t3),
+          0.5 * (2 * p1[1] + (-p0[1] + p2[1]) * t + (2 * p0[1] - 5 * p1[1] + 4 * p2[1] - p3[1]) * t2 + (-p0[1] + 3 * p1[1] - 3 * p2[1] + p3[1]) * t3)
+        ]);
+      }
+    }
+    return out;
+  }
+
   /* 점 목록으로 폭이 일렁이는 굴 띠를 만듭니다 (곧은 관처럼 보이지 않게) */
-  function burrowRibbon(pts, w, seed, k) {
+  function burrowRibbon(pts, w, seed, k, taperTail) {
     var n = pts.length;
     var top = [], bot = [];
     for (var i = 0; i < n; i++) {
@@ -2868,7 +3069,12 @@
       var len = Math.hypot(tx, ty) || 1;
       var nx = -ty / len, ny = tx / len;
       // 폭이 천천히 일렁이고, 알갱이 때문에 살짝 거칠어집니다
-      var half = w * 0.5 * (0.90 + 0.17 * Math.sin(i * 0.8 + seed) + 0.09 * Math.sin(i * 2.3 + seed * 1.7));
+      var half = w * 0.5 * (0.88 + 0.20 * Math.sin(i * 0.42 + seed) + 0.10 * Math.sin(i * 1.15 + seed * 1.7));
+      // 오래된 끝은 흙에 스며들 듯 좁아집니다 (관을 자른 듯한 뭉툭한 끝 방지)
+      if (taperTail) {
+        var u = i / Math.max(1, n - 1);
+        half *= Math.min(1, 0.18 + 0.82 * Math.min(1, u / 0.16));
+      }
       top.push([pts[i][0] + nx * half, pts[i][1] + ny * half]);
       bot.push([pts[i][0] - nx * half, pts[i][1] - ny * half]);
     }
@@ -2909,8 +3115,24 @@
     });
   }
 
+  /* 여러 겹의 부드러운 띠 — 가장자리가 흙에 스며들 듯 겹쳐 그립니다 */
+  function softRibbon(pts, w, seed, color, a, passes, dy) {
+    for (var pi = 0; pi < passes; pi++) {
+      var wk = 1 - pi * (0.50 / passes);
+      var rb = burrowRibbon(pts, w * wk, seed + pi * 0.9, 1, true);
+      if (dy) for (var bi2 = 0; bi2 < rb.top.length; bi2++) { rb.top[bi2][1] += dy; rb.bot[bi2][1] += dy; }
+      fillRibbon(rb, 'rgba(' + color + ',' + (a / passes).toFixed(3) + ')');
+    }
+  }
+
+  /* 굴 몸통 — 부드러운 테 두리에 단단한 속을 더해, 흙을 파낸 구멍처럼 */
+  function burrowBody(pts, w, seed, color, a) {
+    softRibbon(pts, w * 0.95, seed, color, a * 0.55, 4, 0);
+    var core = burrowRibbon(pts, w * 0.42, seed + 2.3, 1, true);
+    fillRibbon(core, 'rgba(' + color + ',' + (a * 0.55).toFixed(3) + ')');
+  }
+
   function drawTunnels() {
-    if (!tunnels.length) return;
     var vr = viewRect();
     if (vr.y + vr.h < inner.h * 0.92) return;          // 땅속이 보이지 않으면 그리지 않습니다
     var C = soilCol();
@@ -2943,71 +3165,27 @@
         if (Math.abs(gg.pts[pi][0] - a0[0]) + Math.abs(gg.pts[pi][1] - a0[1]) > 0.4) pts.push(gg.pts[pi]);
       }
       if (pts.length < 2) continue;
-      pts = smoothPts(pts, 3);
-      // 굴이 곧게 뻗지 않도록 살짝 일렁이게 (지금 생물이 있는 끝은 그대로)
+      pts = smoothPts(pts, 2);
+      pts = splinePts(pts, Math.max(1.2, gg.w * 0.30));
+      // 굴이 곧게 뻗지 않도록 살살 일렁이게 (지금 생물이 있는 끝은 그대로)
       var nP = pts.length;
       for (var wi2 = 1; wi2 < nP; wi2++) {
         var taper = Math.min(1, (nP - 1 - wi2) / 2.2);
-        pts[wi2] = [pts[wi2][0], pts[wi2][1] + Math.sin(wi2 * 0.62 + gg.seed * 3.1) * gg.w * 0.14 * taper];
+        pts[wi2] = [pts[wi2][0], pts[wi2][1] + (Math.sin(wi2 * 0.34 + gg.seed * 3.1) * 0.85 + Math.sin(wi2 * 0.13 + gg.seed) * 0.55) * gg.w * 0.16 * taper];
       }
       var ageK = gg.age / gg.life;
       var k = ageK < 0.62 ? 1 : Math.max(0, 1 - (ageK - 0.62) / 0.38);
       k = k * k * (3 - 2 * k);
       if (k <= 0) continue;
       var w = gg.w;
-      var rb = burrowRibbon(pts, w, gg.seed, k);
-      var yLo = 1e9, yHi = -1e9;
-      for (var yi = 0; yi < pts.length; yi++) {
-        if (pts[yi][1] < yLo) yLo = pts[yi][1];
-        if (pts[yi][1] > yHi) yHi = pts[yi][1];
-      }
-      // 1) 굴 위로 밀려 올라온 흙더미 — 파낸 흙이 볕을 받아 밝습니다
-      var rbRidge = burrowRibbon(pts, w * 0.70, gg.seed + 1.7, k);
-      for (var ri = 0; ri < rbRidge.top.length; ri++) {
-        rbRidge.top[ri][1] -= w * 0.46; rbRidge.bot[ri][1] -= w * 0.46;
-      }
-      fillRibbon(rbRidge, 'rgba(' + C.rimHi + ',' + (0.22 * k).toFixed(3) + ')');
-      // 2) 굴 아래로 드리우는 접촉 그늘 — 굴이 땅에 앉아 있게
-      var rbSh = burrowRibbon(pts, w * 0.95, gg.seed + 2.4, k);
-      for (var si = 0; si < rbSh.top.length; si++) { rbSh.top[si][1] += w * 0.46; rbSh.bot[si][1] += w * 0.46; }
-      fillRibbon(rbSh, 'rgba(' + C.cav + ',' + (0.12 * k).toFixed(3) + ')');
-      // 3) 굴 속 — 가장자리가 흙에 스며들 듯 부드럽게
-      var cg = ctx.createLinearGradient(0, yLo - w * 0.6, 0, yHi + w * 0.6);
-      cg.addColorStop(0, 'rgba(' + C.cav + ',' + (0.88 * k).toFixed(3) + ')');
-      cg.addColorStop(0.62, 'rgba(' + C.cav + ',' + (0.78 * k).toFixed(3) + ')');
-      cg.addColorStop(1, 'rgba(' + C.cav + ',' + (0.60 * k).toFixed(3) + ')');
-      ctx.save();
-      ctx.shadowColor = 'rgba(' + C.cav + ',' + (0.55 * k).toFixed(3) + ')';
-      ctx.shadowBlur = w * 0.45;
-      fillRibbon(rb, cg);
-      ctx.restore();
-      // 천장 그늘과 바닥에 스민 빛
-      var rbIn = burrowRibbon(pts, w * 0.50, gg.seed + 5.3, k);
-      for (var ii = 0; ii < rbIn.top.length; ii++) { rbIn.top[ii][1] -= w * 0.18; rbIn.bot[ii][1] -= w * 0.18; }
-      ctx.save();
-      ctx.shadowBlur = 0;
-      fillRibbon(rbIn, 'rgba(0,0,0,' + (0.22 * k).toFixed(3) + ')');
-      var rbFl = burrowRibbon(pts, w * 0.40, gg.seed + 8.1, k);
-      for (var fi = 0; fi < rbFl.top.length; fi++) { rbFl.top[fi][1] += w * 0.24; rbFl.bot[fi][1] += w * 0.24; }
-      fillRibbon(rbFl, 'rgba(' + C.floor + ',' + (0.11 * k).toFixed(3) + ')');
-      ctx.restore();
-      // 4) 단면 지층의 결 — 파낸 벽을 따라 남은 층리
-      ctx.save();
-      traceRibbon(rb);
-      ctx.clip();
-      for (var st = 0; st < 3; st++) {
-        var sy0 = yLo + (yHi - yLo) * (0.15 + st * 0.28);
-        ctx.strokeStyle = 'rgba(' + C.rimHi + ',' + ((0.10 - st * 0.02) * k).toFixed(3) + ')';
-        ctx.lineWidth = Math.max(0.7, w * 0.05);
-        ctx.beginPath();
-        ctx.moveTo(pts[0][0] - w, sy0);
-        for (var qi = 1; qi < pts.length; qi++) {
-          ctx.lineTo(pts[qi][0], sy0 + Math.sin(qi * 1.3 + st) * w * 0.10);
-        }
-        ctx.stroke();
-      }
-      ctx.restore();
-      // 5) 굴 가장자리 — 밝은 흙 테와 어두운 그늘을 점으로 찍어 거칠게
+      // 1) 굴 속 — 부드러운 테 + 단단한 속, 가장자리는 흙에 스며들게
+      burrowBody(pts, w, gg.seed, C.cav, 0.92 * k);
+      // 2) 파헤쳐 밀려 올라온 흙 — 굴 위쪽 가장자리에만 아주 옅게
+      softRibbon(pts, w * 0.52, gg.seed + 1.7, C.rimHi, 0.16 * k, 2, -w * 0.38);
+      // 3) 굴 바닥에 스민 볕과 천장 그늘
+      softRibbon(pts, w * 0.34, gg.seed + 8.1, C.floor, 0.09 * k, 1, w * 0.28);
+      softRibbon(pts, w * 0.40, gg.seed + 5.3, '0,0,0', 0.22 * k, 2, -w * 0.16);
+      // 4) 굴 가장자리 — 밝은 흙 테와 어두운 그늘을 점으로 찍어 거칠게
       var rng = mulberry32((Math.floor(gg.seed * 97) & 0x7fffffff) || 11);
       var nG = Math.min(90, Math.round(pts.length * 3.4));
       for (var gi = 0; gi < nG; gi++) {
@@ -3027,38 +3205,66 @@
         ctx.fill();
       }
     }
+    // 굴 속에서 쉬고 있는 생물 — 몸 뒤로 짧은 굴 입구를 늘 남겨 둡니다
+    for (var ci2 = 0; ci2 < creatures.length; ci2++) {
+      var cu = creatures[ci2];
+      if (cu.hidden || cu.leaving || cu.sp.art.zone !== 'under' || cu.alpha < 0.35) continue;
+      var up = creaturePos(cu);
+      var uw = burrowWidth(cu), ul = burrowLift(cu);
+      var uy = up.y - ul;
+      var bk = cu.dir > 0 ? -1 : 1;
+      var spts = [
+        [up.x + bk * uw * 0.10, uy + uw * 0.10],
+        [up.x + bk * uw * 0.90, uy + uw * 0.16],
+        [up.x + bk * uw * 1.90, uy + uw * 0.04]
+      ];
+      spts = splinePts(spts, Math.max(1.2, uw * 0.30));
+      burrowBody(spts, uw, (up.x * 0.7) % 10, C.cav, 0.80 * cu.alpha);
+      softRibbon(spts, uw * 0.46, 3.2, C.rimHi, 0.20 * cu.alpha, 2, -uw * 0.36);
+      softRibbon(spts, uw * 0.55, 6.4, C.cav, 0.16 * cu.alpha, 1, uw * 0.34);
+    }
     ctx.restore();
   }
 
-  /* 생물 앞을 덮는 굴 앞 턱 — 몸 아래쪽이 흙에 반쯤 묻힌 것처럼 보입니다 */
+  /* 생물 앞을 덮는 굴 앞 턱 — 몸 아래쪽이 흙에 반쯤 묻힌 것처럼 보입니다.
+   * 타원 스티커처럼 보이지 않도록, 작은 흙덩이 몇 개를 겹쳐 놓고
+   * 가장자리를 부드럽게 풀어 놓습니다. */
   function drawBurrowLip(c, x0, yBase) {
     var C = soilCol();
     var lift = burrowLift(c);
+    var dh = creatureBodyPx(c);
     var bw = burrowWidth(c);
-    var rx = Math.min(creatureSpriteW(c) * 0.42, bw * 1.45);
-    var ry = bw * 0.42;
-    var cy = yBase - lift + bw * 0.30;
+    var cy = yBase - lift + bw * 0.34;
+    var rx = Math.min(creatureSpriteW(c) * 0.34, dh * 0.62);
+    var ry = Math.max(2, dh * 0.15);
+    var rng = mulberry32(Math.round(x0 * 13 + yBase * 7) & 0x7fffffff || 7);
     ctx.save();
-    // 가장자리로 사라지는 부드러운 흙더미 — 몸의 아랫부분을 반쯤 덮습니다
-    var g = ctx.createRadialGradient(x0, cy - ry * 0.15, 0, x0, cy - ry * 0.15, Math.max(rx, ry * 1.6));
-    g.addColorStop(0, 'rgba(' + C.rim + ',' + (0.80 * c.alpha) + ')');
-    g.addColorStop(0.48, 'rgba(' + C.rim + ',' + (0.62 * c.alpha) + ')');
-    g.addColorStop(0.80, 'rgba(' + C.rimHi + ',' + (0.20 * c.alpha) + ')');
-    g.addColorStop(1, 'rgba(' + C.rimHi + ',0)');
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.ellipse(x0, cy, rx, ry, 0, 0, TAU);
-    ctx.fill();
-    // 굴러나온 알갱이 — 흙더미 가장자리에 흩어져 있습니다
-    var rng = mulberry32(Math.round(x0 * 13 + yBase));
-    for (var i = 0; i < 14; i++) {
-      var a0 = rng() * TAU;
-      var r0 = 0.42 + rng() * 0.62;
-      var gx0 = x0 + Math.cos(a0) * rx * r0;
-      var gy0 = cy + Math.sin(a0) * ry * (r0 + 0.25);
-      ctx.fillStyle = rng() < 0.5 ? 'rgba(' + C.rimHi + ',.46)' : 'rgba(' + C.cav + ',.22)';
+    // 몸 아래로 밀려난 흙 — 서로 다른 크기의 덩이를 비스듬히 겹칩니다
+    for (var i = 0; i < 5; i++) {
+      var kk = i / 4;
+      var ox = x0 + (kk - 0.5) * rx * 1.15 + (rng() - 0.5) * rx * 0.3;
+      var oy = cy + (rng() - 0.5) * ry * 0.55;
+      var rr = rx * (0.30 + rng() * 0.24);
+      var rr2 = ry * (0.75 + rng() * 0.55);
+      var g = ctx.createRadialGradient(ox, oy - rr2 * 0.35, 0, ox, oy, rr);
+      g.addColorStop(0, 'rgba(' + C.rim + ',' + (0.38 * c.alpha) + ')');
+      g.addColorStop(0.55, 'rgba(' + C.rim + ',' + (0.22 * c.alpha) + ')');
+      g.addColorStop(0.86, 'rgba(' + C.rimHi + ',' + (0.09 * c.alpha) + ')');
+      g.addColorStop(1, 'rgba(' + C.rimHi + ',0)');
+      ctx.fillStyle = g;
       ctx.beginPath();
-      ctx.ellipse(gx0, gy0, (0.6 + rng() * 1.1) * unit() * 0.75, (0.5 + rng() * 0.9) * unit() * 0.65, 0, 0, TAU);
+      ctx.ellipse(ox, oy, rr, rr2, (rng() - 0.5) * 0.25, 0, TAU);
+      ctx.fill();
+    }
+    // 굴러나온 알갱이 — 흙덩이 가장자리에 흩어져 있습니다
+    for (var gi2 = 0; gi2 < 12; gi2++) {
+      var a0 = rng() * TAU;
+      var r0 = 0.75 + rng() * 0.55;
+      var gx0 = x0 + Math.cos(a0) * rx * r0 * 1.05;
+      var gy0 = cy + Math.sin(a0) * ry * (r0 + 0.15);
+      ctx.fillStyle = rng() < 0.55 ? 'rgba(' + C.rimHi + ',' + (0.40 * c.alpha) + ')' : 'rgba(' + C.cav + ',' + (0.20 * c.alpha) + ')';
+      ctx.beginPath();
+      ctx.ellipse(gx0, gy0, (0.5 + rng() * 1.0) * unit() * 0.65, (0.4 + rng() * 0.8) * unit() * 0.55, 0, 0, TAU);
       ctx.fill();
     }
     ctx.restore();
@@ -3137,7 +3343,7 @@
       var dir = c.dir;
       // 서 있거나 앉아 있을 때만 시선을 따라 고개를 돌립니다.
       // 걸을 때·먹을 때 방향을 바꾸면 몸이 앞뒤로 흔들려 보입니다.
-      var settled = !c.eatDrop && !c.leaving && (anim === 'idle' || anim === 'preen' || anim === 'nap' || anim === 'stretch' || anim === 'perch');
+      var settled = !c.eatDrop && !c.leaving && (anim === 'idle' || anim === 'preen' || anim === 'nap' || anim === 'stretch' || anim === 'perch' || anim === 'bask' || anim === 'drink' || anim === 'sniff');
       if (settled && c.dirHold <= 0 && Math.abs(gaze.x) > 0.75) {
         var nd = gaze.x > 0 ? 1 : -1;
         if (nd !== c.dir) { c.dir = nd; c.dirHold = 0.95; dir = nd; }
@@ -3243,6 +3449,22 @@
         A.drawFood(ctx, c.eatDrop.item, p.x + (dir > 0 ? 15 : -15) * s, p.y - 3 * s, s * 0.9 * (0.72 + 0.28 * caf));
       }
       // 감정 표현
+      if (anim === 'bask') {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        var bg = A.rad(ctx, p.x, p.y - 6 * s, 2, 26 * s,
+          [[0, 'rgba(255,240,190,.22)'], [0.6, 'rgba(255,236,170,.10)'], [1, 'rgba(255,236,170,0)']]);
+        ctx.fillStyle = bg;
+        A.ell(ctx, p.x, p.y - 4 * s, 26 * s, 16 * s); ctx.fill();
+        ctx.restore();
+      }
+      if (anim === 'drink') {
+        var mp = creaturePos(c);
+        ctx.save();
+        ctx.strokeStyle = 'rgba(226,246,246,.5)'; ctx.lineWidth = 1.1 * s;
+        var wk2 = (c.t * 1.6) % 1;
+        A.ell(ctx, mp.x + dir * 9 * s, mp.y + 1, (6 + wk2 * 12) * s, (2 + wk2 * 4) * s); ctx.stroke();
+        ctx.restore();
+      }
       if (anim === 'nap') A.zzz(ctx, p.x + 12 * s, p.y - 32 * s, c.t, 'rgba(80,95,90,.6)');
       // 만남의 반응 말풍선 — 하트 · 음표 · 인사 · 경계
       if (c.meet > 0 && c.mood) {
@@ -3389,6 +3611,8 @@
       var a = 1 - s.age / s.life;
       if (s.heart) {
         A.heart(ctx, s.x, s.y, s.big ? 1.1 : 0.7, 'rgba(229,128,127,' + Math.max(0, a) + ')');
+      } else if (s.drop) {
+        dropShape(s.x, s.y, s.r, s.tint, Math.max(0, a) * 0.9);
       } else if (s.spark) {
         ctx.save();
         ctx.globalAlpha = Math.max(0, a);
@@ -3417,9 +3641,14 @@
       ctx.save();
       ctx.globalAlpha = 1 - k;
       ctx.fillStyle = f.color;
-      ctx.font = '600 13px "Noto Sans KR", system-ui, sans-serif';
+      ctx.font = '600 ' + Math.round(13 * Math.max(1, unit() * 0.85)) + 'px "Noto Sans KR", system-ui, sans-serif';
       ctx.textAlign = 'center';
-      ctx.fillText(f.text, f.x, f.y - 18 - k * 26);
+      var y = f.y - 18 - k * 26;
+      if (f.drop) {
+        var w = ctx.measureText(f.text).width;
+        dropShape(f.x - w / 2 - 7, y - 4, 3.2, '#dff2f6', 1 - k);
+      }
+      ctx.fillText(f.text, f.x, y);
       ctx.restore();
     });
   }
@@ -3655,7 +3884,7 @@
   root.TScene = {
     init: init, resize: resize, setWeather: setWeather, setHour: setHour,
     setTool: setTool, buildMode: buildMode, addCreature: addCreature, removeCreature: removeCreature,
-    addGift: addGift, showFloat: showFloat, showHeart: showHeart, feedAt: feedAt,
+    addGift: addGift, showFloat: showFloat, showHeart: showHeart, dewBurst: dewBurst, feedAt: feedAt,
     sprayAt: sprayAt, snapshot: snapshot, creatures: function () { return creatures; },
     timePhase: timePhase, isNightLook: isNightLook, isBuild: function () { return build; },
     setBiome: setBiome, biome: function () { return biome; }, triggerEvent: triggerEvent,

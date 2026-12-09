@@ -372,6 +372,10 @@
       else if (anim === 'nap') { spSy = 0.965; spDy = 0.6; }
       else if (anim === 'startle') { spSy = 1.05; spDy = -1.2; }
       else if (anim === 'pet' || anim === 'happy') { spDy = -Math.abs(Math.sin(t * 7 + ph)) * 1.6; }
+      else if (anim === 'drink') { spTilt = -0.10 + Math.sin(t * 6.2 + ph) * 0.06; spDy = 0.7; }
+      else if (anim === 'bask') { spSy = 0.945; spDy = 0.9; spTilt = Math.sin(t * 1.6 + ph) * 0.012; }
+      else if (anim === 'sniff') { spTilt = 0.07 * Math.sin(t * 8.2 + ph) - 0.02; spDy = 0.5; }
+      else if (anim === 'climb') { spTilt = 0.16; spDy = -0.4; }
       else if (anim === 'preen') { spTilt = Math.sin(t * 3.2 + ph) * 0.045; }
       else if (anim === 'stretch') { spSy = 1.035; }
       else if (anim === 'fly' || anim === 'swim') { spDy = Math.sin(t * 3.2 + ph) * 0.9; }
