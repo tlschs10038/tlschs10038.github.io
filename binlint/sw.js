@@ -7,7 +7,7 @@
  * first for HTML so a deploy is picked up, cache first for everything else.
  */
 
-const VERSION = 'binlint-v1';
+const VERSION = 'binlint-v2';
 const SHELL = [
   './',
   './index.html',
@@ -64,14 +64,17 @@ self.addEventListener('fetch', (event) => {
   }
 
   event.respondWith(
-    caches.match(request).then(
-      (cached) =>
-        cached ||
-        fetch(request).then((response) => {
+    caches.match(request).then((cached) => {
+      const network = fetch(request)
+        .then((response) => {
           const copy = response.clone();
           caches.open(VERSION).then((cache) => cache.put(request, copy));
           return response;
         })
-    )
+        .catch(() => cached);
+      // Stale-while-revalidate: the app opens instantly from cache and picks up
+      // a deploy on the next visit, without a manual version bump.
+      return cached || network;
+    })
   );
 });
