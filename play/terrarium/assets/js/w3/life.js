@@ -502,7 +502,7 @@
   }
 
   /* ── 식물 모델 ─────────────────────────────────────────── */
-  function buildPlantModel(sp, stage) {
+  function buildPlantModelInner(sp, stage) {
     var c = (sp.art.c || ['#5f8a4a', '#8fb06a', '#3f6034']).map(hex2num);
     var form = sp.art.form;
     var g = new THREE.Group();
@@ -611,6 +611,48 @@
       g.userData.bloom = bloom;
     }
     g.userData.h = stemH + 0.12;
+    return g;
+  }
+
+  /* 뿌리 — 흙속으로 내려간 가는 줄기 (투시·단면에서 보입니다) */
+  function addRoots(g, sp, stage) {
+    if (!stage) return;
+    var h = g.userData.h || 0.3;
+    var k = clamp(h / 0.7, 0.4, 1.5);
+    var rnd = mulberry32(hex2num((sp.art.c && sp.art.c[2]) || '#5f8a4a') + stage * 7);
+    var parts = [], total = 0;
+    var n = stage >= 3 ? 4 : 3;
+    for (var i = 0; i < n; i++) {
+      var ang = (i / n) * TAU + rnd() * 0.9;
+      var len = (0.24 + rnd() * 0.26) * k * 1.5;
+      var geo = new THREE.CylinderGeometry(0.0028, 0.012, len, 4, 1, true).toNonIndexed();
+      geo.translate(0, -len / 2, 0);
+      geo.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(
+        new THREE.Euler(Math.sin(ang) * 0.85, 0, Math.cos(ang) * 0.85)));
+      geo.translate(Math.cos(ang) * 0.03, 0.02, Math.sin(ang) * 0.03);
+      parts.push(geo);
+      total += geo.attributes.position.count;
+    }
+    var pos = new Float32Array(total * 3), nor = new Float32Array(total * 3);
+    var off = 0;
+    parts.forEach(function (p2) {
+      pos.set(p2.attributes.position.array, off * 3);
+      nor.set(p2.attributes.normal.array, off * 3);
+      off += p2.attributes.position.count;
+      p2.dispose();
+    });
+    var rg = new THREE.BufferGeometry();
+    rg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    rg.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+    var roots = new THREE.Mesh(rg, mat(0xa08c69, { rough: 1 }));
+    roots.userData.roots = true;
+    roots.frustumCulled = false;
+    g.add(roots);
+  }
+
+  function buildPlantModel(sp, stage) {
+    var g = buildPlantModelInner(sp, stage);
+    addRoots(g, sp, stage || 0);
     return g;
   }
 

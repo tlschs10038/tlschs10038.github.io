@@ -25,7 +25,9 @@
   var mode = 'tool';                // 'tool' | 'view'
   var follow = null;
   var xray = 0;
-  var sunLight, hemi, ambient, moonLight;
+  /* 단면 절개 — 지하 뷰에서 카메라 쪽 흙을 잘라 내고 잘린 면을 세웁니다 */
+  var sliceOn = 0, sliceAxis = 'z', sliceSign = 1, sliceCut = 0, sliceScore = 0;
+  var sunLight, hemi, ambient, moonLight, underLight, underLamps = [];
   var skyMesh, sunMesh, moonMesh, clouds = [], glassGroup, caseGroup, raycaster;
   var orbs = [], foods = [], sparkBursts = [];
   var pointer = { x: 0, y: 0, down: false, dragging: false, moved: 0, last: 0, id: null };
@@ -251,6 +253,19 @@
     moonLight = new THREE.DirectionalLight(0x9db8e0, 0.0);
     moonLight.position.set(-10, 16, -8);
     scene3.add(moonLight);
+    /* 단면 보기 전용 — 잘린 흙면을 비추는 은은한 지하 등불 */
+    underLight = new THREE.DirectionalLight(0xffe6c4, 0.0);
+    underLight.position.set(WX * 0.5, 9, WZ + 12);
+    scene3.add(underLight);
+    underLight.target.position.set(WX * 0.5, 3, WZ * 0.5);
+    scene3.add(underLight.target);
+    /* 굴 속 등불 — 단면 보기에서만 켜집니다(빛 개수는 처음부터 고정해 셰이더 재컴파일 없이) */
+    underLamps = [
+      new THREE.PointLight(0xffb877, 0, 7.0, 1.4),
+      new THREE.PointLight(0xffc48a, 0, 7.0, 1.4),
+      new THREE.PointLight(0xffbe86, 0, 6.5, 1.4)
+    ];
+    underLamps.forEach(function (l) { scene3.add(l); });
     W.fill = fill;
     W.front = front;
   }
@@ -320,6 +335,7 @@
     scatterDecor();
     applySkyColors(true);
     updatePlantable();
+    if (sliceOn) sliceSetup(true);
   }
 
   function seedPlants() {
@@ -478,6 +494,11 @@
       camGoal.dist = lerp(camGoal.dist, 4.6, Math.min(1, dt * 2));
       camGoal.phi = lerp(camGoal.phi, 1.18, Math.min(1, dt * 1.5));
     }
+    if (sliceOn) {
+      /* 돌려 보면 단면도 함께 돌아섭니다 — 45°를 넘으면 옆면으로 다시 자름 */
+      var ax = camAxis();
+      if (ax.axis !== sliceAxis || ax.sign !== sliceSign) sliceSetup(true);
+    }
     var k = Math.min(1, dt * 7);
     cam.theta += (camGoal.theta - cam.theta) * k;
     cam.phi += (camGoal.phi - cam.phi) * k;
@@ -493,21 +514,162 @@
     );
     camera.lookAt(cam.tx, cam.ty, cam.tz);
     /* 카메라가 흙 속으로 들어가면 흙벽의 뒷면이 컬링되어 뻘뚫린 하늘로 보입니다.
-       항상 지표 위에 머물게 해서 단면이 막힌 흙벽으로 읽히게 합니다. */
+       단면 보기에서는 잘라 낸 앞쪽 허공에만 서 있게 하고(그래야 잘린 면을 들여다봄),
+       그 밖에는 지표 위에 머물게 합니다. */
     if (W && W.terrain) {
-      var gh = W.terrain.heightAt(camera.position.x, camera.position.z) + 0.7;
-      if (camera.position.y < gh) {
-        camera.position.y = gh;
-        camera.lookAt(cam.tx, cam.ty, cam.tz);
+      if (sliceOn) {
+        var pw = sliceCut * CELL;
+        var lim = pw + sliceSign * 0.6;
+        var pv = sliceAxis === 'z' ? camera.position.z : camera.position.x;
+        if (sliceSign > 0 ? pv < lim : pv > lim) {
+          if (sliceAxis === 'z') camera.position.z = lim; else camera.position.x = lim;
+          camera.lookAt(cam.tx, cam.ty, cam.tz);
+        }
+      } else {
+        var gh = W.terrain.heightAt(camera.position.x, camera.position.z) + 0.7;
+        if (camera.position.y < gh) {
+          camera.position.y = gh;
+          camera.lookAt(cam.tx, cam.ty, cam.tz);
+        }
       }
+    }
+  }
+
+  /* ── 단면 절개 ──────────────────────────────────────── */
+  function camAxis() {
+    var c = Math.cos(camGoal.theta), s = Math.sin(camGoal.theta);
+    if (Math.abs(c) >= Math.abs(s)) return { axis: 'z', sign: c >= 0 ? 1 : -1 };
+    return { axis: 'x', sign: s >= 0 ? 1 : -1 };
+  }
+  /* 카메라 쪽을 자를 때, 굴이 가장 많이 드러나는 깊이를 고릅니다 */
+  function bestSlice(axis, sign) {
+    var T = W.terrain, n = axis === 'z' ? TL.NZ : TL.NX;
+    var lo = Math.round(n * 0.40), hi = Math.round(n * 0.62);
+    var best = -1, cut = Math.round(n * 0.5);
+    for (var c = lo; c <= hi; c++) {
+      var v = T.sliceScore(axis, sign, c);
+      if (v > best) { best = v; cut = c; }
+    }
+    return { cut: cut, score: Math.max(0, best) };
+  }
+  /* 절개면을 따라 굴이 가장 많이 몰린 자리 — 시선을 둘 곳 (가로 위치와 높이) */
+  function bestSpot(axis, sign, cut) {
+    var runs = W.terrain.sliceRuns(axis, sign, cut), ys = runs.ys;
+    var n = runs.length, best = -1, center = Math.floor(n / 2);
+    for (var i = 0; i < n; i++) {
+      var s = 0;
+      for (var k = -5; k <= 5; k++) { var j = i + k; if (j >= 0 && j < n) s += runs[j]; }
+      if (s > best) { best = s; center = i; }
+    }
+    var sy = 0, sn = 0;
+    for (var k2 = -3; k2 <= 3; k2++) {
+      var j2 = center + k2;
+      if (j2 < 0 || j2 >= n) continue;
+      if (runs[j2] > 0) { sy += ys[j2] * runs[j2]; sn += runs[j2]; }
+    }
+    return { u: center, y: sn ? sy / sn : 0 };
+  }
+
+  function sliceSetup(keepView) {
+    if (!W || !W.terrain) return;
+    var a = camAxis();
+    var b = bestSlice(a.axis, a.sign);
+    sliceOn = 1; sliceAxis = a.axis; sliceSign = a.sign;
+    sliceCut = b.cut; sliceScore = b.score;
+    W.terrain.setSlice(true, sliceAxis, sliceSign, sliceCut);
+    W.viewPlane = { on: true, axis: sliceAxis, sign: sliceSign, plane: sliceCut * CELL, cut: sliceCut };
+    W.terrain.setGhost(false);
+    /* 절개면을 비추는 은은한 지하 등불 — 앞에서 고르게, 굴 속은 안쪽에서 */
+    if (underLight) {
+      underLight.intensity = 0.72;
+      underLight.position.set(WX * 0.5, 8, WZ + 10);
+      underLight.target.position.set(WX * 0.5, 3.2, WZ * 0.3);
+    }
+    var plane = sliceCut * CELL;
+    var sp2 = bestSpot(sliceAxis, sliceSign, sliceCut);
+    var lat = (sp2.u + 0.5) * CELL;
+    var lampY = sp2.y ? clamp((sp2.y + 0.4) * CELL, 1.6, 6) : 3.2;
+    underLamps.forEach(function (l, i) {
+      var off = [-3.0, 0.2, 3.4][i];
+      var d = sliceCut * CELL - sliceSign * (1.3 + i * 0.15);
+      if (sliceAxis === 'z') l.position.set(clamp(lat + off, 1, WX - 1), lampY + (i % 2) * 0.7, d);
+      else l.position.set(d, lampY + (i % 2) * 0.7, clamp(lat + off, 1, WZ - 1));
+      l.intensity = i === 1 ? 4.0 : 3.4;
+    });
+    if (!keepView) {
+      if (sliceAxis === 'z') { camGoal.tx = lat; camGoal.tz = plane - sliceSign * 2.4; }
+      else { camGoal.tz = lat; camGoal.tx = plane - sliceSign * 2.4; }
+      camGoal.ty = sp2.y ? clamp((sp2.y + 0.5) * CELL, 2.1, 3.05) : 2.9;
+    }
+    /* 단면을 조금 비스듬히 — 평면도가 아니라 들여다보는 느낌 */
+    var base = sliceAxis === 'z' ? (sliceSign > 0 ? 0 : Math.PI) : (sliceSign > 0 ? Math.PI / 2 : -Math.PI / 2);
+    camGoal.theta = base - sliceSign * 0.17;
+    camGoal.phi = 1.32;
+    var portrait = cssH > cssW * 1.15;
+    camGoal.dist = portrait ? 13.2 : 14.2;
+    /* 세로로 긴 화면은 아래쪽 빈 하늘이 많아 시선을 조금 내립니다 */
+    if (W.terrain.sectionMesh) W.terrain._buildSection();
+    if (W.terrain.glowMesh) W.terrain._buildGlow();
+  }
+
+  function sliceOff() {
+    if (!sliceOn) return;
+    sliceOn = 0;
+    if (underLight) underLight.intensity = 0;
+    underLamps.forEach(function (l) { l.intensity = 0; });
+    if (W && W.terrain) {
+      W.terrain.setSlice(false);
+      W.terrain.setGhost(!!xray);
+    }
+    if (W) W.viewPlane = null;
+    syncSliceVisibility();
+  }
+
+  /* 잘라 낸 앞쪽 허공에 있는 생물·식물·이슬은 가립니다 */
+  function sliceHides(px, pz) {
+    if (!sliceOn) return false;
+    if (sliceAxis !== 'z') { var q = px; px = pz; pz = q; }
+    var p = sliceCut * CELL;
+    return sliceSign > 0 ? pz >= p - 0.02 : pz < p + 0.02;
+  }
+  function syncSliceVisibility() {
+    if (!W) return;
+    var i, o, hid;
+    for (i = 0; i < W.creatures.length; i++) {
+      o = W.creatures[i];
+      hid = sliceHides(o.wx, o.wz);
+      if (o.group.visible === hid) o.group.visible = !hid;
+    }
+    for (i = 0; i < W.plants.length; i++) {
+      o = W.plants[i];
+      hid = sliceHides(o.wx, o.wz);
+      if (o.group.visible === hid) o.group.visible = !hid;
+    }
+    for (i = 0; i < orbs.length; i++) {
+      o = orbs[i];
+      var mp = o.mesh.position;
+      hid = sliceHides(mp.x, mp.z);
+      if (o.mesh.visible === hid) o.mesh.visible = !hid;
+    }
+    for (i = 0; i < foods.length; i++) {
+      o = foods[i];
+      var fp = o.mesh.position;
+      hid = sliceHides(fp.x, fp.z);
+      if (o.mesh.visible === hid) o.mesh.visible = !hid;
     }
   }
 
   function setLayer(name) {
     follow = null;
-    if (name === 'all') { fitAll(); return true; }
+    if (name === 'all') { sliceOff(); fitAll(); return true; }
+    if (name === 'under') {
+      /* 지하 — 카메라 앞쪽 흙을 잘라 내고 단면을 들여다봅니다 */
+      sliceSetup(false);
+      if (hooks.onLayer) hooks.onLayer(name);
+      return true;
+    }
+    sliceOff();
     if (name === 'sky') { camGoal.tx = WX / 2; camGoal.ty = WY * 0.62; camGoal.tz = WZ / 2; camGoal.dist = 20; camGoal.phi = 1.2; }
-    else if (name === 'under') { camGoal.tx = WX / 2; camGoal.ty = 1.6; camGoal.tz = WZ / 2; camGoal.dist = 16; camGoal.phi = 1.34; }
     else { camGoal.tx = WX / 2; camGoal.ty = 4.6; camGoal.tz = WZ / 2; camGoal.dist = 19; camGoal.phi = 1.16; }
     camGoal.theta = 0.72;
     if (hooks.onLayer) hooks.onLayer(name);
@@ -515,6 +677,7 @@
   }
   function fitAll() {
     follow = null;
+    sliceOff();
     camGoal.tx = WX / 2; camGoal.ty = WY * 0.42; camGoal.tz = WZ / 2;
     var portrait = cssH > cssW * 1.15;
     camGoal.dist = portrait ? Math.max(WX, WZ) * 1.72 : Math.max(WX, WZ) * 1.02;
@@ -533,25 +696,28 @@
   function toggleXray() { xray = xray ? 0 : 1; applyXray(); return xray; }
   function applyXray() {
     if (!W || !W.terrain) return;
-    var m = W.terrain.cubeMat;
+    var T = W.terrain;
+    var m = T.cubeMat;
     m.transparent = !!xray;
-    m.opacity = xray ? 0.30 : 1;
+    /* 흙은 아주 연한 실루엣으로 물러나고, 굴·생물·뿌리가 앞에 남도록 */
+    m.opacity = xray ? 0.10 : 1;
     m.depthWrite = !xray;
-    m.side = xray ? THREE.DoubleSide : THREE.FrontSide;
+    m.side = THREE.FrontSide;
     m.needsUpdate = true;
-    /* 흙 외곽선을 남겨 반투명해도 공간이 읽히게 */
-    W.terrain.showEdges = !!xray;
-    if (xray) W.terrain.buildEdges();
-    W.terrain.chunks.forEach(function (ch) {
-      if (ch.edges) ch.edges.visible = !!xray;
-    });
-    W.terrain.hideTurf = !!xray;
-    if (W.terrain.turfCap) W.terrain.turfCap.visible = !xray;
-    if (W.terrain.decorBlade) {
-      [W.terrain.decorBlade, W.terrain.decorPeb, W.terrain.decorFlower, W.terrain.decorMush]
+    /* 빽빽한 복셀 격자선은 끕니다 — 화면을 검게 덮어 굴이 안 보입니다 */
+    T.showEdges = false;
+    T.chunks.forEach(function (ch) { if (ch.edges) ch.edges.visible = false; });
+    T.hideTurf = !!xray;
+    if (T.turfCap) T.turfCap.visible = !xray;
+    if (T.decorBlade) {
+      [T.decorBlade, T.decorPeb, T.decorFlower, T.decorMush]
         .forEach(function (d2) { if (d2) d2.visible = !xray; });
     }
     glassGroup.visible = !xray;
+    /* 잘린 면은 투시에선 안 보이게(흙 자체가 빛으로) */
+    if (T.setHideSection) T.setHideSection(!!xray);
+    if (T._buildSection) T._buildSection();
+    if (T.setGhost) T.setGhost(!!xray);
   }
 
   /* ── 입력 ───────────────────────────────────────────── */
@@ -693,10 +859,10 @@
   function pickObject(x, y) {
     var ndc = new THREE.Vector2((x / cssW) * 2 - 1, -(y / cssH) * 2 + 1);
     raycaster.setFromCamera(ndc, camera);
-    /* 생물 먼저 */
+    /* 생물 먼저 (단면 밖으로 잘려 나간 것은 빼고) */
     var objs = [];
-    W.creatures.forEach(function (c) { objs.push(c.group); });
-    W.plants.forEach(function (p) { objs.push(p.group); });
+    W.creatures.forEach(function (c) { if (c.group.visible !== false) objs.push(c.group); });
+    W.plants.forEach(function (p) { if (p.group.visible !== false) objs.push(p.group); });
     var hits = raycaster.intersectObjects(objs, true);
     if (hits.length) {
       var o = hits[0].object;
@@ -707,6 +873,7 @@
     /* 화면에서 가까운 생물 (작은 몸도 잘 눌리도록) */
     var bestC = null, bestD = 46;
     W.creatures.forEach(function (c) {
+      if (c.group.visible === false) return;
       var v = new THREE.Vector3(c.wx, c.wy + (c.group.userData.h || 0.55), c.wz).project(camera);
       if (v.z > 1) return;
       var sx2 = (v.x * 0.5 + 0.5) * cssW, sy2 = (-v.y * 0.5 + 0.5) * cssH;
@@ -717,6 +884,7 @@
     /* 수확 버블 */
     for (var i = 0; i < orbs.length; i++) {
       var orb = orbs[i];
+      if (orb.mesh.visible === false) continue;
       var v = orb.mesh.position.clone().project(camera);
       var sx = (v.x * 0.5 + 0.5) * cssW, sy = (-v.y * 0.5 + 0.5) * cssH;
       if (Math.hypot(sx - x, sy - y) < Math.max(22, orb.r * 220)) return { type: 'orb', orb: orb };
@@ -1254,6 +1422,7 @@
     }
     updateRings(dt);
     syncProps();
+    if (sliceOn) syncSliceVisibility();
     updateWeatherFX(dt);
     updateCamera(dt);
     skyMesh.position.copy(camera.position);
@@ -1279,7 +1448,8 @@
       fps: Math.round(fps), timeScale: timeScale, plants: W.plants.length,
       creatures: W.creatures.length, orbs: orbs.length,
       water: Math.round(W.terrain.water.reduce(function (a, b) { return a + b; }, 0)),
-      xray: !!xray, mode: mode, dist: cam.dist
+      xray: !!xray, mode: mode, dist: cam.dist,
+      slice: !!sliceOn, cut: sliceCut, axis: sliceAxis
     };
   }
 
@@ -1386,6 +1556,21 @@
     camera: cameraInfo, eventState: eventStateOf, triggerEvent: triggerEvent,
     timePhase: timePhase, isNightLook: isNightLook,
     setTimeScale: setTimeScale, getTimeScale: getTimeScale, toggleXray: toggleXray,
+    sliceInfo: function () {
+      return { on: !!sliceOn, axis: sliceAxis, sign: sliceSign, cut: sliceCut, score: Math.round(sliceScore), plane: +(sliceCut * CELL).toFixed(2) };
+    },
+    setSliceView: function (on) {
+      if (on) sliceSetup(false); else sliceOff();
+      return { on: !!sliceOn, axis: sliceAxis, sign: sliceSign, cut: sliceCut };
+    },
+    setSliceCut: function (cut) {
+      if (!sliceOn) sliceSetup(false);
+      sliceCut = Math.max(1, Math.min(sliceAxis === 'z' ? TL.NZ - 1 : TL.NX - 1, Math.round(cut)));
+      W.terrain.setSlice(true, sliceAxis, sliceSign, sliceCut);
+      W.viewPlane = { on: true, axis: sliceAxis, sign: sliceSign, plane: sliceCut * CELL, cut: sliceCut };
+      syncSliceVisibility();
+      return sliceCut;
+    },
     setFollow: setFollow, resetBiome: resetBiome, spawnPlantSeed: spawnPlantSeed,
     plantable: function () { return plantable; },
     plantInfo: function () {

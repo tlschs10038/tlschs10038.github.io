@@ -105,6 +105,20 @@
       return;
     }
     if (zone === 'under') {
+      /* 단면 보기 중에는 절개면 바로 안쪽을 오가게 — 잘린 단면에서 움직이는 모습이 보이도록 */
+      var vp = world.viewPlane;
+      if (vp && vp.on) {
+        var back = vp.plane - vp.sign * rand(0.42, 1.05);
+        if (vp.axis === 'z') {
+          c.tx = clamp(c.wx + rand(-3, 3), LAND.x0, LAND.x1);
+          c.tz = clamp(back, LAND.z0, LAND.z1);
+        } else {
+          c.tx = clamp(back, LAND.x0, LAND.x1);
+          c.tz = clamp(c.wz + rand(-2, 2), LAND.z0, LAND.z1);
+        }
+        c.ty = clamp(c.wy + rand(-0.9, 0.9), 1.0, groundY(world, c.tx, c.tz) - 0.5);
+        return;
+      }
       c.tx = clamp(c.wx + rand(-3, 3), LAND.x0, LAND.x1);
       c.tz = clamp(c.wz + rand(-2, 2), LAND.z0, LAND.z1);
       c.ty = clamp(c.wy + rand(-0.9, 0.9), 1.0, groundY(world, c.tx, c.tz) - 0.5);

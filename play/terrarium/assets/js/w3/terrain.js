@@ -97,9 +97,16 @@
     this.dirtyAt = 0;
     this.waterDirty = true;
     this.noiseTex = this._noiseTexture();
+    /* 단면 절개(개미 사육장 보기) — 카메라 쪽 흙을 잘라 내고 잘린 면을 세웁니다 */
+    this.slice = { on: false, axis: 'z', sign: 1, cut: NZ };
+    this.ghost = false;          // 투시·단면에서 굴 속을 은은히 밝히는 빛
+    this.hideSection = false;
     this._initMaterials();
     this._initChunks();
     this._initDecor();
+    this._initSection();
+    this._initTunnelRim();
+    this._initGlow();
     this.generate('forest');
   }
 
@@ -195,6 +202,337 @@
 
       this.chunks.push({ mesh: im, edges: em, n: 0, filled: 0 });
     }
+  };
+
+  /* ── 단면(절개면) 메시 ───────────────────────────────
+     카메라 쪽 흙을 잘라 내면 그 자리에 지층 단면이 서야 합니다.
+     잘린 면은 칸마다 쿼드로 깔고(굴은 구멍으로 남김), 칸 색은 지층 팔레트 그대로,
+     굴에 닿은 모서리는 살짝 어둡게 해서 단면이 파인 깊이가 읽히게 합니다. */
+  P._initSection = function () {
+    var cap = Math.max(NX, NZ) * NY * 6;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 3), 3));
+    g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(cap * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(cap * 2), 2));
+    g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(cap * 3), 3));
+    ['position', 'normal', 'uv', 'color'].forEach(function (k) {
+      g.attributes[k].setUsage(THREE.DynamicDrawUsage);
+    });
+    g.setDrawRange(0, 0);
+    var m = new THREE.MeshStandardMaterial({
+      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.03,
+      roughness: 0.97, metalness: 0,
+      vertexColors: true, side: THREE.FrontSide,
+      emissive: 0x2a1c10, emissiveIntensity: 0.18
+    });
+    this.sectionMesh = new THREE.Mesh(g, m);
+    this.sectionMesh.frustumCulled = false;
+    this.sectionMesh.receiveShadow = true;
+    this.sectionMesh.visible = false;
+    this.sectionMesh.renderOrder = 1;
+    this.scene.add(this.sectionMesh);
+  };
+
+  /* 굴 속 은은한 빛 — 막힌 공기 칸을 따뜻한 반투명 상자로 */
+  P._initGlow = function () {
+    var cap = 1600;
+    var geo = new THREE.BoxGeometry(CELL * 0.995, CELL * 0.995, CELL * 0.995);
+    var m = new THREE.MeshBasicMaterial({
+      color: 0xffa860, transparent: true, opacity: 0.145, depthWrite: false,
+      blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false
+    });
+    this.glowMesh = new THREE.InstancedMesh(geo, m, cap);
+    this.glowMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    this.glowMesh.count = 0;
+    this.glowMesh.frustumCulled = false;
+    this.glowMesh.renderOrder = 1;
+    this.scene.add(this.glowMesh);
+  };
+
+  /* 지금 칸이 단면 절개로 잘려 나갔는지 */
+  P._hid = function (x, y, z) {
+    var s = this.slice;
+    if (!s.on) return false;
+    if (x < 0 || x >= NX || z < 0 || z >= NZ) return false;
+    if (s.axis === 'z') return s.sign > 0 ? z >= s.cut : z < s.cut;
+    return s.sign > 0 ? x >= s.cut : x < s.cut;
+  };
+  /* 화면에 실제로 그려지는 고체 (단면 밖은 공기로 취급) */
+  P._solidVis = function (x, y, z) {
+    return this.solid(x, y, z) && !this._hid(x, y, z);
+  };
+  P._matAt = function (x, y, z) {
+    if (x < 0 || x >= NX || z < 0 || z >= NZ || y < 0 || y >= NY) return AIR;
+    return this.mat[(y * NZ + z) * NX + x];
+  };
+
+  P.setSlice = function (on, axis, sign, cut) {
+    var s = this.slice;
+    on = !!on;
+    var ax = axis || s.axis, sg = sign >= 0 ? 1 : -1;
+    var lim = (ax === 'z' ? NZ : NX) - 1;
+    var ct = clamp(Math.round(cut == null ? s.cut : cut), 1, lim);
+    var changed = on !== s.on || (on && (ax !== s.axis || sg !== s.sign || ct !== s.cut));
+    s.on = on; s.axis = ax; s.sign = sg; s.cut = ct;
+    if (changed) {
+      this.markAll();
+      this.rebuild(true);
+      this.waterDirty = true;
+    }
+    return s;
+  };
+  /* 투시·단면 공통 — 굴 속 빛 */
+  P.setGhost = function (on) {
+    if (!!on === !!this.ghost) return;
+    this.ghost = !!on;
+    if (this.glowMesh) this.glowMesh.visible = !!on;
+    this._buildGlow();
+  };
+  P.setHideSection = function (on) {
+    this.hideSection = !!on;
+    if (this.sectionMesh) this.sectionMesh.visible = !!on ? false : this.slice.on;
+  };
+
+  /* 절개면에 드러나는 굴의 넓이 — 깊을수록(굴이 안쪽으로 이어질수록) 높게 */
+  P.sliceScore = function (axis, sign, cut) {
+    var n = axis === 'z' ? NX : NZ;
+    var b = sign > 0 ? cut - 1 : cut;
+    var total = 0;
+    for (var u = 1; u < n - 1; u++) {
+      for (var y = 2; y < NY - 2; y++) {
+        var x = axis === 'z' ? u : b, z = axis === 'z' ? b : u;
+        if (this.mat[this.idx(x, y, z)]) continue;
+        if (!this.mat[this.idx(x, y + 1, z)]) continue;   // 위가 뚫린 곳(지표)은 굴이 아님
+        var d = 0;
+        for (var k = 1; k <= 3; k++) {
+          var xx = axis === 'z' ? x : x - sign * k;
+          var zz = axis === 'z' ? z - sign * k : z;
+          if (xx < 0 || xx >= NX || zz < 0 || zz >= NZ) break;
+          if (this.mat[this.idx(xx, y, zz)]) break;
+          d++;
+        }
+        total += 1 + d * 0.55;
+      }
+    }
+    return total;
+  };
+
+  /* 절개면을 따라 칸마다 굴이 얼마나 드러나는지 + 그 굴들의 높이 평균 */
+  P.sliceRuns = function (axis, sign, cut) {
+    var n = axis === 'z' ? NX : NZ;
+    var b = sign > 0 ? cut - 1 : cut;
+    var out = new Float32Array(n), ys = new Float32Array(n);
+    for (var u = 0; u < n; u++) {
+      var s = 0, sy = 0;
+      for (var y = 2; y < NY - 2; y++) {
+        var x = axis === 'z' ? u : b, z = axis === 'z' ? b : u;
+        if (this.mat[this.idx(x, y, z)]) continue;
+        if (!this.mat[this.idx(x, y + 1, z)]) continue;
+        s += 1; sy += y;
+      }
+      out[u] = s;
+      ys[u] = s ? sy / s : 0;
+    }
+    out.ys = ys;
+    return out;
+  };
+
+  /* 잘린 면 만들기 — 지층 색 + 깊이 음영 + 굴 가장자리 그늘 */
+  P._buildSection = function () {
+    var mesh = this.sectionMesh;
+    if (!mesh) return;
+    var s = this.slice;
+    if (!s.on || this.hideSection) {
+      mesh.geometry.setDrawRange(0, 0);
+      mesh.visible = false;
+      return;
+    }
+    mesh.visible = true;
+    var pal = this.pal || PAL.forest;
+    var lateral = s.axis === 'z' ? NX : NZ;
+    var b = s.sign > 0 ? s.cut - 1 : s.cut;
+    var pc = s.cut * CELL + s.sign * 0.006;
+    var P3 = mesh.geometry.attributes.position.array;
+    var N3 = mesh.geometry.attributes.normal.array;
+    var U2 = mesh.geometry.attributes.uv.array;
+    var C3 = mesh.geometry.attributes.color.array;
+    var cA = new THREE.Color();
+    var v = 0, cap = Math.max(NX, NZ) * NY * 6;
+    function cellAt(uu, yy) {
+      if (uu < 0 || uu >= lateral || yy < 0 || yy >= NY) return AIR;
+      var xx = s.axis === 'z' ? uu : b, zz = s.axis === 'z' ? b : uu;
+      return this.mat[this.idx(xx, yy, zz)];
+    }
+    var self = this;
+    for (var u = 0; u < lateral; u++) {
+      for (var y = 0; y < NY; y++) {
+        var matId = self.mat[self.idx(s.axis === 'z' ? u : b, y, s.axis === 'z' ? b : u)];
+        if (!matId) continue;
+        if (v + 6 > cap) break;
+        var base;
+        if (matId === M.grass) base = pal.soil;
+        else if (matId === M.moss) base = pal.moss;
+        else if (matId === M.snow) base = pal.snowSide || pal.snow;
+        else if (matId === M.sand) base = pal.sandSide || pal.sand;
+        else if (matId === M.soil) base = pal.soil;
+        else if (matId === M.clay) base = pal.clay;
+        else if (matId === M.rock) base = pal.rock;
+        else if (matId === M.gravel) base = pal.gravel;
+        else if (matId === M.mud) base = pal.mud;
+        else base = pal.soil;
+        /* 갓 잘린 흙은 조금 밝고 따뜻하게, 깊을수록 조금 가라앉게 */
+        var shade = 1.34 + hrange(u, y, 511, -0.022, 0.022) - (1 - y / NY) * 0.10;
+        var hasAbove = cellAt.call(this, u, y + 1) !== AIR;
+        if (hasAbove && cellAt.call(this, u, y + 1) !== matId) shade -= 0.10;   // 지층 경계선
+        cA.setHex(base).multiplyScalar(shade);
+        cA.r = Math.min(1, cA.r * 1.02);
+        cA.b *= 0.98;
+        /* 모서리 그늘 — 옆·위·아래 칸이 굴(공기)이면 그 모서리를 어둡게 */
+        var nL = cellAt.call(this, u - 1, y) === AIR, nR = cellAt.call(this, u + 1, y) === AIR;
+        var nD = cellAt.call(this, u, y - 1) === AIR, nU = cellAt.call(this, u, y + 1) === AIR;
+        var x0 = u * CELL, x1 = (u + 1) * CELL, y0 = y * CELL, y1 = (y + 1) * CELL;
+        /* 꼭짓점별 그늘: 00(왼아래) 10(오른아래) 11(오른위) 01(왼위) */
+        var k00 = 1 - 0.30 * ((nL ? 1 : 0) + (nD ? 1 : 0));
+        var k10 = 1 - 0.30 * ((nR ? 1 : 0) + (nD ? 1 : 0));
+        var k11 = 1 - 0.30 * ((nR ? 1 : 0) + (nU ? 1 : 0));
+        var k01 = 1 - 0.30 * ((nL ? 1 : 0) + (nU ? 1 : 0));
+        var ks = [k00, k10, k11, k00, k11, k01];
+        var uvs = [[u, y], [u + 1, y], [u + 1, y + 1], [u, y], [u + 1, y + 1], [u, y + 1]];
+        for (var i = 0; i < 6; i++) {
+          var kk = ks[i];
+          if (s.axis === 'z') {
+            var px = (i === 0 || i === 3 || i === 5) ? x0 : x1;
+            var py = (i < 2 || i === 3) ? y0 : y1;
+            P3[v * 3] = px; P3[v * 3 + 1] = py; P3[v * 3 + 2] = pc;
+            N3[v * 3] = 0; N3[v * 3 + 1] = 0; N3[v * 3 + 2] = s.sign;
+          } else {
+            var pz = (i === 0 || i === 3 || i === 5) ? x1 : x0;
+            var py2 = (i < 2 || i === 3) ? y0 : y1;
+            P3[v * 3] = pc; P3[v * 3 + 1] = py2; P3[v * 3 + 2] = pz;
+            N3[v * 3] = s.sign; N3[v * 3 + 1] = 0; N3[v * 3 + 2] = 0;
+          }
+          U2[v * 2] = uvs[i][0]; U2[v * 2 + 1] = uvs[i][1];
+          C3[v * 3] = cA.r * kk; C3[v * 3 + 1] = cA.g * kk; C3[v * 3 + 2] = cA.b * kk;
+          v++;
+        }
+      }
+    }
+    mesh.geometry.setDrawRange(0, v);
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.normal.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
+    mesh.geometry.attributes.color.needsUpdate = true;
+  };
+
+  /* 막힌 공기(굴) 칸을 은은한 빛으로 — 투시·단면에서 굴이 읽히게 */
+  P._buildGlow = function () {
+    var im = this.glowMesh;
+    if (!im) return;
+    if (!this.ghost) { im.count = 0; return; }
+    var mtx = im.instanceMatrix.array;
+    var n = 0, cap = im.instanceMatrix.count;
+    for (var y = 1; y < NY - 1; y++) {
+      for (var z = 0; z < NZ; z++) {
+        for (var x = 0; x < NX; x++) {
+          if (this.mat[(y * NZ + z) * NX + x]) continue;
+          if (this._hid(x, y, z)) continue;
+          var s = 0;
+          if (this.solid(x + 1, y, z)) s++;
+          if (this.solid(x - 1, y, z)) s++;
+          if (this.solid(x, y, z + 1)) s++;
+          if (this.solid(x, y, z - 1)) s++;
+          if (this.solid(x, y + 1, z)) s++;
+          if (this.solid(x, y - 1, z)) s++;
+          if (s < 4) continue;
+          if (n >= cap) break;
+          var o = n * 16;
+          mtx[o] = 1; mtx[o + 1] = 0; mtx[o + 2] = 0; mtx[o + 3] = 0;
+          mtx[o + 4] = 0; mtx[o + 5] = 1; mtx[o + 6] = 0; mtx[o + 7] = 0;
+          mtx[o + 8] = 0; mtx[o + 9] = 0; mtx[o + 10] = 1; mtx[o + 11] = 0;
+          mtx[o + 12] = (x + 0.5) * CELL; mtx[o + 13] = (y + 0.5) * CELL; mtx[o + 14] = (z + 0.5) * CELL;
+          mtx[o + 15] = 1;
+          n++;
+        }
+      }
+    }
+    im.count = n;
+    im.instanceMatrix.needsUpdate = true;
+  };
+
+  /* 굴 입구 테두리 그늘 — 잘린 면에 파인 구멍이 부드러운 그늘로 읽히게 */
+  P._initTunnelRim = function () {
+    var S = 64, cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    var c = cv.getContext('2d');
+    var img = c.createImageData(S, S);
+    for (var y = 0; y < S; y++) {
+      for (var x = 0; x < S; x++) {
+        var dx = (x + 0.5) / S * 2 - 1, dy = (y + 0.5) / S * 2 - 1;
+        var r = Math.sqrt(dx * dx + dy * dy);
+        var a = 0;
+        if (r > 0.52) a = Math.min(1, (r - 0.52) / 0.22) * 0.62;
+        if (r > 0.88) a *= Math.max(0, 1 - (r - 0.88) / 0.14);
+        var o = (y * S + x) * 4;
+        img.data[o] = 24; img.data[o + 1] = 15; img.data[o + 2] = 8;
+        img.data[o + 3] = a * 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.needsUpdate = true;
+    var cap = Math.max(NX, NZ) * NY * 6;
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 3), 3));
+    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(cap * 2), 2));
+    g.attributes.position.setUsage(THREE.DynamicDrawUsage);
+    g.attributes.uv.setUsage(THREE.DynamicDrawUsage);
+    g.setDrawRange(0, 0);
+    var m = new THREE.MeshBasicMaterial({
+      map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true
+    });
+    this.rimMesh = new THREE.Mesh(g, m);
+    this.rimMesh.frustumCulled = false;
+    this.rimMesh.renderOrder = 4;
+    this.rimMesh.visible = false;
+    this.scene.add(this.rimMesh);
+  };
+
+  P._buildTunnelRim = function () {
+    var mesh = this.rimMesh;
+    if (!mesh) return;
+    var s = this.slice;
+    if (!s.on || this.hideSection) { mesh.geometry.setDrawRange(0, 0); mesh.visible = false; return; }
+    var lateral = s.axis === 'z' ? NX : NZ;
+    var b = s.sign > 0 ? s.cut - 1 : s.cut;
+    var pc = s.cut * CELL + s.sign * 0.012;
+    var P3 = mesh.geometry.attributes.position.array;
+    var U2 = mesh.geometry.attributes.uv.array;
+    var v = 0, cap = Math.max(NX, NZ) * NY * 6;
+    var half = CELL * 0.60;
+    for (var u = 0; u < lateral; u++) {
+      for (var y = 1; y < NY - 1; y++) {
+        var x = s.axis === 'z' ? u : b, z = s.axis === 'z' ? b : u;
+        if (this.mat[this.idx(x, y, z)]) continue;            // 흙이면 구멍 아님
+        if (!this.mat[this.idx(x, y + 1, z)]) continue;        // 지표로 열린 곳 제외
+        if (v + 6 > cap) break;
+        var u0 = u * CELL + CELL * 0.5 - half, u1 = u * CELL + CELL * 0.5 + half;
+        var y0 = y * CELL + CELL * 0.5 - half, y1 = y * CELL + CELL * 0.5 + half;
+        var q = [[u0, y0, 0, 0], [u1, y0, 1, 0], [u1, y1, 1, 1], [u0, y0, 0, 0], [u1, y1, 1, 1], [u0, y1, 0, 1]];
+        for (var i = 0; i < 6; i++) {
+          if (s.axis === 'z') {
+            P3[v * 3] = q[i][0]; P3[v * 3 + 1] = q[i][1]; P3[v * 3 + 2] = pc;
+          } else {
+            P3[v * 3] = pc; P3[v * 3 + 1] = q[i][1]; P3[v * 3 + 2] = q[i][0];
+          }
+          U2[v * 2] = q[i][2]; U2[v * 2 + 1] = q[i][3];
+          v++;
+        }
+      }
+    }
+    mesh.geometry.setDrawRange(0, v);
+    mesh.geometry.attributes.position.needsUpdate = true;
+    mesh.geometry.attributes.uv.needsUpdate = true;
+    mesh.visible = v > 0;
   };
 
   /* 투시(X-ray)용 흙 외곽선 — 지금 그려진 복셀의 모서리만 뽑아 선으로.
@@ -362,19 +700,35 @@
 
   P._seedTunnels = function () {
     var rnd = mulberry32(this.biome === 'desert' ? 8 : 21);
-    var n = this.biome === 'desert' ? 2 : 3;
+    var n = this.biome === 'desert' ? 3 : 4;
     for (var i = 0; i < n; i++) {
       var x = Math.floor(NX * (0.2 + rnd() * 0.6));
       var z = Math.floor(NZ * (0.25 + rnd() * 0.5));
       var y = Math.floor(3 + rnd() * 3);
-      var len = 10 + Math.floor(rnd() * 14);
+      var len = 12 + Math.floor(rnd() * 14);
       var dir = rnd() < 0.5 ? -1 : 1;
+      var shaftA = 3 + Math.floor(rnd() * 6), shaftB = 9 + Math.floor(rnd() * 6);
       for (var k = 0; k < len; k++) {
         y = clamp(y + (rnd() < 0.45 ? 1 : (rnd() < 0.6 ? 0 : -1)), 2, NY - 4);
         var xx = x + Math.floor(k * 0.8) * dir;
         if (xx < 1 || xx >= NX - 1) break;
-        this._carve(xx, y, z, 0.9);
-        if (rnd() < 0.4) this._carve(xx, y, z + 1, 0.8);
+        /* 굴이 지표를 뚫고 나오지 않도록 표면 아래 세 칸은 남겨 둡니다 */
+        var capY = this.colTop(xx, z) - 3;
+        if (y > capY) y = Math.max(2, capY);
+        this._carve(xx, y, z, 1.16);
+        if (rnd() < 0.4) this._carve(xx, y, z + 1, 1.02);
+        /* 세로 굴 — 단면에서 위아래로 뻗은 길이 보입니다 */
+        if (k === shaftA || k === shaftB) {
+          var up = rnd() < 0.5 ? 1 : -1, yy = y;
+          for (var v = 0; v < 3 + Math.floor(rnd() * 3); v++) {
+            yy = clamp(yy + up, 2, NY - 4);
+            if (yy > this.colTop(xx, z) - 3) break;
+            this._carve(xx, yy, z, 1.06);
+            if (yy <= 2 || yy >= NY - 4) break;
+          }
+        }
+        /* 넓은 방 — 굴이 모이는 자리 */
+        if (k === Math.floor(len * 0.55)) this._carve(xx, y, z, 1.55);
       }
     }
   };
@@ -570,6 +924,7 @@
 
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
+        if (this._hid(x, 0, z)) continue;
         var top = this.colTop(x, z);
         if (top < 0) continue;
         var m = this.mat[(top * NZ + z) * NX + x];
@@ -596,7 +951,9 @@
         var nb = [[-1, 0], [1, 0], [0, -1], [0, 1]];
         for (var k = 0; k < 4; k++) {
           var nx2 = x + nb[k][0], nz2 = z + nb[k][1];
-          var nt = (nx2 < 0 || nx2 >= NX || nz2 < 0 || nz2 >= NZ) ? -1 : this.colTop(nx2, nz2);
+          if (nx2 < 0 || nx2 >= NX || nz2 < 0 || nz2 >= NZ) continue;
+          /* 잘라 낸 이웃 쪽은 턱을 내리지 않습니다 — 절개면이 그 자리를 막습니다 */
+          var nt = this._hid(nx2, 0, nz2) ? top : this.colTop(nx2, nz2);
           if (nt >= top) continue;
           var yy = y - Math.min(sk, (top - nt) * CELL);
           if (nb[k][0] === -1) {
@@ -637,6 +994,7 @@
     this._buildTurf();
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
+        if (this._hid(x, 0, z)) continue;
         var top = this.colTop(x, z);
         if (top < 0) continue;
         /* 물에 잠긴 땅은 장식 없음 */
@@ -729,17 +1087,19 @@
       for (var lz = 0; lz < CD; lz++) {
         for (var lx = 0; lx < CW; lx++) {
           var x = cx0 + lx, z = cz0 + lz;
+          var cutCol = this._hid(x, 0, z);
           for (var y = 0; y < NY; y++) {
+            if (cutCol) break;
             var m = this.mat[(y * NZ + z) * NX + x];
             if (!m) continue;
-            /* 드러난 면만 */
-            if (this.mat[((y + 1) * NZ + z) * NX + x] &&
-              (y === 0 || this.mat[((y - 1) * NZ + z) * NX + x]) &&
-              (x > 0 && this.mat[(y * NZ + z) * NX + x - 1]) &&
-              (x < NX - 1 && this.mat[(y * NZ + z) * NX + x + 1]) &&
-              (z > 0 && this.mat[(y * NZ + z - 1) * NX + x]) &&
-              (z < NZ - 1 && this.mat[(y * NZ + z + 1) * NX + x])) continue;
-            var topCell = !this.mat[((y + 1) * NZ + z) * NX + x];
+            /* 드러난 면만 — 단면 절개로 잘려 나간 이웃은 공기로 칩니다 */
+            if (this._solidVis(x, y + 1, z) &&
+              this._solidVis(x, y - 1, z) &&
+              this._solidVis(x - 1, y, z) &&
+              this._solidVis(x + 1, y, z) &&
+              this._solidVis(x, y, z - 1) &&
+              this._solidVis(x, y, z + 1)) continue;
+            var topCell = !this._solidVis(x, y + 1, z);
             var base;
             /* 잔디·눈·모래는 지표 캡이 덮으므로, 흙 칸의 옆면은 전부 흙색입니다. */
             if (m === M.grass) base = pal.soil;
@@ -754,19 +1114,21 @@
             else base = pal.soil;
             cA.setHex(base);
             var occl = 0;
-            if (y + 1 < NY && !this.mat[((y + 1) * NZ + z) * NX + x]) occl++;
-            if (y > 0 && !this.mat[((y - 1) * NZ + z) * NX + x]) occl++;
-            if (x > 0 && !this.mat[(y * NZ + z) * NX + x - 1]) occl++;
-            if (x < NX - 1 && !this.mat[(y * NZ + z) * NX + x + 1]) occl++;
-            if (z > 0 && !this.mat[(y * NZ + z - 1) * NX + x]) occl++;
-            if (z < NZ - 1 && !this.mat[(y * NZ + z + 1) * NX + x]) occl++;
+            if (y + 1 < NY && !this._solidVis(x, y + 1, z)) occl++;
+            if (y > 0 && !this._solidVis(x, y - 1, z)) occl++;
+            if (x > 0 && !this._solidVis(x - 1, y, z)) occl++;
+            if (x < NX - 1 && !this._solidVis(x + 1, y, z)) occl++;
+            if (z > 0 && !this._solidVis(x, y, z - 1)) occl++;
+            if (z < NZ - 1 && !this._solidVis(x, y, z + 1)) occl++;
             /* 층 경계(위 칸과 재질이 다름)는 살짝 어둡게 — 지층 선 */
-            var above = (y + 1 < NY) ? this.mat[((y + 1) * NZ + z) * NX + x] : AIR;
+            var above = this._solidVis(x, y + 1, z) ? this._matAt(x, y + 1, z) : AIR;
             var seam = (above !== AIR && above !== m) ? -0.17 : 0;
             /* 깊을수록 조금씩 어두워지되 읽히는 범위 안에서 */
             var depthT = 1 - (y / NY);
             var jitter = hrange(x, z, 300 + y, -0.05, 0.05) + (occl >= 4 ? 0.05 : 0);
             var shade = 1 + jitter + seam - depthT * 0.16 + (topCell ? 0.04 : 0);
+            /* 단면 보기 — 잘린 면 뒤쪽(굴 벽)은 어둡게 가라앉혀 구멍이 또렷하게 */
+            if (this.slice.on) shade *= (this.sliceDim == null ? 0.55 : this.sliceDim);
             cA.multiplyScalar(shade);
             var o = n * 16;
             var micro = topCell ? 1.02 : 1.004;
@@ -790,6 +1152,9 @@
     }
     if (this.decorBlade) this._rebuildDecor();
     if (this.showEdges) this.buildEdges();
+    this._buildSection();
+    this._buildTunnelRim();
+    this._buildGlow();
   };
 
   /* ── 물 표면 메시 ────────────────────────────────────── */
@@ -798,6 +1163,7 @@
     var v = 0;
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
+        if (this._hid(x, 0, z)) continue;
         var wl = this.water[z * NX + x];
         if (wl <= 0) continue;
         var top = this.colTop(x, z) + 1;
@@ -875,7 +1241,7 @@
       var x = origin.x + dir.x * t, y = origin.y + dir.y * t, z = origin.z + dir.z * t;
       var cx = Math.floor(x / CELL), cy = Math.floor(y / CELL), cz = Math.floor(z / CELL);
       if (cx >= 0 && cx < NX && cz >= 0 && cz < NZ && cy >= 0 && cy < NY) {
-        if (this.mat[(cy * NZ + cz) * NX + cx]) {
+        if (this.mat[(cy * NZ + cz) * NX + cx] && !this._hid(cx, cy, cz)) {
           return { x: x, y: y, z: z, cx: cx, cy: cy, cz: cz, mat: this.mat[(cy * NZ + cz) * NX + cx], prev: last };
         }
       }
