@@ -105,7 +105,6 @@
     this._initChunks();
     this._initDecor();
     this._initSection();
-    this._initTunnelRim();
     this._initGlow();
     this.generate('forest');
   }
@@ -459,82 +458,6 @@
     im.instanceMatrix.needsUpdate = true;
   };
 
-  /* 굴 입구 테두리 그늘 — 잘린 면에 파인 구멍이 부드러운 그늘로 읽히게 */
-  P._initTunnelRim = function () {
-    var S = 64, cv = document.createElement('canvas');
-    cv.width = cv.height = S;
-    var c = cv.getContext('2d');
-    var img = c.createImageData(S, S);
-    for (var y = 0; y < S; y++) {
-      for (var x = 0; x < S; x++) {
-        var dx = (x + 0.5) / S * 2 - 1, dy = (y + 0.5) / S * 2 - 1;
-        var r = Math.sqrt(dx * dx + dy * dy);
-        var a = 0;
-        if (r > 0.52) a = Math.min(1, (r - 0.52) / 0.22) * 0.62;
-        if (r > 0.88) a *= Math.max(0, 1 - (r - 0.88) / 0.14);
-        var o = (y * S + x) * 4;
-        img.data[o] = 24; img.data[o + 1] = 15; img.data[o + 2] = 8;
-        img.data[o + 3] = a * 255;
-      }
-    }
-    c.putImageData(img, 0, 0);
-    var tex = new THREE.CanvasTexture(cv);
-    tex.needsUpdate = true;
-    var cap = Math.max(NX, NZ) * NY * 6;
-    var g = new THREE.BufferGeometry();
-    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 3), 3));
-    g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(cap * 2), 2));
-    g.attributes.position.setUsage(THREE.DynamicDrawUsage);
-    g.attributes.uv.setUsage(THREE.DynamicDrawUsage);
-    g.setDrawRange(0, 0);
-    var m = new THREE.MeshBasicMaterial({
-      map: tex, transparent: true, depthWrite: false, side: THREE.DoubleSide, fog: true
-    });
-    this.rimMesh = new THREE.Mesh(g, m);
-    this.rimMesh.frustumCulled = false;
-    this.rimMesh.renderOrder = 4;
-    this.rimMesh.visible = false;
-    this.scene.add(this.rimMesh);
-  };
-
-  P._buildTunnelRim = function () {
-    var mesh = this.rimMesh;
-    if (!mesh) return;
-    var s = this.slice;
-    if (!s.on || this.hideSection) { mesh.geometry.setDrawRange(0, 0); mesh.visible = false; return; }
-    var lateral = s.axis === 'z' ? NX : NZ;
-    var b = s.sign > 0 ? s.cut - 1 : s.cut;
-    var pc = s.cut * CELL + s.sign * 0.012;
-    var P3 = mesh.geometry.attributes.position.array;
-    var U2 = mesh.geometry.attributes.uv.array;
-    var v = 0, cap = Math.max(NX, NZ) * NY * 6;
-    var half = CELL * 0.60;
-    for (var u = 0; u < lateral; u++) {
-      for (var y = 1; y < NY - 1; y++) {
-        var x = s.axis === 'z' ? u : b, z = s.axis === 'z' ? b : u;
-        if (this.mat[this.idx(x, y, z)]) continue;            // 흙이면 구멍 아님
-        if (!this.mat[this.idx(x, y + 1, z)]) continue;        // 지표로 열린 곳 제외
-        if (v + 6 > cap) break;
-        var u0 = u * CELL + CELL * 0.5 - half, u1 = u * CELL + CELL * 0.5 + half;
-        var y0 = y * CELL + CELL * 0.5 - half, y1 = y * CELL + CELL * 0.5 + half;
-        var q = [[u0, y0, 0, 0], [u1, y0, 1, 0], [u1, y1, 1, 1], [u0, y0, 0, 0], [u1, y1, 1, 1], [u0, y1, 0, 1]];
-        for (var i = 0; i < 6; i++) {
-          if (s.axis === 'z') {
-            P3[v * 3] = q[i][0]; P3[v * 3 + 1] = q[i][1]; P3[v * 3 + 2] = pc;
-          } else {
-            P3[v * 3] = pc; P3[v * 3 + 1] = q[i][1]; P3[v * 3 + 2] = q[i][0];
-          }
-          U2[v * 2] = q[i][2]; U2[v * 2 + 1] = q[i][3];
-          v++;
-        }
-      }
-    }
-    mesh.geometry.setDrawRange(0, v);
-    mesh.geometry.attributes.position.needsUpdate = true;
-    mesh.geometry.attributes.uv.needsUpdate = true;
-    mesh.visible = v > 0;
-  };
-
   /* 투시(X-ray)용 흙 외곽선 — 지금 그려진 복셀의 모서리만 뽑아 선으로.
      버퍼는 투시를 처음 켜는 순간에만 만듭니다(메모리·업로드 절약). */
   P.buildEdges = function () {
@@ -700,10 +623,14 @@
 
   P._seedTunnels = function () {
     var rnd = mulberry32(this.biome === 'desert' ? 8 : 21);
-    var n = this.biome === 'desert' ? 3 : 4;
+    var n = this.biome === 'desert' ? 4 : 5;
+    var band = -1;
     for (var i = 0; i < n; i++) {
       var x = Math.floor(NX * (0.2 + rnd() * 0.6));
       var z = Math.floor(NZ * (0.25 + rnd() * 0.5));
+      /* 두 굴씩 같은 깊이에 모아 둡니다 — 단면 하나로 굴자리가 통째로 보이도록 */
+      if (i % 2 === 1 && band >= 0) z = clamp(band + (rnd() < 0.5 ? 0 : 1), 3, NZ - 4);
+      else band = z;
       var y = Math.floor(3 + rnd() * 3);
       var len = 12 + Math.floor(rnd() * 14);
       var dir = rnd() < 0.5 ? -1 : 1;
@@ -1153,7 +1080,6 @@
     if (this.decorBlade) this._rebuildDecor();
     if (this.showEdges) this.buildEdges();
     this._buildSection();
-    this._buildTunnelRim();
     this._buildGlow();
   };
 

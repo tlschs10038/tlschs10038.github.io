@@ -544,7 +544,7 @@
   /* 카메라 쪽을 자를 때, 굴이 가장 많이 드러나는 깊이를 고릅니다 */
   function bestSlice(axis, sign) {
     var T = W.terrain, n = axis === 'z' ? TL.NZ : TL.NX;
-    var lo = Math.round(n * 0.40), hi = Math.round(n * 0.62);
+    var lo = Math.round(n * 0.30), hi = Math.round(n * 0.80);
     var best = -1, cut = Math.round(n * 0.5);
     for (var c = lo; c <= hi; c++) {
       var v = T.sliceScore(axis, sign, c);
@@ -599,7 +599,7 @@
     if (!keepView) {
       if (sliceAxis === 'z') { camGoal.tx = lat; camGoal.tz = plane - sliceSign * 2.4; }
       else { camGoal.tz = lat; camGoal.tx = plane - sliceSign * 2.4; }
-      camGoal.ty = sp2.y ? clamp((sp2.y + 0.5) * CELL, 2.1, 3.05) : 2.9;
+      camGoal.ty = sp2.y ? clamp((sp2.y + 0.7) * CELL, 2.6, 3.05) : 2.9;
     }
     /* 단면을 조금 비스듬히 — 평면도가 아니라 들여다보는 느낌 */
     var base = sliceAxis === 'z' ? (sliceSign > 0 ? 0 : Math.PI) : (sliceSign > 0 ? Math.PI / 2 : -Math.PI / 2);
