@@ -431,10 +431,11 @@
     var mtx = im.instanceMatrix.array;
     var n = 0, cap = im.instanceMatrix.count;
     for (var y = 1; y < NY - 1; y++) {
-      for (var z = 0; z < NZ; z++) {
-        for (var x = 0; x < NX; x++) {
+      for (var z = 1; z < NZ - 1; z++) {
+        for (var x = 1; x < NX - 1; x++) {
           if (this.mat[(y * NZ + z) * NX + x]) continue;
           if (this._hid(x, y, z)) continue;
+          if (!this.mat[((y + 1) * NZ + z) * NX + x]) continue;   // 위가 막힌 굴만
           var s = 0;
           if (this.solid(x + 1, y, z)) s++;
           if (this.solid(x - 1, y, z)) s++;
