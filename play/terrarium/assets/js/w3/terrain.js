@@ -549,7 +549,7 @@
               }
             }
           }
-          var cave = 0.55 - air * 0.28;
+          var cave = 0.45 - air * 0.55;
           var v = cave < surf ? cave : surf;
           /* 병 가장자리 — 흙이 유리면에서 끝나도록 바깥을 공기로 두어 옆면을 세웁니다 */
           if (i === 0 || i === NX || k === 0 || k === NZ) v = -0.95;
@@ -722,19 +722,20 @@
       if (x < 0 || x >= NX || y < 0 || y >= NY || z < 0 || z >= NZ) return -1;
       return vi[(y * NZ + z) * NX + x];
     }
+    var uvAxis = 1;      /* 사각형 하나는 같은 축으로 투영합니다(텍스처가 늘어나지 않게) */
     function put(a) {
       var o = a * 3;
       pos.push(vp[o], vp[o + 1], vp[o + 2]);
       nor.push(vn[o], vn[o + 1], vn[o + 2]);
       col.push(vc[o], vc[o + 1], vc[o + 2]);
-      /* 법선이 가장 큰 축으로 투영해 흙 텍스처가 늘어나지 않게 */
-      var ax = Math.abs(vn[o]), ay = Math.abs(vn[o + 1]), az = Math.abs(vn[o + 2]);
-      if (ay >= ax && ay >= az) uv.push(vp[o] * 0.85, vp[o + 2] * 0.85);
-      else if (ax >= az) uv.push(vp[o + 2] * 0.85, vp[o + 1] * 0.85);
-      else uv.push(vp[o] * 0.85, vp[o + 1] * 0.85);
+      if (uvAxis === 1) uv.push(vp[o] * 0.9, vp[o + 2] * 0.9);
+      else if (uvAxis === 0) uv.push(vp[o + 2] * 0.9, vp[o + 1] * 0.9);
+      else uv.push(vp[o] * 0.9, vp[o + 1] * 0.9);
     }
     function quad(a, b, c, d, ax, ay, az) {
       if (a < 0 || b < 0 || c < 0 || d < 0) return;
+      var nax = Math.abs(ax), nay = Math.abs(ay), naz = Math.abs(az);
+      uvAxis = (nay >= nax && nay >= naz) ? 1 : (nax >= naz ? 0 : 2);
       var o = a * 3;
       var e1x = vp[b * 3] - vp[o], e1y = vp[b * 3 + 1] - vp[o + 1], e1z = vp[b * 3 + 2] - vp[o + 2];
       var e2x = vp[c * 3] - vp[o], e2y = vp[c * 3 + 1] - vp[o + 1], e2z = vp[c * 3 + 2] - vp[o + 2];
@@ -808,9 +809,15 @@
     this.mat[(y * NZ + z) * NX + x] = v;
     this._dirtyCell(x, z);
   };
+  /* 청크 경계 한 칸 안쪽이 바뀌면 이웃 청크도 다시 만들어야 곡면에 틈이 생기지 않습니다 */
   P._dirtyCell = function (x, z) {
-    var ci = (x >= NX / 2 ? 1 : 0) + (z >= NZ / 2 ? 2 : 0);
-    this.dirty[ci] = true;
+    var hx = NX / 2, hz = NZ / 2;
+    var sx = x >= hx ? 1 : 0, sz = z >= hz ? 2 : 0;
+    this.dirty[sx + sz] = true;
+    var ex = Math.abs(x - hx) <= 1, ez = Math.abs(z - hz) <= 1;
+    if (ex) this.dirty[(1 - sx) + sz] = true;
+    if (ez) this.dirty[sx + (2 - sz)] = true;
+    if (ex && ez) this.dirty[(1 - sx) + (2 - sz)] = true;
   };
   P.markAll = function () { for (var i = 0; i < 4; i++) this.dirty[i] = true; };
 
