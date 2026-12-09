@@ -70,7 +70,7 @@
 
   /* ── 생물 모델 ─────────────────────────────────────────── */
   var FORM_SCALE = {
-    mammal: 1.0, bird: 0.95, fish: 0.85, frog: 0.9, salamander: 0.95, snail: 0.85,
+    mammal: 1.0, bird: 0.95, fish: 0.85, frog: 0.9, salamander: 0.95, snail: 0.85, worm: 1.0,
     ant: 0.55, beetle: 0.6, ladybug: 0.5, waterbeetle: 0.55, longhorn: 0.6,
     butterfly: 0.6, dragonfly: 0.65, firefly: 0.5, cricket: 0.55, cicada: 0.5
   };
@@ -449,6 +449,35 @@
     return g;
   }
 
+  function buildWorm(c, flags) {
+    /* 지렁이 — 마디가 이어진 관. 각 마디는 매 프레임 머리가 지나온 길(굴)을 따라
+       늘어났다 줄어들며 기어가도록 sim 쪽에서 배치합니다. */
+    var g = new THREE.Group();
+    var p = mat(c[0], { rough: 0.34 });
+    var sec = mat(mixHex(hex2num(c[1]), hex2num(c[0]), 0.35), { rough: 0.30 });
+    var tip = mat(shade(c[2], 1.05), { rough: 0.5 });
+    var N = 16;
+    var segs = [];
+    var LEN = 1.34;
+    for (var i = 0; i < N; i++) {
+      var t = i / (N - 1);
+      /* 머리는 뭉툭하고 가운데가 두꺼우며 꼬리로 갈수록 가늘게 */
+      var body = Math.pow(Math.sin(Math.PI * (0.10 + 0.80 * t)), 0.42);
+      var r = 0.088 * (0.52 + 0.52 * body);
+      var isBand = (i === 6 || i === 7);            /* 환대(마디 띠) */
+      var m = mesh(G.sphereLite, isBand ? sec : (i === N - 1 ? tip : p), 0, 0, -t * LEN, r, r * 0.96, r * 1.5);
+      m.userData.rad = r;
+      m.userData.t = t;
+      g.add(m);
+      segs.push(m);
+    }
+    /* 입가의 작은 주름 — 머리 끝에 살짝 어두운 테 */
+    g.add(mesh(G.sphere, tip, 0, 0, 0.035, 0.052, 0.048, 0.03));
+    g.userData.parts = { segs: segs };
+    g.userData.wormLen = LEN;
+    return g;
+  }
+
   function buildCreatureModel(sp) {
     var c = (sp.art.c || ['#8a8a7a', '#d8d0bc', '#4a4a3a']).map(hex2num);
     var fl = (sp.art.fl || []).join(' ');
@@ -461,7 +490,8 @@
     };
     var form = sp.art.form;
     var g;
-    if (form === 'mammal') g = buildMammal(c, flags);
+    if (form === 'worm') g = buildWorm(c, flags);
+    else if (form === 'mammal') g = buildMammal(c, flags);
     else if (form === 'bird') g = buildBird(c, flags);
     else if (form === 'fish') g = buildFish(c, flags);
     else if (form === 'frog') g = buildFrog(c, flags);
@@ -478,7 +508,7 @@
     else if (form === 'beetle') g = buildInsect(c, flags, 'beetle');
     else g = buildMammal(c, flags);
 
-    var base = (FORM_SCALE[form] || 1) * (sp.art.s || 1) * 1.45;
+    var base = (FORM_SCALE[form] || 1) * (sp.art.s || 1) * (form === 'worm' ? 1.05 : 1.45);
     g.scale.setScalar(base);
     /* 발밑 접지 그림자 — 허공에 뜨지 않게 */
     var shCv = document.createElement('canvas');
@@ -495,6 +525,8 @@
     sh.rotation.x = -Math.PI / 2;
     sh.position.y = 0.02;
     sh.renderOrder = 1;
+    /* 땅속 생물의 그림자는 굴 바닥에 붙여 그립니다(떠 보이지 않게) */
+    if (sp.art.zone === 'under') { sh.material.opacity = 0.55; sh.scale.set(0.8, 0.8, 1); sh.visible = false; }
     g.add(sh);
     g.userData.shadow = sh;
     g.userData.form = form;

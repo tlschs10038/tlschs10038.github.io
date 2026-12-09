@@ -193,8 +193,6 @@
     var rail = document.getElementById('layerRail');
     if (rail) {
       rail.addEventListener('click', function (e) {
-        var cb = e.target.closest('[data-cam]');
-        if (cb) { setCamGesture(cb.getAttribute('data-cam')); return; }
         var v = e.target.closest('[data-view]');
         if (v) { pickView(v.getAttribute('data-view')); return; }
         var sp = e.target.closest('[data-speed]');
@@ -278,13 +276,13 @@
     if (name === 'all') { S.fitAll(); }
     else { ok = S.setLayer(name) !== false; }
     if (name === 'under' && ok) {
-      /* 굴 속 1인칭에서는 둘러보기(회전/이동)로 조작합니다 */
+      /* 굴 속 1인칭 — 왼쪽 조이스틱으로 걷고, 끌어서 고개를 돌립니다 */
       setCamMode(true, true);
-      syncCamGesture();
+      showHint(I.t('ui.viewHintUnder'), null, 5200);
     }
     syncLayerRail(name);
     currentLayer = name;
-    var hint = { under: 'ui.viewHintUnder', all: 'ui.viewHintAll', ground: 'ui.viewHintGround' }[name];
+    var hint = { all: 'ui.viewHintAll', ground: 'ui.viewHintGround' }[name];
     if (hint) showHint(I.t(hint), null, 4600);
     markLayerLife();
   }
@@ -293,25 +291,7 @@
   }
   function pickLayer(name) { pickView(name); }
 
-  /* 카메라 조작 — 회전 / 이동 (한 번 눌러 고르면 둘러보기 상태) */
-  function setCamGesture(g) {
-    var now = S.setGesture(g);
-    document.querySelectorAll('[data-cam]').forEach(function (b) {
-      var sel = b.getAttribute('data-cam') === now;
-      b.classList.toggle('is-on', sel);
-      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    });
-    setCamMode(true, true);
-    showHint(I.t(now === 'pan' ? 'ui.camPanHint' : 'ui.camRotateHint'), null, 4600);
-  }
-  function syncCamGesture() {
-    var g = S.gesture ? S.gesture() : 'rotate';
-    document.querySelectorAll('[data-cam]').forEach(function (b) {
-      var sel = b.getAttribute('data-cam') === g;
-      b.classList.toggle('is-on', sel);
-      b.setAttribute('aria-pressed', sel ? 'true' : 'false');
-    });
-  }
+
 
   function setCamMode(on, quiet) {
     var cam = document.querySelector('#toolbar [data-mode="view"]');

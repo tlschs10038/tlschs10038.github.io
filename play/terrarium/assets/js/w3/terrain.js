@@ -141,10 +141,10 @@
     var c = cv.getContext('2d');
     var img = c.createImageData(S2, S2);
     var r = mulberry32(99);
-    /* 여러 옥타브의 알갱이 + 작은 자갈·이끼 얼룩 */
+    /* 여러 옥타브의 알갱이 — 큰 얼룩은 거의 없애고 고운 결만 남깁니다 */
     var grid = new Float32Array(S2 * S2);
     for (var i = 0; i < S2 * S2; i++) grid[i] = 0.5;
-    [[8, 0.42], [4, 0.26], [2, 0.18], [1, 0.14]].forEach(function (oc) {
+    [[16, 0.10], [8, 0.10], [4, 0.12], [2, 0.12], [1, 0.10]].forEach(function (oc) {
       var cell = oc[0], amp = oc[1], gw = Math.ceil(S2 / cell) + 2;
       var vals = new Float32Array(gw * gw);
       for (var k = 0; k < vals.length; k++) vals[k] = r();
@@ -163,9 +163,9 @@
     });
     for (var j = 0; j < S2 * S2; j++) {
       /* 흙 알갱이 — 색을 하얗게 날리지 않도록 0.80~1.0 사이에서만 진동합니다 */
-      var base = 224 + grid[j] * 34;
-      var grain = (r() - 0.5) * 22;
-      var v = Math.max(196, Math.min(255, base + grain));
+      var base = 220 + grid[j] * 30;
+      var grain = (r() - 0.5) * 18;
+      var v = Math.max(192, Math.min(255, base + grain));
       var k4 = j * 4;
       img.data[k4] = v;
       img.data[k4 + 1] = v * (0.985 + r() * 0.03);
@@ -173,12 +173,6 @@
       img.data[k4 + 3] = 255;
     }
     c.putImageData(img, 0, 0);
-    /* 작은 자갈·이끼 점 — 흙 알갱이처럼 어둡게 */
-    for (var p2 = 0; p2 < 120; p2++) {
-      var px2 = r() * S2, py2 = r() * S2, rr2 = 0.8 + r() * 2.2;
-      c.fillStyle = 'rgba(' + (r() < 0.5 ? '120,104,82' : '96,92,66') + ',' + (0.20 + r() * 0.30) + ')';
-      c.beginPath(); c.arc(px2, py2, rr2, 0, Math.PI * 2); c.fill();
-    }
     var tex = new THREE.CanvasTexture(cv);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
     tex.repeat.set(1, 1);
@@ -187,12 +181,32 @@
   };
 
   P._initMaterials = function () {
-    /* 부드러운 흙 곡면 — 정점 색으로 지층·잔디를 칠합니다(복셀 상자 없음) */
-    this.cubeMat = new THREE.MeshStandardMaterial({
-      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.012,
+    /* 부드러운 흙 곡면 — 정점 색으로 지층·잔디를 칠합니다(복셀 상자 없음).
+       흙 텍스처는 세 방향 투영을 법선으로 섞는 triplanar 로 샘플링해서,
+       경사면·굴 벽에서 텍스처가 한 축으로 늘어나며 남기던 줄무늬가 없습니다. */
+    var mat = new THREE.MeshStandardMaterial({
+      map: this.noiseTex,
       vertexColors: true, roughness: 0.97, metalness: 0.0, flatShading: false,
       side: THREE.FrontSide
     });
+    mat.onBeforeCompile = function (shader) {
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriN = normal;');
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
+        .replace('#include <map_fragment>', [
+          '#ifdef USE_MAP',
+          '  vec3 bw = abs(normalize(vTriN));',
+          '  bw = pow(bw, vec3(5.0));',
+          '  bw /= max(1e-4, bw.x + bw.y + bw.z);',
+          '  vec3 tp = vTriPos * 0.9;',
+          '  vec4 txt = texture2D(map, tp.zy) * bw.x + texture2D(map, tp.xz) * bw.y + texture2D(map, tp.xy) * bw.z;',
+          '  diffuseColor *= txt;',
+          '#endif'
+        ].join('\n'));
+    };
+    this.cubeMat = mat;
   };
 
   P._initChunks = function () {
@@ -587,7 +601,7 @@
     else if (m === M.gravel) base = pal.gravel;
     else if (m === M.mud) base = pal.mud;
     else base = pal.soil;
-    var shade = 1 + hrange(x, z, 300 + y, -0.05, 0.05) - (1 - y / NY) * 0.16;
+    var shade = 1 + hrange(x, z, 300 + y, -0.075, 0.075) - (1 - y / NY) * 0.16;
     var c = _tmpC.setHex(base).multiplyScalar(shade);
     out[o] = c.r; out[o + 1] = c.g; out[o + 2] = c.b;
   };
@@ -722,15 +736,20 @@
       if (x < 0 || x >= NX || y < 0 || y >= NY || z < 0 || z >= NZ) return -1;
       return vi[(y * NZ + z) * NX + x];
     }
-    var uvAxis = 1;      /* 사각형 하나는 같은 축으로 투영합니다(텍스처가 늘어나지 않게) */
+    var uvAxis = 1;      /* 법선이 섞인 자리는 두 투영을 부드럽게 섞어 이어 붙입니다 */
     function put(a) {
       var o = a * 3;
       pos.push(vp[o], vp[o + 1], vp[o + 2]);
       nor.push(vn[o], vn[o + 1], vn[o + 2]);
       col.push(vc[o], vc[o + 1], vc[o + 2]);
-      if (uvAxis === 1) uv.push(vp[o] * 0.9, vp[o + 2] * 0.9);
-      else if (uvAxis === 0) uv.push(vp[o + 2] * 0.9, vp[o + 1] * 0.9);
-      else uv.push(vp[o] * 0.9, vp[o + 1] * 0.9);
+      /* 정점 법선이 가장 큰 축으로 투영 — 사각형마다 축을 바꿀 때 생기던
+         경사면의 점선 이음매 없이, 칸 경계에서도 글자가 이어집니다. */
+      var nx2 = Math.abs(vn[o]), ny2 = Math.abs(vn[o + 1]), nz2 = Math.abs(vn[o + 2]);
+      var u, v;
+      if (ny2 >= nx2 && ny2 >= nz2) { u = vp[o]; v = vp[o + 2]; }
+      else if (nx2 >= nz2) { u = vp[o + 2]; v = vp[o + 1]; }
+      else { u = vp[o]; v = vp[o + 1]; }
+      uv.push(u * 0.9, v * 0.9);
     }
     function quad(a, b, c, d, ax, ay, az) {
       if (a < 0 || b < 0 || c < 0 || d < 0) return;

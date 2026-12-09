@@ -241,7 +241,7 @@
       art: { form: 'bird', zone: 'sky', s: 0.85, c: ['#f4f2ea', '#d8cba8', '#2f2b26'], fl: ['shortBill'] } },
     { id: 'earthworm', grade: 'common', kind: 'worm', gift: 'pebble', layer: 'under',
       need: { weather: ['rain', 'fog'], prop: ['damp', 'forest'] },
-      art: { form: 'salamander', zone: 'under', s: 0.9, c: ['#c08a72', '#e8cdbd', '#7a5544'], fl: [] } },
+      art: { form: 'worm', zone: 'under', s: 1.0, c: ['#c07a62', '#e8cdbd', '#6a4636'], fl: [] } },
     { id: 'mole', grade: 'rare', kind: 'mammal', gift: 'pebble', layer: 'under',
       need: { weather: ['any'], food: ['insect'], prop: ['damp', 'field'] },
       art: { form: 'mammal', zone: 'under', s: 0.95, c: ['#4a423a', '#d8c4b0', '#241d18'], fl: ['roundEars', 'stubTail', 'longSnout'] } },

@@ -23,7 +23,9 @@
   var cam = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
   var camGoal = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
   var mode = 'tool';                // 'tool' | 'view'
-  var camGesture = 'rotate';        // 'rotate' | 'pan' — 둘러보기에서 한 손가락 드래그가 하는 일
+  /* 가상 조이스틱 — 언제나 화면 왼쪽 아래에서 이동을 맡습니다.
+     (끌기는 늘 시점 회전, 조이스틱은 이동 — 모드를 고를 필요가 없습니다.) */
+  var joy = { on: false, id: null, x: 0, y: 0, dx: 0, dy: 0, el: null, knob: null, r: 44 };
   /* 땅굴 1인칭 — 굴 안으로 직접 들어가 걸어 다니며 둘러봅니다 */
   var fp = { on: false, yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 } };
   var fpGoal = { yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 } };
@@ -930,11 +932,9 @@
       above: +(T.heightAt(e.x, e.z) - e.y).toFixed(2)
     };
   }
-  function setGesture(g) {
-    camGesture = g === 'pan' ? 'pan' : 'rotate';
-    return camGesture;
-  }
-  function getGesture() { return camGesture; }
+  /* 옛 회전/이동 토글 API — 이제 토글 없이 늘 회전이라 자리만 남겨 둡니다 */
+  function setGesture() { return 'rotate'; }
+  function getGesture() { return 'rotate'; }
   function setFollow(c) { follow = c || null; if (c) { camGoal.dist = 4.6; } return !!follow; }
   function toggleXray() { xray = xray ? 0 : 1; applyXray(); return xray; }
   function applyXray() {
@@ -979,6 +979,87 @@
     window.addEventListener('blur', function () { keys = {}; });
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 420); });
+    bindJoystick();
+  }
+
+  /* ── 가상 조이스틱 ───────────────────────────────────
+     화면 왼쪽 아래(도구 막대 위)에 반투명 패드를 두고, 잡은 채 끌면 그 방향으로
+     걷습니다. 지상에서는 카메라 기준 평행 이동, 굴 속에서는 앞뒤·좌우 걷기입니다. */
+  function bindJoystick() {
+    if (joy.el) return;
+    var host = canvas.parentNode || document.body;
+    var el = document.createElement('div');
+    el.className = 'w3-joy';
+    el.setAttribute('role', 'group');
+    el.setAttribute('aria-label', '이동 조이스틱 · Move');
+    var ring = document.createElement('span');
+    ring.className = 'w3-joy-ring';
+    var knob = document.createElement('span');
+    knob.className = 'w3-joy-knob';
+    el.appendChild(ring); el.appendChild(knob);
+    host.appendChild(el);
+    joy.el = el; joy.knob = knob;
+    var resizeJoy = function () {
+      var w = el.getBoundingClientRect().width || 112;
+      joy.r = Math.max(28, w * 0.33);
+    };
+    resizeJoy();
+    window.addEventListener('resize', resizeJoy);
+    window.addEventListener('orientationchange', function () { setTimeout(resizeJoy, 200); });
+
+    function setFrom(e) {
+      var b = el.getBoundingClientRect();
+      var cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+      var dx = e.clientX - cx, dy = e.clientY - cy;
+      var d = Math.hypot(dx, dy);
+      var max = joy.r;
+      if (d > max && d > 0) { dx = dx / d * max; dy = dy / d * max; d = max; }
+      joy.dx = dx; joy.dy = dy;
+      joy.x = max ? dx / max : 0;
+      joy.y = max ? dy / max : 0;
+      knob.style.transform = 'translate(-50%, -50%) translate(' + dx + 'px,' + dy + 'px)';
+    }
+    el.addEventListener('pointerdown', function (e) {
+      e.preventDefault();
+      if (joy.id !== null) return;
+      joy.id = e.pointerId;
+      joy.on = true;
+      el.classList.add('is-on');
+      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      setFrom(e);
+    }, { passive: false });
+    el.addEventListener('pointermove', function (e) {
+      if (joy.id !== e.pointerId) return;
+      e.preventDefault();
+      setFrom(e);
+    }, { passive: false });
+    function endJoy(e) {
+      if (joy.id !== e.pointerId) return;
+      joy.id = null; joy.on = false;
+      joy.x = 0; joy.y = 0; joy.dx = 0; joy.dy = 0;
+      el.classList.remove('is-on');
+      knob.style.transform = 'translate(-50%, -50%)';
+    }
+    el.addEventListener('pointerup', endJoy, { passive: false });
+    el.addEventListener('pointercancel', endJoy, { passive: false });
+    el.addEventListener('lostpointercapture', endJoy, { passive: false });
+  }
+
+  /* 조이스틱 방향으로 매 프레임 걷기 — 지상은 평행 이동, 굴 속은 1인칭 걷기 */
+  function joyStep(dt) {
+    if (!joy.on) return;
+    var mag = Math.hypot(joy.x, joy.y);
+    if (mag < 0.10) return;
+    var k = Math.min(1, (mag - 0.10) / 0.90);
+    var fwd = -joy.y, strafe = joy.x;
+    if (fp.on) {
+      var sp = 1.9 * k * dt;
+      fpWalk(fwd * sp, strafe * sp);
+    } else {
+      var sp2 = clamp(camGoal.dist * 0.22, 1.4, 6.2) * k * dt;
+      orbitWalk(fwd * sp2, strafe * sp2);
+    }
+    follow = null;
   }
 
   function localPos(e) {
@@ -1004,15 +1085,11 @@
     }
     pointer.down = true; pointer.moved = 0;
     pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
-    var kind = null;
-    if (e.pointerType === 'mouse') {
-      if (e.button === 2 || e.button === 1) kind = 'pan';
-      else if (e.button === 0 && e.shiftKey) kind = 'pan';
-    }
-    touches[e.pointerId].kind = kind;
     if (hooks.onGesture) hooks.onGesture();
-    if (!kind && !fp.on && e.pointerType === 'mouse' && e.button === 0 && mode === 'tool' && tool !== 'pet') {
-      /* 도구는 누르는 즉시 (드래그로 이어서) 적용 */
+    if (!fp.on && e.pointerType === 'mouse' && e.button === 0 && mode === 'tool' && tool !== 'pet' && tool !== 'plant' && tool !== 'food') {
+      /* 누르는 즉시 적용하는 도구(삽·메우기·물·손전등) — 끌면 이어서 적용합니다.
+         손길·심기·먹이는 톡 누를 때 한 번만 동작해야 하므로 손을 뗄 때 처리합니다. */
+      touches[e.pointerId].kind = 'tool';
       applyTool(p.x, p.y, true);
     }
   }
@@ -1027,7 +1104,7 @@
 
     var ids = Object.keys(touches);
     if (ids.length >= 2 && pinchState) {
-      /* 두 손가락 — 옆으로 끌면 이동(팬), 벌리면 확대, 비틀면 회전 */
+      /* 두 손가락 — 벌리면 확대, 비틀면 회전 (굴 속에서는 앞뒤로 걷기) */
       var a = touches[ids[0]], b = touches[ids[1]];
       var nd = Math.hypot(a.x - b.x, a.y - b.y);
       var ang = Math.atan2(b.y - a.y, b.x - a.x);
@@ -1042,7 +1119,6 @@
         } else {
           camGoal.dist = clamp(camGoal.dist * ratio, 4.5, 46);
           if (Math.abs(dth) > 0.05) camGoal.theta -= dth * 0.9;
-          orbitPan(dcx, dcy);
         }
       }
       pinchState.d = nd; pinchState.theta = ang;
@@ -1051,20 +1127,15 @@
     }
 
     var kind = t.kind;
-    if (!kind && (mode === 'view' || (mode === 'tool' && tool === 'pet' && pointer.moved > 8))) kind = camGesture;
-    if (kind === 'pan') {
-      if (fp.on) fpWalk(-dy * 0.0105, -dx * 0.0105);
-      else orbitPan(dx, dy);
-      follow = null;
-    } else if (kind === 'rotate') {
-      if (fp.on) fpTurn(-dx * 0.0062, -dy * 0.0055);
-      else {
-        camGoal.theta -= dx * 0.008;
-        camGoal.phi = clamp(camGoal.phi - dy * 0.006, 0.22, 1.48);
-      }
-      follow = null;
-    } else if (!fp.on && mode === 'tool' && tool !== 'pet') {
+    if (kind === 'tool' || (!fp.on && mode === 'tool' && tool !== 'pet')) {
       if (Math.abs(dx) + Math.abs(dy) > 2) { pointer.dragging = true; applyTool(p.x, p.y, false); }
+    } else if (fp.on) {
+      fpTurn(-dx * 0.0062, -dy * 0.0055);
+      follow = null;
+    } else {
+      camGoal.theta -= dx * 0.008;
+      camGoal.phi = clamp(camGoal.phi - dy * 0.006, 0.22, 1.48);
+      follow = null;
     }
     if (pointer.down) pointer.dragging = pointer.dragging || pointer.moved > 9;
   }
@@ -1477,22 +1548,30 @@
     var st = getState();
     if (!st || !st.slots) return;
     var sig = JSON.stringify(st.slots);
-    if (sig === propSig) return;
-    propSig = sig;
-    Object.keys(propGroups).forEach(function (k) {
-      scene3.remove(propGroups[k]); delete propGroups[k];
-    });
-    Object.keys(st.slots).forEach(function (slot) {
-      var item = st.slots[slot];
-      if (!item) return;
-      var p = PROP_POS[slot] || [0.5, 0.6];
-      var x = p[0] * WX, z = p[1] * WZ;
-      var y = W.terrain.heightAt(x, z);
-      var g = makeProp(item);
-      g.position.set(x, y, z);
-      g.rotation.y = rand(0, Math.PI * 2);
-      scene3.add(g);
-      propGroups[slot] = g;
+    if (sig !== propSig) {
+      propSig = sig;
+      Object.keys(propGroups).forEach(function (k) {
+        scene3.remove(propGroups[k]); delete propGroups[k];
+      });
+      Object.keys(st.slots).forEach(function (slot) {
+        var item = st.slots[slot];
+        if (!item) return;
+        var p = PROP_POS[slot] || [0.5, 0.6];
+        var x = p[0] * WX, z = p[1] * WZ;
+        var y = W.terrain.heightAt(x, z);
+        var g = makeProp(item);
+        g.position.set(x, y, z);
+        g.rotation.y = rand(0, Math.PI * 2);
+        scene3.add(g);
+        propGroups[slot] = g;
+      });
+    }
+    /* 흙을 파내거나 메우면 발밑 높이가 달라집니다 — 소품이 공중에 뜨지 않도록
+       새 지형 높이로 천천히 내려앉힙니다. */
+    Object.keys(propGroups).forEach(function (slot) {
+      var g = propGroups[slot];
+      var gy = W.terrain.heightAt(g.position.x, g.position.z);
+      if (Math.abs(gy - g.position.y) > 0.002) g.position.y += (gy - g.position.y) * 0.4;
     });
   }
   function getState() { return hooks.getState ? hooks.getState() : null; }
@@ -1707,6 +1786,7 @@
     if (sliceOn) syncSliceVisibility();
     updateWeatherFX(dt);
     keyPan(dt);
+    joyStep(dt);
     updateCamera(dt);
     skyMesh.position.copy(camera.position);
     clouds.forEach(function (c) {
@@ -1832,6 +1912,18 @@
     init: init, resize: resize, setBiome: setBiome, setWeather: setWeather, setHour: setHour,
     setTool: setTool, setMode: setMode, getMode: getMode,
     setGesture: setGesture, gesture: getGesture,
+    joy: function () { return { on: !!joy.on, x: joy.x, y: joy.y, dx: joy.dx, dy: joy.dy }; },
+    fpTeleport: function (x, y, z, yaw, pitch, instant) {
+      if (!fp.on) enterBurrow();
+      fpGoal.eye.x = x; fpGoal.eye.y = y; fpGoal.eye.z = z;
+      fpGoal.yaw = yaw || 0; fpGoal.pitch = pitch || 0;
+      if (instant) {
+        fp.eye.x = x; fp.eye.y = y; fp.eye.z = z;
+        fp.yaw = fpGoal.yaw; fp.pitch = fpGoal.pitch;
+      }
+      clampCam();
+      return burrowInfo();
+    },
     enterBurrow: enterBurrow, exitBurrow: exitBurrow, burrow: burrowInfo,
     addCreature: addCreature, removeCreature: removeCreature, creatures: creatures,
     creatureAt: creatureAt, screenOf: screenOf, showFloat: showFloat, showHeart: showHeart,

@@ -46,6 +46,22 @@
       c.wx = rand(LAND.x0, LAND.x1); c.wz = rand(LAND.z0, LAND.z1);
       c.wy = world.terrain.heightAt(c.wx, c.wz) - rand(0.6, 1.4);
       c.anim = 'burrow';
+      if (sp.art.form === 'worm') {
+        /* 지렁이 — 머리 방향과 지나온 길을 미리 잡아 둡니다 */
+        c.wYaw = rand(0, TAU); c.wGoalYaw = c.wYaw;
+        c.wig = rand(0, TAU); c.wDepth = rand(0.7, 1.3);
+        c.trail = [];
+        for (var ti = 0; ti < 26; ti++) {
+          c.trail.push({ x: c.wx - Math.sin(c.wYaw) * ti * 0.05, y: c.wy, z: c.wz - Math.cos(c.wYaw) * ti * 0.05 });
+        }
+        c.trail.reverse();
+        /* 처음 선 자리도 몸이 들어갈 만큼만 파 둡니다 */
+        for (var dj2 = 0; dj2 < c.trail.length; dj2 += 9) {
+          var tp2 = c.trail[dj2];
+          world.terrain.dig(tp2.x, tp2.y, tp2.z, 0.30);
+        }
+        world.terrain.dig(c.wx, c.wy, c.wz, 0.32);
+      }
     } else if (zone === 'water' || zone === 'deepwater') {
       var wp = world.findWaterNear(W * 0.5, D * 0.5, 3);
       if (!wp) { world.scene3.remove(g); return null; }   // 물이 없으면 물고기는 오지 않습니다
@@ -66,7 +82,6 @@
       c.anim = 'walk';
     }
     c.tx = c.wx; c.tz = c.wz; c.ty = c.wy;
-    if (zone === 'under') c.group.rotation.z = Math.PI / 2;   // 흙 속에서는 옆으로
     g.position.set(c.wx, c.wy + (zone === 'under' ? 0 : 0), c.wz);
     g.rotation.y = rand(0, TAU);
     if (sp.art.form === 'fish' || zone === 'water' || zone === 'deepwater') g.rotation.z = 0;
@@ -344,36 +359,268 @@
 
   /* 땅속 생물 — 실제로 3D 흙을 파내며 지나갑니다 */
   function updateBurrower(world, c, dt) {
+    if (c.sp.art.form === 'worm') return updateWorm(world, c, dt);
     var terrain = world.terrain;
+    var mole = c.sp.art.form === 'mammal';
+    var rad = (mole ? 0.34 : 0.11) * (c.sp.art.s || 1);
     c.anim = 'burrow';
     c.stateT -= dt;
     if (c.stateT <= 0 || Math.hypot(c.tx - c.wx, c.tz - c.wz) < 0.15) { pickTarget(world, c); c.stateT = rand(3, 7); }
     turnTo(c, c.tx, c.tz, dt, 2);
     moveToward(c, dt, 0.42 * (c.sp.art.s || 1));
-    c.ty = clamp(c.ty, 0.9, groundY(world, c.wx, c.wz) - 0.35);
-    c.wy += (c.ty - c.wy) * Math.min(1, dt * 0.8);
+    /* 지표 아래를 벗어나지 않고, 뚫린 굴에서는 바닥에 붙어 다닙니다 */
+    var surf = groundY(world, c.wx, c.wz);
+    var gy = c.wy;
+    if (!terrain.solid(Math.floor(c.wx / CELL), Math.floor(c.wy / CELL), Math.floor(c.wz / CELL))) {
+      var floorY = soilFloor(terrain, c.wx, c.wy - rad * 0.4, c.wz, 1.3);
+      if (floorY != null) {
+        var drop = c.wy - floorY;
+        if (drop > 0.02 && drop < 0.85) gy = floorY + rad * 1.05;
+        else if (drop >= 0.85) gy = c.wy - dt * 0.4;
+      }
+    }
+    c.ty = clamp(gy, 0.8, surf - rad * 2.4);
+    if (c.ty < 0.9) c.ty = 0.9;
+    c.wy += (c.ty - c.wy) * Math.min(1, dt * 1.6);
+    c.floorY = soilFloor(terrain, c.wx, c.wy - rad * 0.5, c.wz, 1.6);
     /* 몸이 지나가는 자리를 실제로 파냅니다 */
     c.digT -= dt;
     if (c.digT <= 0) {
-      c.digT = 0.34;
-      var r = c.sp.art.form === 'ant' ? 0.30 : (c.sp.art.form === 'mammal' ? 0.55 : 0.38);
-      terrain.dig(c.wx, c.wy + 0.1, c.wz, r);
-      world.puff(c.wx, c.wy, c.wz, c.sp.art.form === 'ant' ? 2 : 4, 0x7a5f42);
-      if (world.hooks.onDig) world.hooks.onDig(c);
+      c.digT = mole ? 0.52 : 0.40;
+      if (terrain.solid(Math.floor(c.wx / CELL), Math.floor(c.wy / CELL), Math.floor(c.wz / CELL))) {
+        terrain.dig(c.wx, c.wy, c.wz, rad + 0.16);
+        world.puff(c.wx, c.wy, c.wz, 2, 0x7a5f42);
+        if (world.hooks.onDig) world.hooks.onDig(c);
+      }
     }
-    /* 가끔 지표로 올라와 흙무덤을 만듭니다 (두더지·개미) */
+    /* 가끔 지표로 올라와 흙무덤을 만듭니다 (두더지) */
     c.surfaceT -= dt;
-    if (c.surfaceT <= 0) {
-      c.surfaceT = rand(18, 40);
-      if (c.sp.art.form !== 'salamander') {
-        var gy = groundY(world, c.wx, c.wz);
-        terrain.fill(c.wx, gy + CELL * 0.2, c.wz, 0.65, T.M.soil);
-        terrain.fill(c.wx, gy + CELL * 0.8, c.wz, 0.42, T.M.grass);
-        world.puff(c.wx, gy + 0.2, c.wz, 10, 0x6d4f33);
-        c.wy = gy + 0.4;
+    if (c.surfaceT <= 0 && c.wy > groundY(world, c.wx, c.wz) - 1.0) {
+      c.surfaceT = rand(24, 48);
+      if (c.sp.art.form === 'mammal') {
+        var g2 = groundY(world, c.wx, c.wz);
+        terrain.fill(c.wx, g2 + CELL * 0.2, c.wz, 0.55, T.M.soil);
+        world.puff(c.wx, g2 + 0.2, c.wz, 8, 0x6d4f33);
+        c.wy = g2 + 0.3;
         c.moundT = 3;
         if (world.hooks.onMound) world.hooks.onMound(c);
       }
+    }
+  }
+
+  /* 머리 아래에서 처음 만나는 흙의 윗면 — 굴 바닥 높이 */
+  function soilFloor(T2, x, y, z, maxDrop) {
+    var cx = clamp(Math.floor(x / CELL), 0, T.NX - 1), cz = clamp(Math.floor(z / CELL), 0, T.NZ - 1);
+    var cy = Math.floor(y / CELL);
+    var n = Math.ceil(maxDrop / CELL);
+    for (var k = 0; k <= n; k++) {
+      var yy = cy - k;
+      if (yy < 0) return 0;
+      if (T2.solid(cx, yy, cz)) return (yy + 1) * CELL;
+    }
+    return null;
+  }
+
+  /* 머리 위에서 처음 만나는 흙의 아랫면 — 굴 천장 높이 */
+  function soilCeil(T2, x, y, z, maxRise) {
+    var cx = clamp(Math.floor(x / CELL), 0, T.NX - 1), cz = clamp(Math.floor(z / CELL), 0, T.NZ - 1);
+    var cy = Math.floor(y / CELL);
+    var n = Math.ceil(maxRise / CELL);
+    for (var k = 0; k <= n; k++) {
+      var yy = cy + k;
+      if (yy >= T.NY) return null;
+      if (T2.solid(cx, yy, cz)) return yy * CELL;
+    }
+    return null;
+  }
+
+  /* ── 지렁이 ─────────────────────────────────────────────
+     마디 몸통이 머리가 지나온 굴길을 따라 늘었다 줄었다 하며 기어갑니다.
+     흙에서는 굵은 몸이 지나갈 만큼만 파고, 이미 뚫린 굴·방에서는 바닥에 붙어
+     벽을 피해 갑니다. 지표 위로는 올라오지 않습니다. */
+  function updateWorm(world, c, dt) {
+    var T2 = world.terrain;
+    var s = c.sp.art.s || 1;
+    var rad = 0.086 * 1.05 * s;
+    c.anim = 'burrow';
+    if (c.wYaw == null) c.wYaw = c.group.rotation.y || rand(0, TAU);
+    if (c.wGoalYaw == null) c.wGoalYaw = c.wYaw;
+    if (!c.trail) c.trail = [];
+    if (c.wDepth == null) c.wDepth = rand(0.75, 1.35);
+
+    /* 방향 — 조금씩 틀고, 가끔 크게 돌며 잠시 멈춥니다 */
+    c.stateT -= dt;
+    if (c.stateT <= 0) {
+      c.stateT = rand(2.0, 4.4);
+      c.wGoalYaw = c.wYaw + rand(-1.6, 1.6);
+      if (Math.random() < 0.18) c.pauseT = rand(0.6, 1.8);
+      if (Math.random() < 0.35) c.wDepth = clamp(c.wDepth + rand(-0.35, 0.35), 0.6, 2.0);
+    }
+    var turn = ((c.wGoalYaw - c.wYaw + Math.PI * 3) % TAU) - Math.PI;
+    c.wYaw += clamp(turn, -dt * 1.0, dt * 1.0);
+
+    /* 몸을 늘이고 줄이며 기어가기 (환대가 머리 쪽에서 꼬리로 물결처럼) */
+    c.wig = (c.wig || 0) + dt * 2.4;
+    var surge = 0.35 + 0.65 * Math.max(0, Math.sin(c.wig));
+    var speed = 0.30 * s * surge;
+    if (c.pauseT > 0) { c.pauseT -= dt; speed *= 0.10; }
+
+    var fx = Math.sin(c.wYaw), fz = Math.cos(c.wYaw);
+    var nx = c.wx + fx * speed * dt, nz = c.wz + fz * speed * dt;
+    var lim = 1.15;
+    if (nx < lim || nx > W - lim) { nx = clamp(nx, lim, W - lim); c.wGoalYaw = c.wYaw + (nx <= lim ? 1.1 : -1.1); }
+    if (nz < lim || nz > D - lim) { nz = clamp(nz, lim, D - lim); c.wGoalYaw = c.wYaw + (nz <= lim ? 1.1 : -1.1); }
+
+    /* 높이 — 흙 속에서는 지금 깊이를 그대로 따라 수평으로 나아가고,
+       뚫린 굴·방에서는 바닥에 붙습니다. 지표 위로는 올라오지 않습니다. */
+    var surf = T2.heightAt(nx, nz);
+    var yTop = Math.max(1.0, surf - 0.55);   /* 파낸 굴이 지표를 뚫지 않을 만큼만 올라갑니다 */
+    var headSolid = T2.solid(Math.floor(nx / CELL), Math.floor(c.wy / CELL), Math.floor(nz / CELL));
+    var wantY = c.wy, vRate = 0.35;
+    if (headSolid) {
+      /* 흙을 파며 지나가는 중 — 같은 깊이를 유지합니다 */
+      if (c.wy > yTop) wantY = yTop;
+      if (c.wy < 1.05) wantY = 1.05;
+    } else {
+      var floorY = soilFloor(T2, nx, c.wy - rad * 0.6, nz, 3.0);
+      var ceilY = soilCeil(T2, nx, c.wy + rad * 0.6, nz, 3.0);
+      if (floorY != null && ceilY != null && (ceilY - floorY) < 0.62) {
+        wantY = (floorY + ceilY) * 0.5;      /* 지나온 좁은 굴 — 가운데로 */
+      } else if (floorY != null) {
+        wantY = floorY + rad * 1.15;         /* 뚫린 굴·방 — 바닥에 붙어 기기 */
+      } else if (ceilY != null) {
+        wantY = ceilY - rad * 1.5;
+      } else {
+        wantY = surf - Math.max(0.8, c.wDepth);
+      }
+      var drop = c.wy - wantY;
+      if (drop > 0.55) { vRate = 0.85; speed *= 0.45; }
+    }
+    wantY = clamp(wantY, 0.85, yTop);
+    var ny = c.wy + clamp(wantY - c.wy, -dt * vRate, dt * vRate);
+
+    c.wx = nx; c.wz = nz; c.wy = ny;
+
+    /* 흙을 만나면 몸이 지나갈 만큼만 파면서 갑니다.
+       머리뿐 아니라 몸통이 지나온 자리도 한 번씩 훑어, 굽은 곳에서 몸이 벽에 걸리지 않게. */
+    var tr = c.trail;
+    c.digT -= dt;
+    if (c.digT <= 0) {
+      c.digT = 0.45;
+      c.digAlt = (c.digAlt || 0) + 1;
+      var digs = 1;
+      var targets = [{ x: nx, y: ny, z: nz }];
+      if (tr.length > 4) {
+        var backD = c.digAlt % 2 ? 0.55 : 0.95, acc2 = 0, jj = tr.length - 1, px2 = nx, pz2 = nz, py2 = ny;
+        while (jj >= 0 && acc2 < backD) {
+          var q = tr[jj];
+          acc2 += Math.abs(q.x - px2) + Math.abs(q.z - pz2) + Math.abs(q.y - py2);
+          px2 = q.x; pz2 = q.z; py2 = q.y;
+          jj--;
+        }
+        targets.push({ x: px2, y: py2, z: pz2 });
+      }
+      for (var dt2 = 0; dt2 < targets.length; dt2++) {
+        var tg = targets[dt2];
+        if (T2.solid(Math.floor(tg.x / CELL), Math.floor(tg.y / CELL), Math.floor(tg.z / CELL))) {
+          T2.dig(tg.x, tg.y, tg.z, rad + 0.22);
+          world.puff(tg.x, tg.y, tg.z, 2, 0x7a5f42);
+          if (dt2 === 0 && world.hooks.onDig) world.hooks.onDig(c);
+          break;
+        }
+      }
+    }
+
+    /* 지나온 길을 남깁니다 — 몸통 마디가 이 길을 따라 붙습니다 */
+    var last = tr.length ? tr[tr.length - 1] : null;
+    if (!last || (nx - last.x) * (nx - last.x) + (ny - last.y) * (ny - last.y) + (nz - last.z) * (nz - last.z) > 0.0022) {
+      tr.push({ x: nx, y: ny, z: nz });
+      if (tr.length > 64) tr.shift();
+    }
+    c.ty = ny;
+    c.floorY = soilFloor(T2, c.wx, c.wy - rad * 0.5, c.wz, 1.6);
+  }
+
+  /* 땅속 생물의 접지 그림자를 굴 바닥에 붙입니다 */
+  function underShadow(c, g) {
+    var sh = g.userData.shadow;
+    if (!sh) return;
+    if (c.floorY == null) { sh.visible = false; return; }
+    sh.visible = true;
+    sh.position.y = c.floorY - g.position.y + 0.012;
+  }
+
+  /* 지렁이 몸통 — 머리가 지나온 길 위에 마디를 늘어놓고 물결을 줍니다 */
+  var _wZ = null;
+  function animateWorm(c, dt) {
+    var g = c.group, parts = g.userData.parts || {};
+    var segs = parts.segs;
+    if (!segs || !segs.length) return;
+    var LEN = (g.userData.wormLen || 1.3) * (g.scale.y || 1);
+    var n = segs.length;
+    var segLen = LEN / (n - 1);
+    var tr = c.trail || [];
+
+    /* 머리에서 꼬리로 거슬러 가며 길 위의 점들을 모읍니다 */
+    var ptsX = [c.wx], ptsY = [c.wy], ptsZ = [c.wz], ptsD = [0];
+    var d = 0, prevX = c.wx, prevY = c.wy, prevZ = c.wz;
+    for (var j = tr.length - 1; j >= 0 && d < LEN + 0.5; j--) {
+      var p2 = tr[j];
+      var sl = Math.sqrt((p2.x - prevX) * (p2.x - prevX) + (p2.y - prevY) * (p2.y - prevY) + (p2.z - prevZ) * (p2.z - prevZ));
+      if (sl < 1e-4) continue;
+      d += sl;
+      ptsX.push(p2.x); ptsY.push(p2.y); ptsZ.push(p2.z); ptsD.push(d);
+      prevX = p2.x; prevY = p2.y; prevZ = p2.z;
+    }
+    var lastD = ptsD[ptsD.length - 1];
+
+    if (!_wZ) _wZ = new THREE.Vector3(0, 0, 1);
+    var axis = new THREE.Vector3(), tan = new THREE.Vector3();
+    var amp = 0.052 * (g.scale.y || 1);
+    for (var i = 0; i < n; i++) {
+      var m = segs[i];
+      var want = i * segLen;
+      var x, y, z;
+      if (want > lastD) {
+        /* 길이 짧으면 마지막 방향으로 곧게 */
+        var lx = ptsX[ptsX.length - 1], lz = ptsZ[ptsZ.length - 1], ly = ptsY[ptsY.length - 1];
+        var dxs = lx - ptsX[ptsX.length - 2] || 0, dzs = lz - ptsZ[ptsZ.length - 2] || 1;
+        var dl = Math.hypot(dxs, dzs) || 1;
+        x = lx + dxs / dl * (want - lastD); y = ly; z = lz + dzs / dl * (want - lastD);
+      } else {
+        var k2 = 1;
+        while (k2 < ptsD.length - 1 && ptsD[k2] < want) k2++;
+        var d0 = ptsD[k2 - 1], d1 = ptsD[k2];
+        var f = d1 > d0 ? (want - d0) / (d1 - d0) : 0;
+        x = ptsX[k2 - 1] + (ptsX[k2] - ptsX[k2 - 1]) * f;
+        y = ptsY[k2 - 1] + (ptsY[k2] - ptsY[k2 - 1]) * f;
+        z = ptsZ[k2 - 1] + (ptsZ[k2] - ptsZ[k2 - 1]) * f;
+      }
+      /* 물결 — 머리에서 꼬리로 흐르는 사인파, 끝으로 갈수록 잦아듭니다 */
+      var tp = i / (n - 1);
+      var sway = Math.sin(c.wig * 1.5 - i * 0.62) * amp * Math.sin(Math.PI * Math.min(1, tp * 1.25));
+      if (i > 0) {
+        /* 진행 방향에 수직으로 */
+        var pa = Math.max(0, want - segLen), pb = Math.min(lastD, want + segLen);
+        var ax2 = 0, az2 = 0, ka = 1, kb = 1;
+        while (ka < ptsD.length - 1 && ptsD[ka] < pa) ka++;
+        while (kb < ptsD.length - 1 && ptsD[kb] < pb) kb++;
+        ax2 = ptsX[kb] - ptsX[ka - 1]; az2 = ptsZ[kb] - ptsZ[ka - 1];
+        var al = Math.hypot(ax2, az2) || 1;
+        x += -az2 / al * sway; z += ax2 / al * sway;
+        y += Math.sin(c.wig * 1.5 - i * 0.62 + 1.2) * amp * 0.25;
+      }
+      m.position.set(x - c.wx, y - c.wy, z - c.wz);
+      /* 마디의 긴 축을 진행 방향에 맞춥니다 */
+      var i0 = Math.max(0, i - 1), i1 = Math.min(n - 1, i + 1);
+      axis.set(segs[i1].position.x - segs[i0].position.x,
+        segs[i1].position.y - segs[i0].position.y,
+        segs[i1].position.z - segs[i0].position.z);
+      if (axis.lengthSq() < 1e-8) axis.set(0, 0, -1);
+      axis.normalize();
+      tan.copy(axis);
+      if (i === 0) tan.negate();  /* 머리는 앞쪽을 보도록 */
+      m.quaternion.setFromUnitVectors(_wZ, tan);
     }
   }
 
@@ -382,6 +629,13 @@
     var g = c.group, parts = g.userData.parts || {};
     var form = c.sp.art.form;
     var t = c.t;
+    if (form === 'worm') {
+      g.position.set(c.wx, c.wy, c.wz);
+      g.rotation.set(0, 0, 0);
+      animateWorm(c, dt);
+      underShadow(c, g);
+      return;
+    }
     var moving = c.anim === 'walk' || c.anim === 'burrow' || c.anim === 'swim' || c.anim === 'fly';
     var spK = (c.sp.art.s || 1);
 
@@ -439,8 +693,13 @@
       if (c.group.userData.glow) c.group.userData.glow.material.emissiveIntensity = 1.4 + Math.sin(t * 3) * 1.0;
     }
     if (c.sp.art.zone === 'under') {
-      g.rotation.z = Math.PI / 2 + Math.PI / 2 * 0 + (c.sp.art.form === 'mammal' ? 0 : 0);
-      g.position.y = c.wy;
+      /* 땅속 — 옆으로 눕히지 않고, 몸통 한가운데가 굴 가운데에 오도록 낮춥니다 */
+      g.rotation.z = 0;
+      var lift = { mammal: 0.30, ant: 0.10, beetle: 0.11, cricket: 0.11, ladybug: 0.11,
+        firefly: 0.11, longhorn: 0.11, waterbeetle: 0.11, snail: 0.10, salamander: 0.09 }[form];
+      if (lift == null) lift = 0.10;
+      g.position.y = c.wy - lift * (g.scale.y || 1);
+      underShadow(c, g);
     }
     if (c.sleeping) g.position.y -= 0.02;
   }
