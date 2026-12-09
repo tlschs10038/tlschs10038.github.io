@@ -288,9 +288,11 @@ function renderScanBody(scan) {
 
     ${renderCandidatePicker(scan)}
 
-    ${scan.question && verdict ? renderQuestion(scan.question) : ''}
+    ${scan.question ? renderQuestion(scan.question) : ''}
 
-    ${verdict ? renderVerdict(verdict, pack_, scan) : ''}
+    ${(!scan.question || scan.answered) && verdict ? renderVerdict(verdict, pack_, scan) : ''}
+
+    ${scan.question ? `<div class="scan-foot"><button class="button button-quiet" data-action="skip-question">${esc(t('questionSkip'))}</button></div>` : ''}
 
     <div class="scan-foot">
       <button class="button" data-action="reset">${esc(t('another'))}</button>
@@ -688,6 +690,13 @@ async function onAction(event) {
   if (action === 'answer') {
     answerQuestion(node.dataset.attr, node.dataset.value);
   }
+  if (action === 'skip-question') {
+    if (app.scan) {
+      app.scan.question = null;
+      app.scan.answered = true;
+      render();
+    }
+  }
   if (action === 'reset') {
     app.scan = null;
     app.search = '';
@@ -748,6 +757,7 @@ function selectItem(itemId, { fromVision = false } = {}) {
   const scan = app.scan || newScan();
   scan.itemId = itemId;
   scan.obs = observationForItem(item);
+  scan.answered = false;
   app.scan = scan;
   decide();
 }
@@ -757,6 +767,7 @@ function answerQuestion(attr, rawValue) {
   if (!scan) return;
   const value = rawValue === 'true' ? true : rawValue === 'false' ? false : rawValue;
   scan.obs = { ...scan.obs, [attr]: value };
+  scan.answered = true;
   decide();
 }
 
