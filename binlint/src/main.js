@@ -284,6 +284,8 @@ function renderScanBody(scan) {
   return `
     ${scan.imageUrl ? `<figure class="preview"><img src="${scan.imageUrl}" alt="" /></figure>` : ''}
 
+    ${app.busy ? renderBusy() : ''}
+
     ${renderCandidatePicker(scan)}
 
     ${scan.question && verdict ? renderQuestion(scan.question) : ''}
