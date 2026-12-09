@@ -1780,6 +1780,13 @@
       updateFoods(sdt);
       updateOrbs(sdt);
       if (Math.random() < sdt * 0.5) W.terrain.stepWater(sdt);
+      /* 생물이 판 굴은 한 프레임에 한 번만 지형에 반영합니다(90ms 제한)
+         — 여러 마리가 동시에 파도 메시를 거듭 만들지 않게. */
+      if (W.terrain.pendingDig) {
+        W.terrain.pendingDig = false;
+        W.terrain.rebuild(false);
+        if (W.terrain.waterDirty) refreshWater();
+      }
     }
     updateRings(dt);
     syncProps();

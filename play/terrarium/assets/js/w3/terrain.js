@@ -1068,8 +1068,7 @@
       var j = (y * NZ + z) * NX + x;
       if (this.mat[j]) { this.mat[j] = AIR; this._dirtyCell(x, z); n++; }
     }
-    if (n) this.waterDirty = true;
-    this.rebuild(true);
+    if (n) { this.waterDirty = true; this.pendingDig = true; }
     return n;
   };
 
@@ -1083,8 +1082,7 @@
       var j = (y * NZ + z) * NX + x;
       if (!this.mat[j]) { this.mat[j] = matId || M.soil; this._dirtyCell(x, z); n++; }
     }
-    if (n) this.waterDirty = true;
-    this.rebuild(true);
+    if (n) { this.waterDirty = true; this.pendingDig = true; }
     return n;
   };
 
