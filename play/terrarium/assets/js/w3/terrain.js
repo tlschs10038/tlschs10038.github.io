@@ -438,9 +438,10 @@
       return m;
     }
     /* 풀잎 — 살짝 휜 삼각형 */
-    var blade = new THREE.ConeGeometry(0.045, 0.34, 3, 1, false);
-    blade.translate(0, 0.17, 0);
-    this.decorBlade = inst(blade, 2600, { side: THREE.DoubleSide });
+    var blade = new THREE.ConeGeometry(0.055, 0.24, 4, 1, false);
+    blade.translate(0, 0.12, 0);
+    blade.scale(1, 1, 0.55);
+    this.decorBlade = inst(blade, 9000, { side: THREE.DoubleSide });
     var peb = new THREE.IcosahedronGeometry(0.075, 0);
     this.decorPeb = inst(peb, 500);
     var fl = new THREE.SphereGeometry(0.055, 6, 5);
@@ -469,16 +470,17 @@
         var y = (top + 1) * CELL;
         var wx = (x + 0.5) * CELL, wz = (z + 0.5) * CELL;
         var r = rnd();
-        var blades = isDesert ? (r < 0.18 ? 1 + Math.floor(rnd() * 2) : 0)
-          : (isSnow ? (r < 0.10 ? 2 : 0) : (r < 0.55 ? 2 + Math.floor(rnd() * 3) : 0));
+        var blades = isDesert ? (r < 0.22 ? 2 + Math.floor(rnd() * 2) : 0)
+          : (isSnow ? (r < 0.12 ? 3 : 0) : (r < 0.72 ? 3 + Math.floor(rnd() * 4) : 0));
         for (var b = 0; b < blades && nb < capB; b++) {
           var ox = rand(-0.18, 0.18), oz = rand(-0.18, 0.18);
-          var s = rand(0.7, 1.5) * (isDesert ? 0.8 : 1);
+          var s = rand(0.6, 1.25) * (isDesert ? 0.9 : 1);
+          var lean = rand(-0.28, 0.28);
           var o = nb * 16, mtx = blade.instanceMatrix.array;
           var rot = rnd() * Math.PI * 2;
           var sx = Math.cos(rot) * s, sz = Math.sin(rot) * s;
           mtx[o] = sx; mtx[o + 1] = 0; mtx[o + 2] = -sz * 0.3; mtx[o + 3] = 0;
-          mtx[o + 4] = 0; mtx[o + 5] = s; mtx[o + 6] = 0; mtx[o + 7] = 0;
+          mtx[o + 4] = lean * 0.35; mtx[o + 5] = s; mtx[o + 6] = lean * 0.2; mtx[o + 7] = 0;
           mtx[o + 8] = sz * 0.3; mtx[o + 9] = 0; mtx[o + 10] = sx; mtx[o + 11] = 0;
           mtx[o + 12] = wx + ox; mtx[o + 13] = y - 0.02; mtx[o + 14] = wz + oz; mtx[o + 15] = 1;
           c.setHex(isSnow ? 0xd9e6ee : (isDesert ? pal.grass[1] : gA[(x + z + b) % 3]));

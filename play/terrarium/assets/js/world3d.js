@@ -502,8 +502,8 @@
     follow = null;
     camGoal.tx = WX / 2; camGoal.ty = WY * 0.42; camGoal.tz = WZ / 2;
     var portrait = cssH > cssW * 1.15;
-    camGoal.dist = portrait ? Math.max(WX, WZ) * 1.75 : Math.max(WX, WZ) * 1.18;
-    camGoal.phi = 0.92; camGoal.theta = 0.62;
+    camGoal.dist = portrait ? Math.max(WX, WZ) * 1.72 : Math.max(WX, WZ) * 1.02;
+    camGoal.phi = 1.0; camGoal.theta = 0.5;
     if (hooks.onLayer) hooks.onLayer('all');
   }
   function layerOf() {
