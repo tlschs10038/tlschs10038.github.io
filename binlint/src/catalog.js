@@ -296,12 +296,12 @@ export function searchItems(query, limit = 8) {
 
 /** The observation an item implies before the user answers any question. */
 export function observationForItem(item, overrides = {}) {
-  return {
-    itemId: item.id,
-    material: item.material,
-    condition: item.condition || 'clean',
-    ...overrides,
-  };
+  const obs = { itemId: item.id, material: item.material };
+  // Only items whose condition is implied by the product itself (a pizza box
+  // arrives greasy, a takeaway cup arrives used) carry a default. For everything
+  // else the condition stays unknown, so the engine can ask when it matters.
+  if (item.condition) obs.condition = item.condition;
+  return { ...obs, ...overrides };
 }
 
 /** Default material weight, used when the item does not carry its own. */

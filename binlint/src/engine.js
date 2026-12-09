@@ -145,7 +145,7 @@ export function evaluate(pack, obs) {
     ruleId: winner.id,
     reasons: flattenText(winner.reason),
     prep: flattenList(winner.prep),
-    mistake: flattenText(winner.mistake),
+    mistake: flattenText(winner.mistake).join(' ') || null,
     cites: winner.cite ? asArray(winner.cite) : [],
     alsoConsidered: matches.slice(1, 4).map((m) => ({
       ruleId: m.rule.id,

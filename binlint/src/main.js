@@ -375,7 +375,6 @@ function renderVerdict(verdict, pack_, scan) {
           ? `<section class="block mistake"><p class="label">${esc(t('mistake'))}</p><p>${esc(verdict.mistake)}</p></section>`
           : ''
       }
-
       ${renderCites(verdict.cites, pack_)}
       ${renderOtherCities(scan)}
     </article>
