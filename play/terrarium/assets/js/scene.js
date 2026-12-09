@@ -2966,19 +2966,11 @@
       for (var ri = 0; ri < rbRidge.top.length; ri++) {
         rbRidge.top[ri][1] -= w * 0.46; rbRidge.bot[ri][1] -= w * 0.46;
       }
-      ctx.save();
-      ctx.shadowColor = 'rgba(' + C.rimHi + ',' + (0.30 * k).toFixed(3) + ')';
-      ctx.shadowBlur = w * 0.45;
-      fillRibbon(rbRidge, 'rgba(' + C.rimHi + ',' + (0.20 * k).toFixed(3) + ')');
-      ctx.restore();
+      fillRibbon(rbRidge, 'rgba(' + C.rimHi + ',' + (0.22 * k).toFixed(3) + ')');
       // 2) 굴 아래로 드리우는 접촉 그늘 — 굴이 땅에 앉아 있게
       var rbSh = burrowRibbon(pts, w * 0.95, gg.seed + 2.4, k);
       for (var si = 0; si < rbSh.top.length; si++) { rbSh.top[si][1] += w * 0.46; rbSh.bot[si][1] += w * 0.46; }
-      ctx.save();
-      ctx.shadowColor = 'rgba(' + C.cav + ',' + (0.22 * k).toFixed(3) + ')';
-      ctx.shadowBlur = w * 0.5;
-      fillRibbon(rbSh, 'rgba(' + C.cav + ',' + (0.10 * k).toFixed(3) + ')');
-      ctx.restore();
+      fillRibbon(rbSh, 'rgba(' + C.cav + ',' + (0.12 * k).toFixed(3) + ')');
       // 3) 굴 속 — 가장자리가 흙에 스며들 듯 부드럽게
       var cg = ctx.createLinearGradient(0, yLo - w * 0.6, 0, yHi + w * 0.6);
       cg.addColorStop(0, 'rgba(' + C.cav + ',' + (0.88 * k).toFixed(3) + ')');
@@ -2986,7 +2978,7 @@
       cg.addColorStop(1, 'rgba(' + C.cav + ',' + (0.60 * k).toFixed(3) + ')');
       ctx.save();
       ctx.shadowColor = 'rgba(' + C.cav + ',' + (0.55 * k).toFixed(3) + ')';
-      ctx.shadowBlur = w * 0.60;
+      ctx.shadowBlur = w * 0.45;
       fillRibbon(rb, cg);
       ctx.restore();
       // 천장 그늘과 바닥에 스민 빛
