@@ -1,6 +1,7 @@
 # Devpost submission form — exact values, ready to paste
 
-Status: **prepared, not submitted.** The final button waits for the owner's confirmation.
+Status: **SUBMITTED** 2026-12-09 20:59 KST → https://devpost.com/software/binlint
+The project stays editable until the deadline (2026-12-21 14:00 KST).
 
 ## Project name
 
