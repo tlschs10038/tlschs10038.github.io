@@ -234,6 +234,19 @@
   @media print {
     .site-header, .ad-slot, footer.site-footer { display: none; }
   }
+
+  /* 면책 및 이용 안내 */
+  .legal {
+    max-width: 820px; margin: 30px auto 8px; padding: 16px 18px;
+    border: 1px solid var(--line); border-radius: var(--radius-sm);
+    background: var(--paper-sunk); color: var(--ink-soft);
+    font-size: 0.8rem; line-height: 1.75;
+  }
+  .legal h2 { margin: 0 0 8px; font-size: 0.92rem; letter-spacing: 0; color: inherit; }
+  .legal p { margin: 0 0 7px; }
+  .legal p:last-child { margin-bottom: 0; }
+  .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+  .legal strong { font-weight: 650; }
 </style>
 <script type="application/ld+json">
 {
@@ -265,6 +278,11 @@
     <a href="#deadlines">이번 주 마감</a>
     <a href="#support">12월 지원금</a>
   </nav>
+
+  <div class="note-box" role="note">
+    <strong>공모전·경품·지원금 목록은 비공식 정리입니다</strong>
+    주최 기관의 공식 페이지가 아니며, 마감일·상금·요건은 예고 없이 바뀌거나 조기 종료될 수 있습니다. 응모·신청 전에 반드시 기관의 공식 공고를 직접 확인하세요. 이 사이트는 응모·신청 대행이나 당첨·지급을 보장하지 않습니다.
+  </div>
 
   <section class="section" id="deadlines" aria-labelledby="dash-title">
     <div class="section-head">
@@ -601,6 +619,12 @@
     </div>
   </section>
 </main>
+
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+<h2 id="legal-h">면책 및 이용 안내</h2><p><strong>이 목록은 주최 기관의 공식 페이지가 아닌 비공식 정리입니다.</strong> 마감일·상금·응모 요건은 예고 없이 변경되거나 조기 종료될 수 있으므로, 응모·신청 전에 반드시 주최 기관의 공식 공고를 직접 확인하세요. 본 사이트는 응모·신청을 대행하지 않으며 당첨이나 지급을 보장하지 않습니다.</p><p>지원금 정보 역시 공개 자료를 정리한 참고용이며, 최종 자격과 지급 여부는 담당 기관의 심사로 정해집니다.</p><p>본 서비스는 어떠한 명시적·묵시적 보증도 없이 <strong>‘있는 그대로(as is)’</strong> 제공되며, 이용으로 인해 발생하는 직·간접적·부수적 손해에 대해 운영자는 관련 법령이 허용하는 최대 범위에서 일체의 책임을 지지 않습니다. 모든 정보의 확인과 최종 판단·사용 및 그 결과에 대한 <strong>책임은 이용자 본인</strong>에게 있습니다.</p><p>모든 입력값은 브라우저 안에서만 처리되고 서버로 저장되지 않습니다. Google AdSense 등 광고 스크립트가 쿠키를 사용할 수 있으며, 자세한 내용은 <a href="/calc/privacy.html">개인정보처리방침</a>을 참고하세요.</p>
+</section>
+<!-- legal-note:end -->
 
 <footer class="site-footer">
   <div class="wrap foot-inner">
