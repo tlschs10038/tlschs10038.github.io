@@ -548,6 +548,14 @@
     var best = -1, cut = Math.round(n * 0.5);
     for (var c = lo; c <= hi; c++) {
       var v = T.sliceScore(axis, sign, c);
+      /* 땅속 생물이 그 깊이에 있으면 그 면을 고릅니다 — 잘린 단면에서 바로 보이도록 */
+      var plane = c * CELL;
+      W.creatures.forEach(function (cr) {
+        if (!cr.sp || (cr.sp.art.zone || '') !== 'under') return;
+        var dep = axis === 'z' ? cr.wz : cr.wx;
+        var behind = sign > 0 ? plane - dep : dep - plane;
+        if (behind > 0.15 && behind < 1.7) v += 16;   // 단면 바로 안쪽에 있는 생물
+      });
       if (v > best) { best = v; cut = c; }
     }
     return { cut: cut, score: Math.max(0, best) };
@@ -555,6 +563,20 @@
   /* 절개면을 따라 굴이 가장 많이 몰린 자리 — 시선을 둘 곳 (가로 위치와 높이) */
   function bestSpot(axis, sign, cut) {
     var runs = W.terrain.sliceRuns(axis, sign, cut), ys = runs.ys;
+    /* 단면 가까이에 땅속 생물이 있으면 그 자리를 먼저 보여 줍니다 */
+    var plane = cut * CELL;
+    W.creatures.forEach(function (c) {
+      if (!c.sp || (c.sp.art.zone || '') !== 'under') return;
+      var lat = axis === 'z' ? c.wx : c.wz;
+      var dep = axis === 'z' ? c.wz : c.wx;
+      var behind = sign > 0 ? plane - dep : dep - plane;
+      if (behind < 0.1 || behind > 2.4) return;
+      var u0 = Math.floor(lat / CELL);
+      for (var k = -4; k <= 4; k++) {
+        var u = u0 + k;
+        if (u >= 0 && u < runs.length) runs[u] += 5;
+      }
+    });
     var n = runs.length, best = -1, center = Math.floor(n / 2);
     for (var i = 0; i < n; i++) {
       var s = 0;
