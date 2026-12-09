@@ -586,6 +586,12 @@
     for (var i = 0; i < n; i++) {
       var s = spots[i];
       if (!fpFree(s.x, s.y, s.z)) continue;
+      /* 위가 뚫린 자리(판 구멍·얇은 천장 아래)는 피합니다 */
+      var roof = 0;
+      for (var u = 0.3; u < 7; u += 0.3) {
+        if (!fpFree(s.x, s.y + u, s.z)) { roof = u; break; }
+      }
+      if (roof < 1.2) continue;
       var bestYaw = 0, bestLen = -1;
       for (var a = 0; a < 16; a++) {
         var yaw = a / 16 * TAU;
