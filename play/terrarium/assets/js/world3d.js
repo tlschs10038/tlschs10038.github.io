@@ -55,11 +55,11 @@
     if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
     renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.setClearColor(0x0f1712, 1);
     if (THREE.ACESFilmicToneMapping) {
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.95;
+      renderer.toneMappingExposure = 0.82;
     }
     if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
     else if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -100,6 +100,7 @@
 
     loadBiome(biomeId);
     seedPlants();
+    scatterDecor();
     resize();
     setLayer('ground');
     bindInput();
@@ -222,11 +223,11 @@
   }
 
   function buildLights() {
-    hemi = new THREE.HemisphereLight(0xdfeef6, 0x4a3f2e, 0.55);
+    hemi = new THREE.HemisphereLight(0xdfeef6, 0x4a3f2e, 0.22);
     scene3.add(hemi);
-    ambient = new THREE.AmbientLight(0xffffff, 0.14);
+    ambient = new THREE.AmbientLight(0xffffff, 0.07);
     scene3.add(ambient);
-    sunLight = new THREE.DirectionalLight(0xfff4dc, 1.25);
+    sunLight = new THREE.DirectionalLight(0xfff4dc, 1.0);
     sunLight.position.set(WX * 0.15, 22, WZ * 1.1);
     sunLight.castShadow = true;
     sunLight.shadow.mapSize.width = 1024;
@@ -311,6 +312,7 @@
     }
     refreshWater();
     seedPlants();
+    scatterDecor();
     applySkyColors(true);
     updatePlantable();
   }
@@ -401,13 +403,14 @@
 
     sunLight.position.set(sx * 0.5 + WX * 0.2, Math.max(6, sy * 0.8), WZ * 0.2 - 10);
     var li = lightLevel();
-    sunLight.intensity = night ? 0.1 : 0.92 * li;
+    sunLight.intensity = night ? 0.1 : 0.95 * li;
     sunLight.color.set(night ? 0x94aee0 : (duskT > 0 ? 0xffc38f : (weather === 'rain' ? 0xd6e2e8 : 0xfff3d8)));
-    hemi.intensity = night ? 0.28 : 0.26 + li * 0.22;
+    hemi.intensity = night ? 0.24 : 0.16 + li * 0.16;
     hemi.color.copy(skyTop);
     hemi.groundColor.set(new THREE.Color(pal.soil).multiplyScalar(night ? 0.5 : 1.1));
-    ambient.intensity = night ? 0.12 : 0.08 + li * 0.06;
-    moonLight.intensity = night ? 0.5 : 0;
+    ambient.intensity = night ? 0.10 : 0.05 + li * 0.04;
+    moonLight.intensity = night ? 0.22 : 0;
+    if (W.fill) W.fill.intensity = night ? 0.12 : 0.4;
     waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x4f9e9e : 0x69b2c0);
     if (night) {
       waterMat.uniforms.uShallow.value.multiplyScalar(0.55);
@@ -832,6 +835,105 @@
     return best || { x: WX * 0.5, z: WZ * 0.5, y: W.terrain.heightAt(WX * 0.5, WZ * 0.5) };
   }
 
+  /* ── 디오라마 장식 (바위·유목·버섯·등불) ──────────────── */
+  var decorGroup = null, lanternLight = null, glowMats = [];
+  function scatterDecor() {
+    if (decorGroup) scene3.remove(decorGroup);
+    decorGroup = new THREE.Group();
+    scene3.add(decorGroup);
+    glowMats = [];
+    var rockM = new THREE.MeshStandardMaterial({ color: 0x8a8478, roughness: 0.95, flatShading: true });
+    var rockM2 = new THREE.MeshStandardMaterial({ color: 0x6f6a60, roughness: 0.95, flatShading: true });
+    var woodM = new THREE.MeshStandardMaterial({ color: 0x5f4327, roughness: 0.95 });
+    var mossM = new THREE.MeshStandardMaterial({ color: 0x5d8a46, roughness: 1, flatShading: true });
+    var rnd = (function (a) { return function () { a = (a * 1664525 + 1013904223) % 4294967296; return a / 4294967296; }; })(12345);
+    var isSnow = biomeId === 'snow', isDesert = biomeId === 'desert';
+    for (var i = 0; i < 26; i++) {
+      var x = 1.6 + rnd() * (WX - 3.2), z = 1.6 + rnd() * (WZ - 3.2);
+      var y = W.terrain.heightAt(x, z);
+      if (W.terrain.waterAt(x, z) > 0.6) continue;
+      var kind = rnd();
+      if (kind < 0.42) {
+        /* 바위 */
+        var nR = 1 + Math.floor(rnd() * 3);
+        for (var r2 = 0; r2 < nR; r2++) {
+          var rr = 0.22 + rnd() * 0.38;
+          var rk = new THREE.Mesh(new THREE.DodecahedronGeometry(rr, 0), rnd() < 0.5 ? rockM : rockM2);
+          rk.position.set(x + (rnd() - 0.5) * 0.5, y + rr * 0.55, z + (rnd() - 0.5) * 0.5);
+          rk.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3);
+          rk.scale.y = 0.75 + rnd() * 0.3;
+          rk.castShadow = true; rk.receiveShadow = true;
+          decorGroup.add(rk);
+          if (rnd() < 0.6) {
+            var ms = new THREE.Mesh(new THREE.SphereGeometry(rr * 0.85, 7, 5), mossM);
+            ms.scale.set(1, 0.32, 1);
+            ms.position.set(rk.position.x, rk.position.y + rr * 0.5, rk.position.z);
+            decorGroup.add(ms);
+          }
+        }
+      } else if (kind < 0.62) {
+        /* 유목 */
+        var len = 0.9 + rnd() * 1.2;
+        var log = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, len, 7), woodM);
+        log.position.set(x, y + 0.14, z);
+        log.rotation.set(Math.PI / 2 + (rnd() - 0.5) * 0.2, rnd() * 3, (rnd() - 0.5) * 0.3);
+        log.castShadow = true;
+        decorGroup.add(log);
+      } else if (kind < 0.80) {
+        /* 버섯 무리 — 밤에는 발광 */
+        var n = 2 + Math.floor(rnd() * 4);
+        for (var k = 0; k < n; k++) {
+          var st = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 0.14, 6), new THREE.MeshStandardMaterial({ color: 0xece0c8 }));
+          var mc = rnd() < 0.35 ? 0x8fd4e8 : 0xc4694a;
+          var capM = new THREE.MeshStandardMaterial({ color: mc, roughness: 0.7, emissive: new THREE.Color(mc).multiplyScalar(0.0), emissiveIntensity: 0 });
+          var cap = new THREE.Mesh(new THREE.SphereGeometry(0.11, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), capM);
+          var bx = x + (rnd() - 0.5) * 0.5, bz = z + (rnd() - 0.5) * 0.5;
+          st.position.set(bx, y + 0.07, bz); cap.position.set(bx, y + 0.145, bz);
+          decorGroup.add(st); decorGroup.add(cap);
+          glowMats.push(capM);
+        }
+      } else if (kind < 0.92) {
+        /* 나무 한 그루 */
+        var h = 1.6 + rnd() * 1.6;
+        var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, h, 7), woodM);
+        trunk.position.set(x, y + h / 2, z);
+        trunk.castShadow = true;
+        decorGroup.add(trunk);
+        for (var c2 = 0; c2 < 3; c2++) {
+          var cr = 0.55 + rnd() * 0.35;
+          var crown = new THREE.Mesh(new THREE.SphereGeometry(cr, 8, 6),
+            new THREE.MeshStandardMaterial({ color: isSnow ? 0xdfeaf1 : (isDesert ? 0x8a8f52 : 0x4f7f3e), roughness: 0.95, flatShading: true }));
+          crown.position.set(x + (rnd() - 0.5) * 0.35, y + h - 0.2 + (rnd() - 0.5) * 0.3, z + (rnd() - 0.5) * 0.35);
+          crown.castShadow = true;
+          decorGroup.add(crown);
+        }
+      } else {
+        /* 등불 — 밤에 켜집니다 */
+        var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.1, 6), woodM);
+        post.position.set(x, y + 0.55, z);
+        decorGroup.add(post);
+        var lampMat = new THREE.MeshStandardMaterial({ color: 0xffe2a0, emissive: 0xffc266, emissiveIntensity: 0.2, roughness: 0.4 });
+        var lamp = new THREE.Mesh(new THREE.SphereGeometry(0.16, 10, 7), lampMat);
+        lamp.position.set(x, y + 1.18, z);
+        decorGroup.add(lamp);
+        glowMats.push(lampMat);
+        if (!lanternLight) {
+          lanternLight = new THREE.PointLight(0xffc266, 0, 9, 2);
+          scene3.add(lanternLight);
+        }
+        if (lanternLight) { lanternLight.position.set(x, y + 1.3, z); }
+      }
+    }
+    applyNightGlow();
+  }
+  function applyNightGlow() {
+    var night = isNightLook();
+    glowMats.forEach(function (m) {
+      m.emissiveIntensity = night ? 1.6 : 0.05;
+    });
+    if (lanternLight) lanternLight.intensity = night ? 5.5 : 0;
+  }
+
   /* ── 소품 (배치 탭에서 놓은 것들) ────────────────────── */
   var propGroups = {}, propSig = '';
   var PROP_POS = {
@@ -1132,6 +1234,7 @@
       if (c.g.position.x > 60) c.g.position.x = -60;
     });
     waterMat.uniforms.uTime.value = time;
+    if (Math.random() < 0.02) applyNightGlow();
     if (Math.random() < 0.08) refreshWater();
     if (Math.random() < dt * 0.35 && isNightLook()) {
       /* 밤 반딧불이 */

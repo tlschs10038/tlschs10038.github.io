@@ -89,20 +89,53 @@
   var P = Terrain.prototype;
 
   P._noiseTexture = function () {
+    var S2 = 128;
     var cv = document.createElement('canvas');
-    cv.width = cv.height = 64;
+    cv.width = cv.height = S2;
     var c = cv.getContext('2d');
-    var img = c.createImageData(64, 64);
+    var img = c.createImageData(S2, S2);
     var r = mulberry32(99);
-    for (var i = 0; i < 64 * 64; i++) {
-      var v = 210 + Math.floor(r() * 45);
-      img.data[i * 4] = img.data[i * 4 + 1] = img.data[i * 4 + 2] = v;
-      img.data[i * 4 + 3] = 255;
+    /* 여러 옥타브의 알갱이 + 작은 자갈·이끼 얼룩 */
+    var grid = new Float32Array(S2 * S2);
+    for (var i = 0; i < S2 * S2; i++) grid[i] = 0.5;
+    [[8, 0.42], [4, 0.26], [2, 0.18], [1, 0.14]].forEach(function (oc) {
+      var cell = oc[0], amp = oc[1], gw = Math.ceil(S2 / cell) + 2;
+      var vals = new Float32Array(gw * gw);
+      for (var k = 0; k < vals.length; k++) vals[k] = r();
+      for (var y = 0; y < S2; y++) {
+        for (var x = 0; x < S2; x++) {
+          var gx = x / cell, gy = y / cell;
+          var x0 = Math.floor(gx), y0 = Math.floor(gy);
+          var fx = gx - x0, fy = gy - y0;
+          fx = fx * fx * (3 - 2 * fx); fy = fy * fy * (3 - 2 * fy);
+          var a = vals[y0 * gw + x0], b = vals[y0 * gw + x0 + 1];
+          var cc = vals[(y0 + 1) * gw + x0], d = vals[(y0 + 1) * gw + x0 + 1];
+          var v1 = a + (b - a) * fx, v2 = cc + (d - cc) * fx;
+          grid[y * S2 + x] += (v1 + (v2 - v1) * fy - 0.5) * amp;
+        }
+      }
+    });
+    for (var j = 0; j < S2 * S2; j++) {
+      var base = 214 + grid[j] * 70;
+      var grain = (r() - 0.5) * 26;
+      var v = Math.max(120, Math.min(255, base + grain));
+      var k4 = j * 4;
+      img.data[k4] = v;
+      img.data[k4 + 1] = v * (0.985 + r() * 0.03);
+      img.data[k4 + 2] = v * (0.96 + r() * 0.05);
+      img.data[k4 + 3] = 255;
     }
     c.putImageData(img, 0, 0);
+    /* 작은 자갈·이끼 점 */
+    for (var p2 = 0; p2 < 90; p2++) {
+      var px2 = r() * S2, py2 = r() * S2, rr2 = 1 + r() * 2.4;
+      c.fillStyle = 'rgba(' + (r() < 0.5 ? '150,140,120' : '120,130,100') + ',' + (0.18 + r() * 0.25) + ')';
+      c.beginPath(); c.arc(px2, py2, rr2, 0, Math.PI * 2); c.fill();
+    }
     var tex = new THREE.CanvasTexture(cv);
     tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(1.6, 1.6);
+    tex.repeat.set(1, 1);
+    tex.anisotropy = 4;
     return tex;
   };
 
@@ -112,7 +145,8 @@
     var vc = new Float32Array(this.boxGeo.attributes.position.count * 3).fill(1);
     this.boxGeo.setAttribute('color', new THREE.BufferAttribute(vc, 3));
     this.cubeMat = new THREE.MeshStandardMaterial({
-      map: this.noiseTex, vertexColors: true, roughness: 0.94, metalness: 0.0, flatShading: false
+      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.035,
+      vertexColors: true, roughness: 0.96, metalness: 0.0, flatShading: false
     });
   };
 
@@ -559,9 +593,10 @@
             cA.multiplyScalar(shade);
             if (m === M.rock) cA.offsetHSL(0, 0, (rnd() - 0.5) * 0.05);
             var o = n * 16;
-            mtx[o] = 1; mtx[o + 1] = 0; mtx[o + 2] = 0; mtx[o + 3] = 0;
-            mtx[o + 4] = 0; mtx[o + 5] = 1; mtx[o + 6] = 0; mtx[o + 7] = 0;
-            mtx[o + 8] = 0; mtx[o + 9] = 0; mtx[o + 10] = 1; mtx[o + 11] = 0;
+            var micro = topCell ? 1.03 : 1.005;
+            mtx[o] = micro; mtx[o + 1] = 0; mtx[o + 2] = 0; mtx[o + 3] = 0;
+            mtx[o + 4] = 0; mtx[o + 5] = micro + (topCell ? (rnd() - 0.5) * 0.05 : 0); mtx[o + 6] = 0; mtx[o + 7] = 0;
+            mtx[o + 8] = 0; mtx[o + 9] = 0; mtx[o + 10] = micro; mtx[o + 11] = 0;
             mtx[o + 12] = (x + 0.5) * CELL;
             mtx[o + 13] = (y + 0.5) * CELL;
             mtx[o + 14] = (z + 0.5) * CELL;
