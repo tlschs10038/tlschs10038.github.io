@@ -8,9 +8,19 @@
 
   var CELL = 0.5;
   var NX = 40, NZ = 26, NY = 22;
+  var _tmpC = new THREE.Color(), _tmpC2 = new THREE.Color();
   var W = NX * CELL, D = NZ * CELL, H = NY * CELL;
   var CX = 2, CZ = 2;                       // 청크 수
   var CW = NX / CX, CD = NZ / CZ;
+  /* 부드러운 곡면(등위면) — 칸 고체 여부를 8칸 상자로 부드럽게 만든 밀도장의
+     0 등위면을 Surface Nets 로 이어 붙입니다. 코너 격자는 칸보다 하나 큽니다. */
+  var DX = NX + 1, DY = NY + 1, DZ = NZ + 1;
+  var DEN_EPS = 0.05;                       // 평평한 지표도 교차가 생기게(동점 회피)
+  var CORNER_X = [0, 1, 0, 1, 0, 1, 0, 1];
+  var CORNER_Y = [0, 0, 1, 1, 0, 0, 1, 1];
+  var CORNER_Z = [0, 0, 0, 0, 1, 1, 1, 1];
+  var EDGE_A = [0, 2, 4, 6, 0, 1, 4, 5, 0, 1, 2, 3];
+  var EDGE_B = [1, 3, 5, 7, 2, 3, 6, 7, 4, 5, 6, 7];
 
   var AIR = 0;
   var M = { grass: 1, soil: 2, clay: 3, rock: 4, sand: 5, gravel: 6, snow: 7, moss: 8, mud: 9 };
@@ -97,6 +107,19 @@
     this.dirtyAt = 0;
     this.waterDirty = true;
     this.noiseTex = this._noiseTexture();
+    /* 부드러운 곡면용 밀도장 · 정점 · 칸 색 */
+    this.den = new Float32Array(DX * DY * DZ);
+    this.vertIdx = new Int32Array(NX * NY * NZ);
+    this.vertPos = new Float32Array(NX * NY * NZ * 3);
+    this.vnor = new Float32Array(NX * NY * NZ * 3);
+    this.vcol = new Float32Array(NX * NY * NZ * 3);
+    this.cellCol = new Float32Array(NX * NY * NZ * 3);
+    this.topY = new Float32Array(NX * NZ);
+    this.hgt = new Float32Array(NX * NZ);          // 부드러운 지표 높이(칸 단위)
+    this.hgtBase = new Float32Array(NX * NZ);      // 생성 당시의 연속 높이(칸 단위)
+    this.hgtTmp = new Float32Array(NX * NZ);
+    this.topIdx = new Int16Array(NX * NZ);
+    this.rooms = [];                     // _seedTunnels 가 남기는 굴 방 중심(칸)
     /* 단면 절개(개미 사육장 보기) — 카메라 쪽 흙을 잘라 내고 잘린 면을 세웁니다 */
     this.slice = { on: false, axis: 'z', sign: 1, cut: NZ };
     this.ghost = false;          // 투시·단면에서 굴 속을 은은히 밝히는 빛
@@ -164,34 +187,26 @@
   };
 
   P._initMaterials = function () {
-    this.boxGeo = new THREE.BoxGeometry(CELL * 0.995, CELL * 0.995, CELL * 0.995);
-    /* r149 에서는 정점 색(흰색)이 있어야 인스턴스 색이 곱해집니다 */
-    var vc = new Float32Array(this.boxGeo.attributes.position.count * 3).fill(1);
-    this.boxGeo.setAttribute('color', new THREE.BufferAttribute(vc, 3));
+    /* 부드러운 흙 곡면 — 정점 색으로 지층·잔디를 칠합니다(복셀 상자 없음) */
     this.cubeMat = new THREE.MeshStandardMaterial({
-      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.035,
-      vertexColors: true, roughness: 0.96, metalness: 0.0, flatShading: false
+      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.012,
+      vertexColors: true, roughness: 0.97, metalness: 0.0, flatShading: false,
+      side: THREE.FrontSide
     });
   };
 
   P._initChunks = function () {
-    var cap = CW * CD * NY;
-    /* 투시(X-ray) 때 흔의 외곽선이 남도록 같은 인스턴스 행렬을 공유하는 선 메시를 준비합니다 */
+    /* 투시(X-ray) 호환용 빈 선 메시(스무스 곡면에는 격자선이 없습니다) */
     this.edgeMat = new THREE.LineBasicMaterial({
       color: 0x2b1c10, transparent: true, opacity: 0.45, depthWrite: false
     });
     for (var ci = 0; ci < CX * CZ; ci++) {
-      var im = new THREE.InstancedMesh(this.boxGeo, this.cubeMat, cap);
-      im.castShadow = true; im.receiveShadow = true;
-      im.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
-      im.count = 0;
-      im.frustumCulled = false;   /* r149 InstancedMesh 는 인스턴스 경계를 못 구해 화면 밖으로 컬링되므로 */
-      im.userData.chunk = ci;
-      var col = new THREE.InstancedBufferAttribute(new Float32Array(cap * 3), 3);
-      col.setUsage(THREE.DynamicDrawUsage);
-      im.instanceColor = col;
-      im.instanceColor.needsUpdate = true;
-      this.scene.add(im);
+      var geo = new THREE.BufferGeometry();
+      var mesh = new THREE.Mesh(geo, this.cubeMat);
+      mesh.castShadow = true; mesh.receiveShadow = true;
+      mesh.frustumCulled = false;
+      mesh.userData.chunk = ci;
+      this.scene.add(mesh);
 
       var em = new THREE.LineSegments(new THREE.BufferGeometry(), this.edgeMat);
       em.frustumCulled = false;
@@ -199,7 +214,7 @@
       em.renderOrder = 3;
       this.scene.add(em);
 
-      this.chunks.push({ mesh: im, edges: em, n: 0, filled: 0 });
+      this.chunks.push({ mesh: mesh, edges: em, n: 0, filled: 0, cap: 0 });
     }
   };
 
@@ -235,7 +250,7 @@
   /* 굴 속 은은한 빛 — 막힌 공기 칸을 따뜻한 반투명 상자로 */
   P._initGlow = function () {
     var cap = 1600;
-    var geo = new THREE.BoxGeometry(CELL * 0.995, CELL * 0.995, CELL * 0.995);
+    var geo = new THREE.BoxGeometry(CELL * 0.86, CELL * 0.86, CELL * 0.86);
     var m = new THREE.MeshBasicMaterial({
       color: 0xffa860, transparent: true, opacity: 0.145, depthWrite: false,
       blending: THREE.AdditiveBlending, side: THREE.FrontSide, fog: false
@@ -340,6 +355,10 @@
   P._buildSection = function () {
     var mesh = this.sectionMesh;
     if (!mesh) return;
+    /* 단면 절개는 더 쓰지 않습니다(지하는 굴 안으로 직접 들어갑니다) */
+    mesh.visible = false;
+    mesh.geometry.setDrawRange(0, 0);
+    return;
     var s = this.slice;
     if (!s.on || this.hideSection) {
       mesh.geometry.setDrawRange(0, 0);
@@ -459,40 +478,317 @@
     im.instanceMatrix.needsUpdate = true;
   };
 
-  /* 투시(X-ray)용 흙 외곽선 — 지금 그려진 복셀의 모서리만 뽑아 선으로.
-     버퍼는 투시를 처음 켜는 순간에만 만듭니다(메모리·업로드 절약). */
-  P.buildEdges = function () {
-    var h = CELL * 0.5;
-    var corners = [
-      [-1, -1, -1], [1, -1, -1], [1, -1, 1], [-1, -1, 1],
-      [-1, 1, -1], [1, 1, -1], [1, 1, 1], [-1, 1, 1]
-    ];
-    var pairs = [
-      [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4],
-      [0, 4], [1, 5], [2, 6], [3, 7]
-    ];
-    for (var ci = 0; ci < this.chunks.length; ci++) {
-      var ch = this.chunks[ci];
-      if (!ch.edges) continue;
-      var cap = CW * CD * NY;
-      if (!ch.edges.geometry.attributes.position) {
-        ch.edges.geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(cap * 72), 3));
-        ch.edges.geometry.attributes.position.setUsage(THREE.DynamicDrawUsage);
+  /* ── 부드러운 곡면 메시 (Surface Nets) ─────────────────
+     칸 고체 여부를 코너 격자로 옮겨 8칸 상자로 부드럽게 만든 밀도장을 만들고,
+     0 등위면을 Surface Nets 로 이어 둥근 흙 곡면을 만듭니다.
+     삽·생물이 판 자리는 칸이 빠지는 대신 둥글게 패이고, 그 청크만 다시 만듭니다. */
+  P._dAt = function (i, j, k) { return this.den[(j * DZ + k) * DX + i]; };
+
+  /* 지표 높이 — 칸 기둥 높이를 두 번 부드럽게 펴 계단을 완만한 경사로.
+     굴은 이 높이와 별도로 아래쪽 공기 칸에서 빼냅니다. */
+  P._buildHeight = function () {
+    var h = this.hgt, tmp = this.hgtTmp, topY = this.topY, topIdx = this.topIdx;
+    var base = this.hgtBase;
+    for (var z = 0; z < NZ; z++) {
+      for (var x = 0; x < NX; x++) {
+        var t = this.colTop(x, z);
+        topIdx[z * NX + x] = t;
+        var tv = t < 0 ? 0 : t + 1;
+        var b = base[z * NX + x];
+        if (!b) { h[z * NX + x] = tv; continue; }
+        /* 파고 메운 만큼만 연속 높이에서 빼고 더합니다 — 계단 없이 매끈하게 */
+        h[z * NX + x] = b + (tv - (Math.round(b) + 1));
       }
-      var src = ch.mesh.instanceMatrix.array, n = ch.mesh.count;
-      var arr = ch.edges.geometry.attributes.position.array;
-      var k = 0;
-      for (var i = 0; i < n; i++) {
-        var o = i * 16;
-        var cx = src[o + 12], cy = src[o + 13], cz = src[o + 14];
-        for (var p = 0; p < 12; p++) {
-          var a = corners[pairs[p][0]], b = corners[pairs[p][1]];
-          arr[k++] = cx + a[0] * h; arr[k++] = cy + a[1] * h; arr[k++] = cz + a[2] * h;
-          arr[k++] = cx + b[0] * h; arr[k++] = cy + b[1] * h; arr[k++] = cz + b[2] * h;
+    }
+    for (var pass = 0; pass < 2; pass++) {
+      for (var z2 = 0; z2 < NZ; z2++) {
+        for (var x2 = 0; x2 < NX; x2++) {
+          var a = h[z2 * NX + (x2 > 0 ? x2 - 1 : x2)], b = h[z2 * NX + x2],
+            c = h[z2 * NX + (x2 < NX - 1 ? x2 + 1 : x2)];
+          tmp[z2 * NX + x2] = (a + b * 2 + c) * 0.25;
         }
       }
-      ch.edges.geometry.setDrawRange(0, n * 24);
-      ch.edges.geometry.attributes.position.needsUpdate = true;
+      for (var x3 = 0; x3 < NX; x3++) {
+        for (var z3 = 0; z3 < NZ; z3++) {
+          var a2 = tmp[(z3 > 0 ? z3 - 1 : z3) * NX + x3], b2 = tmp[z3 * NX + x3],
+            c2 = tmp[(z3 < NZ - 1 ? z3 + 1 : z3) * NX + x3];
+          h[z3 * NX + x3] = (a2 + b2 * 2 + c2) * 0.25;
+        }
+      }
+    }
+    for (var z4 = 0; z4 < NZ; z4++) {
+      for (var x4 = 0; x4 < NX; x4++) topY[z4 * NX + x4] = h[z4 * NX + x4] * CELL;
+    }
+  };
+
+  P._buildDensity = function () {
+    var den = this.den, mat = this.mat, h = this.hgt, topIdx = this.topIdx;
+    for (var j = 0; j <= NY; j++) {
+      for (var k = 0; k <= NZ; k++) {
+        var base = (j * DZ + k) * DX;
+        var kz0 = (k > 0 ? k - 1 : k), kz1 = (k < NZ ? k : NZ - 1);
+        for (var i = 0; i <= NX; i++) {
+          var ix0 = (i > 0 ? i - 1 : i), ix1 = (i < NX ? i : NX - 1);
+          var H = (h[kz0 * NX + ix0] + h[kz0 * NX + ix1] + h[kz1 * NX + ix0] + h[kz1 * NX + ix1]) * 0.25;
+          var surf = H - j;
+          if (surf > 1) surf = 1; else if (surf < -1) surf = -1;
+          /* 아래에 파인 굴(지표 위 하늘은 제외) 공기 칸 수 */
+          var air = 0;
+          for (var dj = -1; dj <= 0; dj++) {
+            var y = j + dj;
+            if (y < 0 || y >= NY) continue;
+            for (var dk = -1; dk <= 0; dk++) {
+              var z = k + dk;
+              if (z < 0 || z >= NZ) continue;
+              for (var di = -1; di <= 0; di++) {
+                var x = i + di;
+                if (x < 0 || x >= NX) continue;
+                if (mat[(y * NZ + z) * NX + x]) continue;
+                if (topIdx[z * NX + x] <= y + 1) continue;
+                air++;
+              }
+            }
+          }
+          var cave = 0.55 - air * 0.28;
+          var v = cave < surf ? cave : surf;
+          /* 병 가장자리 — 흙이 유리면에서 끝나도록 바깥을 공기로 두어 옆면을 세웁니다 */
+          if (i === 0 || i === NX || k === 0 || k === NZ) v = -0.95;
+          den[base + i] = v;
+        }
+      }
+    }
+  };
+
+  /* 칸 단위 좌표의 밀도(삼선형) */
+  P._field = function (x, y, z) {
+    var i = Math.floor(x), j = Math.floor(y), k = Math.floor(z);
+    var tx = x - i, ty = y - j, tz = z - k;
+    i = clamp(i, 0, NX - 1); j = clamp(j, 0, NY - 1); k = clamp(k, 0, NZ - 1);
+    var d = this.den, DXl = DX, DZl = DZ;
+    var o0 = (j * DZl + k) * DXl + i, o1 = o0 + 1, o2 = o0 + DXl, o3 = o2 + 1,
+      o4 = o0 + DXl * DZl, o5 = o4 + 1, o6 = o4 + DXl, o7 = o6 + 1;
+    var c00 = d[o0] + (d[o1] - d[o0]) * tx, c10 = d[o2] + (d[o3] - d[o2]) * tx;
+    var c01 = d[o4] + (d[o5] - d[o4]) * tx, c11 = d[o6] + (d[o7] - d[o6]) * tx;
+    var c0 = c00 + (c10 - c00) * ty, c1 = c01 + (c11 - c01) * ty;
+    return c0 + (c1 - c0) * tz;
+  };
+
+  /* 칸 색 — 재질·깊이·칸 해시(파고 메워도 같은 자리) */
+  P._colFor = function (m, x, y, z, out, o) {
+    var pal = this.pal;
+    var base;
+    if (m === M.grass) base = pal.soil;
+    else if (m === M.moss) base = pal.moss;
+    else if (m === M.snow) base = pal.snowSide || pal.snow;
+    else if (m === M.sand) base = pal.sandSide || pal.sand;
+    else if (m === M.soil) base = pal.soil;
+    else if (m === M.clay) base = pal.clay;
+    else if (m === M.rock) base = pal.rock;
+    else if (m === M.gravel) base = pal.gravel;
+    else if (m === M.mud) base = pal.mud;
+    else base = pal.soil;
+    var shade = 1 + hrange(x, z, 300 + y, -0.05, 0.05) - (1 - y / NY) * 0.16;
+    var c = _tmpC.setHex(base).multiplyScalar(shade);
+    out[o] = c.r; out[o + 1] = c.g; out[o + 2] = c.b;
+  };
+
+  P._buildAux = function () {
+    var cc = this.cellCol, mat = this.mat;
+    var n3 = NX * NY * NZ;
+    for (var i = 0; i < n3; i++) {
+      var m = mat[i];
+      if (!m) { cc[i * 3] = cc[i * 3 + 1] = cc[i * 3 + 2] = 0; continue; }
+      var y = (i / (NX * NZ)) | 0;
+      var rem = i - y * NX * NZ;
+      var z2 = (rem / NX) | 0, x2 = rem - z2 * NX;
+      this._colFor(m, x2, y, z2, cc, i * 3);
+    }
+  };
+
+  /* 정점 색 — 주변 고체 칸 색을 평균하고, 위를 향한 윗면에 잔디·모래·눈을 턱 없이 덮습니다 */
+  P._vcolor = function (px, py, pz, nx, ny, nz, out, o) {
+    var cx = clamp(Math.floor(px / CELL), 0, NX - 2);
+    var cy = clamp(Math.floor(py / CELL), 0, NY - 2);
+    var cz = clamp(Math.floor(pz / CELL), 0, NZ - 2);
+    var cc = this.cellCol, mat = this.mat;
+    var r = 0, g = 0, b = 0, w = 0, capW = 0, capMat = 0;
+    for (var dj = 0; dj <= 1; dj++) {
+      for (var dk = 0; dk <= 1; dk++) {
+        for (var di = 0; di <= 1; di++) {
+          var x = cx + di, y = cy + dj, z = cz + dk;
+          var m = mat[(y * NZ + z) * NX + x];
+          if (!m) continue;
+          var q = ((y * NZ + z) * NX + x) * 3;
+          r += cc[q]; g += cc[q + 1]; b += cc[q + 2]; w++;
+          /* 지표 재질(잔디·이끼·모래·눈)이 곁에 있으면 윗면을 그 색으로 */
+          if (m === M.grass || m === M.moss || m === M.sand || m === M.snow) { capW++; capMat = m; }
+        }
+      }
+    }
+    if (!w) {
+      for (var q2 = 0; q2 < 3 && !w; q2++) {
+        for (var dj2 = -1; dj2 <= 1 && !w; dj2++) {
+          for (var dk2 = -1; dk2 <= 1 && !w; dk2++) {
+            for (var di2 = -1; di2 <= 1 && !w; di2++) {
+              var x3 = cx + di2, y3 = cy + dj2, z3 = cz + dk2;
+              if (x3 < 0 || x3 >= NX || y3 < 0 || y3 >= NY || z3 < 0 || z3 >= NZ) continue;
+              var m3 = mat[(y3 * NZ + z3) * NX + x3];
+              if (!m3) continue;
+              var q3 = ((y3 * NZ + z3) * NX + x3) * 3;
+              r = cc[q3]; g = cc[q3 + 1]; b = cc[q3 + 2]; w = 1;
+              if (m3 === M.grass || m3 === M.moss || m3 === M.sand || m3 === M.snow) { capW = 1; capMat = m3; }
+            }
+          }
+        }
+      }
+      if (!w) { r = 0.09; g = 0.06; b = 0.04; w = 1; }
+    }
+    r /= w; g /= w; b /= w;
+    /* 윗면 잔디·이끼·모래·눈 — 그 기둥의 지표 재질로, 지표 가까운 정점에만 */
+    var cix = clamp(Math.floor(px / CELL), 0, NX - 1), ciz = clamp(Math.floor(pz / CELL), 0, NZ - 1);
+    var topI = this.topIdx[ciz * NX + cix];
+    if (topI >= 0 && ny > -0.3) {
+      var mT = mat[(topI * NZ + ciz) * NX + cix];
+      var depthC = (this.topY[ciz * NX + cix] - py) / CELL;
+      if (depthC < 1.15 && (mT === M.grass || mT === M.moss || mT === M.sand || mT === M.snow)) {
+        var pal = this.pal;
+        if (mT === M.snow) _tmpC.setHex(0xeff6fb);
+        else if (mT === M.sand) _tmpC.setHex(pal.sand);
+        else if (mT === M.moss) _tmpC.setHex(pal.moss);
+        else _tmpC.setHex(pal.grass[0]).lerp(_tmpC2.setHex(pal.grass[1]),
+          clamp((Math.sin(px * 1.9 + pz * 0.8) * 0.5 + 0.5), 0, 1) * 0.75);
+        /* 지표 가까울수록 진하게, 경사는 살짝만 */
+        var t1 = clamp(1 - depthC / 1.15, 0, 1);
+        var t2 = clamp((ny + 0.3) / 0.75, 0, 1);
+        var k2 = (0.45 + 0.55 * t1) * (0.55 + 0.45 * t2) * 0.96;
+        r += (_tmpC.r - r) * k2; g += (_tmpC.g - g) * k2; b += (_tmpC.b - b) * k2;
+      }
+    }
+    out[o] = r; out[o + 1] = g; out[o + 2] = b;
+  };
+
+  /* 칸마다 정점 하나(등위면 교차점 평균) + 부드러운 법선·색 */
+  P._buildVerts = function () {
+    var vi = this.vertIdx, vp = this.vertPos, vn = this.vnor, vc = this.vcol;
+    var nv = 0, cs = new Float64Array(8);
+    for (var k = 0; k < NZ; k++) {
+      for (var j = 0; j < NY; j++) {
+        for (var i = 0; i < NX; i++) {
+          var ci = (j * NZ + k) * NX + i;
+          cs[0] = this._dAt(i, j, k); cs[1] = this._dAt(i + 1, j, k);
+          cs[2] = this._dAt(i, j + 1, k); cs[3] = this._dAt(i + 1, j + 1, k);
+          cs[4] = this._dAt(i, j, k + 1); cs[5] = this._dAt(i + 1, j, k + 1);
+          cs[6] = this._dAt(i, j + 1, k + 1); cs[7] = this._dAt(i + 1, j + 1, k + 1);
+          var mask = 0;
+          for (var q = 0; q < 8; q++) if (cs[q] > 0) mask |= (1 << q);
+          if (mask === 0 || mask === 255) { vi[ci] = -1; continue; }
+          var px = 0, py = 0, pz = 0, cnt = 0;
+          for (var e = 0; e < 12; e++) {
+            var a = EDGE_A[e], b = EDGE_B[e], ca = cs[a], cb = cs[b];
+            if ((ca > 0) === (cb > 0)) continue;
+            var t = ca / (ca - cb);
+            px += CORNER_X[a] + (CORNER_X[b] - CORNER_X[a]) * t;
+            py += CORNER_Y[a] + (CORNER_Y[b] - CORNER_Y[a]) * t;
+            pz += CORNER_Z[a] + (CORNER_Z[b] - CORNER_Z[a]) * t;
+            cnt++;
+          }
+          px = (i + px / cnt) * CELL; py = (j + py / cnt) * CELL; pz = (k + pz / cnt) * CELL;
+          var o = nv * 3;
+          vp[o] = px; vp[o + 1] = py; vp[o + 2] = pz;
+          /* 법선 = 밀도 기울기의 반대(바깥) — 이웃 정점과 부드럽게 이어집니다 */
+          var gx = this._field(px / CELL + 0.32, py / CELL, pz / CELL) - this._field(px / CELL - 0.32, py / CELL, pz / CELL);
+          var gy = this._field(px / CELL, py / CELL + 0.32, pz / CELL) - this._field(px / CELL, py / CELL - 0.32, pz / CELL);
+          var gz = this._field(px / CELL, py / CELL, pz / CELL + 0.32) - this._field(px / CELL, py / CELL, pz / CELL - 0.32);
+          var gl = Math.sqrt(gx * gx + gy * gy + gz * gz) || 1;
+          gx /= -gl; gy /= -gl; gz /= -gl;
+          vn[o] = gx; vn[o + 1] = gy; vn[o + 2] = gz;
+          this._vcolor(px, py, pz, gx, gy, gz, vc, o);
+          vi[ci] = nv;
+          nv++;
+        }
+      }
+    }
+    this.vertCount = nv;
+  };
+
+  /* 청크 하나의 삼각형 메시 — 등위면을 가로지르는 격자 모서리마다 사각형 하나 */
+  P._chunkMesh = function (ci) {
+    var ch = this.chunks[ci];
+    var cx0 = (ci & 1) ? NX / 2 : 0, cz0 = (ci & 2) ? NZ / 2 : 0;
+    var vp = this.vertPos, vn = this.vnor, vc = this.vcol, vi = this.vertIdx;
+    var pos = [], nor = [], col = [], uv = [];
+    var self = this;
+    function vIdx(x, y, z) {
+      if (x < 0 || x >= NX || y < 0 || y >= NY || z < 0 || z >= NZ) return -1;
+      return vi[(y * NZ + z) * NX + x];
+    }
+    function put(a) {
+      var o = a * 3;
+      pos.push(vp[o], vp[o + 1], vp[o + 2]);
+      nor.push(vn[o], vn[o + 1], vn[o + 2]);
+      col.push(vc[o], vc[o + 1], vc[o + 2]);
+      /* 법선이 가장 큰 축으로 투영해 흙 텍스처가 늘어나지 않게 */
+      var ax = Math.abs(vn[o]), ay = Math.abs(vn[o + 1]), az = Math.abs(vn[o + 2]);
+      if (ay >= ax && ay >= az) uv.push(vp[o] * 0.85, vp[o + 2] * 0.85);
+      else if (ax >= az) uv.push(vp[o + 2] * 0.85, vp[o + 1] * 0.85);
+      else uv.push(vp[o] * 0.85, vp[o + 1] * 0.85);
+    }
+    function quad(a, b, c, d, ax, ay, az) {
+      if (a < 0 || b < 0 || c < 0 || d < 0) return;
+      var o = a * 3;
+      var e1x = vp[b * 3] - vp[o], e1y = vp[b * 3 + 1] - vp[o + 1], e1z = vp[b * 3 + 2] - vp[o + 2];
+      var e2x = vp[c * 3] - vp[o], e2y = vp[c * 3 + 1] - vp[o + 1], e2z = vp[c * 3 + 2] - vp[o + 2];
+      var gx = e1y * e2z - e1z * e2y, gy = e1z * e2x - e1x * e2z, gz = e1x * e2y - e1y * e2x;
+      if (gx * ax + gy * ay + gz * az < 0) { var t = b; b = d; d = t; }
+      put(a); put(b); put(c);
+      put(a); put(c); put(d);
+    }
+    for (var lz = 0; lz < CD; lz++) {
+      for (var lx = 0; lx < CW; lx++) {
+        var x = cx0 + lx, z = cz0 + lz;
+        for (var y = 0; y < NY; y++) {
+          var d0 = this._dAt(x, y, z);
+          /* x 모서리 */
+          if ((d0 > 0) !== (this._dAt(x + 1, y, z) > 0)) {
+            var sx = d0 > 0 ? 1 : -1;
+            quad(vIdx(x, y - 1, z - 1), vIdx(x, y, z - 1), vIdx(x, y, z), vIdx(x, y - 1, z), sx, 0, 0);
+          }
+          /* y 모서리 */
+          if ((d0 > 0) !== (this._dAt(x, y + 1, z) > 0)) {
+            var sy = d0 > 0 ? 1 : -1;
+            quad(vIdx(x - 1, y, z - 1), vIdx(x, y, z - 1), vIdx(x, y, z), vIdx(x - 1, y, z), 0, sy, 0);
+          }
+          /* z 모서리 */
+          if ((d0 > 0) !== (this._dAt(x, y, z + 1) > 0)) {
+            var sz = d0 > 0 ? 1 : -1;
+            quad(vIdx(x - 1, y - 1, z), vIdx(x, y - 1, z), vIdx(x, y, z), vIdx(x - 1, y, z), 0, 0, sz);
+          }
+        }
+      }
+    }
+    var g = ch.mesh.geometry;
+    function set(name, arr, isize) {
+      var att = g.getAttribute(name);
+      if (!att || att.array.length < arr.length) {
+        g.setAttribute(name, new THREE.BufferAttribute(new Float32Array(arr), isize));
+        att = g.getAttribute(name);
+      } else {
+        att.array.set(arr);
+        att.needsUpdate = true;
+      }
+      att.setUsage(THREE.DynamicDrawUsage);
+    }
+    set('position', pos, 3); set('normal', nor, 3); set('color', col, 3); set('uv', uv, 2);
+    g.setDrawRange(0, pos.length / 3);
+    ch.n = pos.length / 3;
+    ch.mesh.visible = ch.n > 0;
+  };
+
+  /* 투시·단면 시절의 복셀 격자선 — 스무스 곡면에서는 쓰지 않습니다 */
+  P.buildEdges = function () {
+    for (var ci = 0; ci < this.chunks.length; ci++) {
+      var ch = this.chunks[ci];
+      if (ch.edges) { ch.edges.visible = false; ch.edges.geometry.setDrawRange(0, 0); }
     }
   };
 
@@ -524,12 +820,26 @@
     for (var y = NY - 1; y >= 0; y--) if (this.mat[(y * NZ + z) * NX + x]) return y;
     return -1;
   };
-  /* 세계 좌표의 지표 높이 */
+  /* 흙만의 높이(물 제외) */
+  P.groundAt = function (wx, wz) {
+    var fx = clamp(wx / CELL - 0.5, 0, NX - 1), fz = clamp(wz / CELL - 0.5, 0, NZ - 1);
+    var x0 = Math.floor(fx), z0 = Math.floor(fz);
+    var tx = fx - x0, tz = fz - z0;
+    var x1 = Math.min(NX - 1, x0 + 1), z1 = Math.min(NZ - 1, z0 + 1);
+    var h = this.hgt;
+    var a = h[z0 * NX + x0], b = h[z0 * NX + x1], c = h[z1 * NX + x0], d = h[z1 * NX + x1];
+    return ((a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz) * CELL;
+  };
+  /* 세계 좌표의 지표 높이 — 그려지는 곡면과 같은 부드러운 높이 */
   P.heightAt = function (wx, wz) {
-    var x = clamp(Math.floor(wx / CELL), 0, NX - 1);
-    var z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
-    var t = this.colTop(x, z);
-    var y = t < 0 ? 0 : (t + 1) * CELL;
+    var fx = clamp(wx / CELL - 0.5, 0, NX - 1), fz = clamp(wz / CELL - 0.5, 0, NZ - 1);
+    var x0 = Math.floor(fx), z0 = Math.floor(fz);
+    var tx = fx - x0, tz = fz - z0;
+    var x1 = Math.min(NX - 1, x0 + 1), z1 = Math.min(NZ - 1, z0 + 1);
+    var h = this.hgt;
+    var a = h[z0 * NX + x0], b = h[z0 * NX + x1], c = h[z1 * NX + x0], d = h[z1 * NX + x1];
+    var y = ((a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz) * CELL;
+    var x = clamp(Math.floor(wx / CELL), 0, NX - 1), z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
     var wl = this.water[z * NX + x];
     if (wl > 0) y = Math.max(y, wl * CELL);
     return y;
@@ -543,38 +853,48 @@
   };
 
   /* ── 지형 만들기 ─────────────────────────────────────── */
+  /* 바이옴별 언덕 높이(칸 단위, 연속) — 생성과 저장 복원이 같은 곡면을 씁니다 */
+  P._initNoise = function (biomeId) {
+    this._n1 = noise2(biomeId === 'pond' ? 11 : biomeId === 'desert' ? 23 : biomeId === 'snow' ? 37 : 5);
+    this._n2 = noise2(biomeId === 'pond' ? 71 : 43);
+    this._nBase = biomeId === 'desert' ? 8.6 : 9.2;
+    this._nAmp = biomeId === 'desert' ? 2.2 : biomeId === 'snow' ? 2.8 : 3.0;
+    this._nBiome = biomeId;
+  };
+  P._hAt = function (biomeId, x, z) {
+    if (!this._n1 || this._nBiome !== biomeId) this._initNoise(biomeId);
+    var n1 = this._n1, n2 = this._n2;
+    var u = x / (NX - 1), v = z / (NZ - 1);
+    var h = this._nBase
+      + n1(x * 0.075, z * 0.075) * this._nAmp
+      + n2(x * 0.16, z * 0.16) * this._nAmp * 0.22
+      + n2(x * 0.42, z * 0.42) * this._nAmp * 0.07;
+    /* 병 가장자리는 조금 낮게 — 디오라마 단면이 보이도록 */
+    h *= 0.72 + 0.28 * Math.sin(Math.PI * clamp(u, 0, 1)) * (0.7 + 0.3 * Math.sin(Math.PI * clamp(v, 0, 1)));
+    if (biomeId === 'forest') {
+      h += 1.9 * Math.exp(-Math.pow((u - 0.24) * 3.1, 2) - Math.pow((v - 0.55) * 2.4, 2));
+    }
+    if (biomeId === 'pond') {
+      var dd = Math.hypot((u - 0.50) * 1.15, (v - 0.55) * 1.35);
+      h -= 4.4 * Math.exp(-Math.pow(dd * 1.9, 2));
+    }
+    if (biomeId === 'snow') {
+      h += 1.4 * Math.exp(-Math.pow((u - 0.7) * 3.2, 2) - Math.pow((v - 0.4) * 2.6, 2));
+    }
+    return h;
+  };
+
   P.generate = function (biomeId) {
     this.biome = biomeId;
     var p = PAL[biomeId] || PAL.forest;
     this.pal = p;
     this.mat.fill(AIR);
     this.water.fill(0);
-    var n1 = noise2(biomeId === 'pond' ? 11 : biomeId === 'desert' ? 23 : biomeId === 'snow' ? 37 : 5);
-    var n2 = noise2(biomeId === 'pond' ? 71 : 43);
-    var base = biomeId === 'desert' ? 8.6 : 9.2;
-    var amp = biomeId === 'desert' ? 2.2 : biomeId === 'snow' ? 2.8 : 3.0;
-
+    this._initNoise(biomeId);
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
-        var u = x / (NX - 1), v = z / (NZ - 1);
-        var h = base
-          + n1(x * 0.075, z * 0.075) * amp
-          + n2(x * 0.16, z * 0.16) * amp * 0.22
-          + n2(x * 0.42, z * 0.42) * amp * 0.07;
-        /* 병 가장자리는 조금 낮게 — 디오라마 단면이 보이도록 */
-        h *= 0.72 + 0.28 * Math.sin(Math.PI * clamp(u, 0, 1)) * (0.7 + 0.3 * Math.sin(Math.PI * clamp(v, 0, 1)));
-        if (biomeId === 'forest') {
-          /* 왼쪽 언덕 · 오른쪽 평지 */
-          h += 1.9 * Math.exp(-Math.pow((u - 0.24) * 3.1, 2) - Math.pow((v - 0.55) * 2.4, 2));
-        }
-        if (biomeId === 'pond') {
-          /* 가운데 오목한 연못 — 물이 고일 만큼 깊게 */
-          var dd = Math.hypot((u - 0.50) * 1.15, (v - 0.55) * 1.35);
-          h -= 4.4 * Math.exp(-Math.pow(dd * 1.9, 2));
-        }
-        if (biomeId === 'snow') {
-          h += 1.4 * Math.exp(-Math.pow((u - 0.7) * 3.2, 2) - Math.pow((v - 0.4) * 2.6, 2));
-        }
+        var h = this._hAt(biomeId, x, z);
+        this.hgtBase[z * NX + x] = h;
         var top = clamp(Math.round(h), 3, NY - 2);
         for (var y = 0; y <= top; y++) {
           var depth = top - y;
@@ -622,43 +942,76 @@
     this.rebuild(true);
   };
 
-  P._seedTunnels = function () {
-    var rnd = mulberry32(this.biome === 'desert' ? 8 : 21);
-    var n = this.biome === 'desert' ? 4 : 5;
-    var band = -1;
-    for (var i = 0; i < n; i++) {
-      var x = Math.floor(NX * (0.2 + rnd() * 0.6));
-      var z = Math.floor(NZ * (0.25 + rnd() * 0.5));
-      /* 두 굴씩 같은 깊이에 모아 둡니다 — 단면 하나로 굴자리가 통째로 보이도록 */
-      if (i % 2 === 1 && band >= 0) z = clamp(band + (rnd() < 0.5 ? 0 : 1), 3, NZ - 4);
-      else band = z;
-      var y = Math.floor(3 + rnd() * 3);
-      var len = 12 + Math.floor(rnd() * 14);
-      var dir = rnd() < 0.5 ? -1 : 1;
-      var shaftA = 3 + Math.floor(rnd() * 6), shaftB = 9 + Math.floor(rnd() * 6);
-      for (var k = 0; k < len; k++) {
-        y = clamp(y + (rnd() < 0.45 ? 1 : (rnd() < 0.6 ? 0 : -1)), 2, NY - 4);
-        var xx = x + Math.floor(k * 0.8) * dir;
-        if (xx < 1 || xx >= NX - 1) break;
-        /* 굴이 지표를 뚫고 나오지 않도록 표면 아래 세 칸은 남겨 둡니다 */
-        var capY = this.colTop(xx, z) - 3;
-        if (y > capY) y = Math.max(2, capY);
-        this._carve(xx, y, z, 1.16);
-        if (rnd() < 0.4) this._carve(xx, y, z + 1, 1.02);
-        /* 세로 굴 — 단면에서 위아래로 뻗은 길이 보입니다 */
-        if (k === shaftA || k === shaftB) {
-          var up = rnd() < 0.5 ? 1 : -1, yy = y;
-          for (var v = 0; v < 3 + Math.floor(rnd() * 3); v++) {
-            yy = clamp(yy + up, 2, NY - 4);
-            if (yy > this.colTop(xx, z) - 3) break;
-            this._carve(xx, yy, z, 1.06);
-            if (yy <= 2 || yy >= NY - 4) break;
-          }
+  /* 칸 좌표(실수) 반경 파기 — 지표를 뚫지 않게 표면 3칸 아래까지만 */
+  P._tunnelAt = function (fx, fy, fz, r) {
+    var cx = Math.round(fx), cy = Math.round(fy), cz = Math.round(fz);
+    var R = Math.ceil(r);
+    var n = 0;
+    for (var dy = -R; dy <= R; dy++) {
+      for (var dz = -R; dz <= R; dz++) {
+        for (var dx = -R; dx <= R; dx++) {
+          if (dx * dx + dy * dy + dz * dz > r * r) continue;
+          var x = cx + dx, y = cy + dy, z = cz + dz;
+          if (x < 1 || x >= NX - 1 || z < 1 || z >= NZ - 1 || y < 1 || y >= NY - 1) continue;
+          /* 굴이 지표를 뚫고 나오지 않도록 표면 아래 네 칸은 남깁니다 */
+          if (y > this.colTop(x, z) - 4) continue;
+          var j = (y * NZ + z) * NX + x;
+          if (this.mat[j]) { this.mat[j] = AIR; this._dirtyCell(x, z); n++; }
         }
-        /* 넓은 방 — 굴이 모이는 자리 */
-        if (k === Math.floor(len * 0.55)) this._carve(xx, y, z, 1.55);
       }
     }
+    return n;
+  };
+
+  P._tunnelLine = function (a, b, r) {
+    var dx = b.x - a.x, dy = b.y - a.y, dz = b.z - a.z;
+    var len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+    var steps = Math.max(1, Math.ceil(len / 0.6));
+    for (var i = 0; i <= steps; i++) {
+      var t = i / steps;
+      this._tunnelAt(a.x + dx * t, a.y + dy * t, a.z + dz * t, r);
+    }
+  };
+
+  /* 땅속 굴 — 순환로(고리) + 넉넉한 방 + 방끼리 잇는 지름길.
+     어느 방에서 들어가도 막다른 길에 걸리지 않고 한 바퀴 돌아 나올 수 있습니다. */
+  P._seedTunnels = function () {
+    var rnd = mulberry32(this.biome === 'desert' ? 8 : 21);
+    this.rooms = [];
+    var ccx = NX * (0.40 + rnd() * 0.16), ccz = NZ * (0.46 + rnd() * 0.12);
+    var rx = NX * (0.235 + rnd() * 0.03), rz = NZ * (0.25 + rnd() * 0.04);
+    var y0 = 4.1 + rnd() * 0.9;
+    var ring = [];
+    var steps = 132;
+    for (var i = 0; i <= steps; i++) {
+      var a = i / steps * Math.PI * 2;
+      var x = ccx + Math.cos(a) * rx;
+      var z = ccz + Math.sin(a) * rz;
+      var y = y0 + Math.sin(a * 2 + 0.6) * 1.05 + Math.sin(a * 3 - 1.2) * 0.4;
+      this._tunnelAt(x, y, z, 1.62);
+      if (i % 11 === 0) ring.push({ x: x, y: y, z: z });
+    }
+    /* 방 3곳 — 고리 위에 앉혀 통로와 자연스럽게 이어집니다 */
+    for (var k = 0; k < 3; k++) {
+      var a2 = (k / 3) * Math.PI * 2 + 0.35 + rnd() * 0.12;
+      var bx = ccx + Math.cos(a2) * rx, bz = ccz + Math.sin(a2) * rz;
+      var by = y0 + Math.sin(a2 * 2 + 0.6) * 1.05;
+      this._tunnelAt(bx, by, bz, 2.45);
+      this._tunnelAt(bx, by - 0.9, bz, 1.9);
+      this.rooms.push({ x: bx, y: by, z: bz });
+    }
+    /* 방 사이 지름길 2개 — 고리를 가로지르는 길(순환·분기) */
+    if (ring.length > 6) {
+      this._tunnelLine(ring[1], ring[Math.floor(ring.length * 0.55)], 1.5);
+      this._tunnelLine(ring[Math.floor(ring.length * 0.75)], ring[Math.floor(ring.length * 0.28)], 1.5);
+    }
+    /* 방에서 위로 뻗는 세로 굴 — 굴이 입체적으로 이어집니다(표면 3칸 아래에서 멈춤) */
+    for (var r2 = 0; r2 < this.rooms.length; r2++) {
+      var rm = this.rooms[r2];
+      var up = rm.y + 1.6 + rnd() * 0.6;
+      this._tunnelLine({ x: rm.x, y: rm.y, z: rm.z }, { x: rm.x + (rnd() - 0.5) * 1.2, y: up, z: rm.z + (rnd() - 0.5) * 1.2 }, 1.28);
+    }
+    this.markAll();
   };
 
   /* ── 파기 / 메우기 ────────────────────────────────────── */
@@ -794,29 +1147,6 @@
     blade.scale(1, 1, 0.55);
     this.decorBlade = inst(blade, 9000, { side: THREE.DoubleSide });
 
-    /* 지표 윗면 — 칸마다 박스 대신 하나로 이어진 잔디면(쿼드 병합)을 깝니다.
-       흙 칸의 옆면은 전부 흙색이고, 초록은 이 윗면에만 보입니다. */
-    this._turfQuadCap = NX * NZ * 5;
-    var nq = this._turfQuadCap;
-    var tg = new THREE.BufferGeometry();
-    tg.setAttribute('position', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
-    tg.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
-    tg.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(nq * 12), 2));
-    tg.setAttribute('color', new THREE.BufferAttribute(new Float32Array(nq * 18), 3));
-    tg.attributes.position.setUsage(THREE.DynamicDrawUsage);
-    tg.attributes.normal.setUsage(THREE.DynamicDrawUsage);
-    tg.attributes.uv.setUsage(THREE.DynamicDrawUsage);
-    tg.attributes.color.setUsage(THREE.DynamicDrawUsage);
-    tg.setDrawRange(0, 0);
-    var capMat = new THREE.MeshStandardMaterial({
-      map: this.noiseTex, bumpMap: this.noiseTex, bumpScale: 0.05,
-      roughness: 0.97, metalness: 0, vertexColors: true, side: THREE.DoubleSide
-    });
-    this.turfCap = new THREE.Mesh(tg, capMat);
-    this.turfCap.receiveShadow = true;
-    this.turfCap.castShadow = false;
-    this.turfCap.frustumCulled = false;
-    this.scene.add(this.turfCap);
 
     var peb = new THREE.IcosahedronGeometry(0.075, 0);
     this.decorPeb = inst(peb, 500);
@@ -825,87 +1155,9 @@
     this.decorMush = inst(new THREE.ConeGeometry(0.07, 0.09, 7), 120);
   };
 
-  /* 지표 잔디면 만들기 — 파기·메우기 뒤에 다시 부릅니다 */
+  /* 지표 잔디면 — 스무스 곡면은 정점 색으로 칠하므로 만들지 않습니다 */
   P._buildTurf = function () {
-    var cap = this.turfCap;
-    if (!cap) return;
-    var pal = this.pal, gA = pal.grass;
-    var P3 = cap.geometry.attributes.position.array;
-    var N3 = cap.geometry.attributes.normal.array;
-    var U2 = cap.geometry.attributes.uv.array;
-    var C3 = cap.geometry.attributes.color.array;
-    var c0 = new THREE.Color(), c1 = new THREE.Color(), c = new THREE.Color();
-    var v = 0, uq = 0, capQ = this._turfQuadCap;
-    var lift = 0.012;
-
-    function quad(pts, uvs, nx, ny, nz, vert) {
-      if (uq >= capQ) return;
-      for (var i = 0; i < 6; i++) {
-        P3[v * 3] = pts[i * 3]; P3[v * 3 + 1] = pts[i * 3 + 1]; P3[v * 3 + 2] = pts[i * 3 + 2];
-        N3[v * 3] = nx; N3[v * 3 + 1] = ny; N3[v * 3 + 2] = nz;
-        U2[v * 2] = uvs[i * 2]; U2[v * 2 + 1] = uvs[i * 2 + 1];
-        C3[v * 3] = vert.r; C3[v * 3 + 1] = vert.g; C3[v * 3 + 2] = vert.b;
-        v++;
-      }
-      uq++;
-    }
-
-    for (var z = 0; z < NZ; z++) {
-      for (var x = 0; x < NX; x++) {
-        if (this._hid(x, 0, z)) continue;
-        var top = this.colTop(x, z);
-        if (top < 0) continue;
-        var m = this.mat[(top * NZ + z) * NX + x];
-        if (m !== M.grass && m !== M.snow && m !== M.sand && m !== M.moss) continue;
-        var wl = this.water[z * NX + x];
-        if (wl > 0 && wl * CELL > top * CELL + 0.02) continue;
-        var y = (top + 1) * CELL + lift;
-        var x0 = x * CELL, x1 = (x + 1) * CELL, z0 = z * CELL, z1 = (z + 1) * CELL;
-        if (m === M.snow) { c0.setHex(0xf0f6fa); c1.setHex(0xdae6f0); }
-        else if (m === M.sand) { c0.setHex(pal.sand); c1.setHex(pal.grass[2]); }
-        else if (m === M.moss) { c0.setHex(pal.moss); c1.setHex(pal.grass[2]); }
-        else { c0.setHex(gA[0]); c1.setHex(gA[1]); }
-        var t = clamp((Math.sin(x * 0.9 + z * 0.35) + Math.cos(z * 0.7 - x * 0.45)) * 0.25 + 0.5, 0, 1);
-        c.copy(c0).lerp(c1, t);
-        c.multiplyScalar(hrange(x, z, 91, 0.96, 1.04));
-        /* 윗면 */
-        quad([x0, y, z1, x1, y, z1, x1, y, z0, x0, y, z1, x1, y, z0, x0, y, z0],
-          [x0 * 2, z1 * 2, x1 * 2, z1 * 2, x1 * 2, z0 * 2, x0 * 2, z1 * 2, x1 * 2, z0 * 2, x0 * 2, z0 * 2],
-          0, 1, 0, c);
-        /* 턱 — 옆 칸이 낮으면 잔디 가장자리를 그 칸 높이만큼 내립니다 */
-        var sk = CELL;
-        var csk = c.clone().multiplyScalar(0.88);
-        var off = 0.008;   /* 복셀 면보다 살짝 바깥 — 흙 면과 겹쳐 보이지 않게 */
-        var nb = [[-1, 0], [1, 0], [0, -1], [0, 1]];
-        for (var k = 0; k < 4; k++) {
-          var nx2 = x + nb[k][0], nz2 = z + nb[k][1];
-          if (nx2 < 0 || nx2 >= NX || nz2 < 0 || nz2 >= NZ) continue;
-          /* 잘라 낸 이웃 쪽은 턱을 내리지 않습니다 — 절개면이 그 자리를 막습니다 */
-          var nt = this._hid(nx2, 0, nz2) ? top : this.colTop(nx2, nz2);
-          if (nt >= top) continue;
-          var yy = y - Math.min(sk, (top - nt) * CELL);
-          if (nb[k][0] === -1) {
-            quad([x0 - off, y, z0, x0 - off, y, z1, x0 - off, yy, z1, x0 - off, y, z0, x0 - off, yy, z1, x0 - off, yy, z0],
-              [z0 * 2, y * 2, z1 * 2, y * 2, z1 * 2, yy * 2, z0 * 2, y * 2, z1 * 2, yy * 2, z0 * 2, yy * 2], -1, 0, 0, csk);
-          } else if (nb[k][0] === 1) {
-            quad([x1 + off, y, z1, x1 + off, y, z0, x1 + off, yy, z0, x1 + off, y, z1, x1 + off, yy, z0, x1 + off, yy, z1],
-              [z1 * 2, y * 2, z0 * 2, y * 2, z0 * 2, yy * 2, z1 * 2, y * 2, z0 * 2, yy * 2, z1 * 2, yy * 2], 1, 0, 0, csk);
-          } else if (nb[k][1] === -1) {
-            quad([x1, y, z0 - off, x0, y, z0 - off, x0, yy, z0 - off, x1, y, z0 - off, x0, yy, z0 - off, x1, yy, z0 - off],
-              [x1 * 2, y * 2, x0 * 2, y * 2, x0 * 2, yy * 2, x1 * 2, y * 2, x0 * 2, yy * 2, x1 * 2, yy * 2], 0, 0, -1, csk);
-          } else {
-            quad([x0, y, z1 + off, x1, y, z1 + off, x1, yy, z1 + off, x0, y, z1 + off, x1, yy, z1 + off, x0, yy, z1 + off],
-              [x0 * 2, y * 2, x1 * 2, y * 2, x1 * 2, yy * 2, x0 * 2, y * 2, x1 * 2, yy * 2, x0 * 2, yy * 2], 0, 0, 1, csk);
-          }
-        }
-      }
-    }
-    cap.geometry.setDrawRange(0, v);
-    cap.geometry.attributes.position.needsUpdate = true;
-    cap.geometry.attributes.normal.needsUpdate = true;
-    cap.geometry.attributes.uv.needsUpdate = true;
-    cap.geometry.attributes.color.needsUpdate = true;
-    cap.visible = v > 0 && !this.hideTurf;
+    if (this.turfCap) { this.turfCap.geometry.setDrawRange(0, 0); this.turfCap.visible = false; }
   };
 
   /* 표면 장식 재배치. 난수를 한 번도 쓰지 않고 칸 좌표 해시만 쓰므로
@@ -929,7 +1181,7 @@
         var wl = this.water[z * NX + x];
         if (wl > 0 && wl * CELL > top * CELL + 0.02) continue;
         var m = this.mat[(top * NZ + z) * NX + x];
-        var y = (top + 1) * CELL;
+        var y = this.heightAt((x + 0.5) * CELL, (z + 0.5) * CELL);
         var wx = (x + 0.5) * CELL, wz = (z + 0.5) * CELL;
 
         var r = hash2(x, z, 1);
@@ -999,88 +1251,20 @@
   /* ── 메시 다시 만들기 ────────────────────────────────── */
   P.rebuild = function (force) {
     var now = (root.performance && performance.now()) || Date.now();
-    if (!force && now - this.dirtyAt < 110) return;
+    if (!force && now - this.dirtyAt < 90) return;
     this.dirtyAt = now;
-    var pal = this.pal;
-
+    /* 밀도장·정점은 전체를 한 번에 (청크 경계에서도 곡면이 이어지도록) */
+    this._buildHeight();
+    this._buildDensity();
+    this._buildAux();
+    this._buildVerts();
     for (var ci = 0; ci < 4; ci++) {
       if (!this.dirty[ci] && !force) continue;
       this.dirty[ci] = false;
-      var ch = this.chunks[ci];
-      var cx0 = (ci & 1) ? NX / 2 : 0, cz0 = (ci & 2) ? NZ / 2 : 0;
-      var n = 0;
-      var mtx = ch.mesh.instanceMatrix.array;
-      var colArr = ch.mesh.instanceColor.array;
-      var cA = new THREE.Color(), cB = new THREE.Color();
-      for (var lz = 0; lz < CD; lz++) {
-        for (var lx = 0; lx < CW; lx++) {
-          var x = cx0 + lx, z = cz0 + lz;
-          var cutCol = this._hid(x, 0, z);
-          for (var y = 0; y < NY; y++) {
-            if (cutCol) break;
-            var m = this.mat[(y * NZ + z) * NX + x];
-            if (!m) continue;
-            /* 드러난 면만 — 단면 절개로 잘려 나간 이웃은 공기로 칩니다 */
-            if (this._solidVis(x, y + 1, z) &&
-              this._solidVis(x, y - 1, z) &&
-              this._solidVis(x - 1, y, z) &&
-              this._solidVis(x + 1, y, z) &&
-              this._solidVis(x, y, z - 1) &&
-              this._solidVis(x, y, z + 1)) continue;
-            var topCell = !this._solidVis(x, y + 1, z);
-            var base;
-            /* 잔디·눈·모래는 지표 캡이 덮으므로, 흙 칸의 옆면은 전부 흙색입니다. */
-            if (m === M.grass) base = pal.soil;
-            else if (m === M.moss) base = pal.moss;
-            else if (m === M.snow) base = pal.snowSide || pal.snow;
-            else if (m === M.sand) base = pal.sandSide || pal.sand;
-            else if (m === M.soil) base = pal.soil;
-            else if (m === M.clay) base = pal.clay;
-            else if (m === M.rock) base = pal.rock;
-            else if (m === M.gravel) base = pal.gravel;
-            else if (m === M.mud) base = pal.mud;
-            else base = pal.soil;
-            cA.setHex(base);
-            var occl = 0;
-            if (y + 1 < NY && !this._solidVis(x, y + 1, z)) occl++;
-            if (y > 0 && !this._solidVis(x, y - 1, z)) occl++;
-            if (x > 0 && !this._solidVis(x - 1, y, z)) occl++;
-            if (x < NX - 1 && !this._solidVis(x + 1, y, z)) occl++;
-            if (z > 0 && !this._solidVis(x, y, z - 1)) occl++;
-            if (z < NZ - 1 && !this._solidVis(x, y, z + 1)) occl++;
-            /* 층 경계(위 칸과 재질이 다름)는 살짝 어둡게 — 지층 선 */
-            var above = this._solidVis(x, y + 1, z) ? this._matAt(x, y + 1, z) : AIR;
-            var seam = (above !== AIR && above !== m) ? -0.17 : 0;
-            /* 깊을수록 조금씩 어두워지되 읽히는 범위 안에서 */
-            var depthT = 1 - (y / NY);
-            var jitter = hrange(x, z, 300 + y, -0.05, 0.05) + (occl >= 4 ? 0.05 : 0);
-            var shade = 1 + jitter + seam - depthT * 0.16 + (topCell ? 0.04 : 0);
-            /* 단면 보기 — 잘린 면 뒤쪽(굴 벽)은 어둡게 가라앉혀 구멍이 또렷하게 */
-            if (this.slice.on) shade *= (this.sliceDim == null ? 0.55 : this.sliceDim);
-            cA.multiplyScalar(shade);
-            var o = n * 16;
-            var micro = topCell ? 1.02 : 1.004;
-            mtx[o] = micro; mtx[o + 1] = 0; mtx[o + 2] = 0; mtx[o + 3] = 0;
-            mtx[o + 4] = 0; mtx[o + 5] = micro + (topCell ? (hrange(x, z, 77, -0.02, 0.02)) : 0); mtx[o + 6] = 0; mtx[o + 7] = 0;
-            mtx[o + 8] = 0; mtx[o + 9] = 0; mtx[o + 10] = micro; mtx[o + 11] = 0;
-            mtx[o + 12] = (x + 0.5) * CELL;
-            mtx[o + 13] = (y + 0.5) * CELL;
-            mtx[o + 14] = (z + 0.5) * CELL;
-            mtx[o + 15] = 1;
-            var co = n * 3;
-            colArr[co] = cA.r; colArr[co + 1] = cA.g; colArr[co + 2] = cA.b;
-            n++;
-            if (n >= ch.mesh.instanceMatrix.count) break;
-          }
-        }
-      }
-      ch.mesh.count = n;
-      ch.mesh.instanceMatrix.needsUpdate = true;
-      ch.mesh.instanceColor.needsUpdate = true;
+      this._chunkMesh(ci);
     }
     if (this.decorBlade) this._rebuildDecor();
     if (this.showEdges) this.buildEdges();
-    this._buildSection();
     this._buildGlow();
   };
 
@@ -1088,21 +1272,28 @@
   P.buildWaterMesh = function (mat, target) {
     var pos = [], dep = [], idx = [];
     var v = 0;
+    /* 0.25 격자로 나눠 물가가 칸 계단이 아니라 부드러운 곡선이 되게 */
+    var SUB = 2, step = CELL / SUB;
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
-        if (this._hid(x, 0, z)) continue;
         var wl = this.water[z * NX + x];
         if (wl <= 0) continue;
-        var top = this.colTop(x, z) + 1;
-        if (wl < top) continue;
         var y = wl * CELL;
-        var x0 = x * CELL, x1 = (x + 1) * CELL, z0 = z * CELL, z1 = (z + 1) * CELL;
-        var d = (wl - top) * CELL;
-        pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
-        var dv = Math.min(1, d / 2);
-        dep.push(dv, dv, dv, dv);
-        idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
-        v += 4;
+        for (var sz = 0; sz < SUB; sz++) {
+          for (var sx = 0; sx < SUB; sx++) {
+            var cx = (x + (sx + 0.5) / SUB) * CELL, cz = (z + (sz + 0.5) / SUB) * CELL;
+            /* 그 자리의 부드러운 흙이 물 위로 올라오면 물이 없습니다 */
+            if (this.groundAt(cx, cz) > y - 0.01) continue;
+            var x0 = x * CELL + sx * step, x1 = x0 + step;
+            var z0 = z * CELL + sz * step, z1 = z0 + step;
+            var d = Math.max(0, (wl - (this.colTop(x, z) + 1)) * CELL + 0.2);
+            var dv = Math.min(1, d / 2);
+            pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
+            dep.push(dv, dv, dv, dv);
+            idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
+            v += 4;
+          }
+        }
       }
     }
     var geo = new THREE.BufferGeometry();
@@ -1152,6 +1343,11 @@
       if (x < NX && z < NZ) this.water[z * NX + x] = lvl;
     }
     if (data.b && data.b !== this.biome) { /* 색은 바이옴에서 */ }
+    /* 저장된 흙에서 연속 높이 기준을 다시 세웁니다(곡면이 계단 없이 이어지도록) */
+    this._initNoise(this.biome);
+    for (var z5 = 0; z5 < NZ; z5++) {
+      for (var x5 = 0; x5 < NX; x5++) this.hgtBase[z5 * NX + x5] = this._hAt(this.biome, x5, z5);
+    }
     this.markAll();
     this.rebuild(true);
     this.waterDirty = true;

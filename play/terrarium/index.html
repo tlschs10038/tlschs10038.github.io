@@ -55,6 +55,8 @@
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.4 5.6v12.8M15.6 5.6v12.8"/></symbol>
   <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></symbol>
   <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.4 12a7.6 7.6 0 1 0 2.6-5.7"/><path d="M4 4.4v4.4h4.4"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20.2 12a8.2 8.2 0 1 1-2.6-6"/><path d="M20.6 3.4v4.8h-4.8"/><circle cx="12" cy="12" r="1.7"/></symbol>
+  <symbol id="i-pan" viewBox="0 0 24 24"><path d="M12 3.2v17.6M3.2 12h17.6"/><path d="m9.4 5.8 2.6-2.6 2.6 2.6M9.4 18.2l2.6 2.6 2.6-2.6M5.8 9.4 3.2 12l2.6 2.6M18.2 9.4 20.8 12l-2.6 2.6"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.4 8.4 4.2-8.4 4.2-8.4-4.2z"/><path d="m3.6 12 8.4 4.2 8.4-4.2"/><path d="m3.6 16.4 8.4 4.2 8.4-4.2"/></symbol>
 </svg>
 
@@ -106,6 +108,15 @@
       </div>
 
       <div class="view-rail" id="layerRail" role="group" data-i18n-aria="ui.layerTitle" aria-label="시점">
+        <div class="cam-seg" role="group" data-i18n-aria="ui.camMode" aria-label="카메라 조작">
+          <button class="view-btn cam-btn is-on" data-cam="rotate" aria-pressed="true" data-i18n-title="ui.camRotateTitle">
+            <svg aria-hidden="true"><use href="#i-rotate"/></svg><span data-i18n="ui.camRotate">회전</span>
+          </button>
+          <button class="view-btn cam-btn" data-cam="pan" aria-pressed="false" data-i18n-title="ui.camPanTitle">
+            <svg aria-hidden="true"><use href="#i-pan"/></svg><span data-i18n="ui.camPan">이동</span>
+          </button>
+        </div>
+        <span class="rail-sep" aria-hidden="true"></span>
         <button class="view-btn" data-view="all" data-i18n-title="ui.layerAllTitle">
           <svg aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="ui.viewAll">전체</span>
         </button>

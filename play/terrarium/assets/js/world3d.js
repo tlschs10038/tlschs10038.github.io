@@ -23,6 +23,12 @@
   var cam = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
   var camGoal = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
   var mode = 'tool';                // 'tool' | 'view'
+  var camGesture = 'rotate';        // 'rotate' | 'pan' — 둘러보기에서 한 손가락 드래그가 하는 일
+  /* 땅굴 1인칭 — 굴 안으로 직접 들어가 걸어 다니며 둘러봅니다 */
+  var fp = { on: false, yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 } };
+  var fpGoal = { yaw: 0, pitch: 0, eye: { x: 0, y: 0, z: 0 } };
+  var FP_R = 0.30;                  // 카메라 몸통 반경(칸)
+  var fpFade = 0, fpFadeTimer = 0, fadeEl = null;
   var follow = null;
   var xray = 0;
   /* 단면 절개 — 지하 뷰에서 카메라 쪽 흙을 잘라 내고 잘린 면을 세웁니다 */
@@ -50,6 +56,11 @@
   /* ── 준비 ────────────────────────────────────────────── */
   function init(cv, h) {
     canvas = cv; hooks = h || {};
+    if (cv && cv.parentNode && !fadeEl) {
+      fadeEl = document.createElement('div');
+      fadeEl.className = 'w3-fade';
+      cv.parentNode.appendChild(fadeEl);
+    }
     var st = hooks.getState ? hooks.getState() : null;
     if (st && st.biome) biomeId = st.biome;
     biomeDef = (D.BIOMES || []).filter(function (b) { return b.id === biomeId; })[0] || D.BIOMES[0];
@@ -475,12 +486,20 @@
     camera.aspect = cssW / cssH;
     /* 세로 화면에서는 더 넓게 담기 */
     var portrait = cssH > cssW * 1.15;
-    camera.fov = portrait ? 46 : 38;
+    camera.fov = fp.on ? 66 : (portrait ? 46 : 38);
     camera.updateProjectionMatrix();
     clampCam();
   }
 
   function clampCam() {
+    if (fp.on) {
+      fpGoal.pitch = clamp(fpGoal.pitch, -1.35, 1.35);
+      var e = fpGoal.eye;
+      e.x = clamp(e.x, 0.45, WX - 0.45);
+      e.z = clamp(e.z, 0.45, WZ - 0.45);
+      e.y = clamp(e.y, 0.5, WY - 0.5);
+      return;
+    }
     camGoal.phi = clamp(camGoal.phi, 0.22, 1.48);
     camGoal.dist = clamp(camGoal.dist, 4.5, 46);
     camGoal.tx = clamp(camGoal.tx, 0, WX);
@@ -488,7 +507,191 @@
     camGoal.ty = clamp(camGoal.ty, 0, WY);
   }
 
+  /* 화면 한 픽셀이 옮기는 세계 거리 — 끌면 손끝에 붙어 움직이도록 */
+  function panScale() {
+    return 2 * camGoal.dist * Math.tan((camera.fov * Math.PI / 180) / 2) / Math.max(1, cssH);
+  }
+
+  /* 화면 평행 이동(팬) — 시선 기준 좌우, 화면 위아래는 높이 */
+  function orbitPan(dx, dy) {
+    var sc = panScale();
+    var rx = Math.cos(camGoal.theta), rz = -Math.sin(camGoal.theta);
+    camGoal.tx -= rx * dx * sc;
+    camGoal.tz -= rz * dx * sc;
+    camGoal.ty += dy * sc;
+    follow = null;
+    clampCam();
+  }
+  /* 앞뒤·좌우로 옮기기(걸음) — 화면 위아래 끌기는 앞뒤 */
+  function orbitWalk(fwd, strafe) {
+    var fx = -Math.sin(camGoal.theta), fz = -Math.cos(camGoal.theta);
+    var rx = Math.cos(camGoal.theta), rz = -Math.sin(camGoal.theta);
+    camGoal.tx += fx * fwd + rx * strafe;
+    camGoal.tz += fz * fwd + rz * strafe;
+    follow = null;
+    clampCam();
+  }
+
+  /* ── 땅굴 1인칭 ─────────────────────────────────────── */
+  /* 그 자리에 카메라 몸통(반경 FP_R)이 들어갈 수 있는지 */
+  function fpFree(x, y, z) {
+    if (!W || !W.terrain) return false;
+    var T = W.terrain, r = FP_R;
+    var x0 = Math.floor((x - r) / CELL), x1 = Math.floor((x + r) / CELL);
+    var y0 = Math.floor((y - r) / CELL), y1 = Math.floor((y + r) / CELL);
+    var z0 = Math.floor((z - r) / CELL), z1 = Math.floor((z + r) / CELL);
+    for (var cy = y0; cy <= y1; cy++) {
+      for (var cz = z0; cz <= z1; cz++) {
+        for (var cx = x0; cx <= x1; cx++) {
+          if (T.solid(cx, cy, cz)) return false;
+        }
+      }
+    }
+    return true;
+  }
+
+  /* 벽을 만나면 축별로 나눠 옮겨 벽을 따라 부드럽게 미끄러집니다 */
+  function fpStep(dx, dy, dz) {
+    var e = fpGoal.eye;
+    var len = Math.abs(dx) + Math.abs(dy) + Math.abs(dz);
+    var n = Math.max(1, Math.ceil(len / 0.08));
+    var sx = dx / n, sy = dy / n, sz = dz / n;
+    for (var i = 0; i < n; i++) {
+      if (sx && fpFree(e.x + sx, e.y, e.z)) e.x += sx;
+      if (sz && fpFree(e.x, e.y, e.z + sz)) e.z += sz;
+      if (sy && fpFree(e.x, e.y + sy, e.z)) e.y += sy;
+    }
+    clampCam();
+  }
+
+  /* 바라보는 방향 기준 걷기 — 앞/뒤, 좌/우 */
+  function fpWalk(fwd, strafe) {
+    var yaw = fpGoal.yaw, p2 = fpGoal.pitch;
+    var cp = Math.cos(p2), sp = Math.sin(p2);
+    var fx = -Math.sin(yaw) * cp, fy = sp, fz = -Math.cos(yaw) * cp;
+    var rx = Math.cos(yaw), rz = -Math.sin(yaw);
+    fpStep(fx * fwd + rx * strafe, fy * fwd, fz * fwd + rz * strafe);
+  }
+  function fpTurn(dyaw, dpitch) {
+    fpGoal.yaw += dyaw;
+    fpGoal.pitch = clamp(fpGoal.pitch + dpitch, -1.35, 1.35);
+  }
+
+  /* 굴 안에 들어갈 자리 — 시야가 가장 멀리 뻗는 통로/방 */
+  function bestBurrowPose() {
+    if (!W || !W.terrain) return null;
+    var spots = W.terrain.burrowSpots();
+    var best = null;
+    var n = Math.min(spots.length, 40);
+    for (var i = 0; i < n; i++) {
+      var s = spots[i];
+      if (!fpFree(s.x, s.y, s.z)) continue;
+      var bestYaw = 0, bestLen = -1;
+      for (var a = 0; a < 16; a++) {
+        var yaw = a / 16 * TAU;
+        var len = 0;
+        for (var d = 0.3; d < 9; d += 0.3) {
+          if (!fpFree(s.x - Math.sin(yaw) * d, s.y, s.z - Math.cos(yaw) * d)) break;
+          len = d;
+        }
+        if (len > bestLen) { bestLen = len; bestYaw = yaw; }
+      }
+      var score = bestLen + Math.min(s.air, 90) * 0.012;
+      if (!best || score > best.score) {
+        best = { x: s.x, y: s.y, z: s.z, yaw: bestYaw, len: bestLen, score: score };
+      }
+    }
+    if (!best || best.len < 0.8) return null;
+    /* 시야가 트인 쪽을 바라보되, 벽에 코를 박지 않도록 살짝 물러섭니다 */
+    var back = Math.min(0.55, best.len * 0.35);
+    if (back > 0.05) {
+      var bx = best.x + Math.sin(best.yaw) * back, bz = best.z + Math.cos(best.yaw) * back;
+      if (fpFree(bx, best.y, bz)) { best.x = bx; best.z = bz; }
+    }
+    return best;
+  }
+
+  /* 화면을 살짝 어둡게 덮었다가 그 사이에 카메라를 옮깁니다(흙벽을 뚫고 지나가지 않게) */
+  function fadeCut(fn) {
+    if (!fadeEl) { fn(); return; }
+    clearTimeout(fpFadeTimer);
+    fadeEl.style.opacity = '1';
+    fpFadeTimer = setTimeout(function () {
+      fn();
+      setTimeout(function () { fadeEl.style.opacity = '0'; }, 70);
+    }, 200);
+  }
+
+  function enterBurrow() {
+    if (fp.on) return true;
+    var pose = bestBurrowPose();
+    if (!pose) return false;
+    follow = null;
+    sliceOff();
+    fadeCut(function () {
+      fp.on = true;
+      fpGoal.eye.x = fp.eye.x = pose.x;
+      fpGoal.eye.y = fp.eye.y = pose.y;
+      fpGoal.eye.z = fp.eye.z = pose.z;
+      fpGoal.yaw = fp.yaw = pose.yaw;
+      fpGoal.pitch = fp.pitch = -0.02;
+      camera.near = 0.05;
+      resize();
+      applyXray();
+      mode = 'view';
+      lantern(true);
+    });
+    return true;
+  }
+
+  function exitBurrow(instant) {
+    if (!fp.on) return false;
+    var go = function () {
+      fp.on = false;
+      camera.near = 0.1;
+      lantern(false);
+      resize();
+      applyXray();
+    };
+    if (instant) go(); else fadeCut(go);
+    return true;
+  }
+
+  /* 굴 속 등불 — 셰이더를 다시 만들지 않고 기존 점광원을 그대로 씁니다 */
+  function lantern(on) {
+    if (!underLamps || underLamps.length < 3) return;
+    if (!on) {
+      underLamps.forEach(function (l) { l.intensity = 0; });
+      return;
+    }
+    updateLantern();
+  }
+  function updateLantern() {
+    if (!fp.on || !underLamps || underLamps.length < 3) return;
+    var e = fp.eye;
+    underLamps[0].position.set(e.x, e.y + 0.10, e.z);
+    underLamps[0].intensity = 1.55;
+    underLamps[1].position.set(e.x, e.y + 0.62, e.z);
+    underLamps[1].intensity = 0.62;
+    underLamps[2].position.set(e.x, e.y - 0.34, e.z);
+    underLamps[2].intensity = 0.30;
+  }
+
   function updateCamera(dt) {
+    if (fp.on) {
+      /* 굴 안 — 눈(eye)은 정확히, 고개만 부드럽게 */
+      var kf = Math.min(1, dt * 15);
+      fp.yaw += (fpGoal.yaw - fp.yaw) * kf;
+      fp.pitch += (fpGoal.pitch - fp.pitch) * kf;
+      fp.eye.x = fpGoal.eye.x; fp.eye.y = fpGoal.eye.y; fp.eye.z = fpGoal.eye.z;
+      /* 걷는 느낌 — 아주 살짝 흔들림 */
+      var bob = Math.sin(time * 7.2) * 0.006;
+      camera.position.set(fp.eye.x, fp.eye.y + bob, fp.eye.z);
+      var cp2 = Math.cos(fp.pitch), sp2 = Math.sin(fp.pitch);
+      camera.lookAt(fp.eye.x - Math.sin(fp.yaw) * cp2, camera.position.y + sp2, fp.eye.z - Math.cos(fp.yaw) * cp2);
+      updateLantern();
+      return;
+    }
     if (follow) {
       camGoal.tx = follow.wx; camGoal.tz = follow.wz; camGoal.ty = follow.wy + 0.3;
       camGoal.dist = lerp(camGoal.dist, 4.6, Math.min(1, dt * 2));
@@ -514,23 +717,12 @@
     );
     camera.lookAt(cam.tx, cam.ty, cam.tz);
     /* 카메라가 흙 속으로 들어가면 흙벽의 뒷면이 컬링되어 뻘뚫린 하늘로 보입니다.
-       단면 보기에서는 잘라 낸 앞쪽 허공에만 서 있게 하고(그래야 잘린 면을 들여다봄),
-       그 밖에는 지표 위에 머물게 합니다. */
+       지표 위에 머물게 합니다. */
     if (W && W.terrain) {
-      if (sliceOn) {
-        var pw = sliceCut * CELL;
-        var lim = pw + sliceSign * 0.6;
-        var pv = sliceAxis === 'z' ? camera.position.z : camera.position.x;
-        if (sliceSign > 0 ? pv < lim : pv > lim) {
-          if (sliceAxis === 'z') camera.position.z = lim; else camera.position.x = lim;
-          camera.lookAt(cam.tx, cam.ty, cam.tz);
-        }
-      } else {
-        var gh = W.terrain.heightAt(camera.position.x, camera.position.z) + 0.7;
-        if (camera.position.y < gh) {
-          camera.position.y = gh;
-          camera.lookAt(cam.tx, cam.ty, cam.tz);
-        }
+      var gh = W.terrain.heightAt(camera.position.x, camera.position.z) + 0.55;
+      if (camera.position.y < gh) {
+        camera.position.y = gh;
+        camera.lookAt(cam.tx, cam.ty, cam.tz);
       }
     }
   }
@@ -683,13 +875,14 @@
 
   function setLayer(name) {
     follow = null;
-    if (name === 'all') { sliceOff(); fitAll(); return true; }
     if (name === 'under') {
-      /* 지하 — 카메라 앞쪽 흙을 잘라 내고 단면을 들여다봅니다 */
-      sliceSetup(false);
-      if (hooks.onLayer) hooks.onLayer(name);
+      /* 지하 — 실제 땅속 굴 안으로 들어가 1인칭으로 둘러봅니다 */
+      if (!enterBurrow()) return false;
+      if (hooks.onLayer) hooks.onLayer('under');
       return true;
     }
+    if (fp.on) exitBurrow(false);
+    if (name === 'all') { sliceOff(); fitAll(); return true; }
     sliceOff();
     if (name === 'sky') { camGoal.tx = WX / 2; camGoal.ty = WY * 0.62; camGoal.tz = WZ / 2; camGoal.dist = 20; camGoal.phi = 1.2; }
     else { camGoal.tx = WX / 2; camGoal.ty = 4.6; camGoal.tz = WZ / 2; camGoal.dist = 19; camGoal.phi = 1.16; }
@@ -699,6 +892,7 @@
   }
   function fitAll() {
     follow = null;
+    if (fp.on) exitBurrow(false);
     sliceOff();
     camGoal.tx = WX / 2; camGoal.ty = WY * 0.42; camGoal.tz = WZ / 2;
     var portrait = cssH > cssW * 1.15;
@@ -707,13 +901,34 @@
     if (hooks.onLayer) hooks.onLayer('all');
   }
   function layerOf() {
+    if (fp.on) return 'under';
     if (follow) return 'follow';
     if (camGoal.dist > Math.max(WX, WZ) * 1.35) return 'all';
     if (camGoal.ty < 2.6) return 'under';
     if (camGoal.ty > 6) return 'sky';
     return 'ground';
   }
-  function cameraInfo() { return { theta: cam.theta, phi: cam.phi, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz, layer: layerOf() }; }
+  function cameraInfo() {
+    if (fp.on) return { theta: fp.yaw, phi: fp.pitch, dist: 0.4, tx: fp.eye.x, ty: fp.eye.y, tz: fp.eye.z, layer: 'under', fp: true };
+    return { theta: cam.theta, phi: cam.phi, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz, layer: layerOf(), fp: false };
+  }
+  function burrowInfo() {
+    if (!W || !W.terrain) return { on: false };
+    var T = W.terrain;
+    var e = fp.on ? fp.eye : { x: cam.tx, y: cam.ty, z: cam.tz };
+    var cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL), cz = Math.floor(e.z / CELL);
+    return {
+      on: !!fp.on, eye: { x: e.x, y: e.y, z: e.z }, yaw: fp.yaw, pitch: fp.pitch,
+      cell: { x: cx, y: cy, z: cz }, solid: T.solid(cx, cy, cz), free: fpFree(e.x, e.y, e.z),
+      room: W.terrain.rooms ? W.terrain.rooms.length : 0,
+      above: +(T.heightAt(e.x, e.z) - e.y).toFixed(2)
+    };
+  }
+  function setGesture(g) {
+    camGesture = g === 'pan' ? 'pan' : 'rotate';
+    return camGesture;
+  }
+  function getGesture() { return camGesture; }
   function setFollow(c) { follow = c || null; if (c) { camGoal.dist = 4.6; } return !!follow; }
   function toggleXray() { xray = xray ? 0 : 1; applyXray(); return xray; }
   function applyXray() {
@@ -743,6 +958,9 @@
   }
 
   /* ── 입력 ───────────────────────────────────────────── */
+  var keys = {};
+  var multiTouch = false;
+
   function bindInput() {
     canvas.addEventListener('pointerdown', onDown, { passive: false });
     canvas.addEventListener('pointermove', onMove, { passive: false });
@@ -751,6 +969,8 @@
     canvas.addEventListener('wheel', onWheel, { passive: false });
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     window.addEventListener('keydown', onKey);
+    window.addEventListener('keyup', onKey);
+    window.addEventListener('blur', function () { keys = {}; });
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 420); });
   }
@@ -763,7 +983,7 @@
   function onDown(e) {
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     var p = localPos(e);
-    touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType };
+    touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType, kind: null };
     var ids = Object.keys(touches);
     if (ids.length >= 2) {
       var a = touches[ids[0]], b = touches[ids[1]];
@@ -773,13 +993,19 @@
         cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2
       };
       pointer.dragging = false;
+      multiTouch = true;
       return;
     }
     pointer.down = true; pointer.moved = 0;
     pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
-    if (e.button === 2 || e.button === 1) { mode = 'view'; }
+    var kind = null;
+    if (e.pointerType === 'mouse') {
+      if (e.button === 2 || e.button === 1) kind = 'pan';
+      else if (e.button === 0 && e.shiftKey) kind = 'pan';
+    }
+    touches[e.pointerId].kind = kind;
     if (hooks.onGesture) hooks.onGesture();
-    if (e.pointerType === 'mouse' && mode === 'tool' && tool !== 'pet') {
+    if (!kind && !fp.on && e.pointerType === 'mouse' && e.button === 0 && mode === 'tool' && tool !== 'pet') {
       /* 도구는 누르는 즉시 (드래그로 이어서) 적용 */
       applyTool(p.x, p.y, true);
     }
@@ -795,29 +1021,43 @@
 
     var ids = Object.keys(touches);
     if (ids.length >= 2 && pinchState) {
+      /* 두 손가락 — 옆으로 끌면 이동(팬), 벌리면 확대, 비틀면 회전 */
       var a = touches[ids[0]], b = touches[ids[1]];
       var nd = Math.hypot(a.x - b.x, a.y - b.y);
       var ang = Math.atan2(b.y - a.y, b.x - a.x);
-      if (pinchState.d > 10) {
-        camGoal.dist = clamp(camGoal.dist * (pinchState.d / Math.max(10, nd)), 4.5, 46);
-        camGoal.theta += (ang - pinchState.theta) * 0.9;
+      var cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+      var dcx = cx - pinchState.cx, dcy = cy - pinchState.cy;
+      var dth = ang - pinchState.theta;
+      if (pinchState.d > 8) {
+        var ratio = pinchState.d / Math.max(8, nd);
+        if (fp.on) {
+          /* 굴 안 — 벌리면 앞으로, 옆으로 끌면 옆걸음 */
+          fpWalk(-(ratio - 1) * 2.6, -dcx * 0.006);
+        } else {
+          camGoal.dist = clamp(camGoal.dist * ratio, 4.5, 46);
+          if (Math.abs(dth) > 0.05) camGoal.theta -= dth * 0.9;
+          orbitPan(dcx, dcy);
+        }
       }
       pinchState.d = nd; pinchState.theta = ang;
+      pinchState.cx = cx; pinchState.cy = cy;
       return;
     }
 
-    if (mode === 'view' || (e.pointerType === 'mouse' && (e.buttons & 4))) {
-      camGoal.theta -= dx * 0.008;
-      camGoal.phi = clamp(camGoal.phi - dy * 0.006, 0.22, 1.48);
+    var kind = t.kind;
+    if (!kind && (mode === 'view' || (mode === 'tool' && tool === 'pet' && pointer.moved > 8))) kind = camGesture;
+    if (kind === 'pan') {
+      if (fp.on) fpWalk(-dy * 0.0105, -dx * 0.0105);
+      else orbitPan(dx, dy);
       follow = null;
-    } else if (tool === 'pet') {
-      if (pointer.moved > 8) {
-        pointer.dragging = true;
-        camGoal.theta -= dx * 0.007;
-        camGoal.phi = clamp(camGoal.phi - dy * 0.005, 0.22, 1.48);
-        follow = null;
+    } else if (kind === 'rotate') {
+      if (fp.on) fpTurn(-dx * 0.0062, -dy * 0.0055);
+      else {
+        camGoal.theta -= dx * 0.008;
+        camGoal.phi = clamp(camGoal.phi - dy * 0.006, 0.22, 1.48);
       }
-    } else if (tool !== 'pet') {
+      follow = null;
+    } else if (!fp.on && mode === 'tool' && tool !== 'pet') {
       if (Math.abs(dx) + Math.abs(dy) > 2) { pointer.dragging = true; applyTool(p.x, p.y, false); }
     }
     if (pointer.down) pointer.dragging = pointer.dragging || pointer.moved > 9;
@@ -828,10 +1068,11 @@
     delete touches[e.pointerId];
     var ids = Object.keys(touches);
     if (ids.length < 2) pinchState = null;
+    if (ids.length === 0) multiTouch = false;
     if (!t) return;
     var p = localPos(e);
-    var quick = performance.now() - t.t < 420 && pointer.moved < 12;
-    if (quick && mode === 'tool' && e.button !== 2) {
+    var quick = !multiTouch && performance.now() - t.t < 420 && pointer.moved < 12;
+    if (quick && !t.kind && !fp.on && mode === 'tool' && e.button !== 2) {
       applyTool(p.x, p.y, false, true);
     }
     pointer.down = false; pointer.dragging = false; pointer.moved = 0;
@@ -839,27 +1080,40 @@
 
   function onWheel(e) {
     e.preventDefault();
+    if (fp.on) {
+      fpWalk(e.deltaY > 0 ? -0.5 : 0.5, 0);
+      return;
+    }
     var k = Math.exp((e.deltaY > 0 ? 1 : -1) * 0.12);
     camGoal.dist = clamp(camGoal.dist * k, 4.5, 46);
     follow = null;
   }
 
-  var keys = {};
   function onKey(e) {
     if (e.target && /input|textarea/i.test(e.target.tagName)) return;
     var k = e.key.toLowerCase();
     keys[k] = e.type === 'keydown';
-    var sp = (keys.shift ? 2.2 : 1) * 0.16 * camGoal.dist * 0.12 + 0.12;
     var moved = false;
-    if (k === 'w' || k === 'arrowup') { camGoal.tz -= sp; moved = true; }
-    if (k === 's' || k === 'arrowdown') { camGoal.tz += sp; moved = true; }
-    if (k === 'a' || k === 'arrowleft') { camGoal.tx -= sp; moved = true; }
-    if (k === 'd' || k === 'arrowright') { camGoal.tx += sp; moved = true; }
-    if (k === 'q') { camGoal.theta += 0.12; moved = true; }
-    if (k === 'e') { camGoal.theta -= 0.12; moved = true; }
-    if (k === 'r') { camGoal.dist = clamp(camGoal.dist * 0.9, 4.5, 46); moved = true; }
-    if (k === 'f') { camGoal.dist = clamp(camGoal.dist * 1.1, 4.5, 46); moved = true; }
+    if (k === 'q') { if (fp.on) fpTurn(0.10, 0); else camGoal.theta += 0.12; moved = true; }
+    if (k === 'e') { if (fp.on) fpTurn(-0.10, 0); else camGoal.theta -= 0.12; moved = true; }
+    if (k === 'r') { if (!fp.on) camGoal.dist = clamp(camGoal.dist * 0.9, 4.5, 46); moved = true; }
+    if (k === 'f') { if (!fp.on) camGoal.dist = clamp(camGoal.dist * 1.1, 4.5, 46); moved = true; }
     if (moved) { follow = null; clampCam(); }
+  }
+
+  /* WASD·방향키 — 누르고 있는 동안 매 프레임 부드럽게 (확대해도 같은 속도감) */
+  function keyPan(dt) {
+    var f = 0, s2 = 0;
+    if (keys['w'] || keys['arrowup']) f += 1;
+    if (keys['s'] || keys['arrowdown']) f -= 1;
+    if (keys['a'] || keys['arrowleft']) s2 -= 1;
+    if (keys['d'] || keys['arrowright']) s2 += 1;
+    if (!f && !s2) return;
+    var sp = (keys['shift'] ? 2.4 : 1) * dt * (fp.on ? 3.0 : 3.4);
+    var k = f && s2 ? 0.7071 : 1;
+    if (fp.on) fpWalk(f * sp * k, s2 * sp * k);
+    else orbitWalk(f * sp * k, s2 * sp * k);
+    follow = null;
   }
 
   /* ── 도구 ───────────────────────────────────────────── */
@@ -1446,6 +1700,7 @@
     syncProps();
     if (sliceOn) syncSliceVisibility();
     updateWeatherFX(dt);
+    keyPan(dt);
     updateCamera(dt);
     skyMesh.position.copy(camera.position);
     clouds.forEach(function (c) {
@@ -1570,6 +1825,8 @@
   root.TScene = {
     init: init, resize: resize, setBiome: setBiome, setWeather: setWeather, setHour: setHour,
     setTool: setTool, setMode: setMode, getMode: getMode,
+    setGesture: setGesture, gesture: getGesture,
+    enterBurrow: enterBurrow, exitBurrow: exitBurrow, burrow: burrowInfo,
     addCreature: addCreature, removeCreature: removeCreature, creatures: creatures,
     creatureAt: creatureAt, screenOf: screenOf, showFloat: showFloat, showHeart: showHeart,
     dewBurst: dewBurst, onoma: onoma, addGift: addGift, feedAt: feedAt,
