@@ -1618,7 +1618,7 @@
           /* 목표를 향해 곧게 뻗지 않고, 굽이치는 길을 그려 파고들어 갑니다 */
           var uAng = rand(0, TAU), uD = rand(0.16, 0.46);
           var uX = clamp(c.x + Math.cos(uAng) * uD, zu.x0 + 0.04, zu.x1 - 0.04);
-          var uY = clamp(c.y + Math.sin(uAng) * uD * 0.52, zu.y0 + 0.04, zu.y1 - 0.04);
+          var uY = clamp(c.y + Math.sin(uAng) * uD * 0.52, 1.22, 1.80);
           c.tx = uX; c.ty = uY;
           c.path = c.anim === 'walk' ? makeUnderPath(c.x, c.y, uX, uY) : null;
         } else if (zone === 'deepwater') {
@@ -3179,9 +3179,9 @@
       if (k <= 0) continue;
       var w = gg.w;
       // 1) 굴 속 — 부드러운 테 + 단단한 속, 가장자리는 흙에 스며들게
-      burrowBody(pts, w, gg.seed, C.cav, 0.92 * k);
+      burrowBody(pts, w, gg.seed, C.cav, 0.96 * k);
       // 2) 파헤쳐 밀려 올라온 흙 — 굴 위쪽 가장자리에만 아주 옅게
-      softRibbon(pts, w * 0.52, gg.seed + 1.7, C.rimHi, 0.16 * k, 2, -w * 0.38);
+      softRibbon(pts, w * 0.58, gg.seed + 1.7, C.rimHi, 0.28 * k, 2, -w * 0.40);
       // 3) 굴 바닥에 스민 볕과 천장 그늘
       softRibbon(pts, w * 0.34, gg.seed + 8.1, C.floor, 0.09 * k, 1, w * 0.28);
       softRibbon(pts, w * 0.40, gg.seed + 5.3, '0,0,0', 0.22 * k, 2, -w * 0.16);
@@ -3219,9 +3219,9 @@
         [up.x + bk * uw * 1.90, uy + uw * 0.04]
       ];
       spts = splinePts(spts, Math.max(1.2, uw * 0.30));
-      burrowBody(spts, uw, (up.x * 0.7) % 10, C.cav, 0.80 * cu.alpha);
-      softRibbon(spts, uw * 0.46, 3.2, C.rimHi, 0.20 * cu.alpha, 2, -uw * 0.36);
-      softRibbon(spts, uw * 0.55, 6.4, C.cav, 0.16 * cu.alpha, 1, uw * 0.34);
+      burrowBody(spts, uw, (up.x * 0.7) % 10, C.cav, 0.88 * cu.alpha);
+      softRibbon(spts, uw * 0.54, 3.2, C.rimHi, 0.26 * cu.alpha, 2, -uw * 0.38);
+      softRibbon(spts, uw * 0.60, 6.4, C.cav, 0.18 * cu.alpha, 1, uw * 0.36);
     }
     ctx.restore();
   }
