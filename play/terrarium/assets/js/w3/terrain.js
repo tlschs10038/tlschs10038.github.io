@@ -1309,6 +1309,36 @@
     return geo;
   };
 
+  /* 굴 안 1인칭 시점을 놓을 자리 — 지표 아래 3칸 이상, 사방이 트인 공기 칸.
+     넓은 방일수록(주변 공기가 많을수록) 점수가 높습니다. */
+  P.burrowSpots = function () {
+    var out = [];
+    for (var y = 2; y < NY - 2; y++) {
+      for (var z = 1; z < NZ - 1; z++) {
+        for (var x = 1; x < NX - 1; x++) {
+          if (this.mat[(y * NZ + z) * NX + x]) continue;
+          if (y > this.colTop(x, z) - 3) continue;
+          if (this.solid(x + 1, y, z) || this.solid(x - 1, y, z) ||
+            this.solid(x, y, z + 1) || this.solid(x, y, z - 1) ||
+            this.solid(x, y + 1, z) || this.solid(x, y - 1, z)) continue;
+          var air = 0;
+          for (var dy = -2; dy <= 2; dy++) {
+            for (var dz = -2; dz <= 2; dz++) {
+              for (var dx = -2; dx <= 2; dx++) {
+                if (!this.solid(x + dx, y + dy, z + dz)) air++;
+              }
+            }
+          }
+          out.push({ x: x, y: y, z: z, air: air });
+        }
+      }
+    }
+    out.sort(function (a, b) { return b.air - a.air; });
+    return out.slice(0, 40).map(function (s) {
+      return { x: (s.x + 0.5) * CELL, y: (s.y + 0.5) * CELL, z: (s.z + 0.5) * CELL, air: s.air, cx: s.x, cy: s.y, cz: s.z };
+    });
+  };
+
   /* ── 저장 ────────────────────────────────────────────── */
   P.serialize = function () {
     var rle = [];
