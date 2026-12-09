@@ -178,7 +178,10 @@
       });
     });
     document.querySelectorAll('#toolbar .tool').forEach(function (b) {
-      b.addEventListener('click', function () { setTool(b.getAttribute('data-tool')); });
+      b.addEventListener('click', function () {
+        if (b.getAttribute('data-mode') === 'view') { setCamMode(true); return; }
+        setTool(b.getAttribute('data-tool'));
+      });
     });
     var strip = document.getElementById('biomeStrip');
     if (strip) {
@@ -190,10 +193,13 @@
     var rail = document.getElementById('layerRail');
     if (rail) {
       rail.addEventListener('click', function (e) {
-        var b = e.target.closest('[data-layer]');
-        if (b) { pickLayer(b.getAttribute('data-layer')); return; }
-        if (e.target.closest('#btnFitAll')) { pickLayer('all'); return; }
-        if (e.target.closest('#btnZoomReset')) { pickLayer(currentLayer); return; }
+        var v = e.target.closest('[data-view]');
+        if (v) { pickView(v.getAttribute('data-view')); return; }
+        var sp = e.target.closest('[data-speed]');
+        if (sp) { setSpeed(parseFloat(sp.getAttribute('data-speed'))); return; }
+        if (e.target.closest('#btnXray')) { toggleXray(); return; }
+        if (e.target.closest('#btnFollow')) { toggleFollow(); return; }
+        if (e.target.closest('#btnResetBiome')) { resetBiomeAsk(); return; }
       });
     }
     document.getElementById('modal').addEventListener('click', function (e) {
@@ -236,6 +242,21 @@
       onMoveProp: onMoveProp,
       onBiome: function () { renderEnvIfOpen(); },
       onLayer: function (name) { syncLayerRail(name); },
+      spend: function (n) {
+        if (!E.spend(state, n)) { showToast(I.t('ui.noDew')); return false; }
+        updateHUD(); persist(); return true;
+      },
+      onNoDew: function () { showToast(I.t('ui.noDew')); },
+      onEdit: function (kind, n, hit) {
+        if (kind === 'dig') { Au.drip && Au.drip(); }
+        else if (kind === 'water') { Au.drop && Au.drop(); }
+        else if (kind === 'fill') { Au.blip && Au.blip(); }
+        checkMissions(); updateHUD(); persist();
+      },
+      onPlantRequest: function (x, z, hit) { openSeedPicker(x, z); },
+      onPlantTap: function (p) { showToast(I.sp(p.sp.id).name + ' · ' + I.t('ui.plantStage' + p.stage)); },
+      onBloom: function (p) { counters.meet = (counters.meet || 0); },
+      onDig: function () {}, onMound: function () {},
       onMoment: onMoment,
       onArrive: function (c) { if (c && !state.discovered[c.sp.id]) registerVisit(c, false); }
     });
@@ -246,28 +267,73 @@
     ensureLayerLife(true);
   }
 
-  /* ── 세 층 카메라 ─────────────────────────────────────── */
-  function pickLayer(name) {
-    if (name === 'all') {
-      S.fitAll();
-      syncLayerRail('all');
-    } else {
-      currentLayer = name;
-      S.setLayer(name);
-      syncLayerRail(name);
-      if (name === 'under') Au.drip();
-      if (name === 'sky') Au.wing();
-      markLayerLife();
-    }
-    var hint = { sky: 'ui.layerHintSky', under: 'ui.layerHintUnder', all: 'ui.layerHintAll' }[name];
-    if (hint) showHint(I.t(hint), null, 4600);
-    renderIfOpen('env');
+  /* ── 시점 · 모드 · 배속 ───────────────────────────────── */
+  var speedNow = 1, xrayOn = false, followOn = false;
+
+  function pickView(name) {
+    followOn = false;
+    if (name === 'all') { S.fitAll(); }
+    else { S.setLayer(name); }
+    syncLayerRail(name);
+    currentLayer = name;
+    var hint = { under: 'ui.viewHintUnder', all: 'ui.viewHintAll', ground: 'ui.viewHintGround' }[name];
+    if (hint) showHint(I.t(hint), null, 4200);
+    markLayerLife();
   }
+  function pickLayer(name) { pickView(name); }
+
+  function setCamMode(on) {
+    var cam = document.querySelector('#toolbar [data-mode="view"]');
+    S.setMode(on ? 'view' : 'tool');
+    if (cam) {
+      cam.classList.toggle('is-on', !!on);
+      cam.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    document.querySelectorAll('#toolbar .tool[data-tool]').forEach(function (b) { b.classList.remove('is-on'); });
+    showHint(I.t(on ? 'ui.camModeHint' : 'ui.toolHintPet'), null, 4200);
+  }
+  function setSpeed(v) {
+    speedNow = v;
+    S.setTimeScale(v);
+    document.querySelectorAll('[data-speed]').forEach(function (b) {
+      b.classList.toggle('is-on', parseFloat(b.getAttribute('data-speed')) === v);
+    });
+    if (v === 0) showHint(I.t('ui.speedPaused'), null, 2600);
+  }
+  function toggleXray() {
+    xrayOn = !!S.toggleXray();
+    var b = document.getElementById('btnXray');
+    if (b) { b.classList.toggle('is-on', xrayOn); b.setAttribute('aria-pressed', xrayOn ? 'true' : 'false'); }
+    showHint(I.t(xrayOn ? 'ui.xrayOn' : 'ui.xrayOff'), null, 3600);
+  }
+  function toggleFollow() {
+    followOn = !followOn;
+    var c = followOn ? (S.creatures().filter(function (x) { return !x.hidden; })[0] || S.creatures()[0]) : null;
+    S.setFollow(c);
+    var b = document.getElementById('btnFollow');
+    if (b) { b.classList.toggle('is-on', !!c); b.setAttribute('aria-pressed', c ? 'true' : 'false'); }
+    showHint(I.t(c ? 'ui.followOn' : 'ui.followOff'), null, 3400);
+    if (!c) followOn = false;
+  }
+  function resetBiomeAsk() {
+    openModal('<h2>' + I.t('ui.resetBiomeTitle') + '</h2><p class="muted">' + I.t('ui.resetBiomeBody') + '</p>' +
+      '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button>' +
+      '<button class="btn btn-primary" id="doResetBiome">' + I.t('ui.resetBiome') + '</button></div>', function (body) {
+      body.querySelector('#doResetBiome').addEventListener('click', function () {
+        S.resetBiome();
+        S.clear();
+        closeModal();
+        showToast(I.t('ui.resetBiomeDone'));
+        renderAll();
+      });
+    });
+  }
+
   function syncLayerRail(which) {
     var rail = document.getElementById('layerRail');
     if (!rail) return;
-    rail.querySelectorAll('[data-layer]').forEach(function (b) {
-      var on = b.getAttribute('data-layer') === which;
+    rail.querySelectorAll('[data-view]').forEach(function (b) {
+      var on = b.getAttribute('data-view') === which;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
@@ -285,8 +351,9 @@
       else if (z === 'under' || z === 'deepwater') count.under += 1;
       else if (z !== 'flora') count.ground += 1;
     });
-    rail.querySelectorAll('[data-layer]').forEach(function (b) {
-      var id = b.getAttribute('data-layer');
+    rail.querySelectorAll('[data-view]').forEach(function (b) {
+      var id = b.getAttribute('data-view');
+      if (id === 'all') return;
       var dot = b.querySelector('.ldot');
       if (!dot) { dot = document.createElement('i'); dot.className = 'ldot'; b.appendChild(dot); }
       var n = count[id] || 0;
@@ -816,7 +883,7 @@
     persist();
   }
 
-  function doDrop(nx, ny) {
+  function doDrop(nx, ny, hit) {
     if (!selectedFood) { openFoodPicker(); return; }
     // 먹이는 병 바닥까지 떨어집니다. 허공을 누르면 앞쪽 흙 위에, 연못을 누르면 물속에 내려앉습니다.
     var landY = Math.max(ny, 0.79);
@@ -827,7 +894,7 @@
       openShop('food');
       return;
     }
-    S.feedAt(nx, landY, selectedFood);
+    S.feedAt(nx, landY, selectedFood, hit);
     Au.drop();
     if (!state.inventory[selectedFood]) ensureFoodSelection();
     if (state.tut.step === 1) { state.tut.step = 2; }
@@ -1020,16 +1087,22 @@
       var on = b.getAttribute('data-tool') === tool;
       b.classList.toggle('is-on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (b.getAttribute('data-mode') === 'view') {
+        b.classList.remove('is-on'); b.setAttribute('aria-pressed', 'false');
+      }
     });
     document.getElementById('jarPanel').setAttribute('data-tool', tool);
+    S.setMode('tool');
     S.setTool(tool);
     if (tool === 'food') {
       if (!selectedFood) { openFoodPicker(); return; }
     }
+    var hintKey = { pet: 'ui.toolHintPet', spray: 'ui.toolHintSpray', food: 'ui.toolHintFood', light: 'ui.toolHintLight',
+                    dig: 'ui.toolHintDig', fill: 'ui.toolHintFill', plant: 'ui.toolHintPlant', water: 'ui.toolHintWater' }[tool];
     if (tool === 'light' && !(state.weather === 'night' || state.weather === 'fog' || S.isNightLook())) {
       showHint(I.t('ui.toolHintLight'), null, 4500);
-    } else {
-      showHint(I.t('ui.toolHint' + tool.charAt(0).toUpperCase() + tool.slice(1)), null, 4200);
+    } else if (hintKey) {
+      showHint(I.t(hintKey), null, 4200);
     }
   }
 
@@ -1753,6 +1826,37 @@
     }, 'guide');
   }
 
+  /* ── 씨앗 고르기 ──────────────────────────────────────── */
+  var SEED_COST = { common: 10, rare: 18, legend: 28 };
+  function seedCost(sp) { return SEED_COST[sp.grade] || 12; }
+  function openSeedPicker(x, z) {
+    var list = S.plantable ? S.plantable() : [];
+    if (!list.length) { showToast(I.t('ui.noSeed')); return; }
+    var html = '<h2>' + I.t('ui.seedTitle') + '</h2><p class="muted tiny">' + I.t('ui.seedSub') + '</p><div class="seed-grid">';
+    list.slice(0, 12).forEach(function (sp) {
+      var c = seedCost(sp);
+      var can = state.dew >= c;
+      html += '<button class="seed-card' + (can ? '' : ' is-locked') + '" data-seed="' + sp.id + '"' + (can ? '' : ' disabled') + '>' +
+        '<b>' + I.sp(sp.id).name + '</b><small>' + I.grade(sp.grade) + '</small><em>' + c + ' 💧</em></button>';
+    });
+    html += '</div><div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('[data-seed]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var id = b.getAttribute('data-seed');
+          var sp = (D.SPECIES || []).filter(function (x2) { return x2.id === id; })[0];
+          var cost = seedCost(sp);
+          if (!E.spend(state, cost)) { showToast(I.t('ui.noDew')); return; }
+          var p = S.spawnPlantSeed(x, z, id);
+          if (!p) { E.gain(state, cost); showToast(I.t('ui.seedFail')); return; }
+          updateHUD(); persist(); closeModal();
+          showToast(I.t('ui.seedPlanted', { name: I.sp(id).name }));
+          Au.blip && Au.blip();
+        });
+      });
+    });
+  }
+
   /* ── 포토카드 ─────────────────────────────────────────── */
   function openCard() {
     var snap = S.snapshot();
@@ -2170,7 +2274,23 @@
     album: function () { return (state.album || []).map(function (ph) { return { id: ph.id, moment: ph.moment, variant: ph.variant, t: ph.t }; }); },
     nameSpecies: function (id, nm) { var r = E.setName(state, id, nm); persist(); return r; },
     growthOf: function (id) { return { stage: E.growthStage(state, id), score: E.growthScore(state, id) }; },
-    tab: function () { return activeTab; }
+    tab: function () { return activeTab; },
+    setSpeed: setSpeed,
+    xray: toggleXray,
+    follow: toggleFollow,
+    resetBiome: function () { S.resetBiome(); S.clear(); renderAll(); return true; },
+    plantSeed: function (x, z, id) { return S.spawnPlantSeed(x, z, id); },
+    plantable: function () { return (S.plantable ? S.plantable() : []).map(function (s2) { return s2.id; }); },
+    scene: S,
+    water: function (x, z, amt) { return S.waterTest(x, z, amt); },
+    dig: function (x, y, z, r) { return S.digTest(x, y, z, r); },
+    view: function (name) { pickView(name); return S.layerOf(); },
+    speed: function () { return S.getTimeScale(); },
+    world: function () { return S.world(); },
+    cells: function () { return S.countCells(); },
+    tunnels: function () { return S.tunnels(); },
+    planting: function () { return S.plantable(); },
+    plantInfo: function () { return S.plantInfo(); }
   };
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

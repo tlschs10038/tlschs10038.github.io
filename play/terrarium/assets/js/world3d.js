@@ -1,0 +1,1289 @@
+/* 작은 생태계 3D — 무대
+ * WebGL 테라리움 · 카메라 · 도구 · 저장 · HUD 연결.
+ * window.TScene 으로 app.js 가 쓰는 장면 API 를 그대로 내보냅니다.
+ */
+(function (root) {
+  'use strict';
+  var THREE = root.THREE;
+  var D = window.TData;
+  var TL = window.W3Terrain, L = window.W3Life, SIM = window.W3Sim;
+  var CELL = TL.CELL, WX = TL.W, WZ = TL.D, WY = TL.H;
+
+  var TAU = Math.PI * 2;
+  function clamp(v, a, b) { return v < a ? a : v > b ? b : v; }
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  var W = null;                     // world
+  var renderer, scene3, camera, canvas, hooks = {};
+  var cssW = 1, cssH = 1, dpr = 1;
+  var time = 0, timeScale = 1, hour = 12;
+  var weather = 'sun', weatherMix = 1, prevWeather = 'sun';
+  var tool = 'pet';
+  var cam = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
+  var camGoal = { theta: 0.32, phi: 1.18, dist: 19, tx: WX * 0.5, ty: 4.6, tz: WZ * 0.5 };
+  var mode = 'tool';                // 'tool' | 'view'
+  var follow = null;
+  var xray = 0;
+  var sunLight, hemi, ambient, moonLight;
+  var skyMesh, sunMesh, moonMesh, clouds = [], glassGroup, caseGroup, raycaster;
+  var orbs = [], foods = [], sparkBursts = [];
+  var pointer = { x: 0, y: 0, down: false, dragging: false, moved: 0, last: 0, id: null };
+  var touches = {};
+  var pinchState = null;
+  var lastFrame = 0, frames = 0, fpsT = 0, fps = 60, lowPerf = 0;
+  var biomeId = 'forest';
+  var biomeDef = null;
+  var plantable = [];
+  var lastDig = 0, lastPour = 0, lastFill = 0;
+  var hud = { eco: 0, plants: 0, creatures: 0, water: 0 };
+  var eventState = { rainbow: 0, aurora: 0, swarm: 0 };
+
+  /* ── 재질·색 도우미 ─────────────────────────────────── */
+  function col(hex) { return new THREE.Color(hex); }
+  function biomePalette() {
+    return TL.PAL[biomeId] || TL.PAL.forest;
+  }
+
+  /* ── 준비 ────────────────────────────────────────────── */
+  function init(cv, h) {
+    canvas = cv; hooks = h || {};
+    var st = hooks.getState ? hooks.getState() : null;
+    if (st && st.biome) biomeId = st.biome;
+    biomeDef = (D.BIOMES || []).filter(function (b) { return b.id === biomeId; })[0] || D.BIOMES[0];
+
+    if (THREE.ColorManagement) THREE.ColorManagement.legacyMode = false;
+    renderer = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: false, powerPreference: 'high-performance' });
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.setClearColor(0x0f1712, 1);
+    if (THREE.ACESFilmicToneMapping) {
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 0.95;
+    }
+    if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
+    else if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+
+    scene3 = new THREE.Scene();
+    scene3.fog = new THREE.FogExp2(0xbcd2cf, 0.0035);
+
+    camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
+    raycaster = new THREE.Raycaster();
+
+    W = {
+      scene3: scene3, terrain: null, creatures: [], plants: [], hooks: hooks,
+      weather: weather, timeScale: 1, time: 0,
+      spark: function (x, y, z, n, c) { sparkBursts.push({ x: x, y: y, z: z, n: n, c: c, t: 0 }); },
+      puff: function (x, y, z, n, c) { spawnDust(x, y, z, n, c); },
+      ripple: function (x, y, z) { addRing(x, y, z); },
+      bubbleAt: function (x, y, z) { spawnBubble(x, y, z); },
+      findWater: findWaterSpot,
+      findWaterNear: findWaterSpot,
+      lightLevel: lightLevel,
+      pickPlant: pickPlantFor,
+      plantSeedNear: function (x, z, tag) { return SIM.plantSeedNear(W, x, z, tag); },
+      nearestFood: nearestFood
+    };
+
+    buildSky();
+    buildCase();
+    buildLights();
+    W.terrain = new TL.Terrain(scene3);
+    W.terrain.generate(biomeId);
+    buildWater();
+    W.dust = new L.ParticleField(420, 0x8a7350, 0.11, {});
+    scene3.add(W.dust.mesh);
+    W.splash = new L.ParticleField(320, 0xbfe4ef, 0.10, {});
+    scene3.add(W.splash.mesh);
+    W.rain = new L.ParticleField(700, 0xbfdcec, 0.075, { opacity: 0.7 });
+    scene3.add(W.rain.mesh);
+
+    loadBiome(biomeId);
+    seedPlants();
+    resize();
+    setLayer('ground');
+    bindInput();
+    setWeather(weather, false);
+    lastFrame = performance.now();
+    requestAnimationFrame(loop);
+    if (hooks.onReady) hooks.onReady();
+  }
+
+  /* 하늘 — 그라데이션 돔 + 해/달 + 구름 */
+  function buildSky() {
+    var geo = new THREE.SphereGeometry(180, 24, 16);
+    var mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      uniforms: {
+        top: { value: new THREE.Color(0xa9cfe4) },
+        bottom: { value: new THREE.Color(0xf6ecd2) },
+        sunDir: { value: new THREE.Vector3(0.4, 0.7, 0.3) },
+        glow: { value: new THREE.Color(0xfff3cf) },
+        night: { value: 0 }
+      },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: [
+        'uniform vec3 top; uniform vec3 bottom; uniform vec3 glow; uniform vec3 sunDir; uniform float night;',
+        'varying vec3 vP;',
+        'void main(){',
+        '  float h = clamp(vP.y*0.5+0.5, 0.0, 1.0);',
+        '  vec3 c = mix(bottom, top, pow(h, 0.85));',
+        '  float d = max(0.0, dot(normalize(vP), normalize(sunDir)));',
+        '  c += glow * pow(d, 6.0) * (1.0 - night*0.75) * 0.55;',
+        '  gl_FragColor = vec4(c, 1.0);',
+        '}'
+      ].join('\n')
+    });
+    skyMesh = new THREE.Mesh(geo, mat);
+    skyMesh.frustumCulled = false;
+    scene3.add(skyMesh);
+
+    sunMesh = new THREE.Mesh(new THREE.SphereGeometry(3.2, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xfff2c4 }));
+    scene3.add(sunMesh);
+    moonMesh = new THREE.Mesh(new THREE.SphereGeometry(2.2, 16, 12),
+      new THREE.MeshBasicMaterial({ color: 0xdfe8ff }));
+    scene3.add(moonMesh);
+
+    /* 구름 — 뭉게구름을 둥근 덩어리로 */
+    for (var i = 0; i < 7; i++) {
+      var g = new THREE.Group();
+      var n = 3 + Math.floor(Math.random() * 3);
+      for (var k = 0; k < n; k++) {
+        var m = new THREE.Mesh(new THREE.SphereGeometry(rand(2.2, 4.4), 10, 8),
+          new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 1, metalness: 0, transparent: true, opacity: 0.82 }));
+        m.position.set(rand(-5, 5), rand(-0.8, 1.2), rand(-2.5, 2.5));
+        m.scale.y = 0.62;
+        g.add(m);
+      }
+      g.position.set(rand(-40, 40), rand(16, 24), rand(-45, -20));
+      scene3.add(g);
+      clouds.push({ g: g, sp: rand(0.25, 0.7), base: g.position.y });
+    }
+  }
+
+  /* 유리 케이스 · 나무 받침 */
+  function buildCase() {
+    caseGroup = new THREE.Group();
+    scene3.add(caseGroup);
+
+    /* 받침대 */
+    var baseMat = new THREE.MeshStandardMaterial({ color: 0x3f2d1e, roughness: 0.9, metalness: 0.03 });
+    var base = new THREE.Mesh(new THREE.BoxGeometry(WX + 1.0, 1.4, WZ + 1.0), baseMat);
+    base.position.set(WX / 2, -0.7, WZ / 2);
+    caseGroup.add(base);
+    var lip = new THREE.Mesh(new THREE.BoxGeometry(WX + 1.3, 0.24, WZ + 1.3),
+      new THREE.MeshStandardMaterial({ color: 0x5a4128, roughness: 0.75 }));
+    lip.position.set(WX / 2, -1.45, WZ / 2);
+    caseGroup.add(lip);
+
+    /* 유리 — 네 옆면만 아주 옅게 (뚜껑 없이 열린 테라리움) */
+    glassGroup = new THREE.Group();
+    var glassMat = new THREE.MeshPhysicalMaterial({
+      color: 0xeafaf6, roughness: 0.04, metalness: 0, transparent: true, opacity: 0.05,
+      side: THREE.DoubleSide, depthWrite: false
+    });
+    var panes = [
+      { w: WX, h: WY, p: [WX / 2, WY / 2, 0], r: [0, 0, 0] },
+      { w: WX, h: WY, p: [WX / 2, WY / 2, WZ], r: [0, 0, 0] },
+      { w: WZ, h: WY, p: [0, WY / 2, WZ / 2], r: [0, Math.PI / 2, 0] },
+      { w: WZ, h: WY, p: [WX, WY / 2, WZ / 2], r: [0, Math.PI / 2, 0] }
+    ];
+    /* 유리면은 생략 — 반사 띠가 지형을 가려서 테두리 선과 기둥만 남깁니다 */
+    /* 유리 모서리 선 */
+    var edgeMat = new THREE.LineBasicMaterial({ color: 0xe4f4ec, transparent: true, opacity: 0.42 });
+    var pts = [
+      [0, 0, 0], [WX, 0, 0], [WX, 0, WZ], [0, 0, WZ],
+      [0, WY, 0], [WX, WY, 0], [WX, WY, WZ], [0, WY, WZ]
+    ];
+    var lines = [];
+    [[0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7]].forEach(function (e) {
+      lines.push(pts[e[0]][0], pts[e[0]][1], pts[e[0]][2], pts[e[1]][0], pts[e[1]][1], pts[e[1]][2]);
+    });
+    var eg = new THREE.BufferGeometry();
+    eg.setAttribute('position', new THREE.Float32BufferAttribute(lines, 3));
+    glassGroup.add(new THREE.LineSegments(eg, edgeMat));
+    caseGroup.add(glassGroup);
+
+    /* 케이스 그림자 */
+    var shGeo = new THREE.PlaneGeometry(WX + 5, WZ + 5);
+    var shCv = document.createElement('canvas');
+    shCv.width = shCv.height = 128;
+    var sc = shCv.getContext('2d');
+    var grd = sc.createRadialGradient(64, 64, 6, 64, 64, 62);
+    grd.addColorStop(0, 'rgba(0,0,0,0.55)');
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    sc.fillStyle = grd; sc.fillRect(0, 0, 128, 128);
+    var shTex = new THREE.CanvasTexture(shCv);
+    var sh = new THREE.Mesh(shGeo, new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
+    sh.rotation.x = -Math.PI / 2;
+    sh.position.set(WX / 2, -1.58, WZ / 2);
+    caseGroup.add(sh);
+  }
+
+  function buildLights() {
+    hemi = new THREE.HemisphereLight(0xdfeef6, 0x4a3f2e, 0.55);
+    scene3.add(hemi);
+    ambient = new THREE.AmbientLight(0xffffff, 0.14);
+    scene3.add(ambient);
+    sunLight = new THREE.DirectionalLight(0xfff4dc, 1.25);
+    sunLight.position.set(WX * 0.15, 22, WZ * 1.1);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
+    var sc0 = sunLight.shadow.camera;
+    sc0.left = -WX * 0.8; sc0.right = WX * 0.8; sc0.top = WZ * 0.8; sc0.bottom = -WZ * 0.8;
+    sc0.near = 1; sc0.far = 90;
+    sc0.updateProjectionMatrix();
+    sunLight.shadow.bias = -0.0016;
+    sunLight.shadow.normalBias = 0.02;
+    scene3.add(sunLight);
+    sunLight.target.position.set(WX / 2, 3, WZ / 2);
+    scene3.add(sunLight.target);
+    var fill = new THREE.DirectionalLight(0xcfe4ff, 0.45);
+    fill.position.set(-14, 12, 18);
+    scene3.add(fill);
+    moonLight = new THREE.DirectionalLight(0x9db8e0, 0.0);
+    moonLight.position.set(-10, 16, -8);
+    scene3.add(moonLight);
+    W.fill = fill;
+  }
+
+  /* ── 물 ──────────────────────────────────────────────── */
+  var waterMat = null;
+  function buildWater() {
+    waterMat = new THREE.ShaderMaterial({
+      transparent: true, depthWrite: false, side: THREE.DoubleSide,
+      uniforms: {
+        uTime: { value: 0 },
+        uShallow: { value: new THREE.Color(biomeId === 'pond' ? 0x59a8a8 : 0x6fb7c4) },
+        uDeep: { value: new THREE.Color(0x1d4f5e) },
+        uOpacity: { value: 0.72 }
+      },
+      vertexShader: [
+        'attribute float adepth; varying float vD; varying vec3 vW;',
+        'uniform float uTime;',
+        'void main(){ vD = adepth; vec3 p = position;',
+        ' p.y += sin(p.x*2.1 + uTime*1.7)*0.018 + sin(p.z*2.6 - uTime*1.3)*0.014;',
+        ' vW = p; gl_Position = projectionMatrix * modelViewMatrix * vec4(p,1.0); }'
+      ].join('\n'),
+      fragmentShader: [
+        'uniform vec3 uShallow; uniform vec3 uDeep; uniform float uOpacity; uniform float uTime;',
+        'varying float vD; varying vec3 vW;',
+        'void main(){',
+        '  vec3 c = mix(uShallow, uDeep, clamp(vD*1.2,0.0,1.0));',
+        '  float s = sin(vW.x*3.0+uTime*2.0)*sin(vW.z*3.4-uTime*1.6);',
+        '  c += s*0.06;',
+        '  gl_FragColor = vec4(c, uOpacity);',
+        '}'
+      ].join('\n')
+    });
+    W.waterMesh = new THREE.Mesh(new THREE.BufferGeometry(), waterMat);
+    W.waterMesh.frustumCulled = false;
+    W.waterMesh.renderOrder = 2;
+    scene3.add(W.waterMesh);
+  }
+  function refreshWater() {
+    W.terrain.buildWaterMesh(waterMat, W.waterMesh);
+  }
+
+  /* ── 바이옴 ─────────────────────────────────────────── */
+  function loadBiome(id) {
+    biomeId = id;
+    biomeDef = (D.BIOMES || []).filter(function (b) { return b.id === id; })[0] || D.BIOMES[0];
+    var saved = readSave(id);
+    if (saved) {
+      W.terrain.restore(saved.terrain);
+      W.terrain.biome = id;
+      W.terrain.pal = TL.PAL[id] || TL.PAL.forest;
+      W.terrain.markAll();
+      W.terrain.rebuild(true);
+      W.plants.forEach(function (p) { scene3.remove(p.group); });
+      W.plants.length = 0;
+      (saved.plants || []).forEach(function (pd) {
+        var sp = SIM.spec(pd.s);
+        if (sp) SIM.plantAt(W, pd.x, pd.z, sp, pd.st);
+      });
+    } else {
+      W.terrain.generate(id);
+      W.plants.forEach(function (p) { scene3.remove(p.group); });
+      W.plants.length = 0;
+    }
+    refreshWater();
+    seedPlants();
+    applySkyColors(true);
+    updatePlantable();
+  }
+
+  function seedPlants() {
+    if (W.plants.length) return;
+    var plist = plantable;
+    for (var i = 0; i < 10; i++) {
+      var sp = plist[Math.floor(Math.random() * plist.length)];
+      if (!sp) continue;
+      var x = rand(2, WX - 2), z = rand(2.5, WZ - 2.5);
+      if (W.terrain.waterAt(x, z) > 0.4) continue;
+      SIM.plantAt(W, x, z, sp, 1 + Math.floor(Math.random() * 3));
+    }
+  }
+
+  function updatePlantable() {
+    plantable = (D.SPECIES || []).filter(function (s) {
+      return s.art.zone === 'flora' && (s.art.form === 'flower' || s.art.form === 'fern' ||
+        s.art.form === 'reed' || s.art.form === 'waterplant' || s.art.form === 'moss');
+    });
+  }
+  function pickPlantFor(tag) {
+    var list = plantable;
+    if (!list.length) return null;
+    if (tag && tag.indexOf('seed:') === 0) {
+      var id = tag.slice(5);
+      var s = list.filter(function (x) { return x.id === id; })[0];
+      if (s) return s;
+    }
+    return list[Math.floor(Math.random() * list.length)];
+  }
+
+  /* ── 하늘 색 · 조명 ─────────────────────────────────── */
+  function timePhase() {
+    var h = hour;
+    if (h < 5) return 'night';
+    if (h < 7) return 'dawn';
+    if (h < 11) return 'morning';
+    if (h < 16) return 'noon';
+    if (h < 18.5) return 'sunset';
+    if (h < 21) return 'evening';
+    return 'night';
+  }
+  function isNightLook() {
+    var ph = timePhase();
+    return weather === 'night' || (weather !== 'rain' && (ph === 'night' || ph === 'evening'));
+  }
+  function lightLevel() {
+    if (isNightLook()) return 0.28;
+    if (weather === 'rain') return 0.5;
+    if (weather === 'fog') return 0.62;
+    if (weather === 'snow') return 0.72;
+    return 1;
+  }
+  function applySkyColors(instant) {
+    var pal = biomePalette();
+    var night = isNightLook();
+    var skyTop = new THREE.Color(pal.sky[0]), skyBot = new THREE.Color(pal.sky[1]);
+    var duskT = (timePhase() === 'sunset' || timePhase() === 'evening') ? 0.65 : (timePhase() === 'dawn' ? 0.35 : 0);
+    if (duskT > 0) {
+      skyTop.lerp(new THREE.Color(0x5a5f8f), duskT * 0.55);
+      skyBot.lerp(new THREE.Color(0xf2a469), duskT * 0.7);
+    }
+    if (night) {
+      skyTop.lerp(new THREE.Color(0x0e1a33), 0.86);
+      skyBot.lerp(new THREE.Color(0x22314f), 0.8);
+    }
+    if (weather === 'rain') { skyTop.lerp(new THREE.Color(0x7f939c), 0.55); skyBot.lerp(new THREE.Color(0x9fb0b4), 0.5); }
+    if (weather === 'fog') { skyTop.lerp(new THREE.Color(0xc8cfcc), 0.5); skyBot.lerp(new THREE.Color(0xd8dcda), 0.55); }
+    if (weather === 'snow') { skyTop.lerp(new THREE.Color(0xc8d8e6), 0.4); skyBot.lerp(new THREE.Color(0xe4eef4), 0.4); }
+    skyMesh.material.uniforms.top.value.copy(skyTop);
+    skyMesh.material.uniforms.bottom.value.copy(skyBot);
+    skyMesh.material.uniforms.night.value = night ? 1 : 0;
+    scene3.fog.color.copy(skyBot).lerp(skyTop, 0.3);
+    scene3.background = null;
+    renderer.setClearColor(scene3.fog.color, 1);
+
+    /* 해 위치 */
+    var ang = (hour - 6) / 12 * Math.PI;
+    var sx = WX / 2 + Math.cos(Math.PI - ang) * 52;
+    var sy = Math.sin(ang) * 40 + 4;
+    sunMesh.position.set(sx, sy, -30);
+    sunMesh.visible = !night && weather !== 'snow';
+    moonMesh.position.set(-sx * 0.8, Math.abs(Math.sin(ang + Math.PI)) * 34 + 6, -34);
+    moonMesh.visible = night;
+    skyMesh.material.uniforms.sunDir.value.set((sx - WX / 2) / 60, Math.max(0.05, sy / 50), -0.4).normalize();
+
+    sunLight.position.set(sx * 0.5 + WX * 0.2, Math.max(6, sy * 0.8), WZ * 0.2 - 10);
+    var li = lightLevel();
+    sunLight.intensity = night ? 0.1 : 0.92 * li;
+    sunLight.color.set(night ? 0x94aee0 : (duskT > 0 ? 0xffc38f : (weather === 'rain' ? 0xd6e2e8 : 0xfff3d8)));
+    hemi.intensity = night ? 0.28 : 0.26 + li * 0.22;
+    hemi.color.copy(skyTop);
+    hemi.groundColor.set(new THREE.Color(pal.soil).multiplyScalar(night ? 0.5 : 1.1));
+    ambient.intensity = night ? 0.12 : 0.08 + li * 0.06;
+    moonLight.intensity = night ? 0.5 : 0;
+    waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x4f9e9e : 0x69b2c0);
+    if (night) {
+      waterMat.uniforms.uShallow.value.multiplyScalar(0.55);
+      waterMat.uniforms.uDeep.value.set(0x102a38);
+    } else {
+      waterMat.uniforms.uDeep.value.set(0x1d4f5e);
+    }
+  }
+
+  /* ── 날씨 ───────────────────────────────────────────── */
+  function setWeather(w, animate) {
+    if (!W) return;
+    prevWeather = weather; weather = w;
+    weatherMix = animate === false ? 1 : 0;
+    W.weather = w;
+    applySkyColors();
+    if (w === 'rain') {
+      hud.rainOn = true;
+    }
+  }
+  function setHour(h) { hour = h; if (W) applySkyColors(); }
+
+  /* ── 시간 ───────────────────────────────────────────── */
+  function setTimeScale(v) {
+    timeScale = v;
+    if (W) W.timeScale = v;
+  }
+  function getTimeScale() { return timeScale; }
+
+  /* ── 카메라 ─────────────────────────────────────────── */
+  function resize() {
+    if (!renderer) return;
+    var rect = canvas.getBoundingClientRect();
+    cssW = Math.max(1, rect.width); cssH = Math.max(1, rect.height);
+    var cap = cssW < 700 ? 1.6 : 2.0;
+    if (lowPerf) cap = Math.min(cap, 1.25);
+    dpr = Math.min(window.devicePixelRatio || 1, cap);
+    renderer.setPixelRatio(dpr);
+    renderer.setSize(cssW, cssH, false);
+    camera.aspect = cssW / cssH;
+    /* 세로 화면에서는 더 넓게 담기 */
+    var portrait = cssH > cssW * 1.15;
+    camera.fov = portrait ? 46 : 38;
+    camera.updateProjectionMatrix();
+    clampCam();
+  }
+
+  function clampCam() {
+    camGoal.phi = clamp(camGoal.phi, 0.22, 1.48);
+    camGoal.dist = clamp(camGoal.dist, 4.5, 46);
+    camGoal.tx = clamp(camGoal.tx, 0, WX);
+    camGoal.tz = clamp(camGoal.tz, 0, WZ);
+    camGoal.ty = clamp(camGoal.ty, 0, WY);
+  }
+
+  function updateCamera(dt) {
+    if (follow) {
+      camGoal.tx = follow.wx; camGoal.tz = follow.wz; camGoal.ty = follow.wy + 0.3;
+      camGoal.dist = lerp(camGoal.dist, 4.6, Math.min(1, dt * 2));
+      camGoal.phi = lerp(camGoal.phi, 1.18, Math.min(1, dt * 1.5));
+    }
+    var k = Math.min(1, dt * 7);
+    cam.theta += (camGoal.theta - cam.theta) * k;
+    cam.phi += (camGoal.phi - cam.phi) * k;
+    cam.dist += (camGoal.dist - cam.dist) * k;
+    cam.tx += (camGoal.tx - cam.tx) * k;
+    cam.ty += (camGoal.ty - cam.ty) * k;
+    cam.tz += (camGoal.tz - cam.tz) * k;
+    var sp = Math.sin(cam.phi), cp = Math.cos(cam.phi);
+    camera.position.set(
+      cam.tx + Math.sin(cam.theta) * sp * cam.dist,
+      cam.ty + cp * cam.dist + 1.2,
+      cam.tz + Math.cos(cam.theta) * sp * cam.dist
+    );
+    camera.lookAt(cam.tx, cam.ty, cam.tz);
+  }
+
+  function setLayer(name) {
+    follow = null;
+    if (name === 'all') { fitAll(); return true; }
+    if (name === 'sky') { camGoal.tx = WX / 2; camGoal.ty = WY * 0.62; camGoal.tz = WZ / 2; camGoal.dist = 20; camGoal.phi = 1.2; }
+    else if (name === 'under') { camGoal.tx = WX / 2; camGoal.ty = 1.6; camGoal.tz = WZ / 2; camGoal.dist = 16; camGoal.phi = 1.34; }
+    else { camGoal.tx = WX / 2; camGoal.ty = 4.6; camGoal.tz = WZ / 2; camGoal.dist = 19; camGoal.phi = 1.16; }
+    camGoal.theta = 0.72;
+    if (hooks.onLayer) hooks.onLayer(name);
+    return true;
+  }
+  function fitAll() {
+    follow = null;
+    camGoal.tx = WX / 2; camGoal.ty = WY * 0.42; camGoal.tz = WZ / 2;
+    var portrait = cssH > cssW * 1.15;
+    camGoal.dist = portrait ? Math.max(WX, WZ) * 1.75 : Math.max(WX, WZ) * 1.18;
+    camGoal.phi = 0.92; camGoal.theta = 0.62;
+    if (hooks.onLayer) hooks.onLayer('all');
+  }
+  function layerOf() {
+    if (follow) return 'follow';
+    if (camGoal.dist > Math.max(WX, WZ) * 1.35) return 'all';
+    if (camGoal.ty < 2.6) return 'under';
+    if (camGoal.ty > 6) return 'sky';
+    return 'ground';
+  }
+  function cameraInfo() { return { theta: cam.theta, phi: cam.phi, dist: cam.dist, tx: cam.tx, ty: cam.ty, tz: cam.tz, layer: layerOf() }; }
+  function setFollow(c) { follow = c || null; if (c) { camGoal.dist = 4.6; } return !!follow; }
+  function toggleXray() { xray = xray ? 0 : 1; applyXray(); return xray; }
+  function applyXray() {
+    if (!W || !W.terrain) return;
+    var m = W.terrain.cubeMat;
+    m.transparent = !!xray;
+    m.opacity = xray ? 0.34 : 1;
+    m.depthWrite = !xray;
+    m.needsUpdate = true;
+    glassGroup.visible = !xray;
+  }
+
+  /* ── 입력 ───────────────────────────────────────────── */
+  function bindInput() {
+    canvas.addEventListener('pointerdown', onDown, { passive: false });
+    canvas.addEventListener('pointermove', onMove, { passive: false });
+    canvas.addEventListener('pointerup', onUp, { passive: false });
+    canvas.addEventListener('pointercancel', onUp, { passive: false });
+    canvas.addEventListener('wheel', onWheel, { passive: false });
+    canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    window.addEventListener('keydown', onKey);
+    window.addEventListener('resize', resize);
+    window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 420); });
+  }
+
+  function localPos(e) {
+    var r = canvas.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function onDown(e) {
+    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    var p = localPos(e);
+    touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType };
+    var ids = Object.keys(touches);
+    if (ids.length >= 2) {
+      var a = touches[ids[0]], b = touches[ids[1]];
+      pinchState = {
+        d: Math.hypot(a.x - b.x, a.y - b.y),
+        theta: Math.atan2(b.y - a.y, b.x - a.x),
+        cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2
+      };
+      pointer.dragging = false;
+      return;
+    }
+    pointer.down = true; pointer.moved = 0;
+    pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
+    if (e.button === 2 || e.button === 1) { mode = 'view'; }
+    if (hooks.onGesture) hooks.onGesture();
+    if (e.pointerType === 'mouse' && mode === 'tool' && tool !== 'pet') {
+      /* 도구는 누르는 즉시 (드래그로 이어서) 적용 */
+      applyTool(p.x, p.y, true);
+    }
+  }
+
+  function onMove(e) {
+    var p = localPos(e);
+    var t = touches[e.pointerId];
+    if (!t) { pointer.x = p.x; pointer.y = p.y; return; }
+    var dx = p.x - t.x, dy = p.y - t.y;
+    t.x = p.x; t.y = p.y;
+    pointer.moved += Math.abs(dx) + Math.abs(dy);
+
+    var ids = Object.keys(touches);
+    if (ids.length >= 2 && pinchState) {
+      var a = touches[ids[0]], b = touches[ids[1]];
+      var nd = Math.hypot(a.x - b.x, a.y - b.y);
+      var ang = Math.atan2(b.y - a.y, b.x - a.x);
+      if (pinchState.d > 10) {
+        camGoal.dist = clamp(camGoal.dist * (pinchState.d / Math.max(10, nd)), 4.5, 46);
+        camGoal.theta += (ang - pinchState.theta) * 0.9;
+      }
+      pinchState.d = nd; pinchState.theta = ang;
+      return;
+    }
+
+    if (mode === 'view' || (e.pointerType === 'mouse' && (e.buttons & 4))) {
+      camGoal.theta -= dx * 0.008;
+      camGoal.phi = clamp(camGoal.phi - dy * 0.006, 0.22, 1.48);
+      follow = null;
+    } else if (tool === 'pet') {
+      if (pointer.moved > 8) {
+        pointer.dragging = true;
+        camGoal.theta -= dx * 0.007;
+        camGoal.phi = clamp(camGoal.phi - dy * 0.005, 0.22, 1.48);
+        follow = null;
+      }
+    } else if (tool !== 'pet') {
+      if (Math.abs(dx) + Math.abs(dy) > 2) { pointer.dragging = true; applyTool(p.x, p.y, false); }
+    }
+    if (pointer.down) pointer.dragging = pointer.dragging || pointer.moved > 9;
+  }
+
+  function onUp(e) {
+    var t = touches[e.pointerId];
+    delete touches[e.pointerId];
+    var ids = Object.keys(touches);
+    if (ids.length < 2) pinchState = null;
+    if (!t) return;
+    var p = localPos(e);
+    var quick = performance.now() - t.t < 420 && pointer.moved < 12;
+    if (quick && mode === 'tool' && e.button !== 2) {
+      applyTool(p.x, p.y, false, true);
+    }
+    pointer.down = false; pointer.dragging = false; pointer.moved = 0;
+  }
+
+  function onWheel(e) {
+    e.preventDefault();
+    var k = Math.exp((e.deltaY > 0 ? 1 : -1) * 0.12);
+    camGoal.dist = clamp(camGoal.dist * k, 4.5, 46);
+    follow = null;
+  }
+
+  var keys = {};
+  function onKey(e) {
+    if (e.target && /input|textarea/i.test(e.target.tagName)) return;
+    var k = e.key.toLowerCase();
+    keys[k] = e.type === 'keydown';
+    var sp = (keys.shift ? 2.2 : 1) * 0.16 * camGoal.dist * 0.12 + 0.12;
+    var moved = false;
+    if (k === 'w' || k === 'arrowup') { camGoal.tz -= sp; moved = true; }
+    if (k === 's' || k === 'arrowdown') { camGoal.tz += sp; moved = true; }
+    if (k === 'a' || k === 'arrowleft') { camGoal.tx -= sp; moved = true; }
+    if (k === 'd' || k === 'arrowright') { camGoal.tx += sp; moved = true; }
+    if (k === 'q') { camGoal.theta += 0.12; moved = true; }
+    if (k === 'e') { camGoal.theta -= 0.12; moved = true; }
+    if (k === 'r') { camGoal.dist = clamp(camGoal.dist * 0.9, 4.5, 46); moved = true; }
+    if (k === 'f') { camGoal.dist = clamp(camGoal.dist * 1.1, 4.5, 46); moved = true; }
+    if (moved) { follow = null; clampCam(); }
+  }
+
+  /* ── 도구 ───────────────────────────────────────────── */
+  function setTool(t) { tool = t; if (t !== 'pet') mode = 'tool'; }
+  function setMode(m) { mode = m; if (m === 'view') follow = null; return mode; }
+  function getMode() { return mode; }
+
+  function rayFrom(x, y) {
+    var ndc = new THREE.Vector2((x / cssW) * 2 - 1, -(y / cssH) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    return raycaster.ray;
+  }
+
+  function terrainHit(x, y) {
+    var ray = rayFrom(x, y);
+    return W.terrain.raycast(ray.origin, ray.direction, 90);
+  }
+
+  function pickObject(x, y) {
+    var ndc = new THREE.Vector2((x / cssW) * 2 - 1, -(y / cssH) * 2 + 1);
+    raycaster.setFromCamera(ndc, camera);
+    /* 생물 먼저 */
+    var objs = [];
+    W.creatures.forEach(function (c) { objs.push(c.group); });
+    W.plants.forEach(function (p) { objs.push(p.group); });
+    var hits = raycaster.intersectObjects(objs, true);
+    if (hits.length) {
+      var o = hits[0].object;
+      while (o && !o.userData._creature && !o.userData._plant && o.parent) o = o.parent;
+      if (o && o.userData._creature) return { type: 'creature', c: o.userData._creature };
+      if (o && o.userData._plant) return { type: 'plant', p: o.userData._plant };
+    }
+    /* 화면에서 가까운 생물 (작은 몸도 잘 눌리도록) */
+    var bestC = null, bestD = 46;
+    W.creatures.forEach(function (c) {
+      var v = new THREE.Vector3(c.wx, c.wy + (c.group.userData.h || 0.55), c.wz).project(camera);
+      if (v.z > 1) return;
+      var sx2 = (v.x * 0.5 + 0.5) * cssW, sy2 = (-v.y * 0.5 + 0.5) * cssH;
+      var dd = Math.hypot(sx2 - x, sy2 - y);
+      if (dd < bestD) { bestD = dd; bestC = c; }
+    });
+    if (bestC) return { type: 'creature', c: bestC };
+    /* 수확 버블 */
+    for (var i = 0; i < orbs.length; i++) {
+      var orb = orbs[i];
+      var v = orb.mesh.position.clone().project(camera);
+      var sx = (v.x * 0.5 + 0.5) * cssW, sy = (-v.y * 0.5 + 0.5) * cssH;
+      if (Math.hypot(sx - x, sy - y) < Math.max(22, orb.r * 220)) return { type: 'orb', orb: orb };
+    }
+    return null;
+  }
+
+  function applyTool(x, y, down, tap) {
+    if (tool === 'pet') {
+      if (!tap) return;
+      var obj = pickObject(x, y);
+      if (obj && obj.type === 'creature') {
+        if (obj.c.hidden) { revealCreature(obj.c); return; }
+        if (hooks.onCreature) hooks.onCreature(obj.c);
+        return;
+      }
+      if (obj && obj.type === 'orb') { harvestOrb(obj.orb); return; }
+      if (obj && obj.type === 'plant') { if (hooks.onPlantTap) hooks.onPlantTap(obj.p); return; }
+      var hit = terrainHit(x, y);
+      if (hit && hooks.onEmpty) hooks.onEmpty(hit.x / WX, 1 - hit.y / WY, x, y);
+      return;
+    }
+    if (tool === 'dig') {
+      var now = performance.now();
+      if (!tap && now - lastDig < 110) return;
+      lastDig = now;
+      var h1 = terrainHit(x, y);
+      if (!h1) return;
+      var n = W.terrain.dig(h1.x, h1.y, h1.z, 0.62);
+      if (n) {
+        spawnDust(h1.x, h1.y, h1.z, 7, 0x8a6a48);
+        if (hooks.onEdit) hooks.onEdit('dig', n, h1);
+      }
+      W.terrain.rebuild(false);
+      refreshWater();
+      return;
+    }
+    if (tool === 'fill') {
+      var now2 = performance.now();
+      if (!tap && now2 - lastFill < 160) return;
+      lastFill = now2;
+      var h2 = terrainHit(x, y);
+      if (!h2) return;
+      if (hooks.spend && !hooks.spend(1)) { if (hooks.onNoDew) hooks.onNoDew(); return; }
+      W.terrain.fill(h2.x, h2.y + CELL * 0.4, h2.z, 0.6, TL.M.soil);
+      spawnDust(h2.x, h2.y, h2.z, 6, 0x6d4f33);
+      if (hooks.onEdit) hooks.onEdit('fill', 1, h2);
+      W.terrain.rebuild(false);
+      refreshWater();
+      return;
+    }
+    if (tool === 'water' || tool === 'spray') {
+      var now3 = performance.now();
+      if (!tap && now3 - lastPour < 120) return;
+      lastPour = now3;
+      var h3 = terrainHit(x, y);
+      if (!h3) return;
+      if (hooks.spend && !hooks.spend(1)) { if (hooks.onNoDew) hooks.onNoDew(); return; }
+      W.terrain.pour(h3.x, h3.z, 0.09);
+      for (var i = 0; i < 8; i++) {
+        W.splash.spawn(h3.x + rand(-0.2, 0.2), h3.y + rand(0.1, 0.5), h3.z + rand(-0.2, 0.2),
+          rand(-0.3, 0.3), rand(0.6, 1.6), rand(-0.3, 0.3), rand(0.35, 0.8), 0xcdeef7, -7);
+      }
+      refreshWater();
+      if (hooks.onEdit) hooks.onEdit('water', 1, h3);
+      return;
+    }
+    if (tool === 'plant') {
+      if (!tap) return;
+      var h4 = terrainHit(x, y);
+      if (!h4) return;
+      if (hooks.onPlantRequest) hooks.onPlantRequest(h4.x, h4.z, h4);
+      return;
+    }
+    if (tool === 'food') {
+      if (!tap) return;
+      var h5 = terrainHit(x, y);
+      if (!h5) return;
+      if (hooks.onDrop) hooks.onDrop(h5.x / WX, 1 - h5.y / WY, h5);
+      return;
+    }
+    if (tool === 'light') {
+      var h6 = terrainHit(x, y);
+      if (h6 && hooks.onLight) hooks.onLight(h6);
+      return;
+    }
+  }
+
+  /* ── 생물 API ───────────────────────────────────────── */
+  function addCreature(id, opts) {
+    var c = SIM.spawn(W, id, opts || {});
+    if (!c) return null;
+    c.group.userData._creature = c;
+    c.group.traverse(function (o) { if (o.isMesh) o.userData._creature = c; });
+    return c;
+  }
+  function removeCreature(c) { SIM.remove(W, c); }
+  function creatures() { return W.creatures; }
+  function creatureAt(x, y) {
+    var o = pickObject(x, y);
+    return o && o.type === 'creature' ? o.c : null;
+  }
+  function revealCreature(c) {
+    c.hidden = false;
+    c.group.traverse(function (o) {
+      if (o.material) { o.material.transparent = false; o.material.opacity = 1; }
+    });
+    if (hooks.onReveal) hooks.onReveal(c);
+    if (hooks.onCreature) hooks.onCreature(c);
+    W.spark(c.wx, c.wy + 0.5, c.wz, 8, 0xfff0b8);
+  }
+  function screenOf(c) {
+    if (!c || !c.group) return null;
+    var v = new THREE.Vector3(c.wx, c.wy + (c.group.userData.h || 0.75), c.wz).project(camera);
+    var rect = canvas.getBoundingClientRect();
+    return {
+      x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
+      y: rect.top + (-v.y * 0.5 + 0.5) * rect.height
+    };
+  }
+
+  function nearestFood(c) {
+    var best = null, bd = 1e9;
+    foods.forEach(function (f) {
+      if (!f.alive) return;
+      var d = Math.hypot(f.x - c.wx, f.z - c.wz);
+      if (d < bd) { bd = d; best = f; }
+    });
+    if (best && bd < 9) return best;
+    return null;
+  }
+
+  function findWaterSpot() {
+    var best = null, bd = 0;
+    for (var z = 1; z < WZ - 1; z += 2) {
+      for (var x = 1; x < WX - 1; x += 2) {
+        var d = W.terrain.waterAt(x, z);
+        if (d > 0.2) {
+          var y = W.terrain.heightAt(x, z);
+          if (!best || d > bd) { best = { x: x, z: z, y: y + d * 0.5 }; bd = d; }
+        }
+      }
+    }
+    return best || { x: WX * 0.5, z: WZ * 0.5, y: W.terrain.heightAt(WX * 0.5, WZ * 0.5) };
+  }
+
+  /* ── 소품 (배치 탭에서 놓은 것들) ────────────────────── */
+  var propGroups = {}, propSig = '';
+  var PROP_POS = {
+    groundL: [0.26, 0.66], rock: [0.50, 0.54], groundR: [0.74, 0.68],
+    branch: [0.63, 0.46], water: [0.83, 0.72]
+  };
+  function makeProp(id) {
+    var g = new THREE.Group();
+    var rockM = new THREE.MeshStandardMaterial({ color: 0x7d7668, roughness: 0.95, flatShading: true });
+    var mossM = new THREE.MeshStandardMaterial({ color: 0x5f8a46, roughness: 1, flatShading: true });
+    var woodM = new THREE.MeshStandardMaterial({ color: 0x6b4c30, roughness: 0.9 });
+    if (/rock|stone|gems/.test(id)) {
+      var n = id === 'gems' ? 4 : 3;
+      for (var i = 0; i < n; i++) {
+        var r = new THREE.Mesh(new THREE.DodecahedronGeometry(rand(0.24, 0.42), 0), id === 'gems' ? new THREE.MeshStandardMaterial({ color: 0x8fd2e0, roughness: 0.3, metalness: 0.4 }) : rockM);
+        r.position.set(rand(-0.3, 0.3), rand(0.1, 0.22), rand(-0.3, 0.3));
+        r.rotation.set(rand(0, 3), rand(0, 3), rand(0, 3));
+        g.add(r);
+      }
+      var moss = new THREE.Mesh(new THREE.SphereGeometry(0.3, 8, 6), mossM);
+      moss.scale.set(1, 0.35, 1); moss.position.y = 0.32;
+      g.add(moss);
+    } else if (/pond|water/.test(id)) {
+      var dish = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.42, 0.18, 16), new THREE.MeshStandardMaterial({ color: 0x9a8e78, roughness: 0.9 }));
+      dish.position.y = 0.09; g.add(dish);
+      var wat = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.42, 0.04, 16), new THREE.MeshStandardMaterial({ color: 0x4f9fb0, roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85 }));
+      wat.position.y = 0.17; g.add(wat);
+    } else if (/nest/.test(id)) {
+      var nest = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 8, 16), new THREE.MeshStandardMaterial({ color: 0x8a6a42, roughness: 1 }));
+      nest.rotation.x = Math.PI / 2; nest.position.y = 0.1; g.add(nest);
+      var egg = new THREE.Mesh(new THREE.SphereGeometry(0.09, 8, 6), new THREE.MeshStandardMaterial({ color: 0xf2ead2, roughness: 0.6 }));
+      egg.scale.y = 1.2; egg.position.y = 0.15; g.add(egg);
+    } else if (/branch|bough|roots|log/.test(id)) {
+      var log = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.16, 1.5, 8), woodM);
+      log.rotation.z = Math.PI / 2.1; log.position.y = 0.2; g.add(log);
+      var twig = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.09, 0.7, 6), woodM);
+      twig.position.set(0.2, 0.4, 0.1); twig.rotation.z = 0.7; g.add(twig);
+    } else if (/mushroom/.test(id)) {
+      for (var k = 0; k < 4; k++) {
+        var st = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.16, 6), new THREE.MeshStandardMaterial({ color: 0xe8dcc2 }));
+        var cap = new THREE.Mesh(new THREE.SphereGeometry(0.13, 8, 5, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0xc4694a, roughness: 0.8 }));
+        st.position.set(rand(-0.2, 0.2), 0.08, rand(-0.2, 0.2)); cap.position.copy(st.position); cap.position.y = 0.17;
+        g.add(st); g.add(cap);
+      }
+    } else if (/fern|pot|camellia|cherry|cactus|pine|snow-pine/.test(id)) {
+      var pot = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.22, 0.34, 10), new THREE.MeshStandardMaterial({ color: 0xb06a4a, roughness: 0.9 }));
+      pot.position.y = 0.17; g.add(pot);
+      for (var f = 0; f < 5; f++) {
+        var fr = new THREE.Mesh(new THREE.SphereGeometry(0.2, 7, 5), mossM);
+        fr.scale.set(1, 0.3, 0.45); fr.position.set(rand(-0.1, 0.1), 0.4 + f * 0.1, rand(-0.05, 0.05));
+        fr.rotation.y = f; g.add(fr);
+      }
+    } else {
+      /* 그 밖의 소품 — 작은 나무판·조약돌 더미 */
+      for (var q = 0; q < 3; q++) {
+        var pe = new THREE.Mesh(new THREE.DodecahedronGeometry(0.12, 0), rockM);
+        pe.position.set(rand(-0.2, 0.2), 0.08, rand(-0.2, 0.2)); g.add(pe);
+      }
+    }
+    return g;
+  }
+  function syncProps() {
+    var st = getState();
+    if (!st || !st.slots) return;
+    var sig = JSON.stringify(st.slots);
+    if (sig === propSig) return;
+    propSig = sig;
+    Object.keys(propGroups).forEach(function (k) {
+      scene3.remove(propGroups[k]); delete propGroups[k];
+    });
+    Object.keys(st.slots).forEach(function (slot) {
+      var item = st.slots[slot];
+      if (!item) return;
+      var p = PROP_POS[slot] || [0.5, 0.6];
+      var x = p[0] * WX, z = p[1] * WZ;
+      var y = W.terrain.heightAt(x, z);
+      var g = makeProp(item);
+      g.position.set(x, y, z);
+      g.rotation.y = rand(0, Math.PI * 2);
+      scene3.add(g);
+      propGroups[slot] = g;
+    });
+  }
+  function getState() { return hooks.getState ? hooks.getState() : null; }
+
+  /* ── 먹이 ───────────────────────────────────────────── */
+  function feedAt(nx, ny, itemId, hit) {
+    var x = (nx != null ? nx : 0.5) * WX, z = (ny != null ? ny : 0.55) * WZ;
+    if (hit) { x = hit.x; z = hit.z; }
+    var y = W.terrain.heightAt(x, z);
+    var mesh = new THREE.Mesh(new THREE.SphereGeometry(0.10, 8, 6),
+      new THREE.MeshStandardMaterial({ color: 0xcf9a52, roughness: 0.7 }));
+    mesh.position.set(x, y + 0.10, z);
+    W.scene3.add(mesh);
+    var drop = { id: 'd' + Math.random().toString(36).slice(2, 7), x: x, y: y, z: z, mesh: mesh, alive: true, item: itemId, t: 0 };
+    foods.push(drop);
+    W.creatures.forEach(function (c) {
+      var z2 = c.sp.art.zone;
+      if (z2 === 'ground' || z2 === 'water') {
+        if (Math.hypot(c.wx - x, c.wz - z) < 8) { c.eatDrop = drop; c.state = 'walk'; c.tx = x; c.tz = z; }
+      }
+    });
+    if (foods.length > 8) {
+      var old = foods.shift();
+      if (old && old.mesh) W.scene3.remove(old.mesh);
+    }
+    return drop;
+  }
+  function updateFoods(dt) {
+    for (var i = foods.length - 1; i >= 0; i--) {
+      var f = foods[i];
+      f.t += dt;
+      f.mesh.position.y = f.y + 0.10 + Math.sin(f.t * 3) * 0.01;
+      if (f.t > 180) { W.scene3.remove(f.mesh); foods.splice(i, 1); f.alive = false; }
+    }
+  }
+
+  /* ── 수확 버블 ──────────────────────────────────────── */
+  var orbGeo = null, orbMatCache = {};
+  function orbGeometry() {
+    if (!orbGeo) orbGeo = new THREE.SphereGeometry(1, 14, 10);
+    return orbGeo;
+  }
+  function spawnOrb(x, y, z, kind) {
+    if (orbs.length > 14) return;
+    var g = new THREE.Group();
+    var colr = kind === 'heart' ? 0xf6b8c4 : kind === 'gem' ? 0xa8d8f0 : 0xd8f4f2;
+    var core = new THREE.Mesh(orbGeometry(), new THREE.MeshStandardMaterial({
+      color: colr, emissive: colr, emissiveIntensity: 0.55, roughness: 0.15, metalness: 0.1,
+      transparent: true, opacity: 0.92
+    }));
+    core.scale.setScalar(0.13);
+    g.add(core);
+    var halo = new THREE.Mesh(orbGeometry(), new THREE.MeshBasicMaterial({
+      color: colr, transparent: true, opacity: 0.18, depthWrite: false
+    }));
+    halo.scale.setScalar(0.24);
+    g.add(halo);
+    g.position.set(x, y, z);
+    scene3.add(g);
+    orbs.push({ mesh: g, x: x, y: y, z: z, r: 0.16, t: rand(0, 6), life: rand(22, 40), kind: kind || 'dew', core: core, halo: halo });
+  }
+  function harvestOrb(o) {
+    W.spark(o.x, o.y, o.z, 10, 0xdff6ff);
+    for (var i = 0; i < 8; i++) {
+      W.splash.spawn(o.x, o.y, o.z, rand(-1, 1), rand(0.5, 2), rand(-1, 1), rand(0.4, 0.8), 0xd8f4ff, -3);
+    }
+    scene3.remove(o.mesh);
+    var i2 = orbs.indexOf(o);
+    if (i2 >= 0) orbs.splice(i2, 1);
+    if (hooks.onDew) hooks.onDew(projectPx(o.x, o.y, o.z).x, projectPx(o.x, o.y, o.z).y, 0.2);
+    addRing(o.x, o.y, o.z);
+  }
+  function projectPx(x, y, z) {
+    var v = new THREE.Vector3(x, y, z).project(camera);
+    var rect = canvas.getBoundingClientRect();
+    return { x: rect.left + (v.x * 0.5 + 0.5) * rect.width, y: rect.top + (-v.y * 0.5 + 0.5) * rect.height };
+  }
+  function updateOrbs(dt) {
+    var t = time;
+    for (var i = orbs.length - 1; i >= 0; i--) {
+      var o = orbs[i];
+      o.t += dt;
+      o.mesh.position.y = o.y + Math.sin(o.t * 1.6) * 0.12;
+      o.mesh.rotation.y += dt * 0.9;
+      o.core.scale.setScalar(0.13 + Math.sin(o.t * 3) * 0.006);
+      o.halo.scale.setScalar(0.24 + Math.sin(o.t * 2.2) * 0.03);
+      if (o.t > o.life) {
+        scene3.remove(o.mesh); orbs.splice(i, 1);
+      }
+    }
+    /* 새 버블 — 식물·생물 위에 둥실 */
+    if (Math.random() < dt * 0.55 && orbs.length < 8) {
+      var src = null;
+      if (W.plants.length && Math.random() < 0.6) src = W.plants[Math.floor(Math.random() * W.plants.length)];
+      if (src) {
+        spawnOrb(src.wx + rand(-0.2, 0.2), src.wy + src.h + 0.4, src.wz + rand(-0.2, 0.2), Math.random() < 0.2 ? 'heart' : 'dew');
+      } else if (W.creatures.length) {
+        var c = W.creatures[Math.floor(Math.random() * W.creatures.length)];
+        if (c.sp.art.zone === 'ground' || c.sp.art.zone === 'air') spawnOrb(c.wx, c.wy + 0.9, c.wz, Math.random() < 0.25 ? 'gem' : 'dew');
+      }
+    }
+  }
+
+  /* ── 흙먼지 · 물방울 ───────────────────────────────── */
+  function spawnDust(x, y, z, n, c) {
+    for (var i = 0; i < n; i++) {
+      W.dust.spawn(x + rand(-0.15, 0.15), y + rand(-0.1, 0.25), z + rand(-0.15, 0.15),
+        rand(-0.8, 0.8), rand(0.8, 2.4), rand(-0.8, 0.8), rand(0.4, 0.9), c, -6.5);
+    }
+  }
+  function spawnBubble(x, y, z) {
+    W.splash.spawn(x, y, z, rand(-0.1, 0.1), rand(0.3, 0.9), rand(-0.1, 0.1), rand(0.6, 1.2), 0xd0eef7, 0.4);
+  }
+  var rings = [];
+  function addRing(x, y, z) {
+    var geo = new THREE.RingGeometry(0.06, 0.11, 18);
+    var m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0xdff6ff, transparent: true, opacity: 0.7, side: THREE.DoubleSide, depthWrite: false }));
+    m.rotation.x = -Math.PI / 2;
+    m.position.set(x, y + 0.02, z);
+    scene3.add(m);
+    rings.push({ m: m, t: 0 });
+  }
+  function updateRings(dt) {
+    for (var i = rings.length - 1; i >= 0; i--) {
+      var r = rings[i];
+      r.t += dt;
+      var k = r.t / 0.9;
+      r.m.scale.setScalar(1 + k * 4);
+      r.m.material.opacity = 0.7 * (1 - k);
+      if (k >= 1) { scene3.remove(r.m); r.m.geometry.dispose(); rings.splice(i, 1); }
+    }
+  }
+
+  /* ── 저장 ───────────────────────────────────────────── */
+  var SAVE_KEY = 'TC3D.v1';
+  function allSaves() {
+    try { return JSON.parse(localStorage.getItem(SAVE_KEY) || '{}'); } catch (e) { return {}; }
+  }
+  function readSave(id) {
+    var s = allSaves();
+    return s[id] || null;
+  }
+  function saveBiome() {
+    if (!W || !W.terrain) return;
+    var s = allSaves();
+    s[biomeId] = {
+      terrain: W.terrain.serialize(),
+      plants: W.plants.map(function (p) { return { s: p.sp.id, x: +p.wx.toFixed(2), z: +p.wz.toFixed(2), st: p.stage }; })
+    };
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {}
+  }
+  function resetBiome() {
+    var s = allSaves();
+    delete s[biomeId];
+    try { localStorage.setItem(SAVE_KEY, JSON.stringify(s)); } catch (e) {}
+    W.plants.forEach(function (p) { scene3.remove(p.group); });
+    W.plants.length = 0;
+    W.terrain.generate(biomeId);
+    refreshWater();
+    seedPlants();
+    W.creatures.slice().forEach(function (c) { SIM.remove(W, c); });
+    saveBiome();
+  }
+
+  /* ── 꽃가루·비·눈 ──────────────────────────────────── */
+  function updateWeatherFX(dt) {
+    if (weather === 'rain') {
+      for (var i = 0; i < 6; i++) {
+        W.rain.spawn(cam.tx + rand(-12, 12), cam.ty + rand(2, 9), cam.tz + rand(-10, 10),
+          rand(-0.2, 0.2), -8, rand(-0.2, 0.2), 0.8, 0xa8cfe0, -12);
+      }
+      /* 빗방울이 지면에 물을 조금씩 */
+      if (Math.random() < dt * 0.8) {
+        var x = rand(1, WX - 1), z = rand(1, WZ - 1);
+        W.terrain.pour(x, z, 0.01);
+      }
+    } else if (weather === 'snow') {
+      for (var j = 0; j < 3; j++) {
+        W.rain.spawn(cam.tx + rand(-12, 12), cam.ty + rand(2, 9), cam.tz + rand(-10, 10),
+          rand(-0.3, 0.3), -0.8, rand(-0.3, 0.3), 3.2, 0xffffff, -0.2);
+      }
+    }
+    W.rain.update(dt);
+    W.dust.update(dt);
+    W.splash.update(dt);
+  }
+
+  /* ── 프레임 ─────────────────────────────────────────── */
+  function loop(now) {
+    requestAnimationFrame(loop);
+    var dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
+    lastFrame = now;
+    if (document.hidden) return;
+    frames++; fpsT += dt;
+    if (fpsT > 1) {
+      fps = frames / fpsT; frames = 0; fpsT = 0;
+      if (fps < 34 && !lowPerf) { lowPerf = 1; resize(); }
+      else if (fps > 52 && lowPerf) { lowPerf = 0; resize(); }
+    }
+    var sdt = dt * timeScale;
+    time += sdt;
+    W.time = time;
+    if (timeScale > 0) {
+      SIM.updateCreatures(W, sdt);
+      SIM.updatePlants(W, sdt);
+      updateFoods(sdt);
+      updateOrbs(sdt);
+      if (Math.random() < sdt * 0.5) W.terrain.stepWater(sdt);
+    }
+    updateRings(dt);
+    syncProps();
+    updateWeatherFX(dt);
+    updateCamera(dt);
+    skyMesh.position.copy(camera.position);
+    clouds.forEach(function (c) {
+      c.g.position.x += c.sp * dt;
+      if (c.g.position.x > 60) c.g.position.x = -60;
+    });
+    waterMat.uniforms.uTime.value = time;
+    if (Math.random() < 0.08) refreshWater();
+    if (Math.random() < dt * 0.35 && isNightLook()) {
+      /* 밤 반딧불이 */
+      W.splash.spawn(cam.tx + rand(-6, 6), cam.ty + rand(-1, 2), cam.tz + rand(-6, 6), rand(-0.2, 0.2), rand(0.1, 0.4), rand(-0.2, 0.2), 3, 0xfff0a0, 0.05);
+    }
+    renderer.render(scene3, camera);
+    /* 생물·식물 상태를 app 쪽에 알립니다 */
+    if (hooks.onTick) hooks.onTick(dt, hudOf());
+    if (Math.random() < 0.01) saveBiome();
+  }
+
+  function hudOf() {
+    return {
+      fps: Math.round(fps), timeScale: timeScale, plants: W.plants.length,
+      creatures: W.creatures.length, orbs: orbs.length,
+      water: Math.round(W.terrain.water.reduce(function (a, b) { return a + b; }, 0)),
+      xray: !!xray, mode: mode, dist: cam.dist
+    };
+  }
+
+  /* ── app.js 가 쓰는 API ─────────────────────────────── */
+  function showFloat(x, y, text, color, drop) {
+    var host = document.getElementById('w3floats');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'w3floats';
+      host.className = 'w3-floats';
+      var panel = document.getElementById('jarPanel') || document.body;
+      panel.appendChild(host);
+    }
+    var rect = canvas.getBoundingClientRect();
+    var pan = host.getBoundingClientRect();
+    var el = document.createElement('div');
+    el.className = 'w3-float' + (drop ? ' is-drop' : '');
+    el.textContent = text;
+    el.style.color = color || '#f6efd8';
+    el.style.left = (x - rect.left - pan.left) + 'px';
+    el.style.top = (y - rect.top - pan.top) + 'px';
+    host.appendChild(el);
+    setTimeout(function () { el.remove(); }, 1300);
+  }
+
+  function showHeart(nx, ny, n) {
+    /* nx, ny 는 세계 정규 좌표(가로, 세로) */
+    var x = clamp(nx, 0, 1) * WX;
+    var z = WZ * 0.55;
+    var y = W.terrain.heightAt(x, z) + 0.45;
+    /* 가까운 생물이 있으면 그 위에 */
+    var best = null, bd = 4;
+    W.creatures.forEach(function (c) {
+      var d = Math.hypot(c.wx - x, c.wz - z);
+      if (d < bd) { bd = d; best = c; }
+    });
+    if (best) { x = best.wx; y = best.wy + 0.8; z = best.wz; }
+    for (var i = 0; i < (n || 4); i++) {
+      W.splash.spawn(x + rand(-0.2, 0.2), y + rand(-0.1, 0.3), z + rand(-0.2, 0.2),
+        rand(-0.5, 0.5), rand(0.8, 1.8), rand(-0.5, 0.5), rand(0.7, 1.2), 0xf3b7bf, 0.4);
+    }
+  }
+  function dewBurst(x, y) { /* 화면 좌표 — 가까운 버블 대신 반짝임 */ }
+
+  function onoma(c, text) {
+    if (!c) return;
+    var p = projectPx(c.wx, c.wy + 0.9, c.wz);
+    showFloat(p.x, p.y, text, '#fff8e2');
+  }
+
+  function addGift(gift, nx, ny) { /* 3D 기념품은 버블로 대신합니다 */ }
+  function snapshot() {
+    renderer.render(scene3, camera);
+    try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
+  }
+  function clear() {
+    W.creatures.slice().forEach(function (c) { SIM.remove(W, c); });
+    foods.forEach(function (f) { scene3.remove(f.mesh); });
+    foods.length = 0;
+    orbs.forEach(function (o) { scene3.remove(o.mesh); });
+    orbs.length = 0;
+  }
+
+  function setBiome(id, silent) {
+    var b = (D.BIOMES || []).filter(function (x) { return x.id === id; })[0];
+    if (!b) return false;
+    if (b.id === biomeId && W.terrain.pal) {
+      if (silent) return true;
+    }
+    saveBiome();
+    W.creatures.slice().forEach(function (c) { SIM.remove(W, c); });
+    loadBiome(id);
+    if (!silent && hooks.onBiome) hooks.onBiome(b);
+    return true;
+  }
+
+  function eventStateOf() { return eventState; }
+  function triggerEvent(kind, announce) {
+    if (kind === 'rainbow') eventState.rainbow = 1;
+    else if (kind === 'aurora') eventState.aurora = 1;
+    else if (kind === 'swarm') eventState.swarm = 1;
+    if (hooks.onEvent) hooks.onEvent(kind, announce);
+  }
+
+  function spawnPlantSeed(x, z, spId) {
+    var sp = spId ? SIM.spec(spId) : null;
+    if (!sp) sp = pickPlantFor(null);
+    if (!sp) return null;
+    if (W.terrain.waterAt(x, z) > 0.45) return null;
+    var p = SIM.plantAt(W, clamp(x, 1, WX - 1), clamp(z, 1, WZ - 1), sp, 0);
+    W.puff(p.wx, p.wy + 0.1, p.wz, 5, 0x8f7a4a);
+    saveBiome();
+    return p;
+  }
+
+  root.TScene = {
+    init: init, resize: resize, setBiome: setBiome, setWeather: setWeather, setHour: setHour,
+    setTool: setTool, setMode: setMode, getMode: getMode,
+    addCreature: addCreature, removeCreature: removeCreature, creatures: creatures,
+    creatureAt: creatureAt, screenOf: screenOf, showFloat: showFloat, showHeart: showHeart,
+    dewBurst: dewBurst, onoma: onoma, addGift: addGift, feedAt: feedAt,
+    snapshot: snapshot, clear: clear, setLayer: setLayer, fitAll: fitAll, layerOf: layerOf,
+    buildMode: function () { return true; },
+    camera: cameraInfo, eventState: eventStateOf, triggerEvent: triggerEvent,
+    timePhase: timePhase, isNightLook: isNightLook,
+    setTimeScale: setTimeScale, getTimeScale: getTimeScale, toggleXray: toggleXray,
+    setFollow: setFollow, resetBiome: resetBiome, spawnPlantSeed: spawnPlantSeed,
+    plantable: function () { return plantable; },
+    plantInfo: function () {
+      return W.plants.map(function (p) { return { uid: p.id, id: p.sp.id, x: +p.wx.toFixed(2), z: +p.wz.toFixed(2), stage: p.stage, grow: +p.grow.toFixed(2), water: +p.water.toFixed(2) }; });
+    },
+    stats: function () { return hudOf(); },
+    groundAt: function (x, z) { return W.terrain.heightAt(x, z); },
+    world: function () { return { WX: WX, WZ: WZ, WY: WY, terrain: W.terrain, plants: W.plants, creatures: W.creatures }; },
+    digTest: function (x, y, z, r) { return W.terrain.dig(x, y, z, r || 0.6); },
+    waterTest: function (x, z, amt) { W.terrain.pour(x, z, amt || 0.5); refreshWater(); return W.terrain.waterAt(x, z); },
+    countCells: function () { return W.terrain.mat.reduce(function (a, b) { return a + (b ? 1 : 0); }, 0); },
+    tunnels: function () {
+      var t = 0;
+      for (var i = 0; i < W.terrain.mat.length; i++) if (!W.terrain.mat[i]) t++;
+      return t;
+    },
+    setCamera: function (o) {
+      if (o.theta != null) camGoal.theta = o.theta;
+      if (o.phi != null) camGoal.phi = o.phi;
+      if (o.dist != null) camGoal.dist = o.dist;
+      if (o.tx != null) camGoal.tx = o.tx;
+      if (o.ty != null) camGoal.ty = o.ty;
+      if (o.tz != null) camGoal.tz = o.tz;
+      if (o.instant) { cam.theta = camGoal.theta; cam.phi = camGoal.phi; cam.dist = camGoal.dist; cam.tx = camGoal.tx; cam.ty = camGoal.ty; cam.tz = camGoal.tz; }
+      clampCam();
+    },
+    saveNow: saveBiome,
+    fps: function () { return Math.round(fps); },
+    ver: 'v3-nx32',
+    dbg: function () { return { scene3: scene3, camera: camera, caseGroup: caseGroup, glassGroup: glassGroup, sun: sunLight, hemi: hemi, ambient: ambient, sky: skyMesh, renderer: renderer }; }
+  };
+}(typeof window !== 'undefined' ? window : this));

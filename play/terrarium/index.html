@@ -47,6 +47,14 @@
   <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
   <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 3.6H3.6V9M15 3.6h5.4V9M9 20.4H3.6V15M15 20.4h5.4V15"/><path d="M3.6 3.6 9 9M20.4 3.6 15 9M3.6 20.4 9 15M20.4 20.4 15 15"/></symbol>
   <symbol id="i-shrink" viewBox="0 0 24 24"><path d="M3.6 9H9V3.6M20.4 9H15V3.6M3.6 15H9v5.4M20.4 15H15v5.4"/><path d="M9 9 3.6 3.6M15 9l5.4-5.4M9 15l-5.4 5.4M15 15l5.4 5.4"/></symbol>
+  <symbol id="i-shovel" viewBox="0 0 24 24"><path d="M14.6 3.4 20.6 9.4M12.2 5.8l6 6-4.4 4.4a4.2 4.2 0 0 1-6 0l-3-3a4.2 4.2 0 0 1 0-6z"/><path d="M9 15 4.6 19.4"/></symbol>
+  <symbol id="i-fill" viewBox="0 0 24 24"><path d="M12 3.6 5.2 11a9.6 9.6 0 1 0 13.6 0z"/><path d="M8 14.2h8M12 10.4v7.6"/></symbol>
+  <symbol id="i-seed" viewBox="0 0 24 24"><path d="M12 20.4V11"/><path d="M12 12.6C12 8.6 9.4 6 5.6 5.6c0 4 2.6 6.6 6.4 7z"/><path d="M12 14.2c0-2.6 1.8-4.4 4.4-4.6 0 2.6-1.8 4.4-4.4 4.6z"/></symbol>
+  <symbol id="i-water" viewBox="0 0 24 24"><path d="M12 3.3c3.3 4.3 6 7.5 6 10.7a6 6 0 0 1-12 0c0-3.2 2.7-6.4 6-10.7z"/><path d="M9.4 14.6c0 1.6 1.2 2.8 2.6 2.8"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2.6 12s3.6-6.4 9.4-6.4S21.4 12 21.4 12 17.8 18.4 12 18.4 2.6 12 2.6 12z"/><circle cx="12" cy="12" r="2.8"/></symbol>
+  <symbol id="i-pause" viewBox="0 0 24 24"><path d="M8.4 5.6v12.8M15.6 5.6v12.8"/></symbol>
+  <symbol id="i-follow" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 3.4v3.2M12 17.4v3.2M3.4 12h3.2M17.4 12h3.2"/></symbol>
+  <symbol id="i-reset" viewBox="0 0 24 24"><path d="M4.4 12a7.6 7.6 0 1 0 2.6-5.7"/><path d="M4 4.4v4.4h4.4"/></symbol>
   <symbol id="i-layers" viewBox="0 0 24 24"><path d="m12 3.4 8.4 4.2-8.4 4.2-8.4-4.2z"/><path d="m3.6 12 8.4 4.2 8.4-4.2"/><path d="m3.6 16.4 8.4 4.2 8.4-4.2"/></symbol>
 </svg>
 
@@ -97,22 +105,32 @@
         <div class="clock" id="clock">관측 12:05 · 낮</div>
       </div>
 
-      <div class="layer-rail" id="layerRail" role="group" data-i18n-aria="ui.layerTitle" aria-label="세 층 구경하기">
-        <button class="layer-btn" data-layer="sky" aria-pressed="false" data-i18n-title="ui.layerSky">
-          <span class="em" aria-hidden="true">🌤</span><span class="lb" data-i18n="ui.layerSky">하늘</span>
+      <div class="view-rail" id="layerRail" role="group" data-i18n-aria="ui.layerTitle" aria-label="시점">
+        <button class="view-btn" data-view="all" data-i18n-title="ui.layerAllTitle">
+          <svg aria-hidden="true"><use href="#i-expand"/></svg><span data-i18n="ui.viewAll">전체</span>
         </button>
-        <button class="layer-btn is-on" data-layer="ground" aria-pressed="true" data-i18n-title="ui.layerGround">
-          <span class="em" aria-hidden="true">🌿</span><span class="lb" data-i18n="ui.layerGround">지상</span>
+        <button class="view-btn is-on" data-view="ground" data-i18n-title="ui.viewGroundTitle">
+          <svg aria-hidden="true"><use href="#i-leaf"/></svg><span data-i18n="ui.viewGround">지표</span>
         </button>
-        <button class="layer-btn" data-layer="under" aria-pressed="false" data-i18n-title="ui.layerUnder">
-          <span class="em" aria-hidden="true">🕳</span><span class="lb" data-i18n="ui.layerUnder">땅속</span>
+        <button class="view-btn" data-view="under" data-i18n-title="ui.viewUnderTitle">
+          <svg aria-hidden="true"><use href="#i-layers"/></svg><span data-i18n="ui.viewUnder">지하</span>
         </button>
         <span class="rail-sep" aria-hidden="true"></span>
-        <button class="layer-btn rail-tool" id="btnFitAll" data-i18n-title="ui.layerAllTitle" aria-label="Whole jar">
-          <svg aria-hidden="true"><use href="#i-expand"/></svg><span class="lb" data-i18n="ui.layerAllShort">전체</span>
+        <button class="view-btn" id="btnXray" data-i18n-title="ui.xrayTitle" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-eye"/></svg><span data-i18n="ui.xray">투시</span>
         </button>
-        <button class="layer-btn rail-tool" id="btnZoomReset" data-i18n-title="ui.layerZoomReset" aria-label="Default zoom">
-          <span class="zoom-txt">1:1</span>
+        <button class="view-btn" id="btnFollow" data-i18n-title="ui.followTitle" aria-pressed="false">
+          <svg aria-hidden="true"><use href="#i-follow"/></svg><span data-i18n="ui.follow">따라가기</span>
+        </button>
+        <span class="rail-sep" aria-hidden="true"></span>
+        <div class="speed-group" role="group" data-i18n-aria="ui.speedTitle">
+          <button class="speed-btn" data-speed="0" data-i18n-title="ui.speedPause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+          <button class="speed-btn is-on" data-speed="1">1×</button>
+          <button class="speed-btn" data-speed="2">2×</button>
+          <button class="speed-btn" data-speed="5">5×</button>
+        </div>
+        <button class="view-btn" id="btnResetBiome" data-i18n-title="ui.resetBiomeTitle">
+          <svg aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="ui.resetBiome">리셋</span>
         </button>
       </div>
 
@@ -127,9 +145,21 @@
             <svg aria-hidden="true"><use href="#i-hand"/></svg>
             <span data-i18n="ui.toolPet">손길</span>
           </button>
-          <button class="tool" data-tool="spray" aria-pressed="false">
-            <svg aria-hidden="true"><use href="#i-spray"/></svg>
-            <span data-i18n="ui.toolSpray">분무기</span>
+          <button class="tool" data-tool="dig" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-shovel"/></svg>
+            <span data-i18n="ui.toolDig">삽</span>
+          </button>
+          <button class="tool" data-tool="fill" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-fill"/></svg>
+            <span data-i18n="ui.toolFill">메우기</span>
+          </button>
+          <button class="tool" data-tool="plant" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-seed"/></svg>
+            <span data-i18n="ui.toolPlant">심기</span>
+          </button>
+          <button class="tool" data-tool="water" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-water"/></svg>
+            <span data-i18n="ui.toolWater">물</span>
           </button>
           <button class="tool" data-tool="food" aria-pressed="false">
             <svg aria-hidden="true"><use href="#i-food"/></svg>
@@ -139,6 +169,10 @@
           <button class="tool" data-tool="light" aria-pressed="false">
             <svg aria-hidden="true"><use href="#i-torch"/></svg>
             <span data-i18n="ui.toolLight">손전등</span>
+          </button>
+          <button class="tool tool-cam" data-mode="view" aria-pressed="false">
+            <svg aria-hidden="true"><use href="#i-follow"/></svg>
+            <span data-i18n="ui.camMode">둘러보기</span>
           </button>
         </div>
       </div>
@@ -220,7 +254,11 @@
 <script src="assets/js/i18n.js"></script>
 <script src="assets/js/engine.js"></script>
 <script src="assets/js/art.js"></script>
-<script src="assets/js/scene.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/js/w3/terrain.js"></script>
+<script src="assets/js/w3/life.js"></script>
+<script src="assets/js/w3/sim.js"></script>
+<script src="assets/js/world3d.js"></script>
 <script src="assets/js/audio.js"></script>
 <script src="assets/js/card.js"></script>
 <script src="assets/js/app.js"></script>
