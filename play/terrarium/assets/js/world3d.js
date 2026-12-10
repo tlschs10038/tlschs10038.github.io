@@ -1067,10 +1067,10 @@
         });
         if (c && cd < 9) {
           var ang = Math.atan2(pose.z - c.wz, pose.x - c.wx) + 0.9;
-          var ex = clamp(c.wx + Math.cos(ang) * 2.2, 1.6, WX - 1.6);
-          var ez = clamp(c.wz + Math.sin(ang) * 2.2, 1.6, WZ - 1.6);
+          var ex = clamp(c.wx + Math.cos(ang) * 3.1, 1.6, WX - 1.6);
+          var ez = clamp(c.wz + Math.sin(ang) * 3.1, 1.6, WZ - 1.6);
           var sy2 = surfaceAt(ex, ez);
-          var ey2 = clamp(c.wy + 0.85, 0.9, Math.max(0.9, sy2 - 1.85));
+          var ey2 = clamp(c.wy + 0.35, 0.9, Math.max(0.9, sy2 - 1.75));
           var dxx = c.wx - ex, dyy = (c.wy + 0.25) - ey2, dzz = c.wz - ez;
           enterUnder(ex, ey2, ez, Math.atan2(-dxx, -dzz), Math.asin(clamp(dyy / (Math.hypot(dxx, dyy, dzz) || 1), -0.30, 0.12)));
           return;
