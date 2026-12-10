@@ -106,7 +106,8 @@
       lightLevel: lightLevel,
       pickPlant: pickPlantFor,
       plantSeedNear: function (x, z, tag) { return SIM.plantSeedNear(W, x, z, tag); },
-      nearestFood: nearestFood
+      nearestFood: nearestFood,
+      perchAt: perchAt
     };
 
     buildSky();
@@ -1368,7 +1369,7 @@
       on: !!fp.on, eye: { x: e.x, y: e.y, z: e.z }, yaw: fp.yaw, pitch: fp.pitch,
       cell: { x: cx, y: cy, z: cz }, solid: T.solid(cx, cy, cz), free: fpFree(e.x, e.y, e.z),
       room: W.terrain.rooms ? W.terrain.rooms.length : 0,
-      above: +(T.heightAt(e.x, e.z) - e.y).toFixed(2),
+      above: +(surfaceAt(e.x, e.z) - e.y).toFixed(2),
       surface: +surfaceAt(e.x, e.z).toFixed(2), mix: +underMix.toFixed(2),
       bounds: { x: [+(e.x).toFixed(2), 0.42, +(WX - 0.42).toFixed(2)], y: [+(e.y).toFixed(2), 0.26, +(WY - 0.30).toFixed(2)] }
     };
@@ -2060,6 +2061,7 @@
       }
       if (it.moss) it.moss.position.y = it.obj.position.y + it.mossLift;
     }
+    refreshPerchSpots();
   }
 
   /* 소품이 발밑을 잃었을 때 — 아래로 떨어지는 몸체를 붙입니다 */
@@ -2170,12 +2172,14 @@
       } else if (kind < 0.92) {
         /* 나무 한 그루 */
         var h = 1.6 + rnd() * 1.6;
+        var crownR = 0.55;
         var trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.16, h, 7), woodM);
         trunk.position.set(0, h / 2, 0);
         trunk.castShadow = true;
         g.add(trunk);
         for (var c2 = 0; c2 < 3; c2++) {
           var cr = 0.55 + rnd() * 0.35;
+          if (cr > crownR) crownR = cr;
           var crown = new THREE.Mesh(new THREE.SphereGeometry(cr, 8, 6),
             new THREE.MeshStandardMaterial({ color: isSnow ? 0xdfeaf1 : (isDesert ? 0x8a8f52 : 0x4f7f3e), roughness: 0.95, flatShading: true }));
           crown.position.set((rnd() - 0.5) * 0.35, h - 0.2 + (rnd() - 0.5) * 0.3, (rnd() - 0.5) * 0.35);
@@ -2183,6 +2187,8 @@
           g.add(crown);
         }
         item.foot = 0.16; item.sink = 0.06;
+        /* 새·곤충이 실제로 앉을 자리 — 가짜 높이(지면+2m)에 띄우지 않습니다 */
+        item.tree = { h: h, crown: crownR };
       } else {
         /* 등불 — 밤에 켜집니다 */
         var post = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.07, 1.1, 6), woodM);
@@ -2215,6 +2221,7 @@
     });
     /* 놓아 둔 소품도 새 지형 기준으로 다시 잡습니다 */
     rebuildGroundList();
+    refreshPerchSpots();
     Object.keys(propRecs).forEach(function (k) {
       var rec = propRecs[k];
       if (rec && rec.obj) {
@@ -2322,6 +2329,34 @@
       rebuildGroundList();
     }
   }
+  /* 새·곤충이 앉을 수 있는 나무 자리 — 실제로 서 있는 나무의 높이를 씁니다 */
+  var perchSpots = [];
+  function refreshPerchSpots() {
+    perchSpots.length = 0;
+    for (var i = 0; i < groundItems.length; i++) {
+      var it = groundItems[i];
+      if (!it || !it.tree || !it.obj) continue;
+      perchSpots.push({ x: it.obj.position.x, z: it.obj.position.z, y0: it.obj.position.y,
+        h: it.tree.h, crown: it.tree.crown || 0.7 });
+    }
+    if (W) W.perchSpots = perchSpots;
+  }
+  /* 가장 가까운 나무의 앉을 자리 — new: 수관 위, 곤충: 줄기 중턱 */
+  function perchAt(x, z, range, high) {
+    var best = null, bd = (range || 8) * (range || 8);
+    for (var i = 0; i < perchSpots.length; i++) {
+      var s = perchSpots[i];
+      var d = (s.x - x) * (s.x - x) + (s.z - z) * (s.z - z);
+      if (d < bd) { bd = d; best = s; }
+    }
+    if (!best) return null;
+    if (high) return { x: best.x, z: best.z, y: best.y0 + best.h - 0.2 + best.crown * 0.72 };
+    /* 곤충은 줄기 가까이 잎 아래에 붙어 앉습니다 */
+    var ang = Math.atan2(x - best.x, z - best.z) || 0;
+    return { x: best.x + Math.sin(ang) * 0.16, z: best.z + Math.cos(ang) * 0.16,
+      y: best.y0 + best.h * 0.58 };
+  }
+
   /* 장식 + 소품을 한 목록으로 — 지형이 바뀌면 함께 다시 앉힙니다 */
   function rebuildGroundList() {
     Object.keys(propRecs).forEach(function (k) {

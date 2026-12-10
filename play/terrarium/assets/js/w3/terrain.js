@@ -916,8 +916,12 @@
     var a = h[z0 * NX + x0], b = h[z0 * NX + x1], c = h[z1 * NX + x0], d = h[z1 * NX + x1];
     return ((a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz) * CELL;
   };
-  /* 세계 좌표의 지표 높이 — 그려지는 곡면과 같은 부드러운 높이 */
+  /* 세계 좌표의 지표 높이 — 그려지는 곡면과 같은 부드러운 높이.
+     등위면(실제로 보이는 흙 표면)을 칸마다 재어 둔 surfCol 이 있으면 그것을
+     씁니다. 칸 높이(hgt)만 쓰면 병 가장자리·파낸 자리에서 그려지는 곡면보다
+     최대 1.1(≈2칸) 높게 나와, 그 위에 선 생물·풀이 허공에 뜹니다. */
   P.heightAt = function (wx, wz) {
+    if (this.surfCol) return this.surfaceAt(wx, wz);
     var fx = clamp(wx / CELL - 0.5, 0, NX - 1), fz = clamp(wz / CELL - 0.5, 0, NZ - 1);
     var x0 = Math.floor(fx), z0 = Math.floor(fz);
     var tx = fx - x0, tz = fz - z0;
@@ -930,6 +934,67 @@
     if (wl > 0) y = Math.max(y, wl * CELL);
     return y;
   };
+  /* 등위면 높이를 칸마다(칸 중심) 재어 둔 배열 — 눈에 보이는 표면 그 자체 */
+  P._buildSurfCol = function () {
+    var n = NX * NZ;
+    if (!this.surfCol) this.surfCol = new Float32Array(n);
+    var sc = this.surfCol;
+    for (var z = 0; z < NZ; z++) {
+      for (var x = 0; x < NX; x++) {
+        var est = this.hgt[z * NX + x];
+        var cx = x + 0.5, cz = z + 0.5;
+        var hi = Math.min(NY - 0.02, est + 1.4), lo = Math.max(0.02, est - 2.4);
+        var y, val;
+        if (this._field(cx, hi, cz) > 0) val = hi;
+        else {
+          var prev = hi, found = -1;
+          for (y = hi - 0.4; y >= lo; y -= 0.4) {
+            if (this._field(cx, y, cz) > 0) { found = y; break; }
+            prev = y;
+          }
+          if (found < 0) val = lo;
+          else {
+            var a = found, b = prev;
+            for (var i = 0; i < 6; i++) {
+              var m = (a + b) * 0.5;
+              if (this._field(cx, m, cz) > 0) a = m; else b = m;
+            }
+            val = a;
+          }
+        }
+        sc[z * NX + x] = val * CELL;
+      }
+    }
+  };
+
+  /* 세계 좌표에서 눈에 보이는 흙 표면(등위면) 높이 — 물이 있으면 물높이까지 */
+  P.surfaceAt = function (wx, wz) {
+    var sc = this.surfCol;
+    if (!sc) return this.heightAt(wx, wz);
+    var fx = clamp(wx / CELL - 0.5, 0, NX - 1), fz = clamp(wz / CELL - 0.5, 0, NZ - 1);
+    var x0 = Math.floor(fx), z0 = Math.floor(fz);
+    var tx = fx - x0, tz = fz - z0;
+    var x1 = Math.min(NX - 1, x0 + 1), z1 = Math.min(NZ - 1, z0 + 1);
+    var a = sc[z0 * NX + x0], b = sc[z0 * NX + x1], c = sc[z1 * NX + x0], d = sc[z1 * NX + x1];
+    var y = ((a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz);
+    var x = clamp(Math.floor(wx / CELL), 0, NX - 1), z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
+    var wl = this.water[z * NX + x];
+    if (wl > 0) y = Math.max(y, wl * CELL);
+    return y;
+  };
+
+  /* 흙만의 표면(물 제외) — 물리에 쓰는 바닥 높이. 등위면이라 눈에 보이는 면과 같습니다. */
+  P.soilAt = function (wx, wz) {
+    var sc = this.surfCol;
+    if (!sc) return this.groundAt(wx, wz);
+    var fx = clamp(wx / CELL - 0.5, 0, NX - 1), fz = clamp(wz / CELL - 0.5, 0, NZ - 1);
+    var x0 = Math.floor(fx), z0 = Math.floor(fz);
+    var tx = fx - x0, tz = fz - z0;
+    var x1 = Math.min(NX - 1, x0 + 1), z1 = Math.min(NZ - 1, z0 + 1);
+    var a = sc[z0 * NX + x0], b = sc[z0 * NX + x1], c = sc[z1 * NX + x0], d = sc[z1 * NX + x1];
+    return ((a + (b - a) * tx) * (1 - tz) + (c + (d - c) * tx) * tz);
+  };
+
   P.waterAt = function (wx, wz) {
     var x = clamp(Math.floor(wx / CELL), 0, NX - 1);
     var z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
@@ -1302,8 +1367,22 @@
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
         if (this._hid(x, 0, z)) continue;
+        /* 병 가장자리 한 줄은 등위면이 유리면 쪽으로 꺾여 내려갑니다.
+           그 칸에 풀을 심으면 보이는 곡면보다 1m 넘게 떠 보이므로 비웁니다. */
+        if (x === 0 || x === NX - 1 || z === 0 || z === NZ - 1) continue;
         var top = this.colTop(x, z);
         if (top < 0) continue;
+        /* 파낸 절벽 같은 급경사면에는 풀·돌을 놓지 않습니다.
+           칸 중심 높이로 놓으면 비탈 끝에서 허공에 뜨기 때문입니다. */
+        var scA = this.surfCol;
+        if (scA) {
+          var c0 = scA[z * NX + x], dmax = 0, dv;
+          dv = Math.abs(scA[z * NX + (x > 0 ? x - 1 : x)] - c0); if (dv > dmax) dmax = dv;
+          dv = Math.abs(scA[z * NX + (x < NX - 1 ? x + 1 : x)] - c0); if (dv > dmax) dmax = dv;
+          dv = Math.abs(scA[(z > 0 ? z - 1 : z) * NX + x] - c0); if (dv > dmax) dmax = dv;
+          dv = Math.abs(scA[(z < NZ - 1 ? z + 1 : z) * NX + x] - c0); if (dv > dmax) dmax = dv;
+          if (dmax > 0.62) continue;
+        }
         /* 물에 잠긴 땅은 장식 없음 */
         var wl = this.water[z * NX + x];
         if (wl > 0 && wl * CELL > top * CELL + 0.02) continue;
@@ -1384,6 +1463,7 @@
     /* 밀도장·정점은 전체를 한 번에 (청크 경계에서도 곡면이 이어지도록) */
     this._buildHeight();
     this._buildDensity();
+    this._buildSurfCol();
     this._buildAux();
     this._buildVerts();
     for (var ci = 0; ci < 4; ci++) {

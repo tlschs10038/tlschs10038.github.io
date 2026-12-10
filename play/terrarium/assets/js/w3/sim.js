@@ -84,15 +84,22 @@
       c.anim = 'swim';
     } else if (zone === 'sky' || zone === 'air') {
       c.wx = rand(LAND.x0 + 1, LAND.x1 - 1); c.wz = rand(LAND.z0 + 1, LAND.z1 - 1);
-      c.wy = H * (zone === 'sky' ? 0.72 : 0.6) + rand(-0.6, 0.6);
+      c.wy = flyY(world, c, c.wx, c.wz);
       c.anim = 'fly';
     } else if (zone === 'canopy' || zone === 'branch') {
       c.wx = rand(LAND.x0, LAND.x1); c.wz = rand(LAND.z0 + 1, LAND.z1 - 1);
-      c.wy = world.terrain.heightAt(c.wx, c.wz) + 2.2;
-      c.anim = 'perch';
+      var ps0 = world.perchAt ? world.perchAt(c.wx, c.wz, 14, perchHigh(c)) : null;
+      if (ps0) {
+        c.wx = ps0.x; c.wz = ps0.z; c.wy = ps0.y;
+        c.hasPerch = true; c.anim = 'perch';
+      } else {
+        /* 앉을 나무가 없으면 땅에 내려앉습니다 */
+        c.wy = groundY(world, c.wx, c.wz);
+        c.hasPerch = false; c.anim = 'walk';
+      }
     } else {
       c.wx = rand(LAND.x0, LAND.x1); c.wz = rand(LAND.z0, LAND.z1);
-      c.wy = world.terrain.heightAt(c.wx, c.wz);
+      c.wy = groundY(world, c.wx, c.wz);
       c.anim = 'walk';
     }
     c.tx = c.wx; c.tz = c.wz; c.ty = c.wy;
@@ -107,6 +114,19 @@
     g.rotation.y = rand(0, TAU);
     if (sp.art.form === 'fish' || zone === 'water' || zone === 'deepwater') g.rotation.z = 0;
     world.scene3.add(g);
+    /* 나는 생물의 접지 그림자는 몸에 붙이지 않고 땅 위에 따로 그립니다.
+       몸에 붙이면 하늘을 날 때 그림자까지 허공에 같이 떠 보입니다. */
+    if (zone === 'sky' || zone === 'air' || zone === 'canopy' || zone === 'branch') {
+      var sh0 = g.userData.shadow;
+      if (sh0) {
+        g.remove(sh0);
+        sh0.position.set(c.wx, c.wy, c.wz);
+        sh0.rotation.set(-Math.PI / 2, 0, 0);
+        sh0.visible = false;
+        world.scene3.add(sh0);
+        c.groundShadow = sh0;
+      }
+    }
     if (opts && opts.hidden) {
       g.traverse(function (o) {
         if (!o.material) return;
@@ -125,12 +145,59 @@
     if (!c) return;
     world.scene3.remove(c.group);
     c.group.traverse(function (o) { if (o.geometry && o.geometry !== L.G.sphere) o.geometry.dispose && o.geometry.dispose(); });
+    if (c.groundShadow) {
+      world.scene3.remove(c.groundShadow);
+      if (c.groundShadow.geometry) c.groundShadow.geometry.dispose && c.groundShadow.geometry.dispose();
+      c.groundShadow = null;
+    }
     var i = world.creatures.indexOf(c);
     if (i >= 0) world.creatures.splice(i, 1);
   }
 
-  /* ── 지형 위 표면 높이 ──────────────────────────────── */
-  function groundY(world, x, z) { return world.terrain.heightAt(x, z); }
+  /* ── 지형 위 표면 높이 ────────────────────────────────
+     칸 높이 어림값(heightAt)이 아니라 눈에 보이는 등위면(surfaceY)을 씁니다.
+     병 가장자리나 파낸 자리에서는 둘이 1m 넘게 벌어져, 어림값에 세우면
+     생물이 실제 흙 위가 아니라 그 위 허공에 서게 됩니다. */
+  function groundY(world, x, z) {
+    var T = world.terrain;
+    return T.surfaceY ? T.surfaceY(x, z) : T.heightAt(x, z);
+  }
+
+  /* ── 나는 생물의 고도 띠 ───────────────────────────────
+     예전에는 테라리움 절대 높이(H*0.72)에 띄웠습니다. 지형이 낮은 곳에서는
+     발밑 땅에서 4m 넘게 떠서 '하늘에 뜬 벌레'가 됩니다. 늘 지금 발밑
+     지면에서 잰 높이로 잽니다. */
+  var FLY_BAND = { insect: [0.45, 1.45], bird: [1.10, 3.00], other: [0.75, 1.85] };
+  function bandOf(c) {
+    if (c.sp.art.form === 'bird' || c.sp.kind === 'bird') return FLY_BAND.bird;
+    if (c.sp.kind === 'insect') return FLY_BAND.insect;
+    return FLY_BAND.other;
+  }
+  function flyY(world, c, x, z, k) {
+    var b = bandOf(c), g = groundY(world, x, z);
+    if (k == null) k = Math.random();
+    return Math.min(g + b[0] + (b[1] - b[0]) * k, H - 0.9);
+  }
+  /* 나무 위에 앉는 생물 — 새·포유류는 수관 위, 곤충은 줄기 중턱 */
+  function perchHigh(c) { return c.sp.art.form === 'bird' || c.sp.kind === 'mammal'; }
+
+  /* 꽃 위에 내려앉기 (벌·나비) — 먹이 필요 태그로 판단 */
+  function landSpot(world, c) {
+    if (!world.plants || c.sp.kind !== 'insect') return null;
+    var foods = (c.sp.need && c.sp.need.food) || [];
+    if (typeof foods === 'string') foods = [foods];
+    if (!/nectar|sweet|honey/.test(foods.join(' '))) return null;
+    var best = null, bd = 6.25;                       // 2.5²
+    for (var i = 0; i < world.plants.length; i++) {
+      var p = world.plants[i];
+      if (p.stage < 2) continue;
+      var d = dist2(p.wx, p.wz, c.wx, c.wz);
+      if (d < bd) { bd = d; best = p; }
+    }
+    if (!best) return null;
+    var h = best.h || 0.3;
+    return { x: best.wx, z: best.wz, y: best.wy + h * (best.stage >= 3 ? 0.92 : 0.62) + 0.02 };
+  }
 
   function pickTarget(world, c) {
     var zone = c.sp.art.zone;
@@ -143,7 +210,7 @@
     if (zone === 'air' || zone === 'sky') {
       c.tx = clamp(c.wx + rand(-4, 4), LAND.x0, LAND.x1);
       c.tz = clamp(c.wz + rand(-3, 3), LAND.z0, LAND.z1);
-      c.ty = clamp(c.wy + rand(-1.2, 1.2), H * (zone === 'sky' ? 0.62 : 0.45), H * 0.92);
+      c.ty = flyY(world, c, c.tx, c.tz);
       return;
     }
     if (zone === 'under') {
@@ -167,9 +234,16 @@
       return;
     }
     if (zone === 'canopy' || zone === 'branch') {
-      c.tx = clamp(c.wx + rand(-2.5, 2.5), LAND.x0, LAND.x1);
-      c.tz = clamp(c.wz + rand(-2, 2), LAND.z0, LAND.z1);
-      c.ty = groundY(world, c.tx, c.tz) + rand(1.6, 2.6);
+      var ps = world.perchAt ? world.perchAt(c.wx, c.wz, 14, perchHigh(c)) : null;
+      if (ps) {
+        c.tx = ps.x; c.tz = ps.z; c.ty = ps.y; c.hasPerch = true;
+      } else {
+        /* 나무가 없으면 지면으로 내려앉습니다 */
+        c.tx = clamp(c.wx + rand(-2.5, 2.5), LAND.x0, LAND.x1);
+        c.tz = clamp(c.wz + rand(-2, 2), LAND.z0, LAND.z1);
+        c.ty = groundY(world, c.tx, c.tz);
+        c.hasPerch = false;
+      }
       return;
     }
     /* 지상 생물은 물을 피해 걷습니다 */
@@ -350,22 +424,31 @@
   }
 
   function updateFlyer(world, c, dt) {
+    var band = bandOf(c);
     if (c.state === 'landed') {
       c.stateT -= dt;
       c.anim = 'perch';
-      c.wy += (groundY(world, c.wx, c.wz) + 0.1 - c.wy) * Math.min(1, dt * 3);
-      if (c.stateT <= 0) { c.state = 'fly'; c.stateT = rand(3, 7); pickTarget(world, c); }
+      var ly = c.landY != null ? c.landY : groundY(world, c.wx, c.wz) + 0.1;
+      c.wy += (ly - c.wy) * Math.min(1, dt * 3);
+      if (c.stateT <= 0) { c.state = 'fly'; c.landY = null; c.stateT = rand(3, 7); pickTarget(world, c); }
       return;
     }
     c.anim = 'fly';
     turnTo(c, c.tx, c.tz, dt, 3);
     var done = moveToward(c, dt, 1.5 * (c.sp.art.s || 1));
     c.wy += Math.sin(c.t * 2.4 + c.phase) * dt * 0.35;
+    /* 언덕을 넘어도 띠를 벗어나지 않게 — 지금 발밑 지면 기준으로 잡습니다 */
+    var g = groundY(world, c.wx, c.wz);
+    var lo = g + band[0] * 0.85, hi = Math.min(g + band[1], H - 0.9);
+    if (c.wy < lo) c.wy = Math.min(lo, c.wy + dt * 1.8);
+    else if (c.wy > hi) c.wy = Math.max(hi, c.wy - dt * 1.8);
     c.stateT -= dt;
     if (done || c.stateT <= 0) {
       if (Math.random() < 0.35) {
         c.state = 'landed'; c.stateT = rand(3, 8);
-        c.wx = c.tx; c.wz = c.tz;
+        var sp = landSpot(world, c);
+        if (sp) { c.wx = sp.x; c.wz = sp.z; c.landY = sp.y; }
+        else { c.wx = c.tx; c.wz = c.tz; c.landY = null; }
       } else {
         pickTarget(world, c); c.stateT = rand(3, 8);
       }
@@ -399,16 +482,25 @@
   }
 
   function updatePerched(world, c, dt) {
-    c.anim = c.state === 'fly' ? 'fly' : 'perch';
     if (c.stateT > 0) c.stateT -= dt;
     if (c.state === 'fly') {
+      c.anim = 'fly';
       turnTo(c, c.tx, c.tz, dt, 3);
       var done = moveToward(c, dt, 1.2);
       if (done) { c.state = 'perch'; c.stateT = rand(3, 8); }
-    } else {
-      c.wy += (groundY(world, c.wx, c.wz) + 2.0 - c.wy) * Math.min(1, dt * 2);
-      if (c.stateT <= 0) { c.state = 'fly'; c.stateT = rand(2, 5); pickTarget(world, c); }
+      return;
     }
+    if (c.hasPerch) {
+      c.anim = 'perch';
+      c.wy += (c.ty - c.wy) * Math.min(1, dt * 3);
+    } else {
+      /* 앉을 나무가 없으면 땅에 내려앉아 있다 */
+      c.anim = 'idle';
+      var g = groundY(world, c.wx, c.wz);
+      c.ty = g;
+      c.wy += (g - c.wy) * Math.min(1, dt * 5);
+    }
+    if (c.stateT <= 0) { c.state = 'fly'; c.stateT = rand(2, 5); pickTarget(world, c); }
   }
 
   /* 땅속 생물 — 실제로 3D 흙을 파내며 지나갑니다 */
@@ -740,6 +832,23 @@
     }
   }
 
+  /* 나는 생물의 그림자 — 몸 아래 허공이 아니라 그 밑 땅 위에 그립니다.
+     높이 뜰수록 넓고 흐려지고, 너무 높으면 사라집니다. */
+  function groundShadow(world, c) {
+    var sh = c.groundShadow;
+    if (!sh) return;
+    var gy = groundY(world, c.wx, c.wz);
+    var alt = c.group.position.y - gy;
+    if (alt < -0.35 || alt > 5.5) { sh.visible = false; return; }
+    sh.visible = true;
+    sh.position.set(c.wx, gy + 0.028, c.wz);
+    var k = clamp(1 - alt / 5.0, 0.15, 1);
+    sh.material.opacity = 0.62 * k;
+    /* 몸 크기에 맞춰 그립니다 — 높이 뜨면 조금 넓어지고 흐려집니다 */
+    var k2 = (c.group.scale.x || 1) * (1 + Math.min(Math.max(alt, 0), 4) * 0.22);
+    sh.scale.set(k2, k2, 1);
+  }
+
   function animate(world, c, dt) {
     var g = c.group, parts = g.userData.parts || {};
     var form = c.sp.art.form;
@@ -821,6 +930,7 @@
       underShadow(c, g);
     }
     if (c.sleeping) g.position.y -= 0.02;
+    if (c.groundShadow) groundShadow(world, c);
   }
 
   /* ── 식물 ───────────────────────────────────────────── */

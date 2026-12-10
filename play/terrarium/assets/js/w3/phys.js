@@ -23,7 +23,11 @@
 
   var _axis = null;
 
-  function groundAt(ter, x, z) { return ter.groundAt(x, z); }
+  function groundAt(ter, x, z) {
+    /* 눈에 보이는 등위면(surfCol)으로 바닥을 잡습니다 — 칸 높이 어림값만 쓰면
+       병 가장자리·비탈에서 먹이·알이 보이는 흙 위가 아니라 그 위에 떠 멈춥니다. */
+    return ter.soilAt ? ter.soilAt(x, z) : ter.groundAt(x, z);
+  }
 
   function waterTop(ter, x, z) {
     var cx = clamp(Math.floor(x / CELL), 0, NX - 1);
