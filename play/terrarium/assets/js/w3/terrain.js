@@ -1000,7 +1000,8 @@
     var z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
     var wl = this.water[z * NX + x];
     if (wl <= 0) return 0;
-    return Math.max(0, wl * CELL - this.heightAt(wx, wz));
+    /* 깊이 = 물높이 − 흙 표면. heightAt 은 물높이까지 포함하므로 쓰지 않습니다. */
+    return Math.max(0, wl * CELL - this.soilAt(wx, wz));
   };
 
   /* ── 정확한 그려지는 표면 높이 ─────────────────────────

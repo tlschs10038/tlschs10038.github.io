@@ -80,7 +80,7 @@
       var wp = world.findWaterNear(W * 0.5, D * 0.5, 3);
       if (!wp) { world.scene3.remove(g); return null; }   // 물이 없으면 물고기는 오지 않습니다
       c.wx = wp.x + rand(-0.6, 0.6); c.wz = wp.z + rand(-0.5, 0.5);
-      c.wy = world.terrain.heightAt(c.wx, c.wz) + 0.3;
+      c.wy = soilY(world, c.wx, c.wz) + 0.3;
       c.anim = 'swim';
     } else if (zone === 'sky' || zone === 'air') {
       c.wx = rand(LAND.x0 + 1, LAND.x1 - 1); c.wz = rand(LAND.z0 + 1, LAND.z1 - 1);
@@ -161,6 +161,11 @@
   function groundY(world, x, z) {
     var T = world.terrain;
     return T.surfaceY ? T.surfaceY(x, z) : T.heightAt(x, z);
+  }
+  /* 흙 표면(물 제외) — 물에 잠긴 자리에서 물바닥을 알아야 할 때 */
+  function soilY(world, x, z) {
+    var T = world.terrain;
+    return T.soilAt ? T.soilAt(x, z) : groundY(world, x, z);
   }
 
   /* ── 나는 생물의 고도 띠 ───────────────────────────────
@@ -351,7 +356,9 @@
     var terrain = world.terrain;
     var onWater = terrain.waterAt(c.wx, c.wz) > 0.12;
     if (onWater && c.sp.kind !== 'amphibian' && c.sp.art.form !== 'bird') {
-      c.wy = Math.max(c.wy, terrain.heightAt(c.wx, c.wz) + 0.2);
+      /* 물에 들어가면 물바닥에 잠기지 않고 물 표면을 디디고, 곳바로 마른 땅을 향해 걷습니다 */
+      c.wy = Math.max(c.wy, terrain.heightAt(c.wx, c.wz));
+      if (c.state !== 'walk') { c.state = 'walk'; c.stateT = rand(2.5, 5); pickTarget(world, c); }
     }
     var moved = false;
     if (c.state === 'idle') {
@@ -391,6 +398,11 @@
     }
     /* 표면에 붙습니다 — 땅이 파여 발밑이 비면 중력을 받아 실제로 떨어집니다 */
     var gy = groundY(world, c.wx, c.wz);
+    if (onWater && c.sp.kind !== 'amphibian' && c.sp.art.form !== 'bird') {
+      gy = Math.max(gy, terrain.heightAt(c.wx, c.wz));      // 물 위를 디딘 경우
+    } else if (onWater && c.sp.art.form === 'bird') {
+      gy = Math.max(gy, terrain.heightAt(c.wx, c.wz));      // 새도 물에 잠기지 않게
+    }
     if (gy < c.wy - 0.03) {
       c.fallV = (c.fallV || 0) - 9.7 * dt;
       c.wy += c.fallV * dt;
@@ -428,7 +440,7 @@
     if (c.state === 'landed') {
       c.stateT -= dt;
       c.anim = 'perch';
-      var ly = c.landY != null ? c.landY : groundY(world, c.wx, c.wz) + 0.1;
+      var ly = c.landY != null ? c.landY : Math.max(groundY(world, c.wx, c.wz), world.terrain.heightAt(c.wx, c.wz)) + 0.06;
       c.wy += (ly - c.wy) * Math.min(1, dt * 3);
       if (c.stateT <= 0) { c.state = 'fly'; c.landY = null; c.stateT = rand(3, 7); pickTarget(world, c); }
       return;
@@ -469,15 +481,15 @@
     if (c.stateT <= 0 || Math.hypot(c.tx - c.wx, c.tz - c.wz) < 0.1) { pickTarget(world, c); c.stateT = rand(2.5, 6); }
     turnTo(c, c.tx, c.tz, dt, 2.4);
     moveToward(c, dt, 0.55 * (c.sp.art.s || 1));
-    var surf = terrain.heightAt(c.wx, c.wz) + depth;
-    c.ty = clamp(c.ty, terrain.heightAt(c.wx, c.wz) + 0.18, surf - 0.1);
+    var bed = soilY(world, c.wx, c.wz);
+    var surf = bed + depth;
+    c.ty = clamp(c.ty, bed + 0.18, surf - 0.1);
     c.wy += (c.ty - c.wy) * Math.min(1, dt * 2);
     if (Math.random() < dt * 0.8) world.bubbleAt(c.wx, c.wy + 0.2, c.wz);
     /* 물고기가 바닥을 쪼아 작은 구멍을 냅니다 */
     if (depth > 0.3 && Math.random() < dt * 0.10) {
-      var gy = terrain.heightAt(c.wx, c.wz);
-      terrain.dig(c.wx, gy - 0.25, c.wz, 0.32);
-      world.puff(c.wx, gy - 0.1, c.wz, 4, 0x8f7a5a);
+      terrain.dig(c.wx, bed - 0.25, c.wz, 0.32);
+      world.puff(c.wx, bed - 0.1, c.wz, 4, 0x8f7a5a);
     }
   }
 
@@ -619,7 +631,7 @@
 
     /* 높이 — 흙 속에서는 지금 깊이를 그대로 따라 수평으로 나아가고,
        뚫린 굴·방에서는 바닥에 붙습니다. 지표 위로는 올라오지 않습니다. */
-    var surf = T2.heightAt(nx, nz);
+    var surf = T2.soilAt ? T2.soilAt(nx, nz) : T2.heightAt(nx, nz);
     var yTop = Math.max(1.0, surf - 0.55);   /* 파낸 굴이 지표를 뚫지 않을 만큼만 올라갑니다 */
     var headSolid = T2.solid(Math.floor(nx / CELL), Math.floor(c.wy / CELL), Math.floor(nz / CELL));
     var wantY = c.wy, vRate = 0.35;
@@ -838,6 +850,9 @@
     var sh = c.groundShadow;
     if (!sh) return;
     var gy = groundY(world, c.wx, c.wz);
+    /* 물 위라면 물 표면에 그림자가 집니다 */
+    var wd = world.terrain.waterAt ? world.terrain.waterAt(c.wx, c.wz) : 0;
+    if (wd > 0.04) gy += wd;
     var alt = c.group.position.y - gy;
     if (alt < -0.35 || alt > 5.5) { sh.visible = false; return; }
     sh.visible = true;

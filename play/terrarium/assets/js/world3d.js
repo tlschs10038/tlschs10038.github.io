@@ -1365,11 +1365,14 @@
     var T = W.terrain;
     var e = fp.on ? fp.eye : { x: cam.tx, y: cam.ty, z: cam.tz };
     var cx = Math.floor(e.x / CELL), cy = Math.floor(e.y / CELL), cz = Math.floor(e.z / CELL);
+    /* 머리 위 4m 안에 흙이 덮여 있는지 — 굴방이라 바로 위가 빈 칸이어도 흙 천장이 있으면 땅속입니다 */
+    var roof = 0;
+    for (var k = 1; k <= 8; k++) { if (T.solid(cx, cy + k, cz)) roof++; }
     return {
       on: !!fp.on, eye: { x: e.x, y: e.y, z: e.z }, yaw: fp.yaw, pitch: fp.pitch,
       cell: { x: cx, y: cy, z: cz }, solid: T.solid(cx, cy, cz), free: fpFree(e.x, e.y, e.z),
       room: W.terrain.rooms ? W.terrain.rooms.length : 0,
-      above: +(surfaceAt(e.x, e.z) - e.y).toFixed(2),
+      above: +(surfaceAt(e.x, e.z) - e.y).toFixed(2), roof: roof,
       surface: +surfaceAt(e.x, e.z).toFixed(2), mix: +underMix.toFixed(2),
       bounds: { x: [+(e.x).toFixed(2), 0.42, +(WX - 0.42).toFixed(2)], y: [+(e.y).toFixed(2), 0.26, +(WY - 0.30).toFixed(2)] }
     };
@@ -1979,7 +1982,8 @@
       for (var x = 1; x < WX - 1; x += 2) {
         var d = W.terrain.waterAt(x, z);
         if (d > 0.2) {
-          var y = W.terrain.heightAt(x, z);
+          /* heightAt 은 물높이까지 포함하므로, 물속은 거기서 깊이의 절반만큼 내려갑니다 */
+          var y = W.terrain.heightAt(x, z) - d * 0.5;
           if (!best || d > bd) { best = { x: x, z: z, y: y + d * 0.5 }; bd = d; }
         }
       }
@@ -2889,7 +2893,7 @@
     var z = clamp(opts.z != null ? opts.z : camGoal.tz, 1.2, WZ - 1.2);
     var surf = surfaceAt(x, z);
     var wl = W.terrain.waterAt(x, z);
-    var y = opts.y != null ? opts.y : (wl > 0.25 ? W.terrain.heightAt(x, z) + wl * 0.5 : surf + 0.7);
+    var y = opts.y != null ? opts.y : (wl > 0.25 ? W.terrain.heightAt(x, z) - wl * 0.5 : surf + 0.7);
     var st = CRAFT.start(W, {
       x: x, z: z, y: y,
       yaw: opts.yaw != null ? opts.yaw : camGoal.theta,
