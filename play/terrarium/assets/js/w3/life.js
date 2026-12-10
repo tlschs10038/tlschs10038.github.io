@@ -478,8 +478,16 @@
     return g;
   }
 
-  function buildCreatureModel(sp) {
-    var c = (sp.art.c || ['#8a8a7a', '#d8d0bc', '#4a4a3a']).map(hex2num);
+  /* opts.colors : 유전으로 물려받은 [기본, 보조, 점] 색
+     opts.scale  : 아기(0.55) → 어린이(0.78) → 어른(1) 크기 배율
+     opts.variant: 희귀 변이(알비노·황금·에메랄드·오닉스) 색 */
+  function buildCreatureModel(sp, opts) {
+    opts = opts || {};
+    var srcCols = (opts.colors && opts.colors.length) ? opts.colors : null;
+    if (!srcCols && opts.variant && root.W3Breed && root.W3Breed.paletteOf) {
+      srcCols = root.W3Breed.paletteOf(sp, opts.variant);
+    }
+    var c = (srcCols || sp.art.c || ['#8a8a7a', '#d8d0bc', '#4a4a3a']).map(hex2num);
     var fl = (sp.art.fl || []).join(' ');
     var flags = {
       ears: /longEars/.test(fl) ? 'long' : /catEars/.test(fl) ? 'cat' : (/roundEars/.test(fl) ? 'round' : ''),
@@ -509,7 +517,9 @@
     else g = buildMammal(c, flags);
 
     var base = (FORM_SCALE[form] || 1) * (sp.art.s || 1) * (form === 'worm' ? 1.05 : 1.45);
-    g.scale.setScalar(base);
+    var grow = opts.scale != null ? opts.scale : 1;
+    g.scale.setScalar(base * grow);
+    g.userData.baseScale = base;
     /* 발밑 접지 그림자 — 허공에 뜨지 않게 */
     var shCv = document.createElement('canvas');
     shCv.width = shCv.height = 64;

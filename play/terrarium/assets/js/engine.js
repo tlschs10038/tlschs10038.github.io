@@ -132,6 +132,7 @@
       day: null, goal: null, missions: [],
       stats: { totalVisits: 0, totalDew: 0 },
       fed: {}, names: {}, album: [], variants: {},
+      breed: { log: [], hybrids: {}, eggs: 0, variants: {} },
       muted: false, lastSeen: now
     };
     // 처음부터 도감에 한 칸: 유리병에 원래 살던 달팽이
@@ -316,6 +317,7 @@
     var hum = humidityNow(st, now);
     D.SPECIES.forEach(function (sp) {
       if (seenIds.indexOf(sp.id) >= 0) return;
+      if (sp.hybrid) return;                          // 교배로만 태어나는 종은 들에서 오지 않습니다
       if (sp.art.zone === 'flora' && (st.flora.indexOf(sp.id) >= 0 || st.discovered[sp.id])) return;
       if (opts.noFlora && sp.art.zone === 'flora') return;
       var m = match(st, sp, now);
@@ -534,7 +536,7 @@
     if (st.inventory[itemId] <= 0) delete st.inventory[itemId];
     st.drops.push({ id: 'd' + Math.floor(now) + Math.floor(Math.random() * 999), item: itemId, x: clamp(x, .08, .92), y: clamp(y, .4, .93), at: now, bites: FOOD_BITES });
     addLog(st, { kind: 'feed', item: itemId }, now);
-    return { ok: true };
+    return { ok: true, id: st.drops[st.drops.length - 1].id };
   }
 
   function bite(st, dropId, now) {
@@ -641,11 +643,37 @@
     o[variant] = true;
     return true;
   }
-  function addPhoto(st, ph) {
-    st.album = st.album || [];
+  function addPhoto(st, ph) {    st.album = st.album || [];
     st.album.push(ph);
     while (st.album.length > 12) st.album.shift();
     return st.album.length;
+  }
+
+  /* ── 교배 · 부화 기록 ───────────────────────────────────── */
+  function noteBreed(st, rec) {
+    rec = rec || {};
+    st.breed = st.breed || { log: [], hybrids: {}, eggs: 0 };
+    st.breed.eggs = (st.breed.eggs || 0) + 1;
+    var e = {
+      t: rec.t || Date.now(), a: String(rec.a || '').slice(0, 24), b: String(rec.b || '').slice(0, 24),
+      out: String(rec.out || '').slice(0, 24), gen: clamp(toInt(rec.gen, 2), 1, 99), v: String(rec.v || '').slice(0, 12)
+    };
+    st.breed.log.push(e);
+    while (st.breed.log.length > 40) st.breed.log.shift();
+    if (rec.hybrid && BY_ID[rec.out]) {
+      st.breed.hybrids = st.breed.hybrids || {};
+      st.breed.hybrids[rec.out] = (st.breed.hybrids[rec.out] || 0) + 1;
+    }
+    return e;
+  }
+  function breedStats(st) {
+    st.breed = st.breed || { log: [], hybrids: {}, eggs: 0 };
+    var hy = (D.SPECIES || []).filter(function (s) { return s.hybrid; });
+    var got = hy.filter(function (s) { return (st.discovered && st.discovered[s.id]) || (st.breed.hybrids && st.breed.hybrids[s.id]); });
+    return {
+      eggs: st.breed.eggs || 0, hybrids: got.length, hybridTotal: hy.length,
+      hybridIds: got.map(function (s) { return s.id; }), log: (st.breed.log || []).slice(-12).reverse()
+    };
   }
 
   /* ── 저장 검증 ───────────────────────────────────────────── */
@@ -775,9 +803,28 @@
       Object.keys(raw.variants).forEach(function (id) {
         if (!BY_ID[id] || typeof raw.variants[id] !== 'object') return;
         var o = {};
-        ['golden', 'albino', 'autumn', 'frost'].forEach(function (k) { if (raw.variants[id][k]) o[k] = true; });
+        ['golden', 'albino', 'autumn', 'frost', 'emerald', 'onyx', 'prism'].forEach(function (k) { if (raw.variants[id][k]) o[k] = true; });
         if (Object.keys(o).length) st.variants[id] = o;
       });
+    }
+    // 교배 · 부화 기록
+    if (raw.breed && typeof raw.breed === 'object') {
+      st.breed.eggs = clamp(toInt(raw.breed.eggs, 0), 0, 1e6);
+      if (raw.breed.hybrids && typeof raw.breed.hybrids === 'object') {
+        Object.keys(raw.breed.hybrids).forEach(function (id) {
+          if (BY_ID[id] && BY_ID[id].hybrid) st.breed.hybrids[id] = clamp(toInt(raw.breed.hybrids[id], 1), 1, 1e6);
+        });
+      }
+      if (Array.isArray(raw.breed.log)) {
+        raw.breed.log.slice(-40).forEach(function (e2) {
+          if (!e2 || typeof e2 !== 'object') return;
+          st.breed.log.push({
+            t: toInt(e2.t, now), a: String(e2.a || '').slice(0, 24), b: String(e2.b || '').slice(0, 24),
+            out: String(e2.out || '').slice(0, 24), gen: clamp(toInt(e2.gen, 2), 1, 99),
+            v: String(e2.v || '').slice(0, 12)
+          });
+        });
+      }
     }
     // 찰나 사진첩 (작은 미리보기만 저장합니다)
     st.album = [];
@@ -843,6 +890,7 @@
     isPlaced: isPlaced, placedIn: placedIn, allPlacedSlots: allPlacedSlots,
     discover: discover, collectGift: collectGift, setName: setName, growthScore: growthScore,
     growthStage: growthStage, feedCount: feedCount, noteVariant: noteVariant, addPhoto: addPhoto,
+    noteBreed: noteBreed, breedStats: breedStats,
     buy: buy, place: place, removeProp: removeProp, canPlace: canPlace,
     nextJar: nextJar, upgrade: upgrade, feed: feed, bite: bite,
     ratePerHour: ratePerHour, settleOffline: settleOffline,

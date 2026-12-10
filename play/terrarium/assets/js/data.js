@@ -282,7 +282,45 @@
       art: { form: 'mammal', zone: 'ground', s: 1.0, c: ['#dfe3e8', '#f8fafa', '#5a6270'], fl: ['longEars', 'bushyTail', 'whiteTip'] } },
     { id: 'aurora-bunting', grade: 'legend', kind: 'bird', gift: 'feather', secret: true,
       need: { weather: ['snow'], time: 'night', food: ['seed'], prop: ['cold', 'snow'], foodReq: true, propReq: true },
-      art: { form: 'bird', zone: 'canopy', s: 0.9, c: ['#cfe6c8', '#f2f8e8', '#6f8a6a'], fl: ['shortBill', 'crest'] } }
+      art: { form: 'bird', zone: 'canopy', s: 0.9, c: ['#cfe6c8', '#f2f8e8', '#6f8a6a'], fl: ['shortBill', 'crest'] } },
+
+    /* ── 교배로만 태어나는 히든 종 (7) ─────────────────────
+     * 두 성체를 교배했을 때 정해진 조합에서만 나옵니다.
+     * 들에서는 절대 저절로 찾아오지 않습니다(hybrid: true). */
+    { id: 'glow-moth', grade: 'rare', kind: 'insect', gift: 'wing', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'butterfly', zone: 'air', s: 1.0, c: ['#efe8c8', '#e8d06a', '#c9a24a'], fl: ['glow'] } },
+    { id: 'aurora-carp', grade: 'legend', kind: 'fish', gift: 'scale', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'fish', zone: 'water', s: 1.15, c: ['#8fd8d0', '#e8b93a', '#3a6a8a'], fl: ['longBody', 'fanTail', 'golden'] } },
+    { id: 'moon-hare', grade: 'rare', kind: 'mammal', gift: 'fur', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'mammal', zone: 'ground', s: 0.98, c: ['#eef0f6', '#f8f8ff', '#6a6a8a'], fl: ['longEars', 'stubTail', 'bigEyes'] } },
+    { id: 'frost-owl', grade: 'rare', kind: 'bird', gift: 'feather', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'bird', zone: 'branch', s: 1.02, c: ['#eef4fa', '#c9d8e8', '#e0b04a'], fl: ['hookedBill', 'roundHead', 'fanTail'] } },
+    { id: 'glass-salamander', grade: 'rare', kind: 'amphibian', gift: 'moss', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'salamander', zone: 'ground', s: 0.95, c: ['#bfe0d4', '#f2f8ee', '#6f9a80'], fl: ['longTail', 'spots'] } },
+    { id: 'prism-beetle', grade: 'rare', kind: 'insect', gift: 'wing', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'beetle', zone: 'branch', s: 1.05, c: ['#7a3a8a', '#3aa87a', '#2a1a3a'], fl: ['iridescent', 'longAntennae', 'spots'] } },
+    { id: 'pearl-snail', grade: 'rare', kind: 'mollusk', gift: 'shell', hybrid: true,
+      need: { weather: ['any'] },
+      art: { form: 'snail', zone: 'ground', s: 1.08, c: ['#f2ece2', '#e8d8d0', '#a89a90'], fl: [] } }
+  ];
+
+  /* ── 교배 조합 레시피 ─────────────────────────────────────
+   * a × b → out. 그 밖의 같은 종류끼리는 한쪽 종으로 태어납니다.
+   */
+  var HYBRIDS = [
+    { a: 'butterfly', b: 'firefly', out: 'glow-moth', chance: 0.62 },
+    { a: 'carp', b: 'koi', out: 'aurora-carp', chance: 0.55 },
+    { a: 'squirrel', b: 'fox', out: 'moon-hare', chance: 0.6 },
+    { a: 'snowy-owl', b: 'magpie', out: 'frost-owl', chance: 0.6 },
+    { a: 'tail-salamander', b: 'greenfrog', out: 'glass-salamander', chance: 0.58 },
+    { a: 'longhorn', b: 'ladybug', out: 'prism-beetle', chance: 0.58 },
+    { a: 'snail', b: 'pearl-mussel', out: 'pearl-snail', chance: 0.5 }
   ];
 
 
@@ -385,7 +423,7 @@
   return {
     WEATHERS: WEATHERS, SLOTS: SLOTS, SPECIES: SPECIES, ITEMS: ITEMS, BIOMES: BIOMES,
     SOUVENIRS: SOUVENIRS, GRADES: GRADES, JAR_LEVELS: JAR_LEVELS,
-    LAYERS: LAYERS, AMBIENT: AMBIENT,
+    LAYERS: LAYERS, AMBIENT: AMBIENT, HYBRIDS: HYBRIDS,
     DEFAULT_PROP_TAGS: DEFAULT_PROP_TAGS
   };
 }));

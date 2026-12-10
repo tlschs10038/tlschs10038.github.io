@@ -57,8 +57,7 @@
     document.getElementById('btnLang').setAttribute('title', I.t('ui.langTitle'));
     document.documentElement.lang = I.lang();
     updateSoundButton();
-  }
-  function updateSoundButton() {
+  }  function updateSoundButton() {
     var btn = document.getElementById('btnSound');
     if (!btn) return;
     var muted = Au.isMuted();
@@ -81,6 +80,8 @@
     Au.setMuted(!!state.muted);
     updateHUD();
     renderAll();
+    buildCockpit();
+    updateCockpit(null);
 
     /* 손그림 그림이 늦게 도착하면 그려 둔 아이콘·도감을 한 번 다시 그립니다 */
     if (A && A.onReady) A.onReady(function () { try { if (state) renderAll(); } catch (e) {} });
@@ -107,6 +108,7 @@
       markLayerLife();
       updateClock();
       updateEnvLive();
+      updateCockpit();
     }, 2400);
     setInterval(function () {
       if (document.hidden) return;
@@ -258,6 +260,14 @@
       onBloom: function (p) { counters.meet = (counters.meet || 0); },
       onDig: function () {}, onMound: function () {},
       onMoment: onMoment,
+      onBreed: onBreed,
+      onHatch: onHatch,
+      onLay: onLay,
+      onStage: onStage,
+      onEggWarm: onEggWarmHook,
+      onZoomDive: function () { showHint(I.t('ui.zoomDiveHint'), null, 3200); },
+      onCraft: onCraftChange,
+      onCraftToggle: toggleCraft,
       onArrive: function (c) { if (c && !state.discovered[c.sp.id]) registerVisit(c, false); }
     });
     S.setWeather(state.weather, false);
@@ -905,7 +915,7 @@
       openShop('food');
       return;
     }
-    S.feedAt(nx, landY, selectedFood, hit);
+    S.feedAt(nx, landY, selectedFood, hit, res.id);
     Au.drop();
     if (!state.inventory[selectedFood]) ensureFoodSelection();
     if (state.tut.step === 1) { state.tut.step = 2; }
@@ -918,6 +928,7 @@
   function doBite(dropId, c) {
     var eaten = E.bite(state, dropId, Date.now());
     if (!eaten) return;
+    c.hunger = Math.max(0, (c.hunger || 0) - 0.34);
     var gBefore = E.growthStage(state, c.sp.id);
     E.feedCount(state, c.sp.id);
     S.onoma(c, I.t('ui.onomaEat'));
@@ -932,6 +943,7 @@
     if (sc) S.showFloat(sc.x, sc.y - 12, I.t('ui.eat') + ' +' + gain, '#efddaa');
     S.showHeart(c.x, c.y - 0.06);
     Au.blip();
+    if (eaten.bites <= 0) { if (S.removeFood) S.removeFood(dropId); }
     if (eaten.bites <= 0 && aff >= 2) c.life += 12; // 단골은 먹고 나서 조금 더 머뭅니다
     noteGrowth(c.sp.id, gBefore);
     updateHUD();
@@ -1533,6 +1545,11 @@
     html += '<div class="tiny muted" style="text-align:right">' + I.t('grade.common') + ' ' + col.byGrade.common + ' · ' + I.t('grade.rare') + ' ' + col.byGrade.rare + ' · ' + I.t('grade.legend') + ' ' + col.byGrade.legend;
     html += '<br><span class="secret-count">🔍 ' + I.t('ui.secretTitle') + ' ' + secretGot + '/' + secretAll.length + '</span></div></div>';
     html += '<div class="meter" style="margin:0 0 12px"><i style="width:' + col.pct + '%"></i></div>';
+    /* 교배 · 변종 수집 진행도 */
+    var bs = E.breedStats(state);
+    html += '<div class="breed-bar"><div><b>🧬 ' + I.t('ui.breedTitle') + '</b><small>' +
+      I.t('ui.breedProgressShort', { hybrids: bs.hybrids, total: bs.hybridTotal, eggs: bs.eggs }) + '</small></div>' +
+      '<button class="btn btn-sm" id="dexBreed">' + I.t('ui.breedOpen') + '</button></div>';
     html += '<div class="dex-filters">';
     [['all', I.t('ui.filterAll')], ['common', I.t('ui.filterCommon')], ['rare', I.t('ui.filterRare')], ['legend', I.t('ui.filterLegend')]].forEach(function (f) {
       html += '<button data-f="' + f[0] + '" aria-pressed="' + (dexFilter === f[0]) + '">' + f[1] + '</button>';
@@ -1566,6 +1583,8 @@
         renderDex();
       });
     });
+    var bbtn = el.querySelector('#dexBreed');
+    if (bbtn) bbtn.addEventListener('click', openBreed);
     el.querySelectorAll('.dex-cell').forEach(function (b) {
       b.addEventListener('click', function () { openDetail(b.getAttribute('data-id')); });
       var cv = b.querySelector('canvas');
@@ -1621,6 +1640,17 @@
           return '<span>' + I.t('ui.variantBadge') + ' · ' + variantName(v) + '</span>';
         }).join('') + '</div>';
       }
+      /* 교배 · 세대 · 혈통 */
+      var myLogs = ((state.breed && state.breed.log) || []).filter(function (l) { return l.out === id; });
+      if (myLogs.length) {
+        var lastB = myLogs[myLogs.length - 1];
+        html += '<div class="detail-sub">' + I.t('ui.breedTitle') + '</div>';
+        html += '<div class="gen-line"><b>' + I.t('ui.genLine', { gen: lastB.gen }) + '</b></div>';
+        html += '<div class="gen-line">' + I.t('ui.lineageLine', { a: I.sp(lastB.a).name, b: I.sp(lastB.b).name }) + '</div>';
+        html += '<div class="tiny muted">' + I.t('ui.eggTitle') + ' × ' + myLogs.length + '</div>';
+      } else if (sp.hybrid) {
+        html += '<div class="detail-sub">' + I.t('ui.breedTitle') + '</div><div class="gen-line">' + I.t('ui.recipeTitle') + '</div>';
+      }
       html += '<div class="name-row"><input id="nameInput" maxlength="12" placeholder="' + I.t('ui.namePlaceholder') + '" value="' +
         (state.names[id] || '').replace(/"/g, '&quot;') + '"><button class="btn btn-sm" id="nameSave">' + I.t('ui.nameSave') + '</button></div>';
       var myPhotos = (state.album || []).filter(function (ph) { return ph.id === id; }).slice(-4);
@@ -1659,7 +1689,8 @@
       if (partial.length) html += '<span>' + (needs.prop.length ? I.propTag(partial[0]) : I.foodTag(partial[0])) + '</span>';
       html += '</div>';
     }
-    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button>' +
+      (got ? '<button class="btn" id="detailBreed">🧬 ' + I.t('ui.breedOpen') + '</button>' : '') + '</div>';
     openModal(html, function (body) {
       var cv = body.querySelector('#detailArt');
       if (cv) {
@@ -1680,7 +1711,351 @@
       }
       if (save) save.addEventListener('click', doSave);
       if (inp) inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') { e.preventDefault(); doSave(); } });
+      var db = body.querySelector('#detailBreed');
+      if (db) db.addEventListener('click', function () { openBreed(); });
     });
+  }
+
+  /* ── 교배 · 알 · 부화 ─────────────────────────────────── */
+  var breedPickA = null, breedPickB = null, breedSide = 'a';
+
+  function whyText(why) {
+    var k = {
+      young: 'breedWhyYoung', hungry: 'breedWhyHungry', cooldown: 'breedWhyCooldown',
+      hidden: 'breedWhyHidden', kind: 'breedWhyKind', same: 'breedWhySame',
+      need2: 'breedNeedAdult', none: 'breedWhyNone'
+    }[why] || 'breedWhyNone';
+    return I.t('ui.' + k);
+  }
+
+  function onBreed(a, b, egg, p) {
+    if (!p) return;
+    E.noteBreed(state, {
+      a: p.parentA, b: p.parentB, out: p.species, gen: p.gen,
+      hybrid: !!p.hybrid, v: p.variant || ''
+    });
+    E.addLog(state, { kind: 'breed', a: p.parentA, b: p.parentB, id: p.species }, Date.now());
+    showToast(I.t('ui.breedDone', { name: I.sp(p.species).name }), 'new');
+    Au.softChime();
+    updateHUD();
+    persist();
+    if (modalOpen && modalKind === 'breed') renderBreed();
+    renderIfOpen('dex');
+    renderIfOpen('log');
+  }
+
+  function onHatch(c, egg) {
+    if (!c) return;
+    var sp = c.sp, info = I.sp(sp.id);
+    var res = E.discover(state, sp.id, Date.now());
+    if (sp.hybrid) {
+      E.noteBreed(state, {
+        a: (egg && egg.parents && egg.parents[0]) || sp.id,
+        b: (egg && egg.parents && egg.parents[1]) || sp.id,
+        out: sp.id, gen: c.gen, hybrid: true, v: c.variant || ''
+      });
+    }
+    if (c.variant && E.noteVariant(state, sp.id, c.variant)) {
+      showToast(I.t('ui.variantFound', { name: info.name }) + ' · ' + variantName(c.variant), 'new');
+    }
+    E.addLog(state, { kind: 'hatch', id: sp.id }, Date.now());
+    if (res.isNew) {
+      showDiscovery(sp.id);
+      showToast(I.t('ui.hatchNew') + ' — <b>' + info.name + '</b>', 'new');
+      Au.chime();
+    } else {
+      showToast(I.t('ui.hatch') + ' — <b>' + info.name + '</b>');
+      Au.softChime();
+    }
+    checkGoal(sp.id); checkMissions(); updateHUD(); persist();
+    if (modalOpen && modalKind === 'breed') renderBreed();
+    renderIfOpen('dex');
+    renderIfOpen('log');
+  }
+
+  function onLay(c, egg) {
+    if (!c) return;
+    var out = (egg && egg.spId) || c.sp.id;
+    E.noteBreed(state, { a: c.sp.id, b: c.sp.id, out: out, gen: (c.gen || 1) + 1, hybrid: false });
+    E.addLog(state, { kind: 'breed', a: c.sp.id, b: c.sp.id, id: out }, Date.now());
+    S.onoma(c, '🥚');
+    showToast(I.t('ui.breedHintBubble') + ' — ' + I.sp(c.sp.id).name);
+    updateHUD(); persist();
+    if (modalOpen && modalKind === 'breed') renderBreed();
+    renderIfOpen('log');
+  }
+
+  function onStage(c) {
+    if (!c || !c.sp) return;
+    var st = c.stage | 0;
+    E.addLog(state, { kind: 'grow', id: c.sp.id }, Date.now());
+    showToast(I.t('ui.growthUp', { name: state.names[c.sp.id] || I.sp(c.sp.id).name, stage: I.t('ui.stageName' + st) }));
+    S.onoma(c, I.t('ui.onomaGrow'));
+    persist();
+    renderIfOpen('dex');
+    renderIfOpen('log');
+  }
+
+  function onEggWarmHook(egg, pr) {
+    if (pr == null) return;
+    showHint(I.t('ui.eggWarm', { p: Math.round(pr * 100) }), null, 1600);
+    if (modalOpen && modalKind === 'breed') renderBreed();
+  }
+
+  function breedTimeText(sec) {
+    var m = Math.max(1, Math.round(sec / 60));
+    return I.t('ui.breedTimeMin', { m: m });
+  }
+
+  function breedSlotHTML(side, uid, adults) {
+    var a = adults.filter(function (x) { return x.uid === uid; })[0];
+    if (!a) {
+      return '<button class="breed-slot" data-breed="' + side + '"><span class="plus">＋</span>' +
+        '<small>' + I.t(side === 'a' ? 'ui.breedPickA' : 'ui.breedPickB') + '</small></button>';
+    }
+    return '<button class="breed-slot is-on" data-breed="' + side + '">' +
+      '<canvas data-portrait2="' + a.id + '" width="96" height="96"></canvas>' +
+      '<b>' + (a.name || I.sp(a.id).name) + '</b>' +
+      '<small>' + I.t('ui.stageName' + (a.stage | 0)) + ' · G' + a.gen + '</small></button>';
+  }
+
+  function openBreed() { breedPickA = null; breedPickB = null; renderBreed(); }
+
+  function renderBreed() {
+    var adults = S.adults ? S.adults() : [];
+    var html = '<h2 class="breed-h">🧬 ' + I.t('ui.breedTitle') + '</h2>';
+    html += '<p class="sub">' + I.t('ui.breedSub') + '</p>';
+    html += '<div class="breed-row">' + breedSlotHTML('a', breedPickA, adults) +
+      '<span class="breed-x">×</span>' + breedSlotHTML('b', breedPickB, adults) + '</div>';
+
+    var plan = (breedPickA && breedPickB && S.breedPlan) ? S.breedPlan(breedPickA, breedPickB, { preview: true }) : null;
+    html += '<div class="breed-plan">';
+    if (!breedPickA || !breedPickB) {
+      html += '<span class="muted">' + I.t('ui.breedNeedAdult') + '</span>';
+    } else if (plan && plan.ok) {
+      var either = plan.either ? I.t('ui.breedEither', { a: I.sp(plan.either[0]).name, b: I.sp(plan.either[1]).name }) : null;
+      html += '<div class="plan-line"><b>' + I.t('ui.breedExpected') + '</b> <strong>' +
+        (either || I.sp(plan.species).name) + '</strong>';
+      if (plan.hybrid) html += ' <i class="plan-chip">' + I.t('ui.breedChance', { p: Math.round((plan.chance || 0) * 100) }) + '</i>';
+      html += '</div><div class="plan-sub">' + I.t('ui.breedTime', { t: breedTimeText(plan.time) }) +
+        ' · ' + I.t('ui.breedGen', { n: plan.gen }) +
+        ' · ' + I.t('ui.breedVariantHint', { p: Math.round((plan.variantChance || 0.13) * 100) }) + '</div>';
+    } else if (plan) {
+      html += '<span class="plan-bad">' + whyText(plan.why) + '</span>';
+    }
+    html += '</div>';
+    html += '<div class="breed-actions"><button class="btn" id="breedGo"' +
+      (plan && plan.ok ? '' : ' disabled') + '>' + I.t('ui.breedGo') + '</button></div>';
+
+    var eggs = S.eggs ? S.eggs() : [];
+    html += '<div class="detail-sub">' + I.t('ui.eggTitle') + '</div>';
+    if (!eggs.length) html += '<p class="tiny muted">' + I.t('ui.eggEmpty') + '</p>';
+    else {
+      html += '<div class="egg-list">';
+      eggs.forEach(function (e) {
+        html += '<div class="egg-row"><span class="egg-ic" aria-hidden="true">🥚</span>' +
+          '<div class="egg-n"><b>' + I.sp(e.species).name + '</b><small>' +
+          'G' + e.gen + ' · ' + Math.round(e.progress * 100) + '%</small></div>' +
+          '<button class="btn btn-sm" data-warm="' + e.i + '">✋ ' + I.t('ui.breedPick') + '</button></div>';
+      });
+      html += '</div><p class="tiny muted">' + I.t('ui.eggTapHint') + '</p>';
+    }
+
+    html += '<div class="detail-sub">' + I.t('ui.recipeTitle') + '</div><div class="breed-recipes">';
+    (S.breed && S.breed.recipes ? S.breed.recipes() : []).forEach(function (r) {
+      var got = !!state.discovered[r.out];
+      html += '<div class="breed-recipe' + (got ? ' is-got' : '') + '">' +
+        '<b>' + (got ? I.sp(r.out).name : '???') + '</b>' +
+        '<small>' + I.sp(r.a).name + ' × ' + I.sp(r.b).name +
+        (got ? ' · ' + I.t('ui.recipeGot') : ' · ' + Math.round((r.chance || 0) * 100) + '%') + '</small></div>';
+    });
+    html += '</div>';
+
+    html += '<div class="detail-sub">' + I.t('ui.variantBadge') + '</div><div class="variant-row">';
+    ['albino', 'golden', 'emerald', 'onyx'].forEach(function (v) {
+      var any = Object.keys(state.variants || {}).some(function (id) { return state.variants[id] && state.variants[id][v]; });
+      html += '<span class="' + (any ? '' : 'is-locked') + '">' + variantName(v) + '</span>';
+    });
+    html += '</div>';
+    html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
+
+    openModal(html, function (body) {
+      body.querySelectorAll('canvas[data-portrait2]').forEach(function (cv) {
+        drawPortraitCanvas(cv, SPEC[cv.getAttribute('data-portrait2')], true);
+      });
+      body.querySelectorAll('[data-breed]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          breedSide = b.getAttribute('data-breed');
+          renderBreedPicker();
+        });
+      });
+      var go = body.querySelector('#breedGo');
+      if (go) go.addEventListener('click', doBreed);
+      body.querySelectorAll('[data-warm]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var i = parseInt(b.getAttribute('data-warm'), 10) || 0;
+          var r = S.warmEgg ? S.warmEgg(i) : null;
+          Au.blip();
+          if (r) showHint(I.t('ui.eggWarm', { p: Math.round(r.progress * 100) }), null, 1600);
+          renderBreed();
+        });
+      });
+    }, 'breed');
+  }
+
+  function renderBreedPicker() {
+    var adults = S.adults ? S.adults() : [];
+    var cur = breedSide === 'a' ? breedPickA : breedPickB;
+    var html = '<h2 class="breed-h">' + I.t('ui.breedPick' + (breedSide === 'a' ? 'A' : 'B')) + '</h2>';
+    html += '<p class="sub">' + I.t('ui.breedSub') + '</p><div class="breed-grid">';
+    adults.forEach(function (a) {
+      html += '<button class="breed-chip' + (a.canBreed ? '' : ' is-dim') + (cur === a.uid ? ' is-sel' : '') + '" data-uid="' + a.uid + '">';
+      html += '<canvas data-portrait2="' + a.id + '" width="96" height="96"></canvas>';
+      html += '<b>' + (a.name || I.sp(a.id).name) + '</b><small>' + I.t('ui.stageName' + (a.stage | 0)) + ' · G' + a.gen + '</small>';
+      if (!a.canBreed) html += '<em>' + whyText(a.why) + '</em>';
+      html += '</button>';
+    });
+    if (!adults.length) html += '<p class="tiny muted">' + I.t('ui.breedWhyNone') + '</p>';
+    html += '</div><div class="modal-actions"><button class="btn btn-ghost" id="breedBack">' + I.t('ui.close') + '</button></div>';
+    openModal(html, function (body) {
+      body.querySelectorAll('canvas[data-portrait2]').forEach(function (cv) {
+        drawPortraitCanvas(cv, SPEC[cv.getAttribute('data-portrait2')], true);
+      });
+      body.querySelectorAll('.breed-chip').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var uid = b.getAttribute('data-uid');
+          if (breedSide === 'a') { breedPickA = uid; if (breedPickB === uid) breedPickB = null; }
+          else { breedPickB = uid; if (breedPickA === uid) breedPickA = null; }
+          renderBreed();
+        });
+      });
+      var back = body.querySelector('#breedBack');
+      if (back) back.addEventListener('click', renderBreed);
+    }, 'breed');
+  }
+
+  function doBreed() {
+    if (!breedPickA || !breedPickB || !S.breedGo) return;
+    var r = S.breedGo(breedPickA, breedPickB);
+    if (!r || !r.ok) {
+      showToast(whyText(r && r.why));
+      renderBreed();
+      return;
+    }
+    breedPickA = null; breedPickB = null;
+    renderBreed();
+  }
+
+  /* ── 탐사정 (생태계 속으로 들어가 보기) ─────────────── */
+  var cockpitEl = null;
+
+  function buildCockpit() {
+    if (cockpitEl) return cockpitEl;
+    var host = document.getElementById('jarPanel');
+    if (!host) return null;
+    var el = document.createElement('div');
+    el.className = 'w3-cockpit';
+    el.hidden = true;
+    el.innerHTML =
+      '<div class="ck-glass" aria-hidden="true"></div>' +
+      '<div class="ck-top">' +
+      '  <span class="ck-form"><i class="ck-dot" aria-hidden="true"></i><b></b></span>' +
+      '  <span class="ck-gauge"></span>' +
+      '</div>' +
+      '<div class="ck-reticle" aria-hidden="true"></div>' +
+      '<div class="ck-dash" aria-hidden="true">' +
+      '  <span class="ck-cell"><i></i><b class="ck-form2">-</b></span>' +
+      '  <span class="ck-cell"><i></i><b class="ck-alt">-</b></span>' +
+      '  <span class="ck-cell"><i></i><b class="ck-spd">-</b></span>' +
+      '</div>' +
+      '<div class="ck-stick" aria-hidden="true"><i></i></div>' +
+      '<div class="ck-bottom">' +
+      '  <button type="button" class="ck-btn" data-ck="view"></button>' +
+      '  <button type="button" class="ck-btn" data-ck="exit"></button>' +
+      '</div>';
+    host.appendChild(el);
+    el.querySelector('[data-ck="view"]').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      toggleCraftView();
+    });
+    el.querySelector('[data-ck="exit"]').addEventListener('click', function (e) {
+      e.preventDefault(); e.stopPropagation();
+      toggleCraft(true);
+    });
+    cockpitEl = el;
+    return el;
+  }
+
+  function craftFormName(form) {
+    return I.t(form === 'sub' ? 'ui.craftSub' : form === 'drill' ? 'ui.craftDrill' : 'ui.craftDrone');
+  }
+
+  function updateCockpit(st) {
+    if (!st) st = (S.craftState ? S.craftState() : null);
+    var el = buildCockpit();
+    if (!el) return;
+    var on = !!(st && st.on);
+    el.hidden = !on;
+    if (!on) return;
+    el.classList.toggle('is-fp', st.view === 'fp');
+    el.classList.toggle('is-tp', st.view !== 'fp');
+    el.classList.toggle('is-sub', st.form === 'sub');
+    el.classList.toggle('is-drill', st.form === 'drill');
+    var f = el.querySelector('.ck-form b');
+    if (f) f.textContent = craftFormName(st.form);
+    var g = el.querySelector('.ck-gauge');
+    if (g) {
+      var line = st.form === 'sub'
+        ? I.t('ui.craftDepthShort', { n: Math.max(0, st.depth || 0).toFixed(1) })
+        : st.form === 'drill'
+          ? I.t('ui.craftDigShort', { n: Math.round(st.dug || 0) })
+          : I.t('ui.craftAltShort', { n: Math.max(0, st.alt || 0).toFixed(1) });
+      g.textContent = line + ' · ' + (st.speed || 0).toFixed(1) + ' m/s';
+    }
+    var f2 = el.querySelector('.ck-form2');
+    if (f2) f2.textContent = craftFormName(st.form);
+    var alt2 = el.querySelector('.ck-alt');
+    if (alt2) {
+      alt2.textContent = st.form === 'sub'
+        ? I.t('ui.craftDepthShort', { n: Math.max(0, st.depth || 0).toFixed(1) })
+        : st.form === 'drill' ? I.t('ui.craftDigShort', { n: Math.round(st.dug || 0) })
+          : I.t('ui.craftAltShort', { n: Math.max(0, st.alt || 0).toFixed(1) });
+    }
+    var spd2 = el.querySelector('.ck-spd');
+    if (spd2) spd2.textContent = (st.speed || 0).toFixed(1) + ' m/s';
+    var vb = el.querySelector('[data-ck="view"]');
+    if (vb) vb.textContent = st.view === 'fp' ? I.t('ui.craftViewTp') : I.t('ui.craftViewFp');
+    var xb = el.querySelector('[data-ck="exit"]');
+    if (xb) xb.textContent = I.t('ui.craftExit');
+  }
+
+  function onCraftChange(st) {
+    updateCockpit(st);
+    if (!st) return;
+    if (st.on) {
+      showHint(I.t('ui.craftHint'), null, 4200);
+    }
+    renderJarHint();
+  }
+
+  function toggleCraft(forceOff) {
+    if (!S.craftStart) return;
+    var st = S.craftState ? S.craftState() : null;
+    if ((st && st.on) || forceOff) {
+      S.craftStop();
+      showToast(I.t('ui.craftOff'));
+    } else {
+      S.craftStart();
+      showToast(I.t('ui.craftOn'));
+    }
+    updateCockpit(S.craftState ? S.craftState() : null);
+  }
+
+  function toggleCraftView() {
+    if (!S.craftView) return;
+    var v = S.craftView();
+    showHint(I.t(v === 'fp' ? 'ui.craftFpHint' : 'ui.craftTpHint'), null, 2600);
+    updateCockpit(S.craftState ? S.craftState() : null);
   }
 
   /* ── 일지 ─────────────────────────────────────────────── */
@@ -1753,6 +2128,8 @@
       case 'scramble': return I.t('templates.scramble', { name: tn(l.id) });
       case 'guest': return I.t('templates.guest', { name: tn(l.id) });
       case 'grow': return I.t('ui.growthUp', { name: state.names[l.id] || tn(l.id), stage: I.t('ui.growth' + E.growthStage(state, l.id)) });
+      case 'hatch': return I.t('templates.hatch', { name: tn(l.id) });
+      case 'breed': return I.t('templates.breed', { a: tn(l.a), b: tn(l.b), name: tn(l.id) });
       case 'event': return I.t('ui.ev' + (l.id === 'rainbow' ? 'Rainbow' : l.id === 'swarm' ? 'Swarm' : 'Aurora'));
       case 'place': return null;
       default: return null;
@@ -2279,6 +2656,19 @@
       location.reload();
     },
     openDetail: openDetail,
+    openBreed: openBreed,
+    breed: function (a, b, force) { return S.breedGo ? S.breedGo(a, b, force) : null; },
+    breedPlan: function (a, b) { return S.breedPlan ? S.breedPlan(a, b, { preview: true }) : null; },
+    adults: function () { return S.adults ? S.adults() : []; },
+    eggs: function () { return S.eggs ? S.eggs() : []; },
+    warmEgg: function (i, boost) { return S.warmEgg ? S.warmEgg(i, boost) : null; },
+    hatchEgg: function (i) { return S.hatchEgg ? S.hatchEgg(i) : null; },
+    creatureInfo: function (k) { return S.creatureInfo ? S.creatureInfo(k) : null; },
+    growNow: function (k, s) { return S.growNow ? S.growNow(k, s) : null; },
+    breedStats: function () { return E.breedStats(state); },
+    phys: function () { return S.phys ? S.phys() : []; },
+    zoom: function () { return S.zoom ? S.zoom() : null; },
+    diveAt: function (x, z) { return S.diveAt ? S.diveAt(x, z) : false; },
     openCard: openCard,
     openGuide: openGuide,
     layer: function (name) { if (name) pickLayer(name); return { layer: S.layerOf(), cam: S.camera() }; },
@@ -2296,7 +2686,23 @@
     follow: toggleFollow,
     resetBiome: function () { S.resetBiome(); S.clear(); renderAll(); return true; },
     plantSeed: function (x, z, id) { return S.spawnPlantSeed(x, z, id); },
-    plantable: function () { return (S.plantable ? S.plantable() : []).map(function (s2) { return s2.id; }); },
+    /* ── 탐사정 ── */
+    craft: function () { return S.craftState ? S.craftState() : null; },
+    craftStart: function (o) { var r = S.craftStart ? S.craftStart(o) : null; updateCockpit(r); return r; },
+    craftStop: function () { var r = S.craftStop ? S.craftStop() : null; updateCockpit(r); return r; },
+    craftView: function (v) {
+      var r = S.craftView ? S.craftView(v) : null;
+      updateCockpit(S.craftState ? S.craftState() : null);
+      return r;
+    },
+    craftTeleport: function (x, y, z, o) { return S.craftTeleport ? S.craftTeleport(x, y, z, o) : null; },
+    craftInput: function (inp) { return S.craftInput ? S.craftInput(inp) : null; },
+    cockpit: function () {
+      var el = buildCockpit();
+      if (!el) return null;
+      var b = el.querySelector('.ck-form b');
+      return { hidden: el.hidden, fp: el.classList.contains('is-fp'), form: b ? b.textContent : '' };
+    },    plantable: function () { return (S.plantable ? S.plantable() : []).map(function (s2) { return s2.id; }); },
     scene: S,
     water: function (x, z, amt) { return S.waterTest(x, z, amt); },
     dig: function (x, y, z, r) { return S.digTest(x, y, z, r); },

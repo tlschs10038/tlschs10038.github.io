@@ -20,16 +20,30 @@
 
   var LAND = { x0: 1.2, x1: W - 1.2, z0: 1.2, z1: D - 1.2 };
   var plantSeq = 0;
+  var uidSeq = 0;
+
+  /* 성장 단계 — 0 아기, 1 어린이, 2 성체(교배·산란 가능) */
+  var STAGE_SCALE = [0.58, 0.8, 1];
+  var STAGE_GROW = [70, 170];          // 다음 단계까지 (초 · 시뮬레이션 시간)
+  function stageScale(st) { return STAGE_SCALE[clamp(st | 0, 0, 2)]; }
 
   /* ── 생물 ───────────────────────────────────────────── */
   function spawn(world, id, opts) {
     initData();
+    opts = opts || {};
     var sp = spec(id);
     if (!sp) return null;
     var zone = sp.art.zone;
-    var g = L.buildCreatureModel(sp);
+    var stage = opts.stage != null ? clamp(opts.stage | 0, 0, 2) : 2;
+    var cols = (opts.colors && opts.colors.length) ? opts.colors.slice(0, 3) : null;
+    var variant = opts.variant || null;
+    var g = L.buildCreatureModel(sp, { colors: cols, variant: variant, scale: stageScale(stage) });
     var c = {
       sp: sp, group: g, hidden: !!(opts && opts.hidden),
+      uid: 'c' + (++uidSeq),
+      stage: stage, growT: 0, gen: opts.gen || 1,
+      lineage: opts.lineage || null, colors: cols, variant: variant,
+      layCd: null, breedCd: 0, fedN: 0,
       wx: W * 0.5, wy: H * 0.5, wz: D * 0.55,
       tx: W * 0.5, tz: D * 0.55, ty: H * 0.5,
       dir: 1, anim: 'idle', animT: 0, t: rand(0, 10), phase: rand(0, TAU),
@@ -82,6 +96,13 @@
       c.anim = 'walk';
     }
     c.tx = c.wx; c.tz = c.wz; c.ty = c.wy;
+    /* 알에서 깨어난 아기·교배 개체는 부모 옆에서 시작합니다 */
+    if (opts.at) {
+      c.wx = clamp(opts.at.x, LAND.x0, LAND.x1);
+      c.wz = clamp(opts.at.z, LAND.z0, LAND.z1);
+      c.wy = opts.at.y != null ? opts.at.y : world.terrain.heightAt(c.wx, c.wz);
+      c.tx = c.wx; c.tz = c.wz; c.ty = c.wy;
+    }
     g.position.set(c.wx, c.wy + (zone === 'under' ? 0 : 0), c.wz);
     g.rotation.y = rand(0, TAU);
     if (sp.art.form === 'fish' || zone === 'water' || zone === 'deepwater') g.rotation.z = 0;
@@ -200,6 +221,21 @@
       c.hunger = clamp(c.hunger + dt * 0.012, 0, 1);
       c.thirst = clamp(c.thirst + dt * 0.014, 0, 1);
       c.energy = clamp(c.energy - dt * 0.006, 0, 1);
+      if (c.breedCd > 0) c.breedCd = Math.max(0, c.breedCd - dt);
+
+      /* 성장 — 아기 → 어린이 → 성체 (먹이를 먹는 동안 더 빨리 자랍니다) */
+      if (c.stage < 2 && (c.sp.art.zone || '') !== 'flora') {
+        c.growT += dt * (c.eatDrop ? 1.6 : 1) * (c.stage === 0 ? 1 : 1.25);
+        var need = STAGE_GROW[c.stage] || 999;
+        if (c.growT >= need) {
+          c.growT = 0;
+          c.stage++;
+          var bs = c.group.userData.baseScale || 1;
+          c.group.scale.setScalar(bs * stageScale(c.stage));
+          if (world.spark) world.spark(c.wx, c.wy + 0.3, c.wz, 10, 0xfff0b8);
+          if (world.hooks && world.hooks.onStage) world.hooks.onStage(c);
+        }
+      }
 
       if (zone === 'under') {
         updateBurrower(world, c, dt);
@@ -279,9 +315,21 @@
       c.anim = 'nap';
       if (c.stateT <= 0) { c.energy = 1; c.state = 'idle'; c.stateT = 1; }
     }
-    /* 표면에 붙습니다 */
+    /* 표면에 붙습니다 — 땅이 파여 발밑이 비면 중력을 받아 실제로 떨어집니다 */
     var gy = groundY(world, c.wx, c.wz);
-    c.wy += (gy - c.wy) * Math.min(1, dt * 12);
+    if (gy < c.wy - 0.03) {
+      c.fallV = (c.fallV || 0) - 9.7 * dt;
+      c.wy += c.fallV * dt;
+      if (c.wy <= gy) {
+        c.wy = gy;
+        if (c.fallV < -3.2 && world.puff) world.puff(c.wx, gy + 0.05, c.wz, 4, 0x8a6a48);
+        c.fallV = 0;
+        c.anim = c.state === 'idle' ? 'idle' : c.anim;
+      }
+    } else {
+      c.wy += (gy - c.wy) * Math.min(1, dt * 12);
+      c.fallV = 0;
+    }
     c.ty = groundY(world, c.tx, c.tz);
     /* 개구리는 물에 들어가기도 */
     if (c.sp.kind === 'amphibian' && terrain.waterAt(c.wx, c.wz) > 0.2) {
@@ -792,6 +840,7 @@
   root.W3Sim = {
     spawn: spawn, remove: remove, updateCreatures: updateCreatures,
     plantAt: plantAt, updatePlants: updatePlants, plantSeedNear: plantSeedNear,
-    rebuildPlant: rebuildPlant, spec: spec, initData: initData, groundY: groundY
+    rebuildPlant: rebuildPlant, spec: spec, initData: initData, groundY: groundY,
+    stageScale: stageScale, STAGE_GROW: STAGE_GROW
   };
 }(typeof window !== 'undefined' ? window : this));

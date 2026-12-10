@@ -1480,3 +1480,198 @@ body.is-immersive .w3-joy { opacity: .58; }
   .toolbar { padding: 3px; gap: 1px; max-width: 88vw; }
   .mobile-bar { height: 40px; }
 }
+
+/* ── 교배 · 알 · 부화 ─────────────────────────────────── */
+.breed-h { font-family: var(--serif); font-size: 21px; margin: 0 0 2px; }
+.breed-row { display: flex; align-items: center; gap: 8px; margin: 14px 0 10px; }
+.breed-slot {
+  flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  padding: 10px 8px; border-radius: 12px; border: 1px dashed var(--line);
+  background: rgba(255, 255, 255, .40); color: var(--ink-soft); transition: .15s;
+}
+.breed-slot:hover { background: #fffdf4; }
+.breed-slot.is-on { border-style: solid; border-color: rgba(143, 176, 106, .7); background: #fffdf4; }
+.breed-slot canvas { width: 60px; height: 60px; display: block; }
+.breed-slot b { font-size: 12px; line-height: 1.2; }
+.breed-slot small { font-size: 10.5px; color: var(--mute); }
+.breed-slot .plus { font-size: 21px; line-height: 1; color: var(--mute); }
+.breed-x { font-size: 14px; color: var(--mute); }
+.breed-plan {
+  background: rgba(255, 255, 255, .52); border: 1px solid var(--line);
+  border-radius: 10px; padding: 10px 12px; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55;
+}
+.plan-line b { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--mute); margin-right: 6px; }
+.plan-line strong { color: var(--ink); }
+.plan-chip {
+  font-style: normal; font-size: 10.5px; padding: 1px 7px; border-radius: 999px;
+  background: rgba(120, 150, 95, .16); color: #4f6540;
+}
+.plan-sub { margin-top: 5px; font-size: 11px; color: var(--mute); }
+.plan-bad { color: #8a5a2a; font-size: 12px; }
+.breed-actions { margin: 10px 0 4px; display: flex; justify-content: flex-end; }
+.breed-actions .btn { min-width: 128px; }
+.egg-list { display: grid; gap: 6px; }
+.egg-row {
+  display: flex; align-items: center; gap: 8px; background: rgba(255, 255, 255, .45);
+  border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px;
+}
+.egg-ic { font-size: 17px; line-height: 1; }
+.egg-n { flex: 1 1 auto; min-width: 0; }
+.egg-n b { display: block; font-size: 12px; }
+.egg-n small { font-size: 10.5px; color: var(--mute); }
+.breed-recipes { display: grid; gap: 5px; }
+.breed-recipe {
+  display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px;
+  padding: 6px 9px; border-radius: 8px; background: rgba(255, 255, 255, .42); border: 1px solid var(--line);
+}
+.breed-recipe b { font-weight: 600; }
+.breed-recipe small { color: var(--mute); font-size: 10.5px; text-align: right; }
+.breed-recipe.is-got { border-color: rgba(201, 162, 74, .5); background: rgba(248, 238, 206, .5); }
+.breed-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 10px; }
+.breed-chip {
+  display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 7px 4px;
+  border-radius: 10px; border: 1px solid var(--line); background: rgba(255, 255, 255, .45);
+}
+.breed-chip canvas { width: 100%; height: auto; aspect-ratio: 1 / 1; display: block; }
+.breed-chip b { font-size: 10.5px; line-height: 1.2; }
+.breed-chip small { font-size: 9.5px; color: var(--mute); }
+.breed-chip em { font-style: normal; font-size: 9px; color: #8a5a2a; text-align: center; line-height: 1.25; }
+.breed-chip.is-dim { opacity: .58; }
+.breed-chip.is-sel { outline: 2px solid #8fb06a; outline-offset: 1px; }
+.breed-bar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin: 0 0 10px; padding: 8px 10px; border-radius: 10px;
+  background: rgba(255, 255, 255, .45); border: 1px solid var(--line);
+}
+.breed-bar b { display: block; font-size: 11.5px; }
+.breed-bar small { font-size: 10.5px; color: var(--mute); }
+.gen-line { font-size: 11.5px; color: var(--ink-soft); margin: 2px 0; }
+.variant-row span.is-locked { opacity: .45; }
+
+/* ── 탐사정 버튼 ─────────────────────────────────────── */
+.w3-craftbtn {
+  pointer-events: auto;
+  display: inline-flex; align-items: center; gap: 7px;
+  padding: 8px 13px 8px 11px; border-radius: 999px;
+  font-size: 12px; font-weight: 700; letter-spacing: -.01em;
+  color: #eef6ea; background: linear-gradient(180deg, rgba(38, 62, 54, .92), rgba(20, 36, 30, .94));
+  border: 1px solid rgba(178, 220, 196, .42);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .34);
+  cursor: pointer; touch-action: manipulation;
+  transition: transform .14s, border-color .14s, background .14s;
+}
+.w3-craftbtn:hover { transform: translateY(-1px); border-color: rgba(200, 240, 214, .6); }
+.w3-craftbtn:active { transform: translateY(1px) scale(.985); }
+.w3-craftbtn.is-on {
+  background: linear-gradient(180deg, rgba(72, 116, 96, .95), rgba(30, 62, 50, .95));
+  border-color: rgba(214, 244, 220, .68);
+}
+.w3-craftico { font-size: 13px; line-height: 1; }
+
+/* ── 조종석(1인칭) · 기체 HUD ─────────────────────────── */
+.w3-cockpit {
+  position: absolute; inset: 0; z-index: 5; pointer-events: none;
+  font-family: var(--sans, system-ui, sans-serif);
+}
+.w3-cockpit[hidden] { display: none; }
+.w3-cockpit .ck-glass {
+  position: absolute; inset: 0;
+  border-radius: 0;
+  box-shadow:
+    inset 0 0 0 2px rgba(196, 232, 226, .16),
+    inset 0 0 120px 40px rgba(8, 18, 20, .55);
+  background:
+    radial-gradient(120% 90% at 50% 54%, rgba(180, 235, 240, 0) 42%, rgba(140, 205, 215, .1) 66%, rgba(20, 44, 48, .32) 100%);
+  opacity: .0; transition: opacity .25s;
+}
+.w3-cockpit.is-fp .ck-glass { opacity: 1; }
+.w3-cockpit.is-tp .ck-glass { opacity: .32; }
+.w3-cockpit .ck-top {
+  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 10px;
+  padding: 5px 12px; border-radius: 999px;
+  background: rgba(16, 28, 30, .58); border: 1px solid rgba(186, 226, 214, .26);
+  color: #e8f6ee; font-size: 11px; letter-spacing: .02em;
+  backdrop-filter: blur(6px);
+}
+.w3-cockpit .ck-form { display: inline-flex; align-items: center; gap: 6px; }
+.w3-cockpit .ck-dot {
+  width: 7px; height: 7px; border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #d8fff0, #4fbf9a);
+  box-shadow: 0 0 8px rgba(110, 230, 190, .8);
+}
+.w3-cockpit.is-sub .ck-dot { background: radial-gradient(circle at 40% 35%, #d8f4ff, #4fb0d0); box-shadow: 0 0 8px rgba(110, 210, 255, .8); }
+.w3-cockpit.is-drill .ck-dot { background: radial-gradient(circle at 40% 35%, #ffe6c0, #d08a4a); box-shadow: 0 0 8px rgba(255, 190, 120, .8); }
+.w3-cockpit .ck-gauge { color: rgba(226, 244, 236, .78); font-variant-numeric: tabular-nums; }
+.w3-cockpit .ck-reticle {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+  transform: translate(-50%, -50%);
+  border: 1px solid rgba(214, 244, 234, .5); border-radius: 50%;
+  box-shadow: 0 0 10px rgba(180, 236, 214, .25);
+}
+.w3-cockpit .ck-reticle::before,
+.w3-cockpit .ck-reticle::after {
+  content: ''; position: absolute; background: rgba(214, 244, 234, .55);
+}
+.w3-cockpit .ck-reticle::before { left: 50%; top: -6px; width: 1px; height: 6px; }
+.w3-cockpit .ck-reticle::after { left: 50%; bottom: -6px; width: 1px; height: 6px; }
+.w3-cockpit .ck-stick {
+  position: absolute; left: 50%; bottom: 88px; width: 54px; height: 54px;
+  transform: translateX(-50%); border-radius: 50%;
+  border: 1px solid rgba(200, 236, 224, .22);
+  background: radial-gradient(circle at 50% 45%, rgba(180, 226, 210, .12), rgba(12, 24, 22, .22) 70%);
+  opacity: .8;
+}
+.w3-cockpit .ck-stick i {
+  position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; margin: -9px 0 0 -9px;
+  border-radius: 50%; background: rgba(206, 240, 226, .42);
+}
+.w3-cockpit .ck-bottom {
+  position: absolute; right: 14px; bottom: 84px; display: flex; flex-direction: column; gap: 8px;
+  pointer-events: auto;
+}
+.w3-cockpit .ck-btn {
+  padding: 8px 14px; border-radius: 999px; font-size: 11.5px; font-weight: 700;
+  color: #eaf6ef; background: rgba(18, 30, 28, .72);
+  border: 1px solid rgba(188, 228, 214, .34); cursor: pointer;
+  backdrop-filter: blur(4px);
+}
+.w3-cockpit .ck-btn:hover { border-color: rgba(206, 242, 226, .58); }
+@media (max-width: 899px) {
+  .w3-cockpit .ck-top { top: 6px; font-size: 10px; padding: 4px 9px; }
+  .w3-cockpit .ck-bottom { right: 8px; bottom: 132px; }
+  .w3-cockpit .ck-stick { bottom: 150px; width: 44px; height: 44px; }
+}
+
+/* 조종석 계기판 */
+.w3-cockpit .ck-dash {
+  position: absolute; left: 50%; bottom: 92px; transform: translateX(-50%);
+  display: flex; gap: 6px;
+}
+.w3-cockpit .ck-cell {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  min-width: 63px; padding: 4px 8px 5px; border-radius: 9px;
+  background: rgba(14, 26, 26, .55); border: 1px solid rgba(186, 226, 212, .22);
+  backdrop-filter: blur(4px);
+}
+.w3-cockpit .ck-cell i {
+  display: block; width: 22px; height: 2px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(120, 220, 190, .1), rgba(150, 240, 210, .8), rgba(120, 220, 190, .1));
+}
+.w3-cockpit .ck-cell b {
+  font-size: 9.5px; font-weight: 600; letter-spacing: .02em; color: #d8f2e6;
+  font-variant-numeric: tabular-nums;
+}
+.w3-cockpit.is-fp .ck-glass {
+  box-shadow:
+    inset 0 0 0 7px rgba(176, 224, 214, .1),
+    inset 0 0 0 9px rgba(40, 66, 62, .35),
+    inset 0 0 150px 50px rgba(6, 16, 18, .62);
+  background:
+    radial-gradient(130% 95% at 50% 52%, rgba(190, 240, 244, 0) 38%, rgba(150, 212, 220, .09) 62%, rgba(16, 40, 44, .42) 100%);
+}
+@media (max-width: 899px) {
+  .w3-cockpit .ck-dash { bottom: 176px; }
+  .w3-cockpit .ck-cell { min-width: 54px; padding: 3px 6px 4px; }
+  .w3-cockpit .ck-cell b { font-size: 9px; }
+}
