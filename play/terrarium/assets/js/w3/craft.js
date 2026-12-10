@@ -474,7 +474,7 @@
   }
 
   /* 기체 위치·방향에서 카메라 자리를 계산합니다 */
-  function cameraPose(eye) {
+  function cameraPose(scale) {
     var view = C.view;
     var cy = Math.cos(C.yaw), sy = Math.sin(C.yaw);
     var pitch = C.pitch;
@@ -486,7 +486,8 @@
         fp: true
       };
     }
-    var back = 2.0, up = 0.52;
+    var k = scale || 1;
+    var back = 2.0 * k, up = 0.52 * k;
     return {
       pos: { x: C.x - dirX * back, y: C.y + up - dirY * back * 0.30, z: C.z - dirZ * back },
       look: { x: C.x + dirX * 0.35, y: C.y + 0.10 + dirY * 0.35, z: C.z + dirZ * 0.35 },

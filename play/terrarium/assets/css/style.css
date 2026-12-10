@@ -1639,8 +1639,12 @@ body.is-immersive .w3-joy { opacity: .58; }
 .w3-cockpit .ck-btn:hover { border-color: rgba(206, 242, 226, .58); }
 @media (max-width: 899px) {
   .w3-cockpit .ck-top { top: 6px; font-size: 10px; padding: 4px 9px; }
-  .w3-cockpit .ck-bottom { right: 8px; bottom: 132px; }
-  .w3-cockpit .ck-stick { bottom: 150px; width: 44px; height: 44px; }
+  .w3-cockpit .ck-bottom {
+    right: auto; left: 50%; transform: translateX(-50%);
+    bottom: 118px; flex-direction: row; gap: 6px;
+  }
+  .w3-cockpit .ck-btn { font-size: 10.5px; padding: 6px 11px; }
+  .w3-cockpit .ck-stick { display: none; }
 }
 
 /* 조종석 계기판 */
@@ -1664,14 +1668,19 @@ body.is-immersive .w3-joy { opacity: .58; }
 }
 .w3-cockpit.is-fp .ck-glass {
   box-shadow:
-    inset 0 0 0 7px rgba(176, 224, 214, .1),
-    inset 0 0 0 9px rgba(40, 66, 62, .35),
-    inset 0 0 150px 50px rgba(6, 16, 18, .62);
+    inset 0 0 0 6px rgba(176, 224, 214, .09),
+    inset 0 0 0 8px rgba(40, 66, 62, .30);
   background:
-    radial-gradient(130% 95% at 50% 52%, rgba(190, 240, 244, 0) 38%, rgba(150, 212, 220, .09) 62%, rgba(16, 40, 44, .42) 100%);
+    linear-gradient(180deg,
+      rgba(196, 240, 244, .10) 0%,
+      rgba(176, 232, 238, .05) 12%,
+      rgba(120, 190, 198, .02) 30%,
+      rgba(30, 66, 70, .10) 62%,
+      rgba(14, 34, 38, .26) 84%,
+      rgba(10, 24, 26, .42) 100%);
 }
 @media (max-width: 899px) {
-  .w3-cockpit .ck-dash { bottom: 176px; }
+  .w3-cockpit .ck-dash { bottom: 162px; }
   .w3-cockpit .ck-cell { min-width: 54px; padding: 3px 6px 4px; }
   .w3-cockpit .ck-cell b { font-size: 9px; }
 }

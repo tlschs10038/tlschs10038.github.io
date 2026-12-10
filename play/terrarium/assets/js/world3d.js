@@ -1002,7 +1002,8 @@
   }
 
   function updateCraftCamera(dt) {
-    var pose = CRAFT.cameraPose();    if (!craftCam.init) {
+    var pose = CRAFT.cameraPose(cssW < 700 ? 1.85 : 1);
+    if (!craftCam.init) {
       craftCam.x = pose.pos.x; craftCam.y = pose.pos.y; craftCam.z = pose.pos.z;
       craftCam.lx = pose.look.x; craftCam.ly = pose.look.y; craftCam.lz = pose.look.z;
       craftCam.init = true;
@@ -1016,7 +1017,8 @@
     craftCam.lz += (pose.look.z - craftCam.lz) * k;
     camera.position.set(craftCam.x, craftCam.y, craftCam.z);
     camera.lookAt(craftCam.lx, craftCam.ly, craftCam.lz);
-    camera.fov = pose.fp ? 68 : 52;
+    /* 세로 화면은 가로 화각이 좁아 기체가 커 보입니다 — 화각을 넓혀 담습니다 */
+    camera.fov = pose.fp ? 68 : (cssH > cssW * 1.15 ? 72 : 52);
     camera.updateProjectionMatrix();
   }
 
@@ -2870,6 +2872,8 @@
     if (!CRAFT) return null;
     CRAFT.stop(W);
     craftCam.init = false;
+    camera.fov = cssH > cssW * 1.15 ? 46 : 38;
+    camera.updateProjectionMatrix();
     syncUnderPad();
     if (hooks.onCraft) hooks.onCraft(CRAFT.state());
     return CRAFT.state();
