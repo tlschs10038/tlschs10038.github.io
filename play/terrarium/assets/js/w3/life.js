@@ -524,11 +524,11 @@
       });
     } else if (flags.bushy && flags.whiteTip) {
       /* 여우 — 뒤로 길게 뻗었다 살짝 올라가는 꼬리, 끝은 흰색 */
-      var curveF = [[0, -0.06, 0.02], [0, -0.10, -0.10], [0, -0.08, -0.22], [0, 0.00, -0.30], [0, 0.08, -0.34]];
+      var curveF = [[0, -0.07, 0.02], [0, -0.12, -0.10], [0, -0.11, -0.21], [0, -0.05, -0.28], [0, 0.01, -0.315]];
       tail.add(new THREE.Mesh(taperedTube(curveF, function (u) {
-        return 0.040 + 0.055 * Math.sin(Math.PI * Math.min(1, 0.10 + u * 0.95));
+        return 0.042 + 0.058 * Math.sin(Math.PI * Math.min(1, 0.10 + u * 0.92));
       }, 24, 16), p));
-      tail.add(mesh(SG.sph, tipM, 0, 0.088, -0.355, 0.055, 0.052, 0.058));
+      tail.add(mesh(SG.sph, tipM, 0, 0.010, -0.318, 0.048, 0.046, 0.050));
     } else if (flags.bushy) {
       /* 다람쥐 — 등 뒤로 크게 말려 올라간 복슬 꼬리 (매끈한 관) */
       var curveS = [[0, -0.05, 0.03], [0, -0.11, -0.09], [0, -0.06, -0.20], [0, 0.08, -0.26],
