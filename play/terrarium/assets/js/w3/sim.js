@@ -87,7 +87,13 @@
     if (sp.art.form === 'fish' || zone === 'water' || zone === 'deepwater') g.rotation.z = 0;
     world.scene3.add(g);
     if (opts && opts.hidden) {
-      g.traverse(function (o) { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.18; } });
+      g.traverse(function (o) {
+        if (!o.material) return;
+        var mats = Array.isArray(o.material) ? o.material : [o.material];
+        var copy = mats.map(function (m) { return (m && m.clone) ? m.clone() : m; });
+        copy.forEach(function (m) { if (m) { m.transparent = true; m.opacity = 0.18; } });
+        o.material = Array.isArray(o.material) ? copy : copy[0];
+      });
       c.anim = 'idle';
     }
     world.creatures.push(c);

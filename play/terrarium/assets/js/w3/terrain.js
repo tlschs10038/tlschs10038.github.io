@@ -189,12 +189,20 @@
       vertexColors: true, roughness: 0.97, metalness: 0.0, flatShading: false,
       side: THREE.FrontSide
     });
+    /* 땅속 1인칭 — 카메라 주변을 갈라 내고, 그 너머 흙은 옅게 비쳐 굴·뿌리·생물이 보이게 */
+    this.uUnder = { value: 0 };
+    this.uEye = { value: new THREE.Vector3(0, -50, 0) };
+    this.uCutR = { value: 2.3 };
+    var uUnder = this.uUnder, uEye = this.uEye, uCutR = this.uCutR;
     mat.onBeforeCompile = function (shader) {
+      shader.uniforms.uUnder = uUnder;
+      shader.uniforms.uEye = uEye;
+      shader.uniforms.uCutR = uCutR;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriN = normal;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;\nuniform float uUnder;\nuniform vec3 uEye;\nuniform float uCutR;')
         .replace('#include <map_fragment>', [
           '#ifdef USE_MAP',
           '  vec3 bw = abs(normalize(vTriN));',
@@ -203,9 +211,27 @@
           '  vec3 tp = vTriPos * 0.9;',
           '  vec4 txt = texture2D(map, tp.zy) * bw.x + texture2D(map, tp.xz) * bw.y + texture2D(map, tp.xy) * bw.z;',
           '  diffuseColor *= txt;',
-          '#endif'
+          '#endif',
+          /* 땅속 탐험 — 카메라 바로 앞(반경 uCutR) 흙만 갈라 냅니다.
+             굴을 파며 다니므로 카메라 앞은 늘 뚫린 공기이고, 벽은 실제 지층 그대로
+             불투명하게 남아 굴·뿌리·생물이 선명하게 보입니다. */
+          '  if (uUnder > 0.001) {',
+          '    float uD = length(vTriPos - uEye);',
+          '    float uWob = 0.22 * sin(vTriPos.x * 3.7 + 1.7) * sin(vTriPos.y * 3.1 + 0.4) * sin(vTriPos.z * 4.1 + 2.2);',
+          '    float uR = max(0.20, uCutR + uWob);',
+          /* 카메라를 감싸는 ‘흙 속면’(뒷면)만 갈라 냅니다 — 굴벽(앞면)은 그대로 남아
+             굴·뿌리·생물이 흙에 가리지 않고 보입니다. */
+          '    if (uD < uR * uUnder && !gl_FrontFacing) discard;',
+          /* 굴벽이 밋밋하지 않도록 — 지층 띠와 알갱이 결을 더합니다 */
+          '    float uBand = sin(vTriPos.y * 4.6 + sin(vTriPos.x * 0.7) * 0.8) * 0.5 + 0.5;',
+          '    vec3 uCell = floor(vTriPos * 11.0);',
+          '    float uGrain = fract(sin(dot(uCell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
+          '    diffuseColor.rgb *= (0.80 + 0.30 * uBand) * (0.90 + 0.20 * uGrain);',
+          '    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.93, 0.82), uBand * 0.6);',
+          '  }'
         ].join('\n'));
     };
+    mat.customProgramCacheKey = function () { return 'terr-under-v1'; };
     this.cubeMat = mat;
   };
 
@@ -310,6 +336,37 @@
     return s;
   };
   /* 투시·단면 공통 — 굴 속 빛 */
+  /* 땅속 1인칭 — 흙을 카메라 주변에서 갈라 내고 옅게 비칩니다.
+     mix 0 → 평소(불투명), 1 → 완전 땅속(앞은 뚫리고 뒤는 비침). */
+  P.setUnder = function (on, mix, eye, cutR) {
+    var m = this.cubeMat;
+    var v = mix == null ? (on ? 1 : 0) : clamp(mix, 0, 1);
+    this.uUnder.value = v;
+    if (eye) this.uEye.value.copy(eye);
+    if (cutR != null) this.uCutR.value = cutR;
+    /* 흙은 불투명 그대로 — 카메라를 감싼 뒷면만 셰이더에서 갈라 냅니다 */
+    if (this.underOn !== (v > 0.002) && !this._xrayOn) {
+      m.transparent = false;
+      m.depthWrite = true;
+      m.opacity = 1;
+      m.side = v > 0.002 ? THREE.DoubleSide : THREE.FrontSide;
+      m.needsUpdate = true;
+    }
+    this.underOn = v > 0.002;
+  };
+  /* 투시(X-ray) 상태를 재질에 반영 — 땅속 모드와 겹치지 않게 한 곳에서 */
+  P.setXray = function (on) {
+    this._xrayOn = !!on;
+    if (!this.underOn) {
+      var m = this.cubeMat;
+      m.transparent = !!on;
+      m.opacity = on ? 0.10 : 1;
+      m.depthWrite = !on;
+      m.side = THREE.FrontSide;
+      m.needsUpdate = true;
+    }
+    if (this.turfCap) this.turfCap.visible = !on;
+  };
   P.setGhost = function (on) {
     if (!!on === !!this.ghost) return;
     this.ghost = !!on;
@@ -579,12 +636,15 @@
     var tx = x - i, ty = y - j, tz = z - k;
     i = clamp(i, 0, NX - 1); j = clamp(j, 0, NY - 1); k = clamp(k, 0, NZ - 1);
     var d = this.den, DXl = DX, DZl = DZ;
-    var o0 = (j * DZl + k) * DXl + i, o1 = o0 + 1, o2 = o0 + DXl, o3 = o2 + 1,
-      o4 = o0 + DXl * DZl, o5 = o4 + 1, o6 = o4 + DXl, o7 = o6 + 1;
-    var c00 = d[o0] + (d[o1] - d[o0]) * tx, c10 = d[o2] + (d[o3] - d[o2]) * tx;
-    var c01 = d[o4] + (d[o5] - d[o4]) * tx, c11 = d[o6] + (d[o7] - d[o6]) * tx;
-    var c0 = c00 + (c10 - c00) * ty, c1 = c01 + (c11 - c01) * ty;
-    return c0 + (c1 - c0) * tz;
+    /* 배열은 (y*DZ + z)*DX + x 순서 — x 는 +1, z 는 +DX, y 는 +DX*DZ */
+    var o = (j * DZl + k) * DXl + i;
+    var d00 = d[o], d10 = d[o + 1], d01 = d[o + DXl], d11 = d[o + DXl + 1];
+    var u0 = d[o + DXl * DZl], u1 = d[o + DXl * DZl + 1],
+      u2 = d[o + DXl * DZl + DXl], u3 = d[o + DXl * DZl + DXl + 1];
+    var b0 = d00 + (d10 - d00) * tx, b1 = d01 + (d11 - d01) * tx;
+    var t0 = u0 + (u1 - u0) * tx, t1 = u2 + (u3 - u2) * tx;
+    var lo = b0 + (b1 - b0) * tz, hi = t0 + (t1 - t0) * tz;
+    return lo + (hi - lo) * ty;
   };
 
   /* 칸 색 — 재질·깊이·칸 해시(파고 메워도 같은 자리) */
@@ -876,6 +936,49 @@
     var wl = this.water[z * NX + x];
     if (wl <= 0) return 0;
     return Math.max(0, wl * CELL - this.heightAt(wx, wz));
+  };
+
+  /* ── 정확한 그려지는 표면 높이 ─────────────────────────
+     heightAt 은 칸 높이를 평탄화한 어림값이라, 등위면(실제로 보이는 곡면)과
+     최대 0.1 정도 어긋납니다. 돌·소품을 ‘살짝 박히게’ 올리려면 실제 곡면이
+     필요하므로, 밀도장을 위에서 아래로 훑어 0 등위면을 이분법으로 찾습니다. */
+  P.surfaceY = function (wx, wz) {
+    if (!this.hgt) return 0;
+    var cx = clamp(wx / CELL, 0, NX - 0.001);
+    var cz = clamp(wz / CELL, 0, NZ - 0.001);
+    var x0 = Math.min(NX - 1, Math.floor(cx)), z0 = Math.min(NZ - 1, Math.floor(cz));
+    var est = this.hgt[z0 * NX + x0];            // 칸 단위 어림 높이
+    var hi = Math.min(NY - 0.02, est + 1.4);
+    var lo = Math.max(0.02, est - 2.2);
+    var step = 0.12;
+    var yPrev = hi, dPrev = this._field(cx, hi, cz);
+    if (dPrev > 0) return hi * CELL;
+    for (var y = hi - step; y >= lo; y -= step) {
+      var d = this._field(cx, y, cz);
+      if (d > 0) {
+        var a = y, b = yPrev;                    // a: 흙, b: 공기
+        for (var i = 0; i < 9; i++) {
+          var m = (a + b) * 0.5;
+          if (this._field(cx, m, cz) > 0) a = m; else b = m;
+        }
+        return a * CELL;
+      }
+      yPrev = y; dPrev = d;
+    }
+    return lo * CELL;
+  };
+
+  /* 발자국(footprint) 안에서 가장 낮은 표면 — 경사면에서도 빈틈이 생기지 않게 */
+  P.surfaceMin = function (wx, wz, r, n) {
+    var m = this.surfaceY(wx, wz);
+    if (!r || r <= 0.01) return m;
+    n = n || 8;
+    for (var i = 0; i < n; i++) {
+      var a = i / n * Math.PI * 2;
+      var v = this.surfaceY(wx + Math.cos(a) * r, wz + Math.sin(a) * r);
+      if (v < m) m = v;
+    }
+    return m;
   };
 
   /* ── 지형 만들기 ─────────────────────────────────────── */
@@ -1277,6 +1380,7 @@
     var now = (root.performance && performance.now()) || Date.now();
     if (!force && now - this.dirtyAt < 90) return;
     this.dirtyAt = now;
+    this.version = (this.version || 0) + 1;
     /* 밀도장·정점은 전체를 한 번에 (청크 경계에서도 곡면이 이어지도록) */
     this._buildHeight();
     this._buildDensity();
