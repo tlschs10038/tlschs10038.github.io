@@ -1304,15 +1304,15 @@
     var gl = mat(0xffffff, { rough: 0.2, emissive: 0xffffff, op: 0.5, transparent: true });
     var ir = mat(0x2a1a16, { rough: 0.12 });
     [-1, 1].forEach(function (s) {
-      eyes.add(mesh(SG.sph, ir, s * fr * 1.8, fr * 0.30, fr * 3.3, fr * 0.95, fr * 1.05, fr * 0.7));
-      eyes.add(mesh(SG.sph, gl, s * fr * 1.8 - fr * 0.3, fr * 0.7, fr * 3.3 + fr * 0.5, fr * 0.36, fr * 0.36, fr * 0.2));
+      eyes.add(mesh(SG.sph, ir, s * fr * 1.9, fr * 0.30, fr * 3.8, fr * 0.95, fr * 1.05, fr * 0.7));
+      eyes.add(mesh(SG.sph, gl, s * fr * 1.9 - fr * 0.3, fr * 0.7, fr * 3.8 + fr * 0.5, fr * 0.36, fr * 0.36, fr * 0.2));
     });
     face.add(eyes);
     var bm = mat(0xf59a9a, { rough: 0.9, op: 0.7, transparent: true });
     [-1, 1].forEach(function (s) {
-      face.add(mesh(SG.mid, bm, s * fr * 3.0, -fr * 0.6, fr * 3.1, fr * 1.1, fr * 0.65, fr * 0.4));
+      face.add(mesh(SG.mid, bm, s * fr * 3.1, -fr * 0.6, fr * 3.6, fr * 1.1, fr * 0.65, fr * 0.4));
     });
-    var mo = mesh(torusArc(Math.PI, 0.2, 16), mat(0x5a3a30, { rough: 0.5 }), 0, -fr * 0.9, fr * 3.5);
+    var mo = mesh(torusArc(Math.PI, 0.2, 16), mat(0x5a3a30, { rough: 0.5 }), 0, -fr * 0.9, fr * 4.0);
     mo.rotation.z = Math.PI;
     mo.scale.set(fr * 0.85, fr * 0.7, fr * 0.85);
     face.add(mo);

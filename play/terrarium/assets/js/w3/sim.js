@@ -679,7 +679,7 @@
         var face = g.userData.parts.face;
         face.position.copy(m.position);
         face.quaternion.copy(m.quaternion);
-        face.translateZ(0.052);
+        face.translateZ(0.078);
       }
     }
   }
