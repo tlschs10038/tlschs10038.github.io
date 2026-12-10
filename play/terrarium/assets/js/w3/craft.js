@@ -188,13 +188,17 @@
     var lampMat = mat(0xfff4d0, { emissive: 0xffe9a8, emissiveIntensity: 1.4 });
     var lamp = mesh(new THREE.SphereGeometry(0.026, 8, 6), lampMat, 0, 0.075, 0.14);
     body.add(lamp);
-    var spot = new THREE.SpotLight(0xffeec0, 0, 5.5, 0.62, 0.55, 1.1);
+    var spot = new THREE.SpotLight(0xffeec0, 0, 12, 0.95, 0.86, 1.25);
     spot.position.set(0, 0.07, 0.14);
     var tgt = new THREE.Object3D();
     tgt.position.set(0, -0.2, 2.4);
     body.add(tgt);
     spot.target = tgt;
     body.add(spot);
+    /* 기체를 감싸는 은은한 작업등 — 굴 벽이 사방에서 보이게 */
+    var glow = new THREE.PointLight(0xffd8ac, 0, 7.5, 1.3);
+    glow.position.set(0, 0.02, 0.02);
+    body.add(glow);
     /* 옆 트레드 */
     [-1, 1].forEach(function (s) {
       var tr = mesh(new THREE.BoxGeometry(0.035, 0.075, 0.26), trim, s * 0.105, -0.055, -0.02);
@@ -203,6 +207,15 @@
         var lug = mesh(new THREE.BoxGeometry(0.04, 0.012, 0.02), steel, s * 0.105, -0.085, k * 0.05);
         body.add(lug);
       }
+    });
+    /* 뒤쪽 마감 — 빈 원판 대신 후미 해치·배기구·후미등 */
+    var hatch = mesh(new THREE.CylinderGeometry(0.075, 0.078, 0.02, 12), mat(0x7d5c3c, { roughness: 0.7, metalness: 0.3 }), 0, -0.005, -0.17);
+    hatch.rotation.x = Math.PI / 2;
+    body.add(hatch);
+    var hatchRing = mesh(new THREE.TorusGeometry(0.082, 0.008, 5, 16), steel, 0, -0.005, -0.165);
+    body.add(hatchRing);
+    [-1, 1].forEach(function (s) {
+      body.add(mesh(new THREE.SphereGeometry(0.012, 7, 5), mat(0xffd9a0, { emissive: 0xffb060, emissiveIntensity: 0.9 }), s * 0.055, 0.045, -0.165));
     });
     /* 뒤 배기 */
     var ex = new THREE.Group();
@@ -216,6 +229,7 @@
     g.add(body);
     g.userData.spins = [flute, ex];
     g.userData.lamp = spot;
+    g.userData.glow = glow;
     g.userData.lampMat = lampMat;
     return g;
   }
@@ -312,12 +326,22 @@
     C.group.rotateY(C.yaw + Math.PI);
     C.group.rotateX(C.pitch * 0.85);
     C.group.rotateZ(C.roll || 0);
-    /* 땅속·3인칭이 아니면 기체는 숨기고 조종석만 */
-    C.group.visible = C.on && !(C.view === 'fp' && C.form !== 'drill');
+    /* 1인칭일 때는 기체 몸체가 카메라를 감싸 화면을 가리므로 메시만 숨깁니다.
+       (조명은 몸체에 달려 있어 그대로 두어야 전방 탐사등이 켜집니다) */
+    C.group.visible = C.on;
+    var fpNow = C.on && (C.view === 'fp' || C.forceHide);
+    Object.keys(C.forms).forEach(function (kk) {
+      C.forms[kk].traverse(function (o) { if (o.isMesh) o.visible = !fpNow; });
+    });
     if (C.forms[C.form] && C.forms[C.form].userData.lamp) {
       var lamp = C.forms[C.form].userData.lamp;
       if (lamp.isSpotLight) {
-        lamp.intensity = C.on ? (C.form === 'sub' ? 5.2 : C.form === 'drill' ? 4.4 : 0) : 0;
+        if (C.on) {
+          lamp.intensity = C.form === 'sub' ? 3.4 : C.form === 'drill' ? 1.35 : 0;
+          if (C.form === 'drill') {
+            lamp.angle = 0.95; lamp.penumbra = 0.86; lamp.distance = 12; lamp.decay = 1.25;
+          }
+        } else lamp.intensity = 0;
       } else if (lamp.isPointLight) {
         lamp.intensity = C.on ? 0.8 : 0;
       }
@@ -336,7 +360,7 @@
     if (ter.solid(cx, cy, cz)) {
       /* 흙에 닿으면 그 자리를 파고 들어갑니다(굴착기) */
       if (C.form === 'drill') {
-        var n = ter.dig(C.x, C.y, C.z, 0.34);
+        var n = ter.dig(C.x, C.y, C.z, 0.52);
         if (n) { ter.pendingDig = true; C.dug = (C.dug || 0) + n; }
       } else {
         C.y = Math.max(C.y, (ter.colTop(cx, cz) + 1) * T.CELL + 0.18);
@@ -424,7 +448,9 @@
         var speedK = 0.05 + Math.min(1, sp / maxSp) * 0.55;
         C.digT = 0.16;
         var nx = C.x + fx * 0.34, ny = C.y + fy * 0.2, nz = C.z + fz * 0.34;
-        var n2 = W.terrain.dig(nx, ny, nz, 0.42);
+        var n2 = W.terrain.dig(nx, ny, nz, 0.62);
+        /* 기체 몸통 자리도 함께 파서 좁은 굴에 끼지 않게 */
+        W.terrain.dig(C.x, C.y, C.z, 0.5);
         if (n2) {
           W.terrain.pendingDig = true;
           if (W.puff) W.puff(nx, ny, nz, 3, 0x8a6a48);
@@ -444,10 +470,13 @@
       });
     }
     if (C.forms.sub && C.forms.sub.userData.lamp) {
-      C.forms.sub.userData.lamp.intensity = C.form === 'sub' ? 5.2 : 0;
+      C.forms.sub.userData.lamp.intensity = C.form === 'sub' ? 3.4 : 0;
     }
     if (C.forms.drill && C.forms.drill.userData.lamp) {
-      C.forms.drill.userData.lamp.intensity = C.form === 'drill' ? 4.4 : 0;
+      C.forms.drill.userData.lamp.intensity = C.form === 'drill' ? 1.35 : 0;
+    }
+    if (C.forms.drill && C.forms.drill.userData.glow) {
+      C.forms.drill.userData.glow.intensity = C.form === 'drill' ? 0.55 : 0;
     }
     syncMesh();
 

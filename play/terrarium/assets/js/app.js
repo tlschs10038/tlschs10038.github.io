@@ -2042,6 +2042,8 @@
     if (!S.craftStart) return;
     var st = S.craftState ? S.craftState() : null;
     if ((st && st.on) || forceOff) {
+      /* 땅속에 있으면 '나가기'는 지표로 올라오는 것까지 — 한 번에 돌아옵니다 */
+      try { if (S.burrow && S.burrow().on) S.exitBurrow(false); } catch (e) {}
       S.craftStop();
       showToast(I.t('ui.craftOff'));
     } else {

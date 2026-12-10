@@ -37,13 +37,17 @@
   var underMix = 0, underGoal = 0, fpCool = 0, fpLift = 0, underFlip = false;
   /* 줌으로 지표→지하를 오가는 전환 */
   var zoomDive = null, fpOut = 0, fly = null;
-  var underCut = 2.3, underCutGoal = 2.3;
+  var underCut = 0.55, underCutB = 1.9, underCutGoal = 2.3;
   var fpFade = 0, fpFadeTimer = 0, fadeEl = null;
   var follow = null;
   var xray = 0;
   /* 단면 절개 — 지하 뷰에서 카메라 쪽 흙을 잘라 내고 잘린 면을 세웁니다 */
   var sliceOn = 0, sliceAxis = 'z', sliceSign = 1, sliceCut = 0, sliceScore = 0;
   var sunLight, hemi, ambient, moonLight, underLight, underLamps = [], underSpot = null, underSpotTarget = null;
+  var skyFogBase = new THREE.Color(0xbcd2cf);
+  var lightBase = { hemi: 0.22, ambient: 0.07, sun: 1.0, fill: 0.45, front: 0.30, moon: 0 };
+  var UNDER_FOG = new THREE.Color(0x33241a);
+  var UNDER_CLEAR = new THREE.Color(0x271a11);
   var skyMesh, sunMesh, moonMesh, clouds = [], glassGroup, caseGroup, raycaster;
   var orbs = [], foods = [], sparkBursts = [];
   var pointer = { x: 0, y: 0, down: false, dragging: false, moved: 0, last: 0, id: null };
@@ -252,10 +256,28 @@
   /* 땅속에서 바깥(유리병 밖 빈 곳)이 뻥 뚫려 보이지 않게 두르는 흙벽 */
   var underShell = null;
   function buildUnderShell() {
-    var geo = new THREE.BoxGeometry(WX + 0.7, WY + 2.4, WZ + 0.7);
-    var mat = new THREE.MeshBasicMaterial({ color: 0x2a1a0e, side: THREE.BackSide, fog: true });
+    var geo = new THREE.SphereGeometry(Math.max(WX, WZ) * 1.45, 24, 16);
+    var mat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, depthTest: false, fog: false,
+      uniforms: {
+        cTop: { value: new THREE.Color(0x3d2a1a) },
+        cMid: { value: new THREE.Color(0x6a4a2e) },
+        cLow: { value: new THREE.Color(0x4a3320) }
+      },
+      vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+      fragmentShader: [
+        'uniform vec3 cTop; uniform vec3 cMid; uniform vec3 cLow; varying vec3 vP;',
+        'void main(){',
+        '  float h = clamp(vP.y * 0.5 + 0.5, 0.0, 1.0);',
+        '  vec3 c = h < 0.5 ? mix(cLow, cMid, h * 2.0) : mix(cMid, cTop, (h - 0.5) * 2.0);',
+        '  gl_FragColor = vec4(c, 1.0);',
+        '}'
+      ].join('\n')
+    });
     underShell = new THREE.Mesh(geo, mat);
-    underShell.position.set(WX / 2, WY / 2 - 1.1, WZ / 2);
+    /* 땅속 배경 — 늘 가장 먼저 깔려, 흙에 뚫린 틈으로 시커먼 허공이 보이지 않게 합니다 */
+    underShell.renderOrder = -3;
+    underShell.position.set(WX / 2, 2.4, WZ / 2);
     underShell.visible = false;
     underShell.frustumCulled = false;
     scene3.add(underShell);
@@ -305,8 +327,7 @@
     underLamps.forEach(function (l) { scene3.add(l); });
     /* 탐험 등불 — 카메라가 보는 쪽을 비추는 헤드랜턴 */
     underSpot = new THREE.SpotLight(0xfff0d2, 0, 26, 0.95, 0.55, 1.0);
-    underSpot.position.set(WX / 2, -10, WZ / 2);
-    scene3.add(underSpot);
+    underSpot.position.set(WX / 2, -10, WZ / 2);    scene3.add(underSpot);
     underSpotTarget = new THREE.Object3D();
     underSpotTarget.position.set(WX / 2, -9, WZ / 2 - 4);
     scene3.add(underSpotTarget);
@@ -458,6 +479,7 @@
     skyMesh.material.uniforms.bottom.value.copy(skyBot);
     skyMesh.material.uniforms.night.value = night ? 1 : 0;
     scene3.fog.color.copy(skyBot).lerp(skyTop, 0.3);
+    skyFogBase.copy(scene3.fog.color);
     scene3.background = null;
     renderer.setClearColor(scene3.fog.color, 1);
 
@@ -482,6 +504,13 @@
     moonLight.intensity = night ? 0.22 : 0;
     if (W.fill) W.fill.intensity = night ? 0.14 : 0.42;
     if (W.front) W.front.intensity = night ? 0.10 : 0.30;
+    /* 땅속 조명이 이 위에 덮어쓰므로 지상 기본값을 따로 기억해 둡니다 */
+    lightBase.sun = sunLight.intensity;
+    lightBase.hemi = hemi.intensity;
+    lightBase.ambient = ambient.intensity;
+    lightBase.moon = moonLight.intensity;
+    lightBase.fill = W.fill ? W.fill.intensity : 0.42;
+    lightBase.front = W.front ? W.front.intensity : 0.30;
     waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x4f9e9e : 0x69b2c0);
     if (night) {
       waterMat.uniforms.uShallow.value.multiplyScalar(0.55);
@@ -533,10 +562,11 @@
     if (fp.on) {
       fpGoal.pitch = clamp(fpGoal.pitch, -1.45, 1.45);
       var e = fpGoal.eye;
-      /* 유리병 바깥으로만 나가지 않게 — 흙이든 굴이든 어디로든 갑니다 */
-      e.x = clamp(e.x, 0.42, WX - 0.42);
-      e.z = clamp(e.z, 0.42, WZ - 0.42);
-      e.y = clamp(e.y, 0.26, WY - 0.30);
+      /* 유리병 바깥으로만 나가지 않게 — 흙이든 굴이든 어디로든 갑니다.
+         가장자리 0.9 는 남겨 두어 유리면에 끼어 흙에 파묻히는 일이 없게. */
+      e.x = clamp(e.x, 0.90, WX - 0.90);
+      e.z = clamp(e.z, 0.90, WZ - 0.90);
+      e.y = clamp(e.y, 0.30, WY - 0.30);
       return;
     }
     camGoal.phi = clamp(camGoal.phi, 0.20, 1.48);
@@ -682,7 +712,9 @@
         }
         if (len > bestLen) { bestLen = len; bestYaw = yaw; }
       }
-      var score = bestLen + Math.min(s.air, 90) * 0.012;
+      /* 너무 얕은 자리(지표 바로 밑)보다 조금 깊은 굴을 먼저 — 들어가자마자 흙속이 느껴지게 */
+      var depthBonus = Math.min(4, Math.max(0, surfaceAt(s.x, s.z) - s.y)) * 0.55;
+      var score = bestLen + Math.min(s.air, 90) * 0.012 + depthBonus;
       /* 땅속 생물이 가까이 있으면 그 자리를 먼저 — 들어가자마자 지렁이·두더지가 보이게 */
       var nearC = null, nearD = 99;
       W.creatures.forEach(function (c) {
@@ -894,30 +926,43 @@
     }
     updateLantern();
   }
+  /* 카메라 자리와 바라보는 방향을 기준으로 땅속 탐사등을 배치합니다.
+     - underSpot  : 바라보는 쪽을 비추는 전방 탐사등 (부드러운 감쇠)
+     - underLamps : 가까운 벽을 살짝 더 밝히는 보조 점등 */
   function updateLantern() {
-    if (!fp.on || !underLamps || underLamps.length < 3) return;
-    var e = fp.eye;
-    underLamps[0].position.set(e.x, e.y + 0.08, e.z);
-    underLamps[0].intensity = 1.35;
-    underLamps[0].distance = 10;
-    underLamps[1].position.set(e.x + Math.cos(fp.yaw) * 0.4, e.y + 0.62, e.z - Math.sin(fp.yaw) * 0.4);
-    underLamps[1].intensity = 0.5;
-    underLamps[1].distance = 9;
-    underLamps[2].position.set(e.x, e.y - 0.62, e.z);
-    underLamps[2].intensity = 0.35;
-    underLamps[2].distance = 6;
+    if (!fp.on) return;
+    var e = camera ? camera.position : fp.eye;
+    var yaw = fp.yaw, pitch = fp.pitch;
+    var cy = Math.cos(pitch), sy = Math.sin(pitch);
+    var fx = -Math.sin(yaw) * cy, fy = sy, fz = -Math.cos(yaw) * cy;
     if (underSpot && underSpotTarget) {
-      var cy = Math.cos(fp.pitch), sy = Math.sin(fp.pitch);
-      underSpot.position.set(e.x, e.y + 0.06, e.z);
-      underSpotTarget.position.set(e.x - Math.sin(fp.yaw) * cy * 6, e.y + sy * 6, e.z - Math.cos(fp.yaw) * cy * 6);
-      underSpot.intensity = 4.6;
+      underSpot.position.set(e.x, e.y + 0.05, e.z);
+      underSpotTarget.position.set(e.x + fx * 6, e.y + fy * 6, e.z + fz * 6);
+      underSpot.intensity = 1.15;
+      underSpot.distance = 16;
+      underSpot.angle = 0.92;
+      underSpot.penumbra = 0.86;
+      underSpot.decay = 1.35;
+    }
+    if (underLamps && underLamps.length >= 3) {
+      /* 카메라를 따라다니는 등불 세 개 — 사방 흙벽을 고르게, 위·아래로 입체감 */
+      underLamps[0].position.set(e.x, e.y + 0.14, e.z);
+      underLamps[0].intensity = 1.15;
+      underLamps[0].distance = 10;
+      underLamps[0].decay = 1.5;
+      underLamps[1].position.set(e.x + fx * 0.7, e.y + 1.05, e.z + fz * 0.7);
+      underLamps[1].intensity = 0.55;
+      underLamps[1].distance = 8;
+      underLamps[2].position.set(e.x - fx * 0.9, e.y - 0.70, e.z - fz * 0.9);
+      underLamps[2].intensity = 0.28;
+      underLamps[2].distance = 6;
     }
   }
 
-  /* 땅속일 때의 하늘·안개·유리 — 흙 너머 하늘이 새어 보이지 않게 */
+  /* 땅속일 때의 하늘·안개·유리 — 흙 너머 하늘이 새어 보이지 않게 하되,
+     칠흑이 아니라 따뜻한 흙빛 안개로 깊이감을 남깁니다. */
   function applyUnderLook(k) {
     var on = k > 0.002;
-    var skin = on ? 1 - k : k;
     if (skyMesh) skyMesh.visible = !on;
     clouds.forEach(function (c) { c.g.visible = !on; });
     if (on) {
@@ -926,15 +971,22 @@
       if (caseGroup) caseGroup.visible = false;
       glassGroup.visible = false;
       if (underShell) underShell.visible = true;
-      scene3.fog.color.setHex(0x180d05);
-      scene3.fog.density = 0.05;
-      renderer.setClearColor(0x120a04, 1);
-      if (W.front) W.front.intensity = 0.16;
-      if (W.fill) W.fill.intensity = 0.20;
-      hemi.intensity = 0.78;
-      hemi.color.setHex(0x9fb2cc);
-      hemi.groundColor.setHex(0x3d2714);
-      ambient.intensity = 0.16;
+      var t = on ? clamp(k, 0, 1) : 0;
+      scene3.fog.color.copy(skyFogBase).lerp(UNDER_FOG, t);
+      scene3.fog.density = lerp(0.0035, 0.085, t);
+      renderer.setClearColor(scene3.fog.color, 1);
+      /* 지상 광원은 줄이고, 땅속 등불이 벽을 밝힙니다 */
+      if (W.front) W.front.intensity = lerp(lightBase.front, 0.06, t);
+      if (W.fill) W.fill.intensity = lerp(lightBase.fill, 0.10, t);
+      sunLight.intensity = lerp(lightBase.sun, 0.02, t);
+      /* 땅속에서는 해 그림자 지도가 필요 없습니다 — 그리지 않아 프레임을 아낍니다 */
+      sunLight.castShadow = t < 0.5;
+      moonLight.intensity = lerp(lightBase.moon, 0, t);
+      hemi.intensity = lerp(lightBase.hemi, 0.40, t);
+      hemi.color.setHex(0xffd9b4).lerp(new THREE.Color(0x9fb2cc), 1 - t);
+      hemi.groundColor.setHex(0x6b4a2c).lerp(new THREE.Color(0x3d2714), 1 - t);
+      ambient.intensity = lerp(lightBase.ambient, 0.15, t);
+      ambient.color.setHex(0xffe2c0);
     } else if (underFlip) {
       underFlip = false;
       if (sunMesh) sunMesh.visible = !isNightLook();
@@ -943,6 +995,9 @@
       if (underShell) underShell.visible = false;
       glassGroup.visible = !xray;
       if (W.terrain.setGhost) W.terrain.setGhost(!!xray);
+      scene3.fog.density = 0.0035;
+      sunLight.castShadow = true;
+      ambient.color.setHex(0xffffff);
       applySkyColors(true);
     }
   }
@@ -1002,6 +1057,32 @@
     }
   }
 
+  /* 지하 카메라가 흙에 파묻히면 가까운 빈 곳으로 밀어냅니다(오픈월드식 카메라 충돌).
+     기체·시선 기준으로 가장 가까운 공기 자리를 찾아 시커먼 화면을 막습니다. */
+  function camFreeAt(x, y, z, r) {
+    if (!W || !W.terrain) return true;
+    var T = W.terrain, rr = r || 0.16;
+    var gx = Math.floor(x / CELL), gy = Math.floor(y / CELL), gz = Math.floor(z / CELL);
+    if (T.solid(gx, gy, gz)) return false;
+    if (T.solid(Math.floor((x + rr) / CELL), gy, gz)) return false;
+    if (T.solid(Math.floor((x - rr) / CELL), gy, gz)) return false;
+    if (T.solid(gx, Math.floor((y + rr) / CELL), gz)) return false;
+    if (T.solid(gx, Math.floor((y - rr) / CELL), gz)) return false;
+    if (T.solid(gx, gy, Math.floor((z + rr) / CELL))) return false;
+    if (T.solid(gx, gy, Math.floor((z - rr) / CELL))) return false;
+    return true;
+  }
+  /* eye 에서 dir 쪽으로 dist 만큼 떨어진 자리를 찾되, 흙에 막히면 가까운 자리를 씁니다 */
+  function placeCamBehind(ex, ey, ez, dx, dy, dz, dist) {
+    var steps = [1, 0.86, 0.72];
+    for (var i = 0; i < steps.length; i++) {
+      var d = dist * steps[i];
+      var x = ex - dx * d, y = ey + 0.62 * steps[i] - dy * d, z = ez - dz * d;
+      if (camFreeAt(x, y, z, 0.14)) return { x: x, y: y, z: z, d: d };
+    }
+    return null;
+  }
+
   function updateCraftCamera(dt) {
     var pose = CRAFT.cameraPose(cssW < 700 ? 1.85 : 1);
     if (!craftCam.init) {
@@ -1058,25 +1139,36 @@
         fp.eye.y = fpGoal.eye.y;
         if (climbToSurface()) return;
       }
+      /* ▲/▼ 버튼만 눌러도 상승·하강 (조이스틱과 별개) */
+      if (fpLift && fpOut <= 0) {
+        fpGoal.eye.y = clamp(fpGoal.eye.y + fpLift * 1.7 * dt, 0.26, WY - 0.30);
+        fp.eye.y = fpGoal.eye.y;
+      }
       /* 땅속 — 눈(eye)은 정확히, 고개만 부드럽게 */
-      var kf = Math.min(1, dt * 15);
+      var kf = Math.min(1, dt * 22);
       fp.yaw += (fpGoal.yaw - fp.yaw) * kf;
       fp.pitch += (fpGoal.pitch - fp.pitch) * kf;
       fp.eye.x = fpGoal.eye.x; fp.eye.y = fpGoal.eye.y; fp.eye.z = fpGoal.eye.z;
       /* 나는 느낌 — 아주 살짝 흔들림 */
       var bob = Math.sin(time * 7.2) * 0.006;
       if (craftOn() && CRAFT.state().view === 'tp') {
-        /* 땅속 3인칭 — 굴착기 기체를 뒤에서 바라봅니다(뒤가 흙으로 막혔으면 조종석으로) */
+        /* 땅속 3인칭 — 굴착기 기체를 뒤에서 바라봅니다.
+           뒤가 흙으로 막혔으면 기체에 바짝 붙어(조종석에 가깝게) 봅니다. */
         var cy2 = Math.cos(fp.yaw), sy2 = Math.sin(fp.yaw), cp3 = Math.cos(fp.pitch), sp3 = Math.sin(fp.pitch);
         var dx3 = -sy2 * cp3, dy3 = sp3, dz3 = -cy2 * cp3;
-        var bx = fp.eye.x - dx3 * 1.55, by = fp.eye.y - dy3 * 1.55 + 0.42, bz = fp.eye.z - dz3 * 1.55;
-        var blocked = W.terrain.solid(Math.floor(bx / CELL), Math.floor(by / CELL), Math.floor(bz / CELL));
-        if (blocked) {
-          camera.position.set(fp.eye.x, fp.eye.y + bob, fp.eye.z);
-          camera.lookAt(fp.eye.x - Math.sin(fp.yaw) * cp3, camera.position.y + sp3, fp.eye.z - Math.cos(fp.yaw) * cp3);
+        var spot = placeCamBehind(fp.eye.x, fp.eye.y, fp.eye.z, dx3, dy3, dz3, 1.95);
+        if (CRAFT.obj) CRAFT.obj().forceHide = !spot;
+        if (spot) {
+          var kc = Math.min(1, dt * 9);
+          craftCam.x += (spot.x - craftCam.x) * kc;
+          craftCam.y += (spot.y - craftCam.y) * kc;
+          craftCam.z += (spot.z - craftCam.z) * kc;
+          camera.position.set(craftCam.x, craftCam.y, craftCam.z);
+          camera.lookAt(fp.eye.x + dx3 * 2.1, fp.eye.y + 0.30 + dy3 * 2.1, fp.eye.z + dz3 * 2.1);
         } else {
-          camera.position.set(bx, by, bz);
-          camera.lookAt(fp.eye.x + dx3 * 1.3, fp.eye.y + dy3 * 1.3, fp.eye.z + dz3 * 1.3);
+          craftCam.x = fp.eye.x; craftCam.y = fp.eye.y; craftCam.z = fp.eye.z;
+          camera.position.set(fp.eye.x, fp.eye.y + bob, fp.eye.z);
+          camera.lookAt(fp.eye.x + dx3 * 3, camera.position.y + sp3 * 3, fp.eye.z + dz3 * 3);
         }
       } else {
         camera.position.set(fp.eye.x, fp.eye.y + bob, fp.eye.z);
@@ -1103,10 +1195,10 @@
       var ax = camAxis();
       if (ax.axis !== sliceAxis || ax.sign !== sliceSign) sliceSetup(true);
     }
-    var k = Math.min(1, dt * 8);
+    var k = Math.min(1, dt * 16);
     cam.theta += (camGoal.theta - cam.theta) * k;
     cam.phi += (camGoal.phi - cam.phi) * k;
-    cam.dist += (camGoal.dist - cam.dist) * Math.min(1, dt * 9);
+    cam.dist += (camGoal.dist - cam.dist) * Math.min(1, dt * 14);
     cam.tx += (camGoal.tx - cam.tx) * k;
     cam.ty += (camGoal.ty - cam.ty) * k;
     cam.tz += (camGoal.tz - cam.tz) * k;
@@ -1454,7 +1546,7 @@
       else setLayer('under');
     });
     var lift = document.createElement('div');
-    lift.className = 'w3-lift';
+    lift.className = 'w3-lift-inner';
     [['1', '▲'], ['-1', '▼']].forEach(function (pair) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -1470,7 +1562,10 @@
       lift.appendChild(b);
     });
     pad.appendChild(btn);
-    pad.appendChild(lift);
+    /* 상승·하강은 따로 화면 오른쪽에 — 왼손 조이스틱과 손가락이 겹치지 않게 */
+    var liftWrap = document.createElement('div');
+    liftWrap.className = 'w3-lift';
+    liftWrap.appendChild(lift);
     /* 탐사정 — 생태계 속으로 직접 들어가 보는 탐험 모드 */
     var cb = document.createElement('button');
     cb.type = 'button';
@@ -1483,12 +1578,18 @@
     pad.appendChild(cb);
     craftBtn = cb;
     host.appendChild(pad);
-    padEl = pad; padBtn = btn; liftEl = lift;
+    host.appendChild(liftWrap);
+    padEl = pad; padBtn = btn; liftEl = liftWrap;
     syncUnderPad();
   }
   function syncUnderPad() {
     if (!padEl) return;
     padEl.classList.toggle('is-under', !!fp.on);
+    var onCraft = !!(CRAFT && CRAFT.state().on);
+    if (document.body) {
+      document.body.classList.toggle('is-craft', onCraft);
+      document.body.classList.toggle('is-under', !!fp.on);
+    }
     var lb = padBtn.querySelector('.w3-underlabel');
     if (lb) lb.textContent = underLabel();
     padBtn.setAttribute('aria-pressed', fp.on ? 'true' : 'false');
@@ -1540,6 +1641,7 @@
     el.addEventListener('pointerdown', function (e) {
       e.preventDefault();
       if (joy.id !== null) return;
+      lookVel.x = 0; lookVel.y = 0;      /* 조이스틱을 잡으면 남아 있던 시점 관성은 멈춥니다 */
       joy.id = e.pointerId;
       joy.on = true;
       el.classList.add('is-on');
@@ -1586,24 +1688,80 @@
     return { x: e.clientX - r.left, y: e.clientY - r.top };
   }
 
+  /* ── 시점 조작 (오픈월드 표준) ─────────────────────────
+     · 왼손 조이스틱  = 카메라 기준 이동 (지상 평행 / 굴·굴착기는 바라보는 방향)
+     · 오른손 드래그  = 시점 회전 (좌우 요 + 상하 피치), 놓으면 관성으로 부드럽게 마무리
+     · 두 손가락 핀치 = 거리 비례 줌 (계속 당기면 지하 진입, 밀면 지표 복귀)
+     포인터는 pointerId 별로 나누어 조이스틱·시점·핀치가 서로 겹치지 않습니다. */
+  var lookVel = { x: 0, y: 0 };          // 놓은 뒤 남는 회전 관성 (rad/s)
+  var lookHold = 0;                      // 이번 프레임에도 손가락이 시점을 잡고 있는지
+  var lastLookT = 0;
+  var pinchClose = 0;                    // 이번 핀치에서 오므린 누적량(지하에서 떠오르기)
+
+  function lookSens() {
+    if (fp.on) return { x: 0.0042, y: 0.0036 };
+    if (craftOn()) return { x: 0.0040, y: 0.0032 };
+    return { x: 0.0052, y: 0.0042 };
+  }
+  function applyLook(dx, dy, dt) {
+    var s = lookSens();
+    var ax = -dx * s.x, ay = -dy * s.y;
+    if (fp.on) fpTurn(ax, ay);
+    else if (craftOn()) CRAFT.turn(ax, ay);
+    else {
+      camGoal.theta += ax;
+      camGoal.phi = clamp(camGoal.phi + ay, 0.18, 1.50);
+      clampCam();
+    }
+    follow = null;
+    if (dt > 0.0005 && dt < 0.2) {
+      /* 마지막 손놀림 속도를 기억 — 놓으면 이 속도로 살짝 더 돌아갑니다 */
+      lookVel.x = ax / dt * 0.60 + lookVel.x * 0.40;
+      lookVel.y = ay / dt * 0.60 + lookVel.y * 0.40;
+    }
+    lookHold = 1;
+    lastLookT = performance.now();
+  }
+  /* 놓은 뒤 관성 — 갑작스러운 튐 없이 지수 감쇠 */
+  function lookInertia(dt) {
+    if (lookHold) { lookHold = 0; return; }
+    if (Math.abs(lookVel.x) < 0.02 && Math.abs(lookVel.y) < 0.02) { lookVel.x = lookVel.y = 0; return; }
+    dt = Math.min(dt, 0.05);
+    var ax = lookVel.x * dt, ay = lookVel.y * dt;
+    if (fp.on) fpTurn(ax, ay);
+    else if (craftOn()) CRAFT.turn(ax, ay);
+    else {
+      camGoal.theta += ax;
+      camGoal.phi = clamp(camGoal.phi + ay, 0.18, 1.50);
+      clampCam();
+    }
+    var k = Math.pow(0.012, dt);          // 0.25초 남짓 미끄러짐
+    lookVel.x *= k; lookVel.y *= k;
+  }
+
+  function startPinch(a, b) {
+    var ta = touches[a], tb = touches[b];
+    if (!ta || !tb) return;
+    pinchState = {
+      a: a, b: b,
+      d: Math.hypot(ta.x - tb.x, ta.y - tb.y),
+      theta: Math.atan2(tb.y - ta.y, tb.x - ta.x),
+      cx: (ta.x + tb.x) / 2, cy: (ta.y + tb.y) / 2
+    };
+    pinchClose = 0;
+    lookVel.x = 0; lookVel.y = 0;
+    pointer.dragging = false;
+    multiTouch = true;
+  }
+
   function onDown(e) {
     canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
     var p = localPos(e);
     touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType, kind: null };
     var ids = Object.keys(touches);
-    if (ids.length >= 2) {
-      var a = touches[ids[0]], b = touches[ids[1]];
-      pinchState = {
-        d: Math.hypot(a.x - b.x, a.y - b.y),
-        theta: Math.atan2(b.y - a.y, b.x - a.x),
-        cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2
-      };
-      pointer.dragging = false;
-      multiTouch = true;
-      return;
-    }
-    pointer.down = true; pointer.moved = 0;
-    pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
+    if (ids.length === 2) { startPinch(ids[0], ids[1]); return; }
+    if (ids.length > 2) return;
+    pointer.down = true; pointer.moved = 0; pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
     if (hooks.onGesture) hooks.onGesture();
     if (!fp.on && e.pointerType === 'mouse' && e.button === 0 && (mode === 'tool' || craftOn()) && tool !== 'pet' && tool !== 'plant' && tool !== 'food') {
       /* 누르는 즉시 적용하는 도구(삽·메우기·물·손전등) — 끌면 이어서 적용합니다.
@@ -1618,42 +1776,51 @@
     var t = touches[e.pointerId];
     if (!t) { pointer.x = p.x; pointer.y = p.y; return; }
     var dx = p.x - t.x, dy = p.y - t.y;
+    var now = performance.now();
+    var dts = Math.max(0.001, (now - (t.lastT || (now - 16))) / 1000);
+    t.lastT = now;
     t.x = p.x; t.y = p.y;
     pointer.moved += Math.abs(dx) + Math.abs(dy);
 
-    var ids = Object.keys(touches);
-    if (ids.length >= 2 && pinchState) {
-      /* 두 손가락 — 벌리면 확대, 비틀면 회전 (굴 속에서는 앞뒤로 걷기) */
-      var a = touches[ids[0]], b = touches[ids[1]];
-      var nd = Math.hypot(a.x - b.x, a.y - b.y);
-      var ang = Math.atan2(b.y - a.y, b.x - a.x);
-      var cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
-      var dcx = cx - pinchState.cx, dcy = cy - pinchState.cy;
+    var pid = String(e.pointerId);
+    if (pinchState && (pid === pinchState.a || pid === pinchState.b)) {
+      /* 두 손가락 — 벌리면 확대(지하에서는 앞으로), 오무리면 축소(지하에서는 떠오르기) */
+      var ta = touches[pinchState.a], tb = touches[pinchState.b];
+      if (!ta || !tb) return;
+      var nd = Math.hypot(ta.x - tb.x, ta.y - tb.y);
+      var ang = Math.atan2(tb.y - ta.y, tb.x - ta.x);
+      var cx = (ta.x + tb.x) / 2, cy = (ta.y + tb.y) / 2;
       var dth = ang - pinchState.theta;
-      if (pinchState.d > 8) {
-        var ratio = pinchState.d / Math.max(8, nd);
-        /* 한 프레임에 너무 크게 바뀌지 않게 다듬고, 로그 스케일로 부드럽게 */
-        ratio = clamp(ratio, 0.86, 1.16);
+      var dcx = cx - pinchState.cx, dcy = cy - pinchState.cy;
+      if (pinchState.d > 10 && nd > 10) {
+        var ratio = nd / pinchState.d;              // >1 벌림, <1 오므림
+        ratio = clamp(ratio, 0.90, 1.11);
         if (fp.on) {
-          /* 굴 안 — 벌리면 앞으로, 오무리면(줌아웃) 지표로 떠오릅니다 */
-          if (ratio > 1.03) zoomOutUnder();
-          else fpWalk(-(ratio - 1) * 2.6, -dcx * 0.006);
-        } else if (ratio < 1) {
-          var kz = Math.pow(ratio, 0.85);
-          var ndist = camGoal.dist * kz;
-          if (ndist <= ZOOM_NEAR) {
-            ndist = camGoal.dist - (camGoal.dist - ndist) * 0.55;
-            diveCharge += (1 - kz) * 9;
+          if (ratio > 1.004) fpWalk(1.1 * (ratio - 1) * 18 * dts * 60 / 60, 0);
+          else if (ratio < 0.996) {
+            pinchClose += (1 - ratio);
+            fp.eye.y = Math.min(WY - 0.34, fp.eye.y + (1 - ratio) * 26 * dts);
+            fpGoal.eye.y = fp.eye.y;
+            if (pinchClose > 0.16) zoomOutUnder();
           }
-          if (ndist <= ZOOM_DIVE_DIST && diveCharge >= 1 && fpCool <= 0) { startZoomDive(); }
-          else {
-            camGoal.dist = clamp(ndist, 4.5, 46);
-            if (Math.abs(dth) > 0.05) camGoal.theta -= dth * 0.7;
-          }
+        } else if (craftOn()) {
+          /* 굴착기 — 벌리면 앞으로 밀기, 오므리면 뒤로 */
+          CRAFT.push(ratio > 1 ? 1 : -1);
         } else {
-          camGoal.dist = clamp(camGoal.dist * Math.pow(ratio, 0.85), 4.5, 46);
-          diveCharge = Math.max(0, diveCharge - 0.3);
-          if (Math.abs(dth) > 0.05) camGoal.theta -= dth * 0.7;
+          var kz = Math.pow(ratio, 0.9);
+          var ndist = camGoal.dist / kz;
+          if (ratio > 1) {
+            if (ndist <= ZOOM_NEAR) {
+              ndist = camGoal.dist - (camGoal.dist - ndist) * 0.5;
+              diveCharge += (ratio - 1) * 26;
+            }
+            if (ndist <= ZOOM_DIVE_DIST && diveCharge >= 1 && fpCool <= 0) startZoomDive();
+            else camGoal.dist = clamp(ndist, 4.5, 46);
+          } else {
+            camGoal.dist = clamp(ndist, 4.5, 46);
+            diveCharge = Math.max(0, diveCharge - 0.4);
+          }
+          if (Math.abs(dth) > 0.04) camGoal.theta += dth * 0.6;
         }
       }
       pinchState.d = nd; pinchState.theta = ang;
@@ -1662,18 +1829,10 @@
     }
 
     var kind = t.kind;
-    if (kind === 'tool' || (!fp.on && mode === 'tool' && tool !== 'pet')) {
+    if (kind === 'tool' || (!fp.on && mode === 'tool' && tool !== 'pet' && !craftOn())) {
       if (Math.abs(dx) + Math.abs(dy) > 2) { pointer.dragging = true; applyTool(p.x, p.y, false); }
-    } else if (fp.on) {
-      fpTurn(-dx * 0.0050, -dy * 0.0044);
-      follow = null;
-    } else if (craftOn()) {
-      CRAFT.turn(-dx * 0.0042, -dy * 0.0033);
-      follow = null;
     } else {
-      camGoal.theta -= dx * 0.0056;
-      camGoal.phi = clamp(camGoal.phi - dy * 0.0044, 0.22, 1.48);
-      follow = null;
+      applyLook(dx, dy, dts);
     }
     if (pointer.down) pointer.dragging = pointer.dragging || pointer.moved > 9;
   }
@@ -1682,7 +1841,11 @@
     var t = touches[e.pointerId];
     delete touches[e.pointerId];
     var ids = Object.keys(touches);
-    if (ids.length < 2) pinchState = null;
+    if (pinchState) {
+      if (ids.length < 2) pinchState = null;
+      /* 핀치가 풀려도 남은 손가락이 새 기준에서 이어지도록 좌표를 다시 잡습니다 */
+      ids.forEach(function (id) { var q = touches[id]; if (q) { q.sx = q.x; q.sy = q.y; } });
+    }
     if (ids.length === 0) multiTouch = false;
     if (!t) return;
     var p = localPos(e);
@@ -2671,8 +2834,9 @@
       underMix += (um - underMix) * Math.min(1, dt * 6);
       if (Math.abs(um - underMix) < 0.003) underMix = um;
     }
-    underCut = 0.46;
-    W.terrain.setUnder(underMix > 0.002, underMix, camera.position, underCut);
+    underCut = 0.55;
+    underCutB = 1.9;
+    W.terrain.setUnder(underMix > 0.002, underMix, camera.position, underCut, underCutB);
     /* 땅속에서는 지나가는 자리의 흙을 실제로 파냅니다 — 몸이 흙에 갇히지 않고,
        남은 굴벽은 진짜 지층 그대로 보입니다. */
     if (fp.on && W.terrain && timeScale > 0) carveUnder(dt);
@@ -2681,6 +2845,7 @@
     updateWeatherFX(dt);
     keyPan(dt);
     joyStep(dt);
+    lookInertia(dt);
     craftCreatureReact(dt);
     updateCamera(dt);
     skyMesh.position.copy(camera.position);
@@ -3099,6 +3264,14 @@
     },
     saveNow: saveBiome,
     fps: function () { return Math.round(fps); },
+    input: function () {
+      return {
+        ids: (function () { var a = []; for (var k in touches) a.push(k); return a; })(),
+        pinch: !!pinchState, joy: { on: !!joy.on, x: joy.x, y: joy.y },
+        lookVel: { x: +lookVel.x.toFixed(3), y: +lookVel.y.toFixed(3) },
+        fpLift: fpLift, multi: multiTouch, dragging: pointer.dragging
+      };
+    },
     ver: 'v3-nx32',
     dbg: function () { return { scene3: scene3, camera: camera, caseGroup: caseGroup, glassGroup: glassGroup, sun: sunLight, hemi: hemi, ambient: ambient, sky: skyMesh, renderer: renderer }; }
   };

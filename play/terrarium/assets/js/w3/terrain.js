@@ -192,17 +192,19 @@
     /* 땅속 1인칭 — 카메라 주변을 갈라 내고, 그 너머 흙은 옅게 비쳐 굴·뿌리·생물이 보이게 */
     this.uUnder = { value: 0 };
     this.uEye = { value: new THREE.Vector3(0, -50, 0) };
-    this.uCutR = { value: 2.3 };
-    var uUnder = this.uUnder, uEye = this.uEye, uCutR = this.uCutR;
+    this.uCutR = { value: 0.9 };    // 앞면(굴벽)을 갈라 내는 반경 — 코앞 벽이 화면을 덮지 않게
+    this.uCutB = { value: 1.9 };    // 뒷면(흙 속에 파묻힌 자리)을 갈라 내는 반경 — 카메라를 감싼 흙을 들어냄
+    var uUnder = this.uUnder, uEye = this.uEye, uCutR = this.uCutR, uCutB = this.uCutB;
     mat.onBeforeCompile = function (shader) {
       shader.uniforms.uUnder = uUnder;
       shader.uniforms.uEye = uEye;
       shader.uniforms.uCutR = uCutR;
+      shader.uniforms.uCutB = uCutB;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriN = normal;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;\nuniform float uUnder;\nuniform vec3 uEye;\nuniform float uCutR;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;\nuniform float uUnder;\nuniform vec3 uEye;\nuniform float uCutR;\nuniform float uCutB;')
         .replace('#include <map_fragment>', [
           '#ifdef USE_MAP',
           '  vec3 bw = abs(normalize(vTriN));',
@@ -217,21 +219,36 @@
              불투명하게 남아 굴·뿌리·생물이 선명하게 보입니다. */
           '  if (uUnder > 0.001) {',
           '    float uD = length(vTriPos - uEye);',
-          '    float uWob = 0.22 * sin(vTriPos.x * 3.7 + 1.7) * sin(vTriPos.y * 3.1 + 0.4) * sin(vTriPos.z * 4.1 + 2.2);',
-          '    float uR = max(0.20, uCutR + uWob);',
-          /* 카메라를 감싸는 ‘흙 속면’(뒷면)만 갈라 냅니다 — 굴벽(앞면)은 그대로 남아
-             굴·뿌리·생물이 흙에 가리지 않고 보입니다. */
-          '    if (uD < uR * uUnder && !gl_FrontFacing) discard;',
-          /* 굴벽이 밋밋하지 않도록 — 지층 띠와 알갱이 결을 더합니다 */
-          '    float uBand = sin(vTriPos.y * 4.6 + sin(vTriPos.x * 0.7) * 0.8) * 0.5 + 0.5;',
-          '    vec3 uCell = floor(vTriPos * 11.0);',
+          '    float uWob = 0.10 * sin(vTriPos.x * 3.7 + 1.7) * sin(vTriPos.y * 3.1 + 0.4) * sin(vTriPos.z * 4.1 + 2.2);',
+          '    float uRF = max(0.25, uCutR + uWob);',
+          '    float uRB = max(0.90, uCutB + uWob * 2.6);',
+          /* 코앞의 굴벽(앞면)은 아주 가까울 때만, 카메라를 감싼 흙 속면(뒷면)은 넉넉히
+             들어냅니다 — 어디로 파고들어도 카메라가 흙에 파묻혀 시커먼 화면이 되지 않고,
+             들어낸 자리 너머의 지층 벽이 조명을 받아 보입니다. */
+          '    if (gl_FrontFacing ? (uD < uRF * uUnder) : (uD < uRB * uUnder)) discard;',
+          /* 굴벽이 밋밋하지 않도록 — 높이에 따른 지층 띠 + 알갱이 결 + 자갈 + 금 */
+          '    float uLayer = sin(vTriPos.y * 3.1 + sin(vTriPos.x * 0.55) * 0.7 + sin(vTriPos.z * 0.47) * 0.6);',
+          '    float uBand = uLayer * 0.5 + 0.5;',
+          '    float uDepthT = clamp(vTriPos.y / 7.0, 0.0, 1.0);',
+          '    vec3 uTopC = vec3(0.545, 0.376, 0.227);',
+          '    vec3 uDeepC = vec3(0.400, 0.296, 0.212);',
+          '    vec3 uRockC = vec3(0.520, 0.492, 0.455);',
+          '    vec3 uStrata = mix(mix(uTopC, uDeepC, uBand), uRockC, uDepthT * (0.30 + 0.60 * uBand));',
+          '    diffuseColor.rgb = mix(diffuseColor.rgb, uStrata, 0.40);',
+          '    vec3 uCell = floor(vTriPos * 9.0);',
           '    float uGrain = fract(sin(dot(uCell, vec3(12.9898, 78.233, 37.719))) * 43758.5453);',
-          '    diffuseColor.rgb *= (0.80 + 0.30 * uBand) * (0.90 + 0.20 * uGrain);',
-          '    diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(1.06, 0.93, 0.82), uBand * 0.6);',
+          '    vec3 uPeb = floor(vTriPos * 2.6);',
+          '    float uPebble = fract(sin(dot(uPeb, vec3(7.13, 91.7, 41.3))) * 24634.6345);',
+          '    float uCrack = abs(sin(vTriPos.y * 1.9 + sin(vTriPos.x * 1.15) * 1.9 + sin(vTriPos.z * 0.95) * 1.6));',
+          '    diffuseColor.rgb *= (0.78 + 0.44 * uBand) * (0.90 + 0.20 * uGrain);',
+          '    diffuseColor.rgb = mix(diffuseColor.rgb, uRockC * 1.15, smoothstep(0.88, 0.99, uPebble) * 0.75);',
+          '    diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.0, 0.20, uCrack));',
+          /* 거리에 따라 살짝 가라앉게 — 깊이감 */
+          '    diffuseColor.rgb *= mix(1.04, 0.74, clamp(uD / 9.0, 0.0, 1.0));',
           '  }'
         ].join('\n'));
     };
-    mat.customProgramCacheKey = function () { return 'terr-under-v1'; };
+    mat.customProgramCacheKey = function () { return 'terr-under-v2'; };
     this.cubeMat = mat;
   };
 
@@ -338,12 +355,13 @@
   /* 투시·단면 공통 — 굴 속 빛 */
   /* 땅속 1인칭 — 흙을 카메라 주변에서 갈라 내고 옅게 비칩니다.
      mix 0 → 평소(불투명), 1 → 완전 땅속(앞은 뚫리고 뒤는 비침). */
-  P.setUnder = function (on, mix, eye, cutR) {
+  P.setUnder = function (on, mix, eye, cutR, cutB) {
     var m = this.cubeMat;
     var v = mix == null ? (on ? 1 : 0) : clamp(mix, 0, 1);
     this.uUnder.value = v;
     if (eye) this.uEye.value.copy(eye);
     if (cutR != null) this.uCutR.value = cutR;
+    if (cutB != null) this.uCutB.value = cutB;
     /* 흙은 불투명 그대로 — 카메라를 감싼 뒷면만 셰이더에서 갈라 냅니다 */
     if (this.underOn !== (v > 0.002) && !this._xrayOn) {
       m.transparent = false;
