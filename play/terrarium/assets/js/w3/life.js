@@ -848,7 +848,7 @@
     });
     head.add(eyes); head.add(happy);
     /* 볼터치 */
-    var bm = mat(0xf2969a, { rough: 0.9, op: 0.62, transparent: true });
+    var bm = mat(0xf58a94, { rough: 0.85, op: 0.92, transparent: true });
     [-1, 1].forEach(function (s) {
       head.add(mesh(SG.mid, bm, s * 0.145, -0.02, 0.115, 0.055, 0.035, 0.030));
     });
