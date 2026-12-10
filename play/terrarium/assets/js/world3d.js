@@ -46,7 +46,7 @@
   var sunLight, hemi, ambient, moonLight, underLight, underLamps = [], underSpot = null, underSpotTarget = null;
   var skyFogBase = new THREE.Color(0xbcd2cf);
   var lightBase = { hemi: 0.22, ambient: 0.07, sun: 1.0, fill: 0.45, front: 0.30, moon: 0 };
-  var UNDER_FOG = new THREE.Color(0x33241a);
+  var UNDER_FOG = new THREE.Color(0x3e2c1e);
   var UNDER_CLEAR = new THREE.Color(0x271a11);
   var skyMesh, sunMesh, moonMesh, clouds = [], glassGroup, caseGroup, raycaster;
   var orbs = [], foods = [], sparkBursts = [];
