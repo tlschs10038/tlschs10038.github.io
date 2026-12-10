@@ -1232,7 +1232,7 @@
     var acc = mat(c[2], { rough: 0.50 });
 
     /* 몸통 — 가슴은 복슬, 배는 마디 */
-    var body = capsule(mat(mixHex(c[1], c[0], 0.25), { rough: 0.6 }), 0, 0, 0.002, 0.022, 0.180);
+    var body = capsule(mat(mixHex(c[1], c[0], 0.25), { rough: 0.6 }), 0, 0, 0.002, 0.019, 0.150);
     body.rotation.x = Math.PI / 2;
     g.add(body);
     for (var i = 0; i < 3; i++) {
@@ -1295,7 +1295,7 @@
 
       [-1, 1].forEach(function (s) {
         var pivot = grp(g, 0.008 * s, 0.006, 0.004);
-        pivot.scale.set(s * 1.08, 1.08, 1.08);
+        pivot.scale.set(s * 1.22, 1.18, 1.18);
         /* 테두리 — 살짝 큰 어두운 판을 밑에 깔아 날개 끝 라인을 세웁니다 */
         pivot.add(wingMesh(foreShape(1.028), 1, c[1], 0.96, -0.0035));
         pivot.add(wingMesh(hindShape(1.035), 1, c[1], 0.96, -0.0035));
