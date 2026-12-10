@@ -308,7 +308,8 @@
     var pure = C.form === 'drill' ? false : true;
     C.group.position.set(C.x, C.y, C.z);
     C.group.rotation.set(0, 0, 0);
-    C.group.rotateY(C.yaw);
+    /* 모델의 앞쪽은 +Z — 카메라가 보는 방향(-sin yaw, -cos yaw)과 맞춥니다 */
+    C.group.rotateY(C.yaw + Math.PI);
     C.group.rotateX(C.pitch * 0.85);
     C.group.rotateZ(C.roll || 0);
     /* 땅속·3인칭이 아니면 기체는 숨기고 조종석만 */

@@ -992,10 +992,10 @@
         c.tx = clamp(c.wx + (c.wx - st.x) * 2.6, 1.2, WX - 1.2);
         c.tz = clamp(c.wz + (c.wz - st.z) * 2.6, 1.2, WZ - 1.2);
         c.state = 'walk'; c.stateT = 2.0;
-      } else if (!moving && Math.random() < 0.5) {
-        c.tx = clamp(st.x + rand(-0.55, 0.55), 1.2, WX - 1.2);
-        c.tz = clamp(st.z + rand(-0.55, 0.55), 1.2, WZ - 1.2);
-        c.state = 'walk'; c.stateT = 2.4;
+      } else if (!moving && Math.random() < 0.8) {
+        c.tx = clamp(st.x + rand(-0.5, 0.5), 1.2, WX - 1.2);
+        c.tz = clamp(st.z + rand(-0.5, 0.5), 1.2, WZ - 1.2);
+        c.state = 'walk'; c.stateT = 2.6;
         c.heart = Math.max(c.heart || 0, 0.5);
       }
     }
@@ -1951,7 +1951,7 @@
   }
   function screenOf(c) {
     if (!c || !c.group) return null;
-    var v = new THREE.Vector3(c.wx, c.wy + (c.group.userData.h || 0.75), c.wz).project(camera);
+    var v = new THREE.Vector3(c.wx, c.wy + (c.group.userData.h || 0.55), c.wz).project(camera);
     var rect = canvas.getBoundingClientRect();
     return {
       x: rect.left + (v.x * 0.5 + 0.5) * rect.width,
@@ -2925,6 +2925,12 @@
     /* ── 교배 · 알 ── */
     breedPlan: breedPlan, breedGo: breedGo, adults: adultList,
     eggs: eggList,
+    eggScreen: function (i) {
+      if (!BREED) return null;
+      var e = BREED.eggs()[i || 0];
+      if (!e) return null;
+      return projectPx(e.x, (e.body ? e.body.y : e.y) + 0.2, e.z);
+    },
     warmEgg: function (i, boost) {
       if (!BREED) return null;
       var e = BREED.eggs()[i || 0];

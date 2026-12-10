@@ -699,6 +699,21 @@
   }
 
   /* ── 입자 (먼지 · 물방울 · 꽃가루) ─────────────────────── */
+  var _dotTex = null;
+  function dotTexture() {
+    if (_dotTex) return _dotTex;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = 32;
+    var c = cv.getContext('2d');
+    var g = c.createRadialGradient(16, 16, 0, 16, 16, 16);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.45, 'rgba(255,255,255,0.85)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    c.fillStyle = g;
+    c.fillRect(0, 0, 32, 32);
+    _dotTex = new THREE.CanvasTexture(cv);
+    return _dotTex;
+  }
   function ParticleField(max, color, size, opts) {
     opts = opts || {};
     var geo = new THREE.BufferGeometry();
@@ -708,7 +723,7 @@
     geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
     var mtl = new THREE.PointsMaterial({
       size: size, vertexColors: true, transparent: true, opacity: opts.opacity == null ? 0.95 : opts.opacity,
-      depthWrite: false, sizeAttenuation: true
+      depthWrite: false, sizeAttenuation: true, map: dotTexture(), alphaTest: 0.02
     });
     var pts = new THREE.Points(geo, mtl);
     pts.frustumCulled = false;
