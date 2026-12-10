@@ -112,6 +112,39 @@
   /* 길쭉한 관 — 지네·도마뱀 꼬리 */
   function profTube(y) { return Math.pow(Math.max(0, 1 - Math.pow(Math.abs(y), 3.2)), 0.32); }
 
+  /* 색을 바른 회전체 — 몸 표면에 무늬를 정점 색으로 입힙니다(비단잉어 무늬 등) */
+  function paintedLathe(prof, seg, sc, blobs, baseHex) {
+    var pts = [], N = 30;
+    for (var i = 0; i <= N; i++) {
+      var yy = -1 + 2 * (i / N);
+      pts.push(new THREE.Vector2(Math.max(0.0001, prof(yy)), yy));
+    }
+    var geo = new THREE.LatheGeometry(pts, seg || 28);
+    geo.rotateX(Math.PI / 2);
+    geo.scale(sc[0], sc[1], sc[2]);
+    var pos = geo.attributes.position;
+    var col = new Float32Array(pos.count * 3);
+    var base = new THREE.Color(baseHex);
+    var tmp = new THREE.Color();
+    var bc = [], bl = blobs || [];
+    bl.forEach(function (b) { bc.push(new THREE.Color(b.c)); });
+    for (var v = 0; v < pos.count; v++) {
+      var vx = pos.getX(v), vy = pos.getY(v), vz = pos.getZ(v);
+      tmp.copy(base);
+      for (var b2 = 0; b2 < bl.length; b2++) {
+        var B = bl[b2];
+        var dx = (vx - B.x) / B.rx, dy = (vy - B.y) / B.ry, dz = (vz - B.z) / B.rz;
+        var d2 = dx * dx + dy * dy + dz * dz;
+        if (d2 >= 1) continue;
+        var w = 1 - d2; w = w * w * (3 - 2 * w);
+        tmp.lerp(bc[b2], w * 0.96);
+      }
+      col[v * 3] = tmp.r; col[v * 3 + 1] = tmp.g; col[v * 3 + 2] = tmp.b;
+    }
+    geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    return geo;
+  }
+
   function torusArc(arc, tube, seg) {
     var key = 'ta' + arc.toFixed(2) + '_' + tube + '_' + seg;
     if (!LATHE[key]) LATHE[key] = new THREE.TorusGeometry(1, tube, 8, seg || 26, arc);
@@ -717,88 +750,121 @@
   }
 
   /* ══ 물고기 ═══════════════════════════════════════════
-     둥근 배 · 맑은 지느러미 · 옆으로 붙은 반짝이는 눈 */
+     방추형 몸 · 비단잉어 무늬 · 살랑이는 지느러미 · 납작하게 붙은 맑은 눈 */
   function buildFish(c, flags, opt) {
     opt = opt || {};
     var g = new THREE.Group();
     var fg = grp(g, 0, 0.185, 0);
-    var p = mat(c[0], { rough: 0.36 });
-    var sec = mat(lighten(c[1], 0.12), { rough: 0.42 });
+    var sec = mat(lighten(c[1], 0.10), { rough: 0.44 });
     var acc = mat(c[2], { rough: 0.4 });
     var long = flags.long ? 1.45 : 1;
     var eK = opt.eyeK || 1;
+    var HL = 0.285 * long;
+    var sid = flags.id || '';
 
-    var body = mesh(latheZ('fish', profFish), p, 0, 0, 0, 0.128, 0.170, 0.285 * long);
+    /* 몸통 — 위아래로 둥글고 코 쪽이 살짝 뾰족한 방추형.
+       무늬는 몸통 정점 색으로 발라 표면에 딱 붙게 합니다(떠 보이는 판이 없게). */
+    var patched = /koi|carp|goldfish|mandarin|bitterling|aurora|ice-fish/.test(sid) || flags.spots;
+    var blobs = [];
+    if (patched) {
+      blobs = [
+        { c: c[2], x: 0.020, y: 0.140, z: 0.070 * long, rx: 0.090, ry: 0.075, rz: 0.115 * long },
+        { c: c[1], x: -0.028, y: 0.135, z: -0.105 * long, rx: 0.078, ry: 0.070, rz: 0.100 * long },
+        { c: c[2], x: 0.012, y: 0.130, z: 0.235 * long, rx: 0.060, ry: 0.060, rz: 0.080 * long },
+        { c: c[1], x: 0.040, y: 0.120, z: -0.270 * long, rx: 0.046, ry: 0.050, rz: 0.060 * long }
+      ];
+    }
+    var bodyGeo = paintedLathe(profFish, 30, [0.128, 0.168, HL], blobs, c[0]);
+    var body = new THREE.Mesh(bodyGeo, new THREE.MeshStandardMaterial({
+      color: 0xffffff, vertexColors: !!blobs.length, roughness: 0.34, metalness: 0.0
+    }));
     fg.add(body);
-    fg.add(mesh(SG.mid, sec, 0, -0.100, 0.02, 0.070, 0.045, 0.150 * long));
-    fg.add(mesh(SG.mid, shade(c[0], 0.92), 0, 0.088, -0.01, 0.086, 0.062, 0.190 * long));
+    /* 코끝 — 회전체 끝의 작은 구멍을 막는 둥근 캡 */
+    fg.add(mesh(SG.mid, mat(c[0], { rough: 0.34 }), 0, 0, HL - 0.020, 0.014, 0.017, 0.014));
+    /* 배 — 크림색으로 밝게 받쳐 주는 아랫면 */
+    fg.add(mesh(SG.mid, sec, 0, -0.090, 0.03, 0.080, 0.062, 0.172 * long));
+    /* 등 — 살짝 어두운 윗면(표면에만 살짝 드러나게) */
+    fg.add(mesh(SG.mid, shade(c[0], 0.95), 0, 0.078, -0.02, 0.090, 0.076, 0.184 * long));
 
-    /* 꼬리지느러미 — 부드러운 부채 */
+    /* 꼬리지느러미 — 둥글게 펼쳐진 부드러운 부채 */
     var tail = new THREE.Group();
-    tail.position.set(0, 0, -0.275 * long);
+    tail.position.set(0, 0, -HL + 0.020);
     (function () {
+      var sp = flags.fanTail ? 0.190 : 0.146;
       var sh = new THREE.Shape();
-      var spread = flags.fanTail ? 0.150 : 0.115;
-      sh.moveTo(0, 0);
-      sh.bezierCurveTo(-spread, 0.095, -spread * 0.95, -0.085, 0, -0.012);
-      sh.bezierCurveTo(spread * 0.95, -0.085, spread, 0.095, 0, 0);
-      var geo = new THREE.ShapeGeometry(sh, 20);
+      sh.moveTo(0, 0.014);
+      sh.bezierCurveTo(0.022, 0.080, 0.082, 0.122, 0.156 * (sp / 0.146), 0.104 * (sp / 0.146));
+      sh.bezierCurveTo(0.182 * (sp / 0.146), 0.064, 0.160 * (sp / 0.146), 0.022, 0.134 * (sp / 0.146), 0.000);
+      sh.bezierCurveTo(0.160 * (sp / 0.146), -0.022, 0.182 * (sp / 0.146), -0.064, 0.156 * (sp / 0.146), -0.104 * (sp / 0.146));
+      sh.bezierCurveTo(0.082, -0.122, 0.022, -0.080, 0, -0.014);
+      sh.bezierCurveTo(-0.006, 0, -0.006, 0, 0, 0.014);
+      var geo = new THREE.ShapeGeometry(sh, 22);
       geo.rotateY(Math.PI / 2);
-      var fin = new THREE.Mesh(geo, mat(lighten(c[2], 0.08), { rough: 0.42, op: 0.94, transparent: true, side: DOUBLE }));
-      fin.position.z = -0.010;
-      tail.add(fin);
+      tail.add(new THREE.Mesh(geo, mat(mixHex(c[2], c[1], 0.52), { rough: 0.44, op: 0.96, transparent: true, side: DOUBLE })));
+      /* 가운데 살 — 옅은 결 */
+      var inner = new THREE.Mesh(geo, mat(lighten(c[1], 0.38), { rough: 0.48, op: 0.66, transparent: true, side: DOUBLE }));
+      inner.scale.set(0.58, 0.60, 0.62);
+      inner.position.z = -0.006;
+      tail.add(inner);
     })();
     fg.add(tail);
+    /* 꼬리 밑동 — 지느러미가 몸에서 이어져 보이게 */
+    fg.add(mesh(SG.mid, mat(c[0], { rough: 0.36 }), 0, 0, -HL + 0.030, 0.030, 0.032, 0.052));
 
-    /* 등지느러미 */
+    /* 등지느러미 — 등中线을 따라 부드럽게 솟은 지느러미 */
     (function () {
-      var sh = new THREE.Shape();
-      sh.moveTo(-0.02, 0);
-      sh.bezierCurveTo(0.03, 0.085, 0.12, 0.09, 0.16, 0.0);
-      sh.lineTo(-0.02, 0);
-      var geo = new THREE.ShapeGeometry(sh, 16);
-      geo.rotateY(Math.PI / 2);
-      var m = new THREE.Mesh(geo, mat(lighten(c[2], 0.15), { rough: 0.44, op: 0.92, transparent: true, side: DOUBLE }));
-      m.position.set(0, 0.135, 0.06 * long);
-      m.scale.set(1, flags.spinyFin ? 1.5 : 1, 1);
-      fg.add(m);
+      var crest = new THREE.Mesh(taperedTube([[0, 0.142, 0.110 * long], [0, 0.148, 0.030 * long],
+        [0, 0.142, -0.070 * long], [0, 0.126, -0.180 * long]], function (u) {
+        return 0.026 * (0.35 + 0.65 * Math.sin(Math.PI * Math.min(1, 0.16 + u * 0.84)));
+      }, 18, 10), mat(mixHex(c[2], c[1], 0.24), { rough: 0.46, side: DOUBLE }));
+      crest.scale.x = 0.30;
+      crest.scale.y = flags.spinyFin ? 1.55 : 1;
+      fg.add(crest);
     })();
 
-    /* 가슴지느러미 */
+    /* 가슴지느러미 — 옆구리에 붙어 살랑이는 작은 날개 */
     var fins = [];
     [-1, 1].forEach(function (sd) {
-      var f = mesh(SG.mid, mat(lighten(c[1], 0.22), { rough: 0.4, op: 0.88, transparent: true }),
-        sd * 0.105, -0.055, 0.105 * long, 0.014, 0.040, 0.065);
-      f.rotation.z = -sd * 0.40;
-      f.rotation.y = sd * 0.25;
-      fg.add(f);
-      fins.push(f);
+      var holder = grp(fg, sd * 0.094, -0.020, 0.070 * long);
+      holder.rotation.y = sd * (Math.PI / 2 - 0.42);
+      holder.rotation.x = -0.42;
+      var f = new THREE.Mesh(SG.disc, mat(lighten(c[1], 0.26), { rough: 0.42, op: 0.84, transparent: true, side: DOUBLE }));
+      f.scale.set(0.068, 0.036, 1);
+      f.position.z = 0.010;
+      holder.add(f);
+      fins.push(holder);
     });
 
-    /* 옆 눈 — 크고 맑게 */
-    var er = 0.042 * eK;
-    var eyes = grp(fg, 0, 0.02, 0);
-    var happy = grp(fg, 0, 0.02, 0);
+    /* 눈 — 옆면에 납작하게 붙은 맑은 눈, 큰 검은 눈동자와 반짝임 */
+    var er = 0.033 * eK;
+    var ez = 0.148 * long, ex = 0.078;
+    var eyes = grp(fg, 0, 0, 0);
+    var happy = grp(fg, 0, 0, 0);
     happy.visible = false;
-    var iris = mat(0x1d1512, { rough: 0.12 });
-    var glint = mat(0xffffff, { rough: 0.25, emissive: 0xffffff, op: 0.45, transparent: true });
+    var iris = mat(0x1b1512, { rough: 0.10 });
+    var glint = mat(0xffffff, { rough: 0.22, emissive: 0xffffff, op: 0.5, transparent: true });
     [-1, 1].forEach(function (sd) {
-      eyes.add(mesh(SG.sph, mat(0xf7f3e8, { rough: 0.3 }), sd * 0.098, 0.030, 0.155 * long, er * 0.72, er, er * 0.95));
-      eyes.add(mesh(SG.sph, iris, sd * 0.113, 0.032, 0.168 * long, er * 0.46, er * 0.62, er * 0.58));
-      eyes.add(mesh(SG.sph, glint, sd * 0.124, 0.050, 0.190 * long, er * 0.20, er * 0.22, er * 0.20));
-      var arc = mesh(torusArc(Math.PI, 0.2, 20), iris, sd * 0.118, 0.030, 0.170 * long);
-      arc.scale.set(er * 0.72, er * 0.72, er * 0.72);
+      /* 눈알 — 동글동글한 검은 눈 */
+      eyes.add(mesh(SG.sph, iris, sd * ex, 0.044, ez, er * 0.92, er * 1.02, er * 0.74));
+      /* 반짝임 두 점 */
+      eyes.add(mesh(SG.sph, glint, sd * ex - er * 0.28, 0.060, ez + er * 0.46, er * 0.28, er * 0.28, er * 0.16));
+      eyes.add(mesh(SG.sph, glint, sd * ex + er * 0.26, 0.032, ez + er * 0.40, er * 0.13, er * 0.13, er * 0.09));
+      var arc = mesh(torusArc(Math.PI, 0.2, 18), iris, sd * (ex + er * 0.16), 0.044, ez + er * 0.24);
+      arc.scale.set(er * 0.60, er * 0.60, er * 0.60);
       arc.rotation.y = sd * Math.PI / 2;
       happy.add(arc);
     });
     fg.add(eyes); fg.add(happy);
 
-    /* 입 */
-    fg.add(mesh(SG.mid, mat(lighten(c[1], 0.28), { rough: 0.5 }), 0, -0.028, 0.278 * long, 0.042, 0.030, 0.026));
+    /* 입 — 주둥이 끝의 작은 미소 */
+    fg.add(new THREE.Mesh(taperedTube([[-0.028, -0.014, HL - 0.046], [-0.014, -0.026, HL - 0.028], [0, -0.030, HL - 0.020],
+      [0.014, -0.026, HL - 0.028], [0.028, -0.014, HL - 0.046]], function (u) {
+      return 0.0046 + 0.0034 * Math.sin(Math.PI * u);
+    }, 14, 8), mat(shade(c[2], 0.80), { rough: 0.5 })));
     if (flags.whisker) {
       [-1, 1].forEach(function (sd) {
-        var w = mesh(SG.cyl, mat(0xe8dcc8, { rough: 0.6 }), sd * 0.032, -0.052, 0.278 * long, 0.005, 0.115, 0.005);
-        w.rotation.x = 1.0; w.rotation.z = sd * 0.5;
+        var w = mesh(SG.cyl, mat(0xe8dcc8, { rough: 0.6 }), sd * 0.026, -0.052, HL - 0.022, 0.0045, 0.110, 0.0045);
+        w.rotation.x = 1.05; w.rotation.z = sd * 0.5;
         fg.add(w);
       });
     }
@@ -807,166 +873,235 @@
     return g;
   }
 
-  /* ══ 개구리 ═══════════════════════════════════════════ */
+  /* ══ 개구리 ═══════════════════════════════════════════
+     배를 땅에 붙이고 웅크린 넙적한 몸 · 접힌 뒷다리 · 볼록 눈 · 넓은 미소 */
   function buildFrog(c, flags, opt) {
     opt = opt || {};
     var g = new THREE.Group();
-    var p = mat(c[0], { rough: 0.45 });
-    var sec = mat(c[1], { rough: 0.55 });
+    var p = mat(c[0], { rough: 0.5 });
+    var sec = mat(lighten(c[1], 0.05), { rough: 0.62 });
     var acc = mat(c[2], { rough: 0.5 });
     var eK = opt.eyeK || 1;
 
-    /* 몸통 — 납작하고 통통 */
-    var body = mesh(SG.mid, p, 0, 0.180, -0.01, 0.205, 0.150, 0.225);
+    /* 몸통—— 배를 땅에 붙인 납작하고 넓은 몸 */
+    var body = mesh(SG.mid, p, 0, 0.142, -0.015, 0.222, 0.126, 0.230);
     g.add(body);
-    g.add(mesh(SG.mid, sec, 0, 0.132, 0.058, 0.158, 0.108, 0.178));
-    /* 머리 — 몸에 붙은 큰 머리 */
-    var head = grp(g, 0, 0.228, 0.112);
-    head.add(mesh(SG.mid, p, 0, 0, 0, 0.195, 0.125, 0.165));
-    /* 입 — 크게 벌어진 미소 */
-    var mo = mesh(torusArc(Math.PI, 0.07, 26), mat(0x4a3a30, { rough: 0.5 }), 0, 0.010, 0.150);
-    mo.rotation.z = Math.PI;
-    mo.scale.set(0.125, 0.075, 0.055);
-    head.add(mo);
+    /* 등 — 조금 어두운 윗면이 살짝 드러나 이색 등딱지처럼 */
+    g.add(mesh(SG.mid, shade(c[0], 0.90), 0, 0.158, -0.020, 0.208, 0.124, 0.216));
+    /* 크림색 배 — 앞·아래를 감싸는 둥근 배 */
+    g.add(mesh(SG.mid, sec, 0, 0.080, 0.060, 0.176, 0.092, 0.172));
 
-    /* 볼록 눈 — 흰자 + 큰 검은 눈동자 */
+    /* 머리 — 몸 앞에 낮게 붙은 넓은 머리 */
+    var head = grp(g, 0, 0.164, 0.126);
+    head.add(mesh(SG.mid, p, 0, 0, 0, 0.196, 0.110, 0.150));
+    head.add(mesh(SG.mid, shade(c[0], 0.90), 0, 0.014, -0.010, 0.190, 0.104, 0.144));
+    /* 턱 밑 크림색 */
+    head.add(mesh(SG.mid, sec, 0, -0.066, 0.006, 0.128, 0.038, 0.100));
+
+    /* 볼록 눈 — 머리 위로 솟은 두 눈 */
     var eyes = grp(head, 0, 0, 0);
     var happy = grp(head, 0, 0, 0);
     happy.visible = false;
-    var er = 0.062 * eK;
+    var er = 0.057 * eK;
+    var iris = mat(0x171210, { rough: 0.10 });
+    var glint = mat(0xffffff, { rough: 0.22, emissive: 0xffffff, op: 0.5, transparent: true });
     [-1, 1].forEach(function (s) {
-      var ex = s * 0.098, ey = 0.098, ez = 0.075;
-      eyes.add(mesh(SG.sph, mat(0xfbf6e8, { rough: 0.35 }), ex, ey, ez, er * 0.95, er * 0.98, er * 0.95));
-      eyes.add(mesh(SG.sph, mat(0x171210, { rough: 0.1 }), ex, ey + er * 0.02, ez + er * 0.56, er * 0.74, er * 0.82, er * 0.62));
-      eyes.add(mesh(SG.sph, mat(0xffffff, { rough: 0.2, emissive: 0xffffff, op: 0.5, transparent: true }),
-        ex - er * 0.24, ey + er * 0.36, ez + er * 1.02, er * 0.30, er * 0.30, er * 0.22));
-      var arc = mesh(torusArc(Math.PI, 0.2, 20), mat(0x171210, { rough: 0.3 }), ex, ey - er * 0.1, ez + er * 0.62);
-      arc.scale.set(er * 0.95, er * 0.95, er * 0.95);
+      var ex = s * 0.091, ey = 0.076, ez = 0.024;
+      /* 눈두덩 — 머리에서 솟은 둥근 테 */
+      head.add(mesh(SG.mid, p, ex, ey - 0.026, ez - 0.020, er * 1.16, er * 1.02, er * 1.02));
+      /* 흰자 — 둥글게 솟은 눈알 */
+      eyes.add(mesh(SG.sph, mat(0xfbf6e8, { rough: 0.32 }), ex, ey + 0.012, ez + 0.004, er * 0.98, er * 1.00, er * 0.94));
+      /* 검은 눈동자 — 앞을 봄 */
+      eyes.add(mesh(SG.sph, iris, ex, ey + 0.014, ez + er * 0.66, er * 0.70, er * 0.76, er * 0.56));
+      eyes.add(mesh(SG.sph, glint, ex - er * 0.28, ey + er * 0.40, ez + er * 0.94, er * 0.30, er * 0.30, er * 0.18));
+      eyes.add(mesh(SG.sph, glint, ex + er * 0.30, ey - er * 0.24, ez + er * 0.86, er * 0.14, er * 0.14, er * 0.10));
+      var arc = mesh(torusArc(Math.PI, 0.2, 20), iris, ex, ey + 0.014, ez + er * 0.70);
+      arc.scale.set(er * 0.86, er * 0.86, er * 0.86);
       happy.add(arc);
       /* 콧구멍 */
-      head.add(mesh(SG.sph, acc, s * 0.045, 0.045, 0.162, 0.010, 0.008, 0.008));
+      head.add(mesh(SG.sph, acc, s * 0.035, 0.006, 0.144, 0.0095, 0.0075, 0.008));
     });
     head.add(eyes); head.add(happy);
+
+    /* 입 — 머리 표면을 따라 넓게 벌어진 미소 */
+    head.add(new THREE.Mesh(taperedTube([[-0.148, 0.000, 0.098], [-0.102, -0.018, 0.130], [-0.050, -0.030, 0.152],
+      [0, -0.034, 0.160], [0.050, -0.030, 0.152], [0.102, -0.018, 0.130], [0.148, 0.000, 0.098]], function (u) {
+      return 0.0060 + 0.0055 * Math.sin(Math.PI * u);
+    }, 24, 10), mat(0x4a3a30, { rough: 0.5 })));
+
     /* 볼터치 */
-    var bm = mat(0xf58a94, { rough: 0.85, op: 0.92, transparent: true });
+    var bm = mat(0xf58a94, { rough: 0.85, op: 0.9, transparent: true });
     [-1, 1].forEach(function (s) {
-      head.add(mesh(SG.mid, bm, s * 0.145, -0.02, 0.115, 0.055, 0.035, 0.030));
+      head.add(mesh(SG.mid, bm, s * 0.136, -0.030, 0.084, 0.032, 0.018, 0.013));
     });
 
-    /* 뒷다리 — 큼직한 허벅지 */
+    /* 다리 — 앞발 둘 · 뒤에 접힌 큼직한 뒷다리 둘 */
     var legs = [];
-    [[-0.155, 0.125, 'front'], [0.155, 0.125, 'front'], [-0.185, -0.075, 'back'], [0.185, -0.075, 'back']].forEach(function (lp) {
-      var pivot = grp(g, lp[0], 0.115, lp[1]);
-      if (lp[2] === 'back') {
-        pivot.add(mesh(SG.mid, shade(c[0], 1.04), 0, -0.01, 0, 0.085, 0.095, 0.11));
-        pivot.add(mesh(SG.cap, shade(c[0], 0.94), (lp[0] > 0 ? 1 : -1) * 0.02, -0.075, 0.02, 0.032, 0.075, 0.032));
-      } else {
-        pivot.add(mesh(SG.cap, shade(c[0], 0.96), 0, -0.045, 0.01, 0.028, 0.060, 0.028));
-      }
-      /* 발가락 */
+    [-1, 1].forEach(function (s) {
+      var arm = grp(g, s * 0.108, 0.066, 0.126);
+      var au = mesh(SG.cap, mat(lighten(c[0], 0.06), { rough: 0.58 }), 0, -0.026, 0.022, 0.026, 0.082, 0.026);
+      au.rotation.x = 1.15;
+      arm.add(au);
       for (var t = -1; t <= 1; t++) {
-        pivot.add(mesh(SG.cap, shade(c[1], 1.0), t * 0.030, -0.105, 0.030, 0.012, 0.045, 0.012));
+        var toe = mesh(SG.cap, mat(lighten(c[1], 0.02), { rough: 0.65 }), t * 0.022, -0.058, 0.062, 0.011, 0.040, 0.011);
+        toe.rotation.x = 0.45;
+        toe.rotation.z = t * 0.32;
+        arm.add(toe);
       }
-      g.add(pivot);
-      legs.push(pivot);
+      g.add(arm);
+      legs.push(arm);
+    });
+    [-1, 1].forEach(function (s) {
+      /* 허벅지 — 몸 옆에 붙여 접은 둥근 덩어리 */
+      var hip = grp(g, s * 0.148, 0.108, -0.062);
+      hip.add(mesh(SG.mid, shade(c[0], 0.97), 0, 0, 0, 0.100, 0.096, 0.128));
+      hip.add(mesh(SG.mid, shade(c[0], 1.03), s * 0.026, 0.014, 0.012, 0.064, 0.062, 0.088));
+      g.add(hip);
+      legs.push(hip);
+      /* 발 — 앞으로 뻗은 발등과 발가락 */
+      var foot = grp(g, s * 0.156, 0.038, 0.048);
+      var fmesh = mesh(SG.cap, mat(lighten(c[0], 0.06), { rough: 0.58 }), 0, 0, 0.004, 0.030, 0.090, 0.030);
+      fmesh.rotation.x = 1.30;
+      foot.add(fmesh);
+      for (var t2 = -1; t2 <= 1; t2++) {
+        var toe2 = mesh(SG.cap, mat(lighten(c[1], 0.02), { rough: 0.65 }), t2 * 0.026, -0.030, 0.048, 0.012, 0.048, 0.012);
+        toe2.rotation.x = 0.55;
+        toe2.rotation.z = t2 * 0.36;
+        foot.add(toe2);
+      }
+      g.add(foot);
     });
 
     /* 등 무늬 */
     if (flags.spots || flags.stripes) {
       for (var i = 0; i < 4; i++) {
-        g.add(mesh(SG.mid, acc, (i % 2 ? 0.07 : -0.07), 0.29, -0.02 - i * 0.07, 0.030, 0.012, 0.034));
+        g.add(mesh(SG.mid, acc, (i % 2 ? 0.072 : -0.072), 0.214 - Math.abs(i - 1.5) * 0.010, -0.030 - i * 0.062, 0.028, 0.011, 0.032));
       }
+      g.add(mesh(SG.mid, acc, 0, 0.246, -0.055, 0.020, 0.010, 0.026));
     }
     g.userData.parts = { body: body, head: head, legs: legs, eyes: eyes, happy: happy };
     return g;
   }
 
   /* ══ 도롱뇽 ═══════════════════════════════════════════
-     매끈하게 이어지는 몸 · 네 다리 · 물결 꼬리 */
+     통통한 가슴 · 복슬한 아가미 · 짧은 네 다리 · 부드러운 곡선 꼬리 */
   function buildSalamander(c, flags, opt) {
     opt = opt || {};
     var g = new THREE.Group();
-    var p = mat(c[0], { rough: 0.42 });
-    var sec = mat(c[1], { rough: 0.5 });
-    var acc = mat(c[2], { rough: 0.5 });
+    var p = mat(lighten(c[0], 0.14), { rough: 0.46 });
+    var sec = mat(lighten(c[1], 0.04), { rough: 0.55 });
+    var acc = mat(c[2], { rough: 0.50 });
+    var eK = opt.eyeK || 1;
+    var finM = mat(mixHex(c[1], 0xfff6e2, 0.45), { rough: 0.50, op: 0.80, transparent: true, side: DOUBLE });
+    var gillM = mat(0xffb7a0, { rough: 0.44, side: DOUBLE });
+    var gillTip = mat(0xffd8c6, { rough: 0.42, side: DOUBLE });
 
-    /* 몸통 — 코에서 꼬리까지 매끈한 관 */
-    var spine = [[0, 0.105, 0.30], [0, 0.105, 0.18], [0, 0.100, 0.05], [0, 0.095, -0.08],
-      [0, 0.088, -0.20], [0, 0.080, -0.32], [0, 0.070, -0.42]];
-    var bodyMesh = new THREE.Mesh(taperedTube(spine, function (u) {
-      return u < 0.30 ? 0.086 - (0.30 - u) * 0.11 : 0.086 * (1 - 0.74 * (u - 0.30) / 0.70);
-    }, 26, 14), p);
-    g.add(bodyMesh);
-    /* 배 — 밝은 색 */
-    g.add(new THREE.Mesh(taperedTube([[0, 0.062, 0.28], [0, 0.058, 0.12], [0, 0.052, -0.04], [0, 0.046, -0.18]], function (u) {
-      return 0.040 * (1 - 0.35 * u);
-    }, 14, 10), mat(mixHex(c[1], 0xf2e2c0, 0.35), { rough: 0.55 })));
-    /* 등 띠 */
-    g.add(new THREE.Mesh(taperedTube(spine.slice(1, 6), function (u) {
-      return 0.026 * (1 - 0.4 * u);
-    }, 16, 10), mat(mixHex(c[0], c[1], 0.35), { rough: 0.5 })));
+    /* 몸통 — 통통한 가슴과 배 */
+    var body = mesh(SG.mid, p, 0, 0.112, 0.045, 0.112, 0.100, 0.140);
+    g.add(body);
+    g.add(mesh(SG.mid, p, 0, 0.106, -0.070, 0.098, 0.090, 0.150));
+    /* 배 — 크림색 */
+    g.add(mesh(SG.mid, sec, 0, 0.070, 0.055, 0.094, 0.068, 0.128));
+    g.add(mesh(SG.mid, sec, 0, 0.064, -0.080, 0.078, 0.058, 0.126));
 
-    /* 머리 */
-    var head = grp(g, 0, 0.108, 0.325);
-    head.add(mesh(SG.mid, p, 0, 0, 0, 0.082, 0.058, 0.088));
-    head.add(mesh(SG.mid, sec, 0, -0.030, 0.030, 0.062, 0.028, 0.060));
-    var fr = 0.040 * (opt.eyeK || 1);
-    /* 옆으로 붙은 눈 */
+    /* 꼬리 — 뒤로 갈수록 가늘어지는 곡선 꼬리 */
+    var tail = new THREE.Group();
+    tail.position.set(0, 0.098, -0.185);
+    tail.add(new THREE.Mesh(taperedTube([[0, 0, 0], [0, -0.002, -0.058], [0, -0.010, -0.115], [0, -0.026, -0.170]], function (u) {
+      return 0.052 * (1 - 0.88 * u);
+    }, 16, 12), p));
+    /* 꼬리 지느러미 — 위로 옅게 흐르는 프릴 */
+    var tf = new THREE.Mesh(taperedTube([[0, 0.020, -0.008], [0, 0.026, -0.070], [0, 0.018, -0.132], [0, 0.004, -0.172]], function (u) {
+      return 0.030 * (1 - 0.68 * u);
+    }, 14, 10), finM);
+    tf.scale.x = 0.30;
+    tail.add(tf);
+    g.add(tail);
+
+    /* 머리 — 납작하고 둥근 머리 */
+    var head = grp(g, 0, 0.118, 0.196);
+    head.add(mesh(SG.mid, p, 0, 0, 0, 0.098, 0.078, 0.096));
+    head.add(mesh(SG.mid, sec, 0, -0.042, 0.018, 0.070, 0.034, 0.074));
+    head.add(mesh(SG.mid, p, 0, -0.012, 0.060, 0.064, 0.046, 0.046));
+
+    /* 볼록 눈 — 머리 위로 살짝 솟은 눈 */
     var eyes = grp(head, 0, 0, 0);
     var happy = grp(head, 0, 0, 0);
     happy.visible = false;
-    var iris = mat(0x1a1310, { rough: 0.12 });
+    var er = 0.034 * eK;
+    var iris = mat(0x1a1310, { rough: 0.10 });
+    var glint = mat(0xffffff, { rough: 0.22, emissive: 0xffffff, op: 0.5, transparent: true });
     [-1, 1].forEach(function (sd) {
-      eyes.add(mesh(SG.sph, iris, sd * 0.056, 0.020, 0.040, fr * 0.72, fr * 0.95, fr * 0.86));
-      eyes.add(mesh(SG.sph, mat(0xffffff, { rough: 0.2, emissive: 0xffffff, op: 0.5, transparent: true }),
-        sd * 0.056 - 0.012, 0.040, 0.068, fr * 0.24, fr * 0.26, fr * 0.16));
-      var arc = mesh(torusArc(Math.PI, 0.2, 16), iris, sd * 0.058, 0.018, 0.052);
-      arc.scale.set(fr * 0.7, fr * 0.7, fr * 0.7);
-      arc.rotation.y = sd * Math.PI / 2;
+      var ex = sd * 0.056, ey = 0.040, ez = 0.026;
+      head.add(mesh(SG.mid, p, ex, ey - 0.020, ez - 0.012, er * 1.14, er * 1.04, er * 1.04));
+      eyes.add(mesh(SG.sph, mat(0xfbf6e8, { rough: 0.32 }), ex, ey + 0.006, ez + 0.002, er * 0.94, er * 0.96, er * 0.90));
+      eyes.add(mesh(SG.sph, iris, ex, ey + 0.008, ez + er * 0.62, er * 0.68, er * 0.74, er * 0.54));
+      eyes.add(mesh(SG.sph, glint, ex - er * 0.26, ey + er * 0.40, ez + er * 0.92, er * 0.28, er * 0.28, er * 0.18));
+      var arc = mesh(torusArc(Math.PI, 0.2, 18), iris, ex, ey + 0.008, ez + er * 0.66);
+      arc.scale.set(er * 0.84, er * 0.84, er * 0.84);
       happy.add(arc);
       /* 콧구멍 */
-      head.add(mesh(SG.sph, acc, sd * 0.022, 0.008, 0.085, 0.007, 0.006, 0.006));
+      head.add(mesh(SG.sph, acc, sd * 0.020, 0.000, 0.098, 0.007, 0.006, 0.006));
     });
     head.add(eyes); head.add(happy);
-    var smo = mesh(torusArc(Math.PI, 0.2, 18), mat(0x5a4030, { rough: 0.5 }), 0, -0.022, 0.078);
-    smo.rotation.z = Math.PI;
-    smo.scale.set(0.030, 0.022, 0.030);
-    head.add(smo);
-    var bm = mat(0xf59a9a, { rough: 0.9, op: 0.65, transparent: true });
+
+    /* 미소 */
+    head.add(new THREE.Mesh(taperedTube([[-0.048, -0.014, 0.076], [-0.024, -0.028, 0.096], [0, -0.030, 0.102],
+      [0.024, -0.028, 0.096], [0.048, -0.014, 0.076]], function (u) {
+      return 0.0044 + 0.0040 * Math.sin(Math.PI * u);
+    }, 16, 8), mat(0x5a4030, { rough: 0.5 })));
+
+    /* 볼터치 */
+    var bm = mat(0xf59a9a, { rough: 0.9, op: 0.70, transparent: true });
     [-1, 1].forEach(function (sd) {
-      head.add(mesh(SG.mid, bm, sd * 0.062, -0.020, 0.058, 0.022, 0.014, 0.012));
+      head.add(mesh(SG.mid, bm, sd * 0.068, -0.020, 0.058, 0.020, 0.011, 0.009));
     });
 
-    /* 꼬리 — 납작한 지느러미 */
-    var tail = new THREE.Group();
-    tail.position.set(0, 0.088, -0.20);
-    tail.add(new THREE.Mesh(taperedTube([[0, 0, 0], [0, -0.006, -0.10], [0, -0.012, -0.19], [0, -0.016, -0.26]], function (u) {
-      return 0.058 * (1 - 0.72 * u);
-    }, 14, 12), p));
-    tail.add(mesh(SG.mid, mat(mixHex(c[1], 0xf0d8a0, 0.45), { rough: 0.6, op: 0.9, transparent: true }),
-      0, 0.002, -0.16, 0.016, 0.045, 0.10));
-    g.add(tail);
+    /* 아가미 — 머리 뒤에서 부챗살처럼 솟은 복슬 아가미 세 갈래 */
+    [-1, 1].forEach(function (sd) {
+      for (var k = 0; k < 3; k++) {
+        var len = 0.092 - k * 0.010;
+        var base = grp(g, sd * 0.054, 0.172 - k * 0.013, 0.150 - k * 0.004);
+        base.rotation.z = -sd * (0.52 - k * 0.20);
+        base.rotation.x = -0.30 - k * 0.12;
+        for (var j = 0; j < 5; j++) {
+          var u = j / 4;
+          var r = 0.017 * (1 - 0.52 * u);
+          base.add(mesh(SG.mid, j === 2 ? gillM : gillTip,
+            sd * len * u * 0.52, len * (u * 0.96 - u * u * 0.20), -len * u * 0.42, r, r * 0.94, r));
+        }
+        g.add(base);
+      }
+    });
 
-    /* 다리 */
+    /* 다리 — 짧고 통통한 네 다리 */
     var legs = [];
-    [[-0.062, 0.16], [0.062, 0.16], [-0.060, -0.06], [0.060, -0.06]].forEach(function (lp) {
-      var pivot = grp(g, lp[0], 0.078, lp[1]);
-      pivot.add(capsule(shade(c[2], 1.05), (lp[0] > 0 ? 1 : -1) * 0.036, -0.026, 0.004, 0.023, 0.070));
+    [[-0.082, 0.112, 0.140], [0.082, 0.112, 0.140], [-0.076, 0.104, -0.062], [0.076, 0.104, -0.062]].forEach(function (lp) {
+      var sd = lp[0] > 0 ? 1 : -1;
+      var pivot = grp(g, lp[0], 0.058, lp[2]);
+      pivot.add(mesh(SG.mid, p, 0, 0.010, 0, 0.034, 0.032, 0.042));
+      var leg = mesh(SG.cap, mat(lighten(c[0], 0.08), { rough: 0.55 }), sd * 0.026, -0.020, 0.008, 0.019, 0.044, 0.019);
+      leg.rotation.z = sd * 0.80;
+      pivot.add(leg);
       for (var t3 = -1; t3 <= 1; t3++) {
-        pivot.add(mesh(SG.cyl, shade(c[1], 1.0), (lp[0] > 0 ? 1 : -1) * 0.036 + t3 * 0.018, -0.066, 0.020, 0.008, 0.030, 0.008));
+        var toe = mesh(SG.cap, mat(lighten(c[1], 0.02), { rough: 0.6 }), sd * 0.046 + t3 * 0.014, -0.042, 0.024, 0.008, 0.026, 0.008);
+        toe.rotation.x = 0.40;
+        toe.rotation.z = sd * 0.34 + t3 * 0.26;
+        pivot.add(toe);
       }
       g.add(pivot);
       legs.push(pivot);
     });
 
-    /* 등 점무늬 */
+    /* 등 점무늬 — 표면에 살짝 얹힌 동글동글한 점 */
     if (flags.spots) {
-      for (var i = 0; i < 8; i++) {
-        var zz = 0.22 - i * 0.055;
-        g.add(mesh(SG.mid, acc, (i % 2 ? 0.026 : -0.026), 0.158 - Math.abs(zz) * 0.06, zz, 0.016, 0.007, 0.020));
-      }
+      var dots = [[-0.038, 0.194, 0.086], [0.042, 0.188, 0.030], [-0.030, 0.176, -0.048],
+        [0.034, 0.168, -0.104], [-0.018, 0.152, -0.150]];
+      dots.forEach(function (d) {
+        g.add(mesh(SG.mid, mat(mixHex(c[2], c[1], 0.28), { rough: 0.45 }), d[0], d[1] - 0.008, d[2], 0.020, 0.010, 0.025));
+      });
     }
-    g.userData.parts = { head: head, tail: tail, legs: legs, body: bodyMesh, eyes: eyes, happy: happy };
+    g.userData.parts = { head: head, tail: tail, legs: legs, body: body, eyes: eyes, happy: happy };
     return g;
   }
 
@@ -1089,71 +1224,108 @@
   }
 
   /* ══ 나비 ════════════════════════════════════════════
-     부드러운 곡선 날개 · 곤봉 더듬이 · 동그란 눈 */
+     앞·뒷날개 실루엣 · 날개 테두리와 무늬 · 곤봉 더듬이 */
   function buildButterfly(c, flags) {
     var g = new THREE.Group();
     var p = mat(c[0], { rough: 0.55 });
-    var sec = mat(c[1], { rough: 0.60 });
+    var sec = mat(c[1], { rough: 0.55 });
     var acc = mat(c[2], { rough: 0.50 });
 
-    /* 몸통 — 배를 따라 길게 */
-    var body = capsule(sec, 0, 0, 0.005, 0.026, 0.20);
+    /* 몸통 — 가슴은 복슬, 배는 마디 */
+    var body = capsule(mat(mixHex(c[1], c[0], 0.25), { rough: 0.6 }), 0, 0, 0.002, 0.022, 0.180);
     body.rotation.x = Math.PI / 2;
     g.add(body);
     for (var i = 0; i < 3; i++) {
-      g.add(mesh(SG.mid, shade(c[1], 1.10), 0, -0.002, -0.070 - i * 0.026,
-        0.024 - i * 0.004, 0.020, 0.020));
+      g.add(mesh(SG.mid, shade(c[1], 1.14), 0, 0.001, -0.062 - i * 0.026,
+        0.023 - i * 0.004, 0.019, 0.021));
     }
     /* 털복숭이 가슴 */
-    g.add(mesh(SG.mid, mat(mixHex(c[0], 0xffffff, 0.35), { rough: 0.85 }), 0, 0.006, 0.055, 0.034, 0.032, 0.036));
+    g.add(mesh(SG.mid, mat(mixHex(c[0], 0xffffff, 0.35), { rough: 0.85 }), 0, 0.004, 0.048, 0.034, 0.030, 0.040));
 
-    var head = grp(g, 0, 0.006, 0.108);
-    head.add(mesh(SG.sph, sec, 0, 0, 0, 0.032, 0.030, 0.030));
+    var head = grp(g, 0, 0.004, 0.096);
+    head.add(mesh(SG.sph, sec, 0, 0, 0, 0.033, 0.032, 0.031));
     var ir = mat(0x17120f, { rough: 0.1 });
     var gl = mat(0xffffff, { rough: 0.2, emissive: 0xffffff, op: 0.5, transparent: true });
     var eyes = grp(head, 0, 0, 0);
     var happy = grp(head, 0, 0, 0);
     happy.visible = false;
     [-1, 1].forEach(function (s) {
-      eyes.add(mesh(SG.sph, ir, s * 0.020, 0.004, 0.018, 0.013, 0.015, 0.011));
-      eyes.add(mesh(SG.sph, gl, s * 0.020 - 0.005, 0.011, 0.027, 0.005, 0.005, 0.003));
-      var arc = mesh(torusArc(Math.PI, 0.2, 14), ir, s * 0.020, 0.004, 0.026);
-      arc.scale.set(0.013, 0.013, 0.013);
+      eyes.add(mesh(SG.sph, ir, s * 0.021, 0.005, 0.019, 0.015, 0.017, 0.013));
+      eyes.add(mesh(SG.sph, gl, s * 0.021 - 0.005, 0.012, 0.029, 0.006, 0.006, 0.004));
+      var arc = mesh(torusArc(Math.PI, 0.2, 14), ir, s * 0.021, 0.005, 0.028);
+      arc.scale.set(0.014, 0.014, 0.014);
       happy.add(arc);
-      /* 곤봉 더듬이 */
-      var an = mesh(SG.cyl, mat(0x3a3028, { rough: 0.5 }), s * 0.018, 0.040, 0.022, 0.0035, 0.080, 0.0035);
-      an.rotation.z = s * 0.36; an.rotation.x = -0.45;
-      head.add(an);
-      head.add(mesh(SG.sph, mat(0x3a3028, { rough: 0.4 }), s * 0.046, 0.076, 0.048, 0.008, 0.008, 0.008));
+      /* 곤봉 더듬이 — 부드럽게 휘는 채와 동그란 끝 */
+      var ant = new THREE.Mesh(taperedTube([[0, 0, 0], [s * 0.014, 0.038, 0.014], [s * 0.030, 0.070, 0.034],
+        [s * 0.040, 0.086, 0.054]], function (u) { return 0.0044 * (1 - 0.25 * u); }, 12, 7), mat(0x3a3028, { rough: 0.5 }));
+      head.add(ant);
+      head.add(mesh(SG.sph, mat(0x3a3028, { rough: 0.4 }), s * 0.041, 0.089, 0.056, 0.0095, 0.0095, 0.0095));
     });
     head.add(eyes); head.add(happy);
     g.add(head);
 
-    /* 날개 — 앞·뒷날개 한 쌍씩, 둥근 네 잎 */
+    /* 날개 — 앞날개(길게 뻗은 끝) · 뒷날개(작고 둥근 로브) 실루엣 */
     var wings = [];
-    [-1, 1].forEach(function (s2) {
-      var pivot = grp(g, 0, 0.006, 0.005);
-      function lobe(w, d, col, cx, cz, rot) {
-        var m = new THREE.Mesh(SG.disc, mat(col, { rough: 0.6, side: DOUBLE }));
-        m.rotation.x = -Math.PI / 2;
-        m.rotation.z = rot || 0;
-        m.scale.set(w, d, 1);
-        m.position.set(s2 * cx, 0, cz);
+    (function () {
+      function foreShape(k) {
+        var sh = new THREE.Shape();
+        sh.moveTo(0.016, 0.014);
+        sh.bezierCurveTo(0.055 * k, 0.100 * k, 0.132 * k, 0.198 * k, 0.214 * k, 0.192 * k);
+        sh.bezierCurveTo(0.264 * k, 0.160 * k, 0.258 * k, 0.052 * k, 0.196 * k, 0.000 * k);
+        sh.bezierCurveTo(0.150 * k, -0.030 * k, 0.086 * k, -0.024 * k, 0.040 * k, -0.006 * k);
+        sh.bezierCurveTo(0.026 * k, -0.002 * k, 0.018, 0.004, 0.016, 0.014);
+        return sh;
+      }
+      function hindShape(k) {
+        var sh = new THREE.Shape();
+        sh.moveTo(0.014, -0.014);
+        sh.bezierCurveTo(0.076 * k, -0.026 * k, 0.152 * k, -0.058 * k, 0.164 * k, -0.124 * k);
+        sh.bezierCurveTo(0.172 * k, -0.190 * k, 0.108 * k, -0.248 * k, 0.062 * k, -0.220 * k);
+        sh.bezierCurveTo(0.028 * k, -0.196 * k, 0.018 * k, -0.120 * k, 0.014, -0.014);
+        return sh;
+      }
+      function wingMesh(shape, k, color, op, lift) {
+        var geo = new THREE.ShapeGeometry(shape, 24);
+        geo.rotateX(Math.PI / 2);
+        var m = new THREE.Mesh(geo, mat(color, { rough: 0.58, side: DOUBLE, op: op, transparent: true }));
+        m.scale.x = k;
+        m.position.y = lift || 0;
         return m;
       }
-      /* 앞날개 */
-      pivot.add(lobe(0.135, 0.105, c[0], 0.125, 0.045, 0.10));
-      /* 뒷날개 */
-      pivot.add(lobe(0.110, 0.090, c[2] || c[1], 0.100, -0.075, -0.10));
-      /* 날개 무늬 */
-      var dot1 = mesh(SG.mid, mat(0xf7f2e4, { rough: 0.7 }), s2 * 0.150, 0.004, 0.055, 0.022, 0.004, 0.022);
-      var dot2 = mesh(SG.mid, mat(0xf7f2e4, { rough: 0.7 }), s2 * 0.095, 0.004, -0.095, 0.014, 0.004, 0.014);
-      pivot.add(dot1); pivot.add(dot2);
-      pivot.rotation.z = s2 * 0.20;
-      pivot.userData.side = s2;
-      g.add(pivot);
-      wings.push(pivot);
-    });
+
+      [-1, 1].forEach(function (s) {
+        var pivot = grp(g, 0.008 * s, 0.006, 0.004);
+        pivot.scale.x = s;
+        /* 테두리 — 살짝 큰 어두운 판을 밑에 깔아 날개 끝 라인을 세웁니다 */
+        pivot.add(wingMesh(foreShape(1.05), 1, c[1], 0.96, -0.0035));
+        pivot.add(wingMesh(hindShape(1.06), 1, c[1], 0.96, -0.0035));
+        /* 앞날개 · 뒷날개 */
+        pivot.add(wingMesh(foreShape(1), 1, c[0], 0.98, 0));
+        pivot.add(wingMesh(hindShape(1), 1, mixHex(c[0], c[2], 0.45), 0.98, 0));
+        /* 날개 무늬 — 앞날개 큰 점, 뒷날개 작은 점 */
+        var d1 = new THREE.Mesh(SG.disc, mat(c[2] || c[1], { rough: 0.6, side: DOUBLE }));
+        d1.rotation.x = -Math.PI / 2;
+        d1.scale.set(0.046, 0.056, 1);
+        d1.position.set(0.162, 0.005, 0.108);
+        pivot.add(d1);
+        var d2 = new THREE.Mesh(SG.disc, mat(0xfbf4e2, { rough: 0.7, side: DOUBLE }));
+        d2.rotation.x = -Math.PI / 2;
+        d2.scale.set(0.022, 0.026, 1);
+        d2.position.set(0.186, 0.006, 0.062);
+        pivot.add(d2);
+        var d3 = new THREE.Mesh(SG.disc, mat(0xfbf4e2, { rough: 0.7, side: DOUBLE }));
+        d3.rotation.x = -Math.PI / 2;
+        d3.scale.set(0.018, 0.022, 1);
+        d3.position.set(0.086, 0.006, -0.158);
+        pivot.add(d3);
+        /* 날개 밑동의 어두운 살 */
+        pivot.add(mesh(SG.mid, mat(c[1], { rough: 0.6 }), 0.036, 0.004, 0.012, 0.032, 0.006, 0.022));
+        pivot.userData.side = s;
+        g.add(pivot);
+        wings.push(pivot);
+      });
+    })();
+
     g.userData.sizeK = 1.45;
     g.userData.parts = { wings: wings, head: head, eyes: eyes, happy: happy };
     return g;
@@ -1347,7 +1519,8 @@
       band: /band/.test(fl), membrane: /membrane/.test(fl), bigEyes: /bigEyes/.test(fl),
       longSnout: /longSnout/.test(fl), crest: /crest/.test(fl), roundHead: /roundHead/.test(fl),
       fanTail: /fanTail/.test(fl), hooked: /hookedBill/.test(fl), longBill: /longBill/.test(fl),
-      spinyFin: /spinyFin/.test(fl), cheek: /cheek/.test(fl)
+      spinyFin: /spinyFin/.test(fl), cheek: /cheek/.test(fl),
+      id: sp.id || ''
     };
     /* 귀 모양 — 종에 따라 (여우·고양이는 뾰족, 토끼는 길게, 고라니는 큰 둥근 귀) */
     var sid = sp.id || '';

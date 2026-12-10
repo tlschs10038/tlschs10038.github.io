@@ -787,7 +787,10 @@
       var hopK = (c.anim === 'walk') ? Math.abs(Math.sin(t * 5 + c.phase)) : 0;
       g.position.y = c.wy + hopK * 0.30;
       if (parts.legs) parts.legs.forEach(function (lp, i) { lp.rotation.x = (i > 1 ? 1 : 0) * hopK * 0.9; });
-      if (parts.body) parts.body.scale.y = 1 + Math.sin(t * 4 + c.phase) * 0.03;
+      if (parts.body) {
+        var fb0 = parts.body.userData.b0;
+        if (fb0) parts.body.scale.y = fb0.y * (1 + Math.sin(t * 4 + c.phase) * 0.05);
+      }
     } else if (form === 'salamander') {
       if (parts.tail) parts.tail.rotation.y = Math.sin(t * 5 + c.phase) * 0.5;
       g.position.y = c.wy + Math.sin(t * 2.2 + c.phase) * 0.01;
