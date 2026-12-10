@@ -37,7 +37,7 @@
     var stage = opts.stage != null ? clamp(opts.stage | 0, 0, 2) : 2;
     var cols = (opts.colors && opts.colors.length) ? opts.colors.slice(0, 3) : null;
     var variant = opts.variant || null;
-    var g = L.buildCreatureModel(sp, { colors: cols, variant: variant, scale: stageScale(stage) });
+    var g = L.buildCreatureModel(sp, { colors: cols, variant: variant, scale: stageScale(stage), stage: stage });
     var c = {
       sp: sp, group: g, hidden: !!(opts && opts.hidden),
       uid: 'c' + (++uidSeq),
@@ -675,14 +675,76 @@
       tan.copy(axis);
       if (i === 0) tan.negate();  /* 머리는 앞쪽을 보도록 */
       m.quaternion.setFromUnitVectors(_wZ, tan);
+      if (i === 0 && g.userData.parts && g.userData.parts.face) {
+        var face = g.userData.parts.face;
+        face.position.copy(m.position);
+        face.quaternion.copy(m.quaternion);
+        face.translateZ(0.052);
+      }
     }
   }
 
   /* ── 애니메이션 ────────────────────────────────────── */
+  /* ── 표정 · 호흡 ───────────────────────────────────────
+     깜박임, 기분 좋을 때 눈웃음(∩∩), 먹이 먹을 때 볼 빵빵,
+     잠들면 느린 숨쉬기. 모든 생물에 공통으로 겁니다. */
+  function faceTick(c, parts, dt) {
+    var eyes = parts.eyes, happy = parts.happy;
+    if (c.blink == null) c.blink = 0;
+    if (c.nextBlink == null) c.nextBlink = rand(2, 6);
+    if (c.blink > 0) {
+      c.blink = Math.max(0, c.blink - dt);
+    } else {
+      c.nextBlink -= dt;
+      if (c.nextBlink <= 0) { c.blink = 0.17; c.nextBlink = rand(2.4, 6.4); }
+    }
+    var closed = 0;
+    if (c.blink > 0) closed = Math.sin(Math.PI * clamp(1 - c.blink / 0.17, 0, 1));
+    /* 쓰다듬을 때는 눈웃음 */
+    var squint = clamp((c.pet > 0 ? 0.75 : 0) + (c.heart > 0 ? 0.5 : 0) + (c.mood === 'happy' ? 0.4 : 0), 0, 1);
+    if (eyes) {
+      eyes.visible = squint < 0.5;
+      if (eyes.visible) eyes.scale.y = 1 - 0.94 * closed;
+    }
+    if (happy) {
+      happy.visible = squint >= 0.5;
+      if (happy.visible) happy.scale.y = 0.55 + 0.45 * squint;
+    }
+    /* 볼주머니 */
+    var puffs = parts.cheeks;
+    if (puffs && puffs.length) {
+      var want = (c.anim === 'eat' || c.eatDrop) ? 1 : 0;
+      c.cheekK = c.cheekK == null ? 0 : c.cheekK + (want - c.cheekK) * Math.min(1, dt * 9);
+      var ps = Math.max(0.001, c.cheekK) * (1 + Math.sin(c.t * 15) * 0.10);
+      puffs.forEach(function (pu) {
+        pu.visible = c.cheekK > 0.05;
+        if (pu.visible) pu.scale.copy(pu.userData.base).multiplyScalar(ps);
+      });
+    }
+    /* 귀 까딱 */
+    if (parts.ears && parts.ears.length) {
+      parts.ears.forEach(function (e, i) {
+        if (!e.userData.b0) e.userData.b0 = e.rotation.z;
+        e.rotation.z = e.userData.b0 + Math.sin(c.t * 1.7 + i * 1.9 + c.phase) * 0.07 + (c.startle > 0 ? 0.16 : 0);
+      });
+    }
+    /* 숨쉬기 — 잠들면 느리고 크게 */
+    var body = parts.body;
+    if (body && body.scale) {
+      if (!body.userData.b0) body.userData.b0 = body.scale.clone();
+      var b0 = body.userData.b0;
+      var amp = c.sleeping ? 0.045 : 0.016;
+      var rate = c.sleeping ? 1.1 : 2.1;
+      var k2 = 1 + Math.sin(c.t * rate + c.phase) * amp;
+      body.scale.set(b0.x * (1 + (k2 - 1) * 0.5), b0.y * k2, b0.z * (1 + (k2 - 1) * 0.5));
+    }
+  }
+
   function animate(world, c, dt) {
     var g = c.group, parts = g.userData.parts || {};
     var form = c.sp.art.form;
     var t = c.t;
+    faceTick(c, parts, dt);
     if (form === 'worm') {
       g.position.set(c.wx, c.wy, c.wz);
       g.rotation.set(0, 0, 0);

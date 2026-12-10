@@ -1638,7 +1638,9 @@ body.is-immersive .w3-joy { opacity: .58; }
 }
 .w3-cockpit .ck-btn:hover { border-color: rgba(206, 242, 226, .58); }
 @media (max-width: 899px) {
-  .w3-cockpit .ck-top { top: 6px; font-size: 10px; padding: 4px 9px; }
+  /* 좁은 화면에서는 위쪽 상태 배지가 머리글(제목·이슬 배지)과 겹칩니다.
+     같은 정보가 아래 계기판(비행정 · 고도 · 속도)에 있으므로 위 배지는 감춥니다. */
+  .w3-cockpit .ck-top { display: none; }
   .w3-cockpit .ck-bottom {
     right: auto; left: 50%; transform: translateX(-50%);
     bottom: 118px; flex-direction: row; gap: 6px;
