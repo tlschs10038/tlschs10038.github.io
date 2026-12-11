@@ -1724,7 +1724,7 @@ body.is-craft .biome-strip,
 body.is-craft .weather-chip,
 body.is-craft .jar-hint { display: none !important; }
 /* 시점 레일은 '전체 · 지표 · 지하' 세 개만 남겨 — 돌아갈 곳은 늘 보이게 */
-body.is-craft .view-rail { display: flex; flex-direction: column; gap: 6px; }
+body.is-craft .view-rail { display: flex; flex-direction: column; gap: 6px; width: auto; }
 body.is-craft .view-rail .view-btn:not([data-view]),
 body.is-craft .view-rail .rail-sep,
 body.is-craft .view-rail .speed-group { display: none !important; }
@@ -2027,4 +2027,94 @@ body.is-craft .w3-cockpit.is-tp .ck-glass { opacity: .18; }
   .w3-underbtn { font-size: 10px; padding: 6px 10px; }
   .notify { top: 84px; right: 10px; left: auto; width: min(340px, 62vw); justify-content: flex-end; }
   .notify-pill { max-width: 100%; }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   표준 3D 오픈월드 조작 (2026-12-11)
+   조준선 ＋ · 오른쪽 [사용/파기] 버튼 · ▲▼ · 가로 상단 겹침 정리
+   ══════════════════════════════════════════════════════════════ */
+
+/* 화면 한가운데 조준선 — 마인크래프트처럼 가운데가 비어 있는 십자 */
+.w3-xhair {
+  position: absolute; left: 50%; top: 50%; width: 26px; height: 26px;
+  margin: -13px 0 0 -13px; z-index: 4; pointer-events: none;
+  opacity: .78; transition: opacity .2s ease;
+}
+.w3-xhair i { position: absolute; background: #f4fbef; border-radius: 1px; box-shadow: 0 0 3px rgba(0, 0, 0, .55); }
+.w3-xhair i:nth-child(1) { left: 50%; top: 0; width: 2px; height: 7px; margin-left: -1px; }
+.w3-xhair i:nth-child(2) { left: 50%; bottom: 0; width: 2px; height: 7px; margin-left: -1px; }
+.w3-xhair i:nth-child(3) { top: 50%; left: 0; height: 2px; width: 7px; margin-top: -1px; }
+.w3-xhair i:nth-child(4) { top: 50%; right: 0; height: 2px; width: 7px; margin-top: -1px; }
+body.is-craft .w3-xhair { opacity: 0; }
+body.is-immersive .w3-xhair { opacity: .55; }
+
+/* 오른쪽 엄지 자리 — ▲▼ 위, [사용/파기] 아래 */
+.w3-actpad {
+  position: absolute; right: 18px; bottom: 104px; z-index: 6;
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  pointer-events: none;
+  -webkit-user-select: none; user-select: none;
+}
+.w3-actpad > * { pointer-events: auto; }
+.w3-actpad .w3-lift {
+  position: static; right: auto; bottom: auto; align-items: center;
+}
+.w3-actpad .w3-lift-inner { flex-direction: row; gap: 8px; }
+.w3-actpad .w3-lift .w3-liftbtn {
+  width: 48px; height: 42px; border-radius: 14px; font-size: 14px;
+}
+.w3-actmain {
+  width: 80px; height: 80px; border-radius: 50%;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  color: #f7fdf0;
+  background: radial-gradient(circle at 40% 30%, rgba(218, 240, 196, .40), rgba(44, 66, 46, .90) 62%, rgba(18, 30, 22, .95));
+  border: 1px solid rgba(216, 242, 198, .50);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, .44), inset 0 1px 0 rgba(255, 255, 255, .18);
+  backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  touch-action: none; cursor: pointer;
+  transition: transform .09s ease, background .16s ease, border-color .16s ease;
+}
+.w3-actmain svg { width: 26px; height: 26px; }
+.w3-actlbl {
+  font-size: 10.5px; font-weight: 700; letter-spacing: -.01em; margin-top: 1px;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+.w3-actmain.is-down {
+  transform: scale(.93);
+  background: radial-gradient(circle at 40% 30%, rgba(238, 252, 216, .58), rgba(74, 108, 70, .94) 62%, rgba(28, 46, 32, .96));
+  border-color: rgba(240, 255, 224, .78);
+}
+.w3-actmain:active { transform: scale(.95); }
+body.is-craft .w3-actmain { display: none !important; }
+
+/* 세로 화면 — 도구 막대 위, 시점 레일과 겹치지 않게 */
+@media (max-width: 899px) {
+  .w3-actpad { right: 10px; bottom: calc(112px + env(safe-area-inset-bottom)); gap: 8px; }
+  .w3-actmain { width: 74px; height: 74px; }
+  .w3-actmain svg { width: 24px; height: 24px; }
+  .w3-actpad .w3-lift .w3-liftbtn { width: 44px; height: 38px; font-size: 12px; }
+  .w3-xhair { opacity: .7; }
+}
+
+/* 모바일 가로(844×390) — 조작부가 서로 겹치지 않게 자리를 나눕니다 */
+@media (max-height: 470px) and (orientation: landscape) {
+  /* 시점·배속 줄은 오른쪽 위 한 줄 — 테마·날씨는 그 왼쪽으로 */
+  .jar-top { padding-right: 352px; }
+  .view-rail { right: 4px; top: 46px; width: 342px; }
+  /* 탑승·지하에서는 세 버튼만 — 빈 막대가 남지 않게 폭을 내용에 맞춥니다 */
+  body.is-craft .view-rail { width: auto; flex-direction: row; justify-content: flex-end; }
+  .weather-chip { margin-left: 0; }
+  /* 도구 막대는 왼쪽 조이스틱과 오른쪽 ▲▼·사용 버튼 사이로 */
+  .jar-foot { padding: 0 8px; }
+  .toolbar { max-width: calc(100vw - 196px) !important; }
+  .w3-actpad { right: 8px; bottom: calc(92px + env(safe-area-inset-bottom)); gap: 6px; }
+  .w3-actmain { width: 64px; height: 64px; }
+  .w3-actmain svg { width: 21px; height: 21px; }
+  .w3-actlbl { font-size: 9px; }
+  .w3-actpad .w3-lift .w3-liftbtn { width: 40px; height: 32px; font-size: 11px; border-radius: 11px; }
+}
+@media (min-width: 900px) {
+  /* 넓은 화면 — 오른쪽 패널을 가리지 않게 패널 폭만큼 왼쪽으로 */
+  .w3-actpad { right: calc(var(--panelw, 0px) + 44px); bottom: 104px; }
+  body.is-craft .w3-actpad { right: 20px; }
 }

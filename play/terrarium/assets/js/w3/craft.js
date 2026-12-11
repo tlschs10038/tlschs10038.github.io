@@ -365,7 +365,7 @@
     Object.keys(C.forms).forEach(function (kk) {
       var bm = C.forms[kk].userData.beam;
       if (!bm) return;
-      bm.visible = C.on && kk === C.form && (kk !== 'drone' || nightish());
+      bm.visible = C.on && !C.beamOff && kk === C.form && (kk !== 'drone' || nightish());
     });
     if (C.forms[C.form] && C.forms[C.form].userData.lamp) {
       var lamp = C.forms[C.form].userData.lamp;
