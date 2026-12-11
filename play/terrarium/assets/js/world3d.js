@@ -3544,6 +3544,7 @@
   root.TScene = {
     init: init, resize: resize, setBiome: setBiome, setWeather: setWeather, setHour: setHour,
     setTool: setTool, setMode: setMode, getMode: getMode,
+    lightLevel: lightLevel, hour: function () { return +hour.toFixed(2); },
     setGesture: setGesture, gesture: getGesture,
     joy: function () { return { on: !!joy.on, x: joy.x, y: joy.y, dx: joy.dx, dy: joy.dy }; },
     fpTeleport: function (x, y, z, yaw, pitch, instant) {
