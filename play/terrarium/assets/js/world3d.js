@@ -1099,7 +1099,7 @@
       if (moonMesh) moonMesh.visible = isNightLook();
       if (caseGroup) caseGroup.visible = true;
       if (underShell) underShell.visible = false;
-      glassGroup.visible = !xray;
+      glassGroup.visible = !xray && !craftOn();
       if (W.terrain.setGhost) W.terrain.setGhost(!!xray);
       scene3.fog.density = 0.0035;
       sunLight.castShadow = true;
