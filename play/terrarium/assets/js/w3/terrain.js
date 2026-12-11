@@ -1486,6 +1486,10 @@
           '#include <begin_vertex>',
           '#ifdef USE_INSTANCING',
           '  vec3 ip = instanceMatrix[3].xyz;',
+          /* 코앞(카메라 반경 0.5m)의 풀은 줄여 화면을 가리지 않게 —
+             1인칭·최대 줌인에서 잔디가 화면을 덮던 문제 */
+          '  float dcam = length(ip.xz - cameraPosition.xz);',
+          '  transformed *= mix(0.06, 1.0, smoothstep(0.32, 1.05, dcam));',
           '  float ph = ip.x * 1.63 + ip.z * 2.07;',
           '  float sw = sin(uTime * 1.45 + ph) * 0.62 + sin(uTime * 3.3 + ph * 1.9) * 0.38;',
           '  float hh = clamp(transformed.y / 0.34, 0.0, 1.4);',
@@ -1494,13 +1498,13 @@
           '#endif'
         ].join('\n'));
     };
-    bladeMat.customProgramCacheKey = function () { return 'blade-wind-v1'; };
+    bladeMat.customProgramCacheKey = function () { return 'blade-wind-v2'; };
 
     /* 고사리 · 갈대 — 잎이 여러 장 겹친 작은 다발 */
     this.decorFern = inst(fernGeometry(), 900, { side: THREE.DoubleSide, vertexColors: true });
     var fernMat = this.decorFern.material;
     fernMat.onBeforeCompile = bladeMat.onBeforeCompile;
-    fernMat.customProgramCacheKey = function () { return 'fern-wind-v1'; };
+    fernMat.customProgramCacheKey = function () { return 'fern-wind-v2'; };
 
     var peb = new THREE.IcosahedronGeometry(0.075, 0);
     this.decorPeb = inst(peb, 700);

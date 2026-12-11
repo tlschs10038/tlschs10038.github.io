@@ -70,6 +70,8 @@
   var skyMesh, sunMesh, moonMesh, clouds = [], glassGroup, caseGroup, raycaster;
   var orbs = [], foods = [], sparkBursts = [];
   var pointer = { x: 0, y: 0, down: false, dragging: false, moved: 0, last: 0, id: null, type: 'touch' };
+  var mouseToolT = null;            // (옛) 마우스 클릭-도구 타이머
+  var mouseToolPid = null, mouseToolT0 = 0;   // 클릭-도구 판별: 누른 포인터·시각
   var touches = {};
   var pinchState = null;
   var lastFrame = 0, frames = 0, fpsT = 0, fps = 60, lowPerf = 0;
@@ -87,6 +89,14 @@
   }
 
   /* ── 준비 ────────────────────────────────────────────── */
+  var ctxReloadT = 0, ctxResetT = 0, drewOnce = false;
+  function softReload() {
+    var n = 0;
+    try { n = parseInt(sessionStorage.getItem('terr.gl') || '0', 10) || 0; } catch (e) {}
+    if (n >= 2) { if (fadeEl) fadeEl.style.opacity = '0'; return; }
+    try { sessionStorage.setItem('terr.gl', String(n + 1)); } catch (e) {}
+    try { location.reload(); } catch (e) {}
+  }
   function init(cv, h) {
     canvas = cv; hooks = h || {};
     if (cv && cv.parentNode && !fadeEl) {
@@ -109,6 +119,23 @@
     }
     if ('outputEncoding' in renderer) renderer.outputEncoding = THREE.sRGBEncoding;
     else if ('outputColorSpace' in renderer) renderer.outputColorSpace = THREE.SRGBColorSpace;
+    /* WebGL 컨텍스트를 잃으면 화면이 하얗게 굳습니다 — 안드로이드에서 앱을 내려놓았다
+       돌아올 때 흔합니다. 저장된 테라리움은 그대로이므로 스스로 한 번 다시 그립니다.
+       (같은 세션에서 두 번까지만 — 계속 실패하면 새로 고침 반복을 멈춥니다) */
+    cv.addEventListener('webglcontextlost', function (e) {
+      e.preventDefault();                    /* 복구를 허용합니다 */
+      if (root.__terrNoReload) return;       /* 자동 검증용 스위치 */
+      if (!drewOnce) return;                 /* 첫 화면 전 손실 — three.js 가 스스로 복구합니다 */
+      if (fadeEl) fadeEl.style.opacity = '1';
+      clearTimeout(ctxReloadT);
+      ctxReloadT = setTimeout(softReload, 1600);
+    }, false);
+    cv.addEventListener('webglcontextrestored', function () {
+      clearTimeout(ctxReloadT); ctxReloadT = 0;
+      if (fadeEl) fadeEl.style.opacity = '0';
+    }, false);
+    clearTimeout(ctxResetT);
+    ctxResetT = setTimeout(function () { try { sessionStorage.removeItem('terr.gl'); } catch (e) {} }, 15000);
 
     scene3 = new THREE.Scene();
     scene3.fog = new THREE.FogExp2(0xbcd2cf, 0.0035);
@@ -803,23 +830,41 @@
     out.z = -Math.cos(yaw) * cp;
     return out;
   }
-  function placeRigCamera(eye, yaw, pitch, dist) {
+  /* 지표 리그에서 뒤로 물러설 수 있는 거리 — ‘보이는 지표 곡면’을 기준으로 잽니다.
+     복셀 격자는 곡면보다 한 칸 가까이 솟아 있어 눈이 흙칸에 걸치는데, 그 상태로 복셀
+     광선을 쏘면 출발점에서 곧바로 적중해 카메라가 눈에 붙어 버립니다(화면이 풀숲·흙으로
+     덮이던 원인). 그래서 지표에서는 곡면 높이만 보고 가리는 지점 앞까지 물러섭니다. */
+  function backClearDistance(eye, back, dist) {
+    var t = 0.5;
+    while (t < dist) {
+      if (eye.y + back.y * t < surfaceAt(eye.x + back.x * t, eye.z + back.z * t) + 0.18) {
+        return Math.max(0.85, t - 0.40);
+      }
+      t += 0.5;
+    }
+    return dist;
+  }
+  function placeRigCamera(eye, yaw, pitch, dist, ground) {
     lookDir(yaw, pitch, _look);
     var d = dist;
+    var back = { x: -_look.x, y: -_look.y, z: -_look.z };
     if (d > 0.03 && W && W.terrain) {
-      try {
-        var back = { x: -_look.x, y: -_look.y, z: -_look.z };
-        var hit = W.terrain.raycast({ x: eye.x, y: eye.y, z: eye.z }, back, d + 0.30);
-        if (hit) {
-          var hd = Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z);
-          if (hd < d + 0.30) d = Math.max(0.05, hd - 0.20);
-        }
-      } catch (e) {}
+      if (ground) {
+        d = backClearDistance(eye, back, d);
+      } else {
+        try {
+          var hit = W.terrain.raycast({ x: eye.x, y: eye.y, z: eye.z }, back, d + 0.30);
+          if (hit) {
+            var hd = Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z);
+            if (hd > 0.35 && hd < d + 0.30) d = Math.max(0.35, hd - 0.20);
+          }
+        } catch (e) {}
+      }
     }
     camera.position.set(eye.x - _look.x * d, eye.y - _look.y * d, eye.z - _look.z * d);
-    /* 카메라가 땅을 뚫고 내려가지 않게 — 아주 가까이 붙었을 때만 살짝 띄웁니다 */
-    if (W && W.terrain && underMix < 0.5) {
-      var minY = W.terrain.surfaceAt(camera.position.x, camera.position.z) + 0.16;
+    /* 카메라가 땅을 뚫고 내려가지 않게 — 지표 곡면 위로 살짝 띄웁니다 */
+    if (W && W.terrain && (ground || underMix < 0.5)) {
+      var minY = surfaceAt(camera.position.x, camera.position.z) + 0.16;
       if (camera.position.y < minY) camera.position.y = minY;
     }
     camera.lookAt(eye.x + _look.x * 1.4, eye.y + _look.y * 1.4, eye.z + _look.z * 1.4);
@@ -1446,7 +1491,7 @@
     /* 거리만 부드럽게 — 시선·위치는 손에 딱 붙습니다 */
     rig.dist += (rig.distGoal - rig.dist) * Math.min(1, dt * 14);
     if (Math.abs(rig.distGoal - rig.dist) < 0.004) rig.dist = rig.distGoal;
-    placeRigCamera(rig, rig.yaw, rig.pitch, rig.dist);
+    placeRigCamera(rig, rig.yaw, rig.pitch, rig.dist, true);
     var wantFov = cssH > cssW * 1.15 ? 46 : 38;
     if (camera.fov !== wantFov) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
     /* 앱·테스트가 보는 카메라 상태 — 리그를 그대로 비춥니다 */
@@ -1635,7 +1680,15 @@
           var ll = Math.sqrt(dx3 * dx3 + dy3 * dy3 + dz3 * dz3) || 1;
           pitch = Math.asin(clamp(dy3 / ll, -0.26, 0.10));
         }
-        enterUnder(pose.x, pose.y, pose.z, pose.yaw, pitch);
+        /* 너무 얕은 굴(지표 바로 밑)이면 2.1m 깊이로 내려서 들어갑니다 —
+           카메라가 흙 밖(지표 너머 하늘·풀)에 걸치지 않게. */
+        var sy3 = surfaceAt(pose.x, pose.z);
+        var ey3 = pose.y;
+        if (sy3 - ey3 < 2.1) {
+          ey3 = Math.max(0.9, sy3 - 2.1);
+          ensureEntrySpace(pose.x, ey3, pose.z);
+        }
+        enterUnder(pose.x, ey3, pose.z, pose.yaw, pitch);
       });
       if (hooks.onLayer) hooks.onLayer('under');
       return true;
@@ -1734,7 +1787,7 @@
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
-    window.addEventListener('blur', function () { keys = {}; rigLift = 0; fpLift = 0; actRelease(); });
+    window.addEventListener('blur', function () { keys = {}; rigLift = 0; fpLift = 0; actRelease(); mouseToolPid = null; });
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 420); });
     bindJoystick();
@@ -1876,7 +1929,7 @@
     main.addEventListener('pointerdown', function (e) {
       e.preventDefault(); e.stopPropagation();
       main.classList.add('is-down');
-      main.setPointerCapture && main.setPointerCapture(e.pointerId);
+      try { main.setPointerCapture && main.setPointerCapture(e.pointerId); } catch (err) {}
       actPress();
     }, { passive: false });
     var end = function (e) {
@@ -1968,7 +2021,7 @@
       joy.id = e.pointerId;
       joy.on = true;
       el.classList.add('is-on');
-      el.setPointerCapture && el.setPointerCapture(e.pointerId);
+      try { el.setPointerCapture && el.setPointerCapture(e.pointerId); } catch (err) {}
       setFrom(e);
     }, { passive: false });
     el.addEventListener('pointermove', function (e) {
@@ -2028,16 +2081,18 @@
   function applyZoom(k) {
     if (fp.on) {
       /* 땅속 — 굴에 막히면 저절로 가까워지고, 트인 방에서는 뒤로 물러섭니다 */
-      var n0 = Math.max(fpDistGoal, 0.55) * k;
-      if (n0 < 0.30) n0 = 0;
+      var n0 = Math.max(fpDistGoal, 0.62) * k;
+      if (n0 < 0.62) n0 = (k < 1 ? 0 : 0.62);   /* 한 번 더 당기면 1인칭 */
       fpDistGoal = clamp(n0, 0, DIST_MAX);
       return;
     }
     if (craftOn()) { craftDistGoal = clamp(craftDistGoal * k, 0, 7.5); return; }
     var d = rig.distGoal;
-    var base = Math.max(d, 0.55);
+    /* 0.62 아래로는 배율만으로는 영영 0 에 닿지 않습니다(밑수 고정) —
+       한 번 더 당기면 1인칭(0)으로 딱 붙습니다. */
+    var base = Math.max(d, 0.62);
     var next = base * k;
-    if (next < 0.30) next = 0;           // 1인칭으로 딱 붙습니다
+    if (next < 0.62) next = (k < 1 ? 0 : 0.62);
     rig.distGoal = clamp(next, 0, DIST_MAX);
   }
 
@@ -2088,7 +2143,7 @@
   }
 
   function onDown(e) {
-    canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId);
+    try { canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); } catch (err) {}
     var p = localPos(e);
     pointer.type = e.pointerType || pointer.type;
     touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType, kind: null, applied: false };
@@ -2097,13 +2152,28 @@
     if (ids.length > 2) return;
     pointer.down = true; pointer.moved = 0; pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
     if (hooks.onGesture) hooks.onGesture();
-    /* 컴퓨터 마우스 — 누르면 그 자리에서 바로 도구가 됩니다(삽·메우기·물은 계속).
-       끌어서 8px 를 넘기면 도구를 멈추고 시점 회전으로 바뀝니다. */
+    /* 컴퓨터 마우스 — 클릭은 그 자리에 도구, 끌면 시점 회전.
+       누른 순간 바로 도구를 쓰면 시점을 돌릴 때마다 삽이 한 번씩 들어가므로,
+       끌지 않고 잠시(0.26초) 가만히 있었을 때만 도구를 시작합니다(꾹 누르면 연속).
+       판단은 매 프레임 한 번씩 합니다 — 타이머는 밀린 입력보다 먼저 터질 수 있습니다. */
     if (e.pointerType === 'mouse' && e.button === 0 && !(CRAFT && CRAFT.state().on)) {
       touches[e.pointerId].kind = 'tool';
-      touches[e.pointerId].applied = true;
-      actPress();
+      touches[e.pointerId].applied = false;
+      mouseToolPid = e.pointerId;
+      mouseToolT0 = performance.now();
     }
+  }
+
+  /* 마우스 클릭-도구 판별 — 프레임마다 한 번, 끌지 않았을 때만 도구를 시작합니다 */
+  function mouseToolStep() {
+    if (mouseToolPid == null) return;
+    var t = touches[mouseToolPid];
+    if (!t || t.kind !== 'tool' || t.applied) { mouseToolPid = null; return; }
+    if (pointer.moved >= 8) { mouseToolPid = null; return; }
+    if (performance.now() - mouseToolT0 < 260) return;
+    mouseToolPid = null;
+    t.applied = true;
+    actPress();
   }
 
   function onMove(e) {
@@ -2146,8 +2216,11 @@
 
     var kind = t.kind;
     if (kind === 'tool') {
-      /* 8px 를 넘게 끌면 도구를 멈추고 시점 회전 — 오픈월드 표준 */
+      /* 8px 를 넘게 끌면 도구를 멈추고 시점 회전 — 오픈월드 표준.
+         (마우스로 끌어 시점을 돌릴 때마다 도구가 한 번씩 눌리지 않게
+           누른 뒤 140ms 동안 움직이지 않았을 때만 도구가 시작됩니다) */
       if (pointer.moved > 8) {
+        if (mouseToolPid != null) mouseToolPid = null;
         if (kind !== 'look') { actRelease(); t.kind = 'look'; }
         applyLook(dx, dy, dts);
       }
@@ -2168,6 +2241,7 @@
     }
     if (ids.length === 0) multiTouch = false;
     if (!t) return;
+    mouseToolPid = null;
     if (t.kind === 'tool') actRelease();
     var p = localPos(e);
     /* 8px 미만의 짧은 탭 = 그 자리에 도구 사용 (끌었으면 시점 회전이었음) */
@@ -3385,23 +3459,26 @@
       PHYS.step(W, sdt);
       /* 알 흔들림 · 부화 · 자동 산란 */
       if (BREED) BREED.update(W, sdt);
-      /* 탐사정 — 환경에 따라 비행정·잠수정·굴착기로 변신해 다닙니다 */
-      if (CRAFT) {
-        if (CRAFT.state().on) {
-          if (fp.on) CRAFT.syncUnder(W, fp);
-          else CRAFT.update(W, sdt, craftInput());
-        }
-      }
+      /* 탐사정 — 환경에 따라 비행정·잠수정·굴착기로 변신해 다닙니다.
+         시간 배속과 무관하게 ‘실제 시간(dt)’으로 조종합니다 — ⏸ 정지나 5×에서도
+         키·조이스틱이 그대로 먹고, 기체 속도가 배속에 끌려가지 않습니다. */
       if (Math.random() < sdt * 0.5) W.terrain.stepWater(sdt);
       /* 파낸 절벽의 흙이 조금씩 무너져 내립니다(안식각) */
       if (W.terrain.loose) PHYS.slump(W.terrain, W, 2);
-      /* 생물이 판 굴은 한 프레임에 한 번만 지형에 반영합니다(90ms 제한)
-         — 여러 마리가 동시에 파도 메시를 거듭 만들지 않게. */
-      if (W.terrain.pendingDig) {
-        W.terrain.pendingDig = false;
-        W.terrain.rebuild(false);
-        if (W.terrain.waterDirty) refreshWater();
+    }
+    if (CRAFT) {
+      if (CRAFT.state().on) {
+        if (fp.on) CRAFT.syncUnder(W, fp);
+        else CRAFT.update(W, dt, craftInput());
       }
+    }
+    /* 생물이 판 굴은 한 프레임에 한 번만 지형에 반영합니다(90ms 제한)
+       — 여러 마리가 동시에 파도 메시를 거듭 만들지 않게.
+       탐사정 드릴·땅속 몸통도 같은 길로 들어오므로 시간 배속 밖에서 처리합니다. */
+    if (W.terrain.pendingDig) {
+      W.terrain.pendingDig = false;
+      W.terrain.rebuild(false);
+      if (W.terrain.waterDirty) refreshWater();
     }
     updateRings(dt);
     syncProps();
@@ -3424,6 +3501,7 @@
     updateWeatherFX(dt);
     keyPan(dt);
     joyStep(dt);
+    mouseToolStep();
     lookInertia(dt);
     craftCreatureReact(dt);
     updateAim(dt);
@@ -3444,6 +3522,7 @@
       W.splash.spawn(cam.tx + rand(-6, 6), cam.ty + rand(-1, 2), cam.tz + rand(-6, 6), rand(-0.2, 0.2), rand(0.1, 0.4), rand(-0.2, 0.2), 3, 0xfff0a0, 0.05);
     }
     renderer.render(scene3, camera);
+    drewOnce = true;
     /* 생물·식물 상태를 app 쪽에 알립니다 */
     if (hooks.onTick) hooks.onTick(dt, hudOf());
     if (Math.random() < 0.01) saveBiome();
@@ -3509,6 +3588,7 @@
   function addGift(gift, nx, ny) { /* 3D 기념품은 버블로 대신합니다 */ }
   function snapshot() {
     renderer.render(scene3, camera);
+    drewOnce = true;
     try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
   }
   function clear() {
