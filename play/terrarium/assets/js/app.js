@@ -2018,6 +2018,7 @@
     el.hidden = !on;
     document.body.classList.toggle('is-craft', on);
     if (!on) { if (Au.engine) Au.engine(false); return; }
+    if (noteCur && noteCur.kind === 'task') noteClearTask();
     el.classList.toggle('is-fp', st.view === 'fp');
     el.classList.toggle('is-tp', st.view !== 'fp');
     el.classList.toggle('is-sub', st.form === 'sub');
@@ -2500,6 +2501,10 @@
     noteQ.push(item);
     if (noteQ.length > 4) noteQ.splice(0, noteQ.length - 4);
     if (!noteCur) noteAdvance();
+  }
+  function noteClearTask() {
+    noteSetPin(null);
+    if (noteCur && noteCur.kind === 'task') { noteCur = null; noteDismiss(); }
   }
   function noteSetPin(item) {
     var sig = item ? (item.html + '|' + (item.action ? item.action.label : '')) : '';

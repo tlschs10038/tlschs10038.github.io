@@ -18,7 +18,7 @@
   var W = null;                     // world
   var renderer, scene3, camera, canvas, hooks = {};
   var cssW = 1, cssH = 1, dpr = 1;
-  var time = 0, timeScale = 1, hour = 12;
+  var time = 0, timeScale = 1, hour = 12, skyHour = 12;
   var weather = 'sun', weatherMix = 1, prevWeather = 'sun';
   var tool = 'pet';
   var cam = { theta: 0.32, phi: 1.30, dist: 20.5, tx: WX * 0.5, ty: 3.9, tz: WZ * 0.5 };
@@ -633,7 +633,11 @@
       hud.rainOn = true;
     }
   }
-  function setHour(h) { hour = h; if (W) applySkyColors(); }
+  function setHour(h) {
+    /* 실제 시각은 배속 1×에서만 따릅니다 — 타임랩스 중에는 하늘이 스스로 흐릅니다 */
+    if (timeScale > 1) return;
+    hour = h; if (W) applySkyColors();
+  }
 
   /* ── 시간 ───────────────────────────────────────────── */
   function setTimeScale(v) {
@@ -3219,6 +3223,11 @@
     var sdt = dt * timeScale;
     time += sdt;
     W.time = time;
+    /* 시간 배속 — 2×·5×에서는 하루가 흐르며 낮→노을→밤→새벽이 이어집니다 */
+    if (timeScale > 1) {
+      hour = (hour + dt * (timeScale - 1) * 0.045) % 24;
+      if (Math.abs(hour - skyHour) > 0.08) { skyHour = hour; applySkyColors(); }
+    }
     if (timeScale > 0) {
       SIM.updateCreatures(W, sdt);
       SIM.updatePlants(W, sdt);

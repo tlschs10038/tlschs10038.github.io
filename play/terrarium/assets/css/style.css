@@ -2018,3 +2018,13 @@ body.is-craft .w3-cockpit.is-tp .ck-glass { opacity: .18; }
   }
   .w3-cockpit .ck-spdbar i { display: block; height: 100%; background: linear-gradient(90deg, #63c6a6, #d8f6e2); transition: width .12s linear; }
 }
+
+/* ── 가로(낮은) 화면 미세 조정 — 조이스틱·알림이 도구 막대를 가리지 않게 ── */
+@media (max-height: 470px) and (orientation: landscape) {
+  .w3-joy { width: 74px; height: 74px; left: 8px; bottom: calc(126px + env(safe-area-inset-bottom)); }
+  .w3-joy-knob { width: 32px; height: 32px; }
+  .w3-underpad { left: 8px; bottom: calc(208px + env(safe-area-inset-bottom)); flex-direction: row; align-items: flex-end; gap: 5px; }
+  .w3-underbtn { font-size: 10px; padding: 6px 10px; }
+  .notify { top: 84px; right: 10px; left: auto; width: min(340px, 62vw); justify-content: flex-end; }
+  .notify-pill { max-width: 100%; }
+}
