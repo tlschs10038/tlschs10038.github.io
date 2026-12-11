@@ -2118,3 +2118,11 @@ body.is-craft .w3-actmain { display: none !important; }
   .w3-actpad { right: calc(var(--panelw, 0px) + 44px); bottom: 104px; }
   body.is-craft .w3-actpad { right: 20px; }
 }
+
+/* 세로 화면 탑승·지하 — 시점 레일은 위쪽 한 줄 그대로 (늘이지 않게) */
+@media (max-width: 899px) {
+  body.is-craft .view-rail {
+    top: 84px; bottom: auto !important; right: 8px;
+    flex-direction: row; height: auto !important;
+  }
+}
