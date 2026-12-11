@@ -14,6 +14,9 @@
   var lastDewTap = 0, lastSprayAt = 0, saveTimer = null;
   var nextSpawnAt = 0, lastSpawned = [], hintTimer = null;
   var nextRareAt = 0, bannerTimer = null;
+  /* 단일 알림 큐 — 화면에는 언제나 한 줄만 뜹니다 */
+  var noteQ = [], noteCur = null, noteSeq = 0, noteTimer = null, notePin = null, notePinSig = '';
+  var noteWrap = null, notePill = null;
   var counters = { meet: 0, win: 0, event: 0, move: 0, biome: 0, rare: 0 };
   var panelOpen = false, modalOpen = false, modalKind = null;
   var currentLayer = 'ground';
@@ -71,6 +74,7 @@
   /* ── 화면 ─────────────────────────────────────────────── */
   function init() {
     I.init();
+    noteInit();
     state = loadState();
     E.ensureDay(state, Date.now());
     applyStatic();
@@ -165,6 +169,7 @@
     if (exitBtn) exitBtn.addEventListener('click', function () { setImmersive(false); });
     document.getElementById('btnGuide').addEventListener('click', openGuide);
     document.getElementById('btnHelp').addEventListener('click', openHelp);
+    bindMenu();
     document.getElementById('panelClose').addEventListener('click', closePanel);
     document.getElementById('weatherChip').addEventListener('click', function () {
       setTab('env', { open: true });
@@ -223,6 +228,37 @@
     document.getElementById('modalBody').addEventListener('click', onModalClick);
   }
 
+  /* ── 접이식 메뉴 (모바일) ──────────────────────────────── */
+  function openMenu(on) {
+    var s = document.getElementById('menuSheet');
+    var b = document.getElementById('btnMenu');
+    if (!s) return;
+    s.hidden = !on;
+    if (b) b.setAttribute('aria-expanded', on ? 'true' : 'false');
+    document.body.classList.toggle('menu-open', !!on);
+  }
+  function bindMenu() {
+    var b = document.getElementById('btnMenu');
+    var s = document.getElementById('menuSheet');
+    if (!b || !s) return;
+    b.addEventListener('click', function () { openMenu(s.hidden); });
+    document.getElementById('menuClose').addEventListener('click', function () { openMenu(false); });
+    s.addEventListener('click', function (e) { if (e.target === s) openMenu(false); });
+    s.addEventListener('click', function (e) {
+      var t = e.target.closest('[data-mtab]');
+      if (t) { openMenu(false); setTab(t.getAttribute('data-mtab'), { open: true }); return; }
+      var a = e.target.closest('[data-mact]');
+      if (!a) return;
+      openMenu(false);
+      var act = a.getAttribute('data-mact');
+      if (act === 'guide') openGuide();
+      else if (act === 'card') openCard();
+      else if (act === 'help') openHelp();
+      else if (act === 'lang') switchLang(I.lang() === 'ko' ? 'en' : 'ko');
+      else if (act === 'imm') toggleImmersive();
+    });
+  }
+
   function initScene() {
     S.init(document.getElementById('scene'), {
       getState: function () { return state; },
@@ -250,8 +286,8 @@
       },
       onNoDew: function () { showToast(I.t('ui.noDew')); },
       onEdit: function (kind, n, hit) {
-        if (kind === 'dig') { Au.drip && Au.drip(); }
-        else if (kind === 'water') { Au.drop && Au.drop(); }
+        if (kind === 'dig') { Au.dig && Au.dig(); }
+        else if (kind === 'water') { Au.pour && Au.pour(); }
         else if (kind === 'fill') { Au.blip && Au.blip(); }
         checkMissions(); updateHUD(); persist();
       },
@@ -639,12 +675,7 @@
   }
 
   function showBanner(html, sub) {
-    var el = document.getElementById('jarBanner');
-    if (!el) return;
-    el.innerHTML = html + (sub ? '<em>' + sub + '</em>' : '');
-    el.hidden = false;
-    clearTimeout(bannerTimer);
-    bannerTimer = setTimeout(function () { el.hidden = true; }, 6200);
+    notePush({ html: html, sub: sub, kind: 'card', ms: 3600, icon: '✦' });
   }
 
   /* 일정 주기로 드문·전설 손님이 깜짝 방문합니다 */
@@ -1134,31 +1165,19 @@
     }
   }
 
-  /* ── 힌트 ─────────────────────────────────────────────── */
+  /* ── 힌트 — 알림 큐 하나로 ─────────────────────────────── */
   function showHint(text, action, ms) {
-    var el = document.getElementById('jarHint');
-    if (!el) return;
-    el.style.display = '';
-    el.innerHTML = '';
-    var span = document.createElement('span');
-    span.textContent = text;
-    el.appendChild(span);
-    if (action) {
-      var b = document.createElement('button');
-      b.className = 'btn btn-sm';
-      b.style.marginLeft = '8px';
-      b.textContent = action.label;
-      b.addEventListener('click', action.onClick);
-      el.appendChild(b);
-    }
-    el.classList.add('is-on');
-    clearTimeout(hintTimer);
-    if (ms) hintTimer = setTimeout(function () { el.classList.remove('is-on'); }, ms);
+    if (ms) notePush({ html: text, kind: 'hint', ms: Math.max(1800, ms) });
+    else noteSetPin({ html: text, action: action, kind: 'task' });
   }
   function renderJarHint() {
     if (!state) return;
-    var el = document.getElementById('jarHint');
-    if (!el) return;
+    if (!noteWrap) return;
+    /* 탐사정·지하 탐험 중에는 지표용 안내를 띄우지 않습니다 (조종석을 가리지 않게) */
+    try {
+      if (S.craftState && S.craftState().on) { noteSetPin(null); return; }
+      if (S.burrow && S.burrow().on) { noteSetPin(null); return; }
+    } catch (e) {}
     // 튜토리얼 우선
     if (state.tut.step === 0) {
       showHint(I.t('ui.tutPlace'), { label: I.t('ui.tabBuild'), onClick: function () { setTab('build', { open: true }); } });
@@ -1184,11 +1203,8 @@
       showHint(I.t('ui.layerIntro'), { label: I.t('ui.layerSky'), onClick: function () { pickLayer('sky'); } });
       return;
     }
-    // 도구 안내
-    var tool = document.querySelector('.tool.is-on');
-    var t = tool ? tool.getAttribute('data-tool') : 'pet';
-    var key = { pet: 'ui.toolHintPet', spray: 'ui.toolHintSpray', food: 'ui.toolHintFood', light: 'ui.toolHintLight' }[t];
-    showHint(I.t(key));
+    /* 도구 안내는 도구를 고를 때 한 번만 짧게 보여 줍니다 (늘 떠 있지 않게) */
+    noteSetPin(null);
   }
 
   /* ── 환경 패널 ────────────────────────────────────────── */
@@ -1962,6 +1978,10 @@
       '  <span class="ck-form"><i class="ck-dot" aria-hidden="true"></i><b></b></span>' +
       '  <span class="ck-gauge"></span>' +
       '</div>' +
+      '<div class="ck-compass" aria-hidden="true">' +
+      '  <span class="ck-strip"><i class="ck-needle"></i><b class="ck-deg">N 000</b></span>' +
+      '</div>' +
+      '<div class="ck-spdbar" aria-hidden="true"><i></i></div>' +
       '<div class="ck-reticle" aria-hidden="true"></div>' +
       '<div class="ck-dash" aria-hidden="true">' +
       '  <span class="ck-cell"><i></i><b class="ck-form2">-</b></span>' +
@@ -1996,7 +2016,8 @@
     if (!el) return;
     var on = !!(st && st.on);
     el.hidden = !on;
-    if (!on) return;
+    document.body.classList.toggle('is-craft', on);
+    if (!on) { if (Au.engine) Au.engine(false); return; }
     el.classList.toggle('is-fp', st.view === 'fp');
     el.classList.toggle('is-tp', st.view !== 'fp');
     el.classList.toggle('is-sub', st.form === 'sub');
@@ -2023,6 +2044,19 @@
     }
     var spd2 = el.querySelector('.ck-spd');
     if (spd2) spd2.textContent = (st.speed || 0).toFixed(1) + ' m/s';
+    /* 엔진 소리 — 조종석에 있는 동안만, 속도에 맞춰 */
+    if (Au.engine) Au.engine(true, st.form, st.speed || 0);
+    /* 나침반 — 기수 방향과 속도 게이지 */
+    var deg = ((st.yaw || 0) * 180 / Math.PI + 180) % 360;
+    if (deg < 0) deg += 360;
+    var names = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+    var ni = Math.round(deg / 45) % 8;
+    var dg = el.querySelector('.ck-deg');
+    if (dg) dg.textContent = names[ni] + ' ' + String(Math.round(deg)).padStart(3, '0');
+    var nd = el.querySelector('.ck-needle');
+    if (nd) nd.style.transform = 'rotate(' + deg.toFixed(1) + 'deg)';
+    var sb = el.querySelector('.ck-spdbar i');
+    if (sb) sb.style.width = Math.max(3, Math.min(100, (st.speed || 0) / 3.4 * 100)) + '%';
     var vb = el.querySelector('[data-ck="view"]');
     if (vb) vb.textContent = st.view === 'fp' ? I.t('ui.craftViewTp') : I.t('ui.craftViewFp');
     var xb = el.querySelector('[data-ck="exit"]');
@@ -2033,6 +2067,7 @@
     updateCockpit(st);
     if (!st) return;
     if (st.on) {
+      noteSetPin(null);
       showHint(I.t('ui.craftHint'), null, 4200);
     }
     renderJarHint();
@@ -2450,27 +2485,102 @@
   }
 
   function showToast(html, kind) {
-    var box = document.getElementById('toasts');
-    var t = document.createElement('div');
-    t.className = 'toast' + (kind === 'new' ? ' is-new' : '');
-    t.innerHTML = html;
-    placeToasts();
-    box.appendChild(t);
-    setTimeout(function () { t.remove(); }, 4000);
+    notePush({ html: html, kind: kind === 'new' ? 'card' : 'badge', ms: kind === 'new' ? 3000 : 2450 });
   }
 
-  /* 모바일에서는 토스트가 하단 도구 막대·힌트·탭 바를 가리지 않도록 그 위로 올립니다 */
-  function placeToasts() {
-    var box = document.getElementById('toasts');
-    if (!box) return;
-    if (!window.matchMedia('(max-width: 899px)').matches) { box.style.bottom = ''; return; }
-    var foot = document.querySelector('.jar-foot');
-    var bar = document.getElementById('mobileBar');
-    var top = window.innerHeight;
-    if (foot) top = Math.min(top, foot.getBoundingClientRect().top);
-    if (bar) top = Math.min(top, bar.getBoundingClientRect().top);
-    box.style.bottom = Math.round(Math.max(12, window.innerHeight - top + 10)) + 'px';
+  /* ── 단일 알림판 ──────────────────────────────────────────
+   * 소식·카드·안내가 모두 이 한 곳을 거칩니다. 앞의 것이 사라진 뒤에야
+   * 다음 것이 떠오르므로 화면에 두 줄 이상이 겹치는 일이 없습니다. */
+  function noteInit() {
+    noteWrap = document.getElementById('notify');
+    notePill = document.getElementById('notifyPill');
   }
+  function notePush(item) {
+    item.id = ++noteSeq;
+    noteQ.push(item);
+    if (noteQ.length > 4) noteQ.splice(0, noteQ.length - 4);
+    if (!noteCur) noteAdvance();
+  }
+  function noteSetPin(item) {
+    var sig = item ? (item.html + '|' + (item.action ? item.action.label : '')) : '';
+    if (sig === notePinSig) return;
+    notePinSig = sig;
+    notePin = item;
+    if (!noteCur && !noteQ.length) {
+      if (item) noteRender(item);
+      else noteDismiss();
+    }
+  }
+  function noteAdvance() {
+    var it = noteQ.shift();
+    if (it) {
+      noteCur = it;
+      noteRender(it);
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(noteDone, it.ms || 2400);
+    } else if (notePin) {
+      noteCur = notePin;
+      noteRender(notePin);
+    } else {
+      noteDismiss();
+    }
+  }
+  function noteDone() {
+    noteCur = null;
+    clearTimeout(noteTimer);
+    if (noteQ.length) { noteAdvance(); return; }
+    if (notePin) { noteCur = notePin; noteRender(notePin); return; }
+    noteDismiss();
+  }
+  function noteDismiss() {
+    if (!noteWrap) return;
+    noteWrap.classList.remove('is-on');
+    clearTimeout(noteTimer);
+    noteTimer = setTimeout(function () { if (!noteCur) notePill.hidden = true; }, 260);
+  }
+  function noteRender(item) {
+    if (!notePill) noteInit();
+    if (!notePill) return;
+    /* 탐사정·지하 조종 중에는 지표용 안내 카드를 띄우지 않습니다 */
+    if (item && item.kind === 'task' && document.body.classList.contains('is-craft')) return;
+    notePill.hidden = false;
+    notePill.className = 'notify-pill is-' + (item.kind || 'badge');
+    notePill.innerHTML = '';
+    if (item.icon) {
+      var ic = document.createElement('span');
+      ic.className = 'nt-ico';
+      ic.textContent = item.icon;
+      notePill.appendChild(ic);
+    }
+    var tx = document.createElement('div');
+    tx.className = 'nt-tx';
+    var main = document.createElement('b');
+    main.className = 'nt-main';
+    main.innerHTML = item.html;
+    tx.appendChild(main);
+    if (item.sub) {
+      var sub = document.createElement('em');
+      sub.className = 'nt-sub';
+      sub.textContent = item.sub;
+      tx.appendChild(sub);
+    }
+    notePill.appendChild(tx);
+    if (item.action) {
+      var b = document.createElement('button');
+      b.className = 'nt-act';
+      b.textContent = item.action.label;
+      b.addEventListener('click', function (e) {
+        e.stopPropagation();
+        item.action.onClick();
+      });
+      notePill.appendChild(b);
+    }
+    /* 다시 그릴 때 애니메이션이 처음부터 */
+    noteWrap.classList.remove('is-on');
+    void notePill.offsetWidth;
+    noteWrap.classList.add('is-on');
+  }
+  function placeToasts() { if (!noteWrap) noteInit(); }
 
   function showBubble(c, text, extraClass, action) {
     var sc = S.screenOf(c);

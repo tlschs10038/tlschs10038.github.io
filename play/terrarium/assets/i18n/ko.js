@@ -228,6 +228,7 @@ window.TERR_I18N.ko = {
     close: '닫기',
     cancel: '취소',
     confirm: '확인',
+    menuTitle: '메뉴',
     tabEnv: '환경',
     tabShop: '상점',
     tabBuild: '배치',

@@ -85,6 +85,9 @@
     <button class="icon-btn full-btn" id="btnFull" data-i18n-title="ui.fullscreen" data-i18n-aria="ui.fullscreen" aria-pressed="false">
       <svg aria-hidden="true"><use id="fullIcon" href="#i-expand"/></svg>
     </button>
+    <button class="icon-btn menu-btn" id="btnMenu" aria-label="Menu" aria-expanded="false">
+      <svg aria-hidden="true"><path d="M4 7.5h16M4 12h16M4 16.5h16"/></svg>
+    </button>
   </div>
 </header>
 
@@ -243,7 +246,30 @@
   </div>
 </div>
 
-<div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+<div class="notify" id="notify" role="status" aria-live="polite">
+  <div class="notify-pill" id="notifyPill" hidden></div>
+</div>
+
+<div class="menu-sheet" id="menuSheet" hidden>
+  <div class="menu-card" role="dialog" aria-label="Menu">
+    <div class="menu-head">
+      <b data-i18n="ui.menuTitle">메뉴</b>
+      <button class="menu-x" id="menuClose" aria-label="Close"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div class="menu-grid" id="menuGrid">
+      <button data-mtab="env"><span class="mg-em">🌤</span><b data-i18n="ui.tabEnv">환경</b></button>
+      <button data-mtab="shop"><span class="mg-em">🛒</span><b data-i18n="ui.tabShop">상점</b></button>
+      <button data-mtab="build"><span class="mg-em">🌿</span><b data-i18n="ui.tabBuild">배치</b></button>
+      <button data-mtab="dex"><span class="mg-em">📖</span><b data-i18n="ui.tabDex">도감</b></button>
+      <button data-mtab="log"><span class="mg-em">🫙</span><b data-i18n="ui.tabLog">일지</b></button>
+      <button data-mact="guide"><span class="mg-em">🧭</span><b data-i18n="ui.guide">가이드북</b></button>
+      <button data-mact="card"><span class="mg-em">📷</span><b data-i18n="ui.card">사진첩</b></button>
+      <button data-mact="lang"><span class="mg-em">🌐</span><b>EN / KO</b></button>
+      <button data-mact="imm"><span class="mg-em">⛶</span><b data-i18n="ui.fullscreen">전체 화면</b></button>
+      <button data-mact="help"><span class="mg-em">❔</span><b data-i18n="ui.help">안내</b></button>
+    </div>
+  </div>
+</div>
 
 <noscript>
   <p style="padding:24px;color:#f4efe3;background:#1d2822">이 게임은 자바스크립트가 필요합니다. This game needs JavaScript.</p>

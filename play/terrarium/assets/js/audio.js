@@ -2,6 +2,7 @@
 (function (root) {
   'use strict';
   var ctx = null, master = null, ambient = null, muted = false;
+  var engineOsc = null, engineGain = null, engineFilt = null;
   var weather = 'sun';
   var started = false;
   var timers = [];
@@ -238,6 +239,82 @@
     wing: function () {
       tone({ freq: 320, to: 520, dur: 0.12, gain: 0.012, type: 'triangle' });
       tone({ freq: 420, to: 640, dur: 0.1, gain: 0.009, type: 'triangle', delay: 0.13 });
+    },
+    /* ── 탐사정 엔진 ───────────────────────────────────
+     * 프로펠러·프로펠러 물살·드릴의 낮은 웅웅거림. 켜져 있는 동안만
+     * 소리를 내고, 속도에 따라 음높이가 올라갑니다. */
+    engine: function (on, form, speed) {
+      var c = ac(); if (!c) return;
+      if (!on) {
+        if (engineGain) {
+          try { engineGain.gain.linearRampToValueAtTime(0.0001, c.currentTime + 0.35); } catch (e) {}
+          var eg = engineGain, eo = engineOsc, ef = engineFilt;
+          engineGain = engineOsc = engineFilt = null;
+          setTimeout(function () {
+            try { eo.stop(); } catch (e) {}
+            try { eg.disconnect(); ef.disconnect(); } catch (e) {}
+          }, 600);
+        }
+        return;
+      }
+      if (!engineOsc) {
+        engineOsc = c.createOscillator();
+        engineOsc.type = 'sawtooth';
+        engineOsc.frequency.value = form === 'drill' ? 54 : form === 'sub' ? 68 : 92;
+        engineFilt = c.createBiquadFilter();
+        engineFilt.type = 'lowpass';
+        engineFilt.frequency.value = 340;
+        engineFilt.Q.value = 3.2;
+        engineGain = c.createGain();
+        engineGain.gain.value = 0.0001;
+        engineOsc.connect(engineFilt); engineFilt.connect(engineGain); engineGain.connect(master);
+        engineOsc.start();
+        engineGain.gain.exponentialRampToValueAtTime(form === 'drill' ? 0.055 : 0.032, c.currentTime + 0.5);
+      }
+      var base = form === 'drill' ? 50 : form === 'sub' ? 64 : 88;
+      var sp2 = Math.min(1, (speed || 0) / 3.2);
+      try {
+        engineOsc.frequency.setTargetAtTime(base + sp2 * 42, c.currentTime, 0.12);
+        engineFilt.frequency.setTargetAtTime(320 + sp2 * 620, c.currentTime, 0.12);
+      } catch (e) {}
+    },
+    /* 삽으로 흙을 파는 소리 — 사각한 흙 부스러기 */
+    dig: function () {
+      var c = ac(); if (!c) return;
+      var n = noise(); if (!n) return;
+      for (var i = 0; i < 3; i++) {
+        var src = c.createBufferSource(); src.buffer = n;
+        var f = c.createBiquadFilter(); f.type = 'lowpass';
+        f.frequency.value = 520 + i * 260; f.Q.value = 0.9;
+        var g = c.createGain();
+        var t0 = c.currentTime + i * 0.045;
+        g.gain.setValueAtTime(0.0001, t0);
+        g.gain.exponentialRampToValueAtTime(0.05 - i * 0.012, t0 + 0.012);
+        g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.11);
+        src.connect(f); f.connect(g); g.connect(master);
+        src.start(t0); src.stop(t0 + 0.13);
+      }
+      tone({ freq: 120, to: 70, dur: 0.14, gain: 0.03, type: 'triangle' });
+    },
+    /* 물을 붓는 소리 — 찰랑 + 물방울 */
+    pour: function () {
+      var c = ac(); if (!c) return;
+      var n = noise(); if (!n) return;
+      var src = c.createBufferSource(); src.buffer = n;
+      var f = c.createBiquadFilter(); f.type = 'bandpass';
+      f.frequency.setValueAtTime(900, c.currentTime);
+      f.frequency.exponentialRampToValueAtTime(1900, c.currentTime + 0.3);
+      f.Q.value = 1.2;
+      var g = c.createGain();
+      var t0 = c.currentTime;
+      g.gain.setValueAtTime(0.0001, t0);
+      g.gain.exponentialRampToValueAtTime(0.032, t0 + 0.05);
+      g.gain.exponentialRampToValueAtTime(0.0001, t0 + 0.42);
+      src.connect(f); f.connect(g); g.connect(master);
+      src.start(t0); src.stop(t0 + 0.45);
+      for (var i = 0; i < 3; i++) {
+        tone({ freq: 1100 + Math.random() * 500, to: 380, dur: 0.1, gain: 0.012, delay: 0.08 + i * 0.09, type: 'sine' });
+      }
     },
     shutter: function () {
       tone({ freq: 1800, to: 900, dur: 0.05, gain: 0.02, type: 'square' });

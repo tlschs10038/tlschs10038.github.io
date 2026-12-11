@@ -227,6 +227,7 @@ window.TERR_I18N.en = {
     close: 'Close',
     cancel: 'Cancel',
     confirm: 'OK',
+    menuTitle: 'Menu',
     tabEnv: 'Weather',
     tabShop: 'Shop',
     tabBuild: 'Arrange',

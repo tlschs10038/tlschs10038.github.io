@@ -36,6 +36,20 @@
     return o;
   }
 
+  /* 전조등의 빛기둥 — 등 뒤에서 보이지 않고, 앞쪽 공간에만 잔하게 */
+  function makeBeam(hex, len, rad, op) {
+    var g = new THREE.ConeGeometry(rad, len, 18, 1, true);
+    g.translate(0, -len / 2, 0);
+    g.rotateX(Math.PI / 2);
+    var m = new THREE.MeshBasicMaterial({
+      color: hex, transparent: true, opacity: op == null ? 0.12 : op,
+      blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false
+    });
+    var b = new THREE.Mesh(g, m);
+    b.renderOrder = 4;
+    return b;
+  }
+
   /* ── 1) 비행정 — 프로펠러 4개 + 착륙 스키드 ─────────── */
   function buildDrone() {
     var g = new THREE.Group();
@@ -89,6 +103,11 @@
         body.add(leg);
       });
     });
+    /* 전조등 빛기둥 */
+    var beamD = makeBeam(0xcdeaff, 1.6, 0.34, 0.10);
+    beamD.position.set(0, 0.02, 0.12);
+    body.add(beamD);
+    g.userData.beam = beamD;
     /* 아래쪽 관찰등 */
     var lamp = new THREE.PointLight(0xbfe8ff, 0.0, 1.6, 2);
     lamp.position.set(0, -0.1, 0.06);
@@ -122,6 +141,10 @@
     var lampMat = mat(0xfff6d8, { emissive: 0xfff2c0, emissiveIntensity: 1.6 });
     var lamp = mesh(new THREE.SphereGeometry(0.032, 8, 6), lampMat, 0, -0.01, 0.215);
     body.add(lamp);
+    var beamS = makeBeam(0xfff0cc, 2.6, 0.46, 0.14);
+    beamS.position.set(0, -0.01, 0.22);
+    body.add(beamS);
+    g.userData.beam = beamS;
     var spot = new THREE.SpotLight(0xfff2c8, 0, 6, 0.5, 0.6, 1.2);
     spot.position.set(0, -0.01, 0.22);
     var tgt = new THREE.Object3D();
@@ -188,6 +211,10 @@
     var lampMat = mat(0xfff4d0, { emissive: 0xffe9a8, emissiveIntensity: 1.4 });
     var lamp = mesh(new THREE.SphereGeometry(0.026, 8, 6), lampMat, 0, 0.075, 0.14);
     body.add(lamp);
+    var beamDr = makeBeam(0xffdca8, 3.0, 0.55, 0.13);
+    beamDr.position.set(0, 0.07, 0.26);
+    body.add(beamDr);
+    g.userData.beam = beamDr;
     var spot = new THREE.SpotLight(0xffeec0, 0, 12, 0.95, 0.86, 1.25);
     spot.position.set(0, 0.07, 0.14);
     var tgt = new THREE.Object3D();
@@ -235,6 +262,7 @@
   }
 
   function init(W) {
+    if (W) C.world = W;
     if (C.group) return C;
     C.group = new THREE.Group();
     C.group.visible = false;
@@ -333,6 +361,12 @@
     Object.keys(C.forms).forEach(function (kk) {
       C.forms[kk].traverse(function (o) { if (o.isMesh) o.visible = !fpNow; });
     });
+    /* 빛기둥은 밤·물속·땅속에서만 (낮 공중에서는 보이지 않게) */
+    Object.keys(C.forms).forEach(function (kk) {
+      var bm = C.forms[kk].userData.beam;
+      if (!bm) return;
+      bm.visible = C.on && kk === C.form && (kk !== 'drone' || nightish());
+    });
     if (C.forms[C.form] && C.forms[C.form].userData.lamp) {
       var lamp = C.forms[C.form].userData.lamp;
       if (lamp.isSpotLight) {
@@ -346,6 +380,10 @@
         lamp.intensity = C.on ? 0.8 : 0;
       }
     }
+  }
+
+  function nightish() {
+    try { return !!(C.world && C.world.lightLevel && C.world.lightLevel() < 0.75); } catch (e) { return false; }
   }
 
   /* 기체 주변에 흙이 있으면 밀어내기 — 유리병 벽도 지킵니다 */
@@ -480,9 +518,19 @@
     }
     syncMesh();
 
-    /* 물속이면 기포 */
-    if (env === 'water' && Math.random() < dt * 6 && W.bubbleAt) {
-      W.bubbleAt(C.x + (Math.random() - 0.5) * 0.12, C.y + 0.05, C.z + (Math.random() - 0.5) * 0.12);
+    /* 흔적 — 물속 기포, 땅속 흙먼지, 공중 날갯바람 먼지 */
+    C.trail = (C.trail || 0) - dt;
+    if (C.trail <= 0) {
+      C.trail = 0.09;
+      var bx = C.x + sy * 0.18, bz = C.z + cy * 0.18;
+      if (env === 'water' && W.bubbleAt) {
+        W.bubbleAt(bx + (Math.random() - 0.5) * 0.14, C.y + 0.04, bz + (Math.random() - 0.5) * 0.14);
+        if (W.puff && sp > 0.9) W.puff(bx, C.y, bz, 1, 0xcfe8f4);
+      } else if (env === 'under') {
+        if (W.puff && sp > 0.25) W.puff(bx, C.y, bz, 2, 0x8a6a48);
+      } else if (W.puff && sp > 1.2) {
+        W.puff(bx, C.y - 0.15, bz, 1, 0xbfae8c);
+      }
     }
     return C;
   }

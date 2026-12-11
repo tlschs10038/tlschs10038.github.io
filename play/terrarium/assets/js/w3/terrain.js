@@ -24,6 +24,8 @@
 
   var AIR = 0;
   var M = { grass: 1, soil: 2, clay: 3, rock: 4, sand: 5, gravel: 6, snow: 7, moss: 8, mud: 9 };
+  /* 바람 — 풀잎·고사리 정점 셰이더가 함께 씁니다 */
+  var windU = { uTime: { value: 0 }, uWind: { value: 1 } };
 
   /* 흙 단면 팔레트 — 표토(어두운 부식토) → 심토 → 점토 → 암반 순으로 색이 이어집니다.
      잔디(풀)는 지표 캡에서만 보이고, 흙 칸의 옆면은 모두 흙색입니다. */
@@ -107,6 +109,7 @@
     this.dirtyAt = 0;
     this.waterDirty = true;
     this.noiseTex = this._noiseTexture();
+    this.detailTex = this._detailTexture();
     /* 부드러운 곡면용 밀도장 · 정점 · 칸 색 */
     this.den = new Float32Array(DX * DY * DZ);
     this.vertIdx = new Int32Array(NX * NY * NZ);
@@ -180,6 +183,58 @@
     return tex;
   };
 
+  /* 표면 디테일 텍스처 — 흔들기용 노이즈보다 훨씬 큰 대비를 가진
+     얼룩·알갱이 지도. 잔디의 마른 자리·푸른 자리, 모래의 결을
+     이 한 장으로 칠합니다(색은 셰이더가 바이옴에 맞춰 섞음). */
+  P._detailTexture = function () {
+    var S = 256;
+    var cv = document.createElement('canvas');
+    cv.width = cv.height = S;
+    var c = cv.getContext('2d');
+    var img = c.createImageData(S, S);
+    var rnd = mulberry32(4242);
+    var acc = new Float32Array(S * S);
+    for (var i = 0; i < acc.length; i++) acc[i] = 0.5;
+    /* 옥타브별 value noise — 큰 얼룩에서 고운 알갱이까지 */
+    [[4, 0.34], [8, 0.24], [16, 0.18], [32, 0.13], [64, 0.08], [128, 0.04]].forEach(function (oc) {
+      var cell = oc[0], amp = oc[1], gw = Math.ceil(S / cell) + 2;
+      var vals = new Float32Array(gw * gw);
+      for (var k = 0; k < vals.length; k++) vals[k] = rnd();
+      for (var y = 0; y < S; y++) {
+        var gy = y / cell, y0 = Math.floor(gy), fy = gy - y0;
+        fy = fy * fy * (3 - 2 * fy);
+        for (var x = 0; x < S; x++) {
+          var gx = x / cell, x0 = Math.floor(gx), fx = gx - x0;
+          fx = fx * fx * (3 - 2 * fx);
+          var a = vals[y0 * gw + x0], b = vals[y0 * gw + x0 + 1];
+          var cc = vals[(y0 + 1) * gw + x0], d = vals[(y0 + 1) * gw + x0 + 1];
+          var v1 = a + (b - a) * fx, v2 = cc + (d - cc) * fx;
+          acc[y * S + x] += (v1 + (v2 - v1) * fy - 0.5) * amp;
+        }
+      }
+    });
+    /* 좁쌀 같은 흙 알갱이 */
+    for (var j = 0; j < S * S; j++) {
+      var v = acc[j] + (rnd() - 0.5) * 0.10;
+      v = clamp(v, 0, 1);
+      /* 살짝 가운데로 몰아 대비를 키움 */
+      v = clamp(0.5 + (v - 0.5) * 1.35, 0, 1);
+      var n8 = Math.round(v * 255);
+      var k4 = j * 4;
+      img.data[k4] = n8;
+      img.data[k4 + 1] = Math.round(Math.min(255, n8 * 0.985));
+      img.data[k4 + 2] = Math.round(Math.min(255, n8 * 0.945));
+      img.data[k4 + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+    var tex = new THREE.CanvasTexture(cv);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.magFilter = THREE.LinearFilter;
+    tex.anisotropy = 4;
+    return tex;
+  };
+
   P._initMaterials = function () {
     /* 부드러운 흙 곡면 — 정점 색으로 지층·잔디를 칠합니다(복셀 상자 없음).
        흙 텍스처는 세 방향 투영을 법선으로 섞는 triplanar 로 샘플링해서,
@@ -194,17 +249,23 @@
     this.uEye = { value: new THREE.Vector3(0, -50, 0) };
     this.uCutR = { value: 0.9 };    // 앞면(굴벽)을 갈라 내는 반경 — 코앞 벽이 화면을 덮지 않게
     this.uCutB = { value: 1.9 };    // 뒷면(흙 속에 파묻힌 자리)을 갈라 내는 반경 — 카메라를 감싼 흙을 들어냄
+    this.uWet = { value: 0 };
+    var uWet = this.uWet;
+    this.uDetail = { value: this.detailTex };
+    var uDetail = this.uDetail;
     var uUnder = this.uUnder, uEye = this.uEye, uCutR = this.uCutR, uCutB = this.uCutB;
     mat.onBeforeCompile = function (shader) {
       shader.uniforms.uUnder = uUnder;
       shader.uniforms.uEye = uEye;
       shader.uniforms.uCutR = uCutR;
       shader.uniforms.uCutB = uCutB;
+      shader.uniforms.uWet = uWet;
+      shader.uniforms.uDetail = uDetail;
       shader.vertexShader = shader.vertexShader
         .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;')
         .replace('#include <begin_vertex>', '#include <begin_vertex>\nvTriPos = position;\nvTriN = normal;');
       shader.fragmentShader = shader.fragmentShader
-        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;\nuniform float uUnder;\nuniform vec3 uEye;\nuniform float uCutR;\nuniform float uCutB;')
+        .replace('#include <common>', '#include <common>\nvarying vec3 vTriPos;\nvarying vec3 vTriN;\nuniform float uUnder;\nuniform vec3 uEye;\nuniform float uCutR;\nuniform float uCutB;\nuniform float uWet;\nuniform sampler2D uDetail;')
         .replace('#include <map_fragment>', [
           '#ifdef USE_MAP',
           '  vec3 bw = abs(normalize(vTriN));',
@@ -214,6 +275,32 @@
           '  vec4 txt = texture2D(map, tp.zy) * bw.x + texture2D(map, tp.xz) * bw.y + texture2D(map, tp.xy) * bw.z;',
           '  diffuseColor *= txt;',
           '#endif',
+          /* ── 표면 미세 디테일 ─────────────────────────────
+             큰 얼룩과 고운 알갱이를 두 겹으로 겹쳐 잔디·모래가
+             한 가지 색으로 칠한 판처럼 보이지 않게 합니다. */
+          /* 대비가 큰 디테일 지도 — 바이옴 색 위에 얼룩과 알갱이를 얹음 */
+          '  vec3 dm = texture2D(uDetail, vTriPos.xz * 0.16).rgb;',
+          '  vec3 df = texture2D(uDetail, vTriPos.zy * 0.95).rgb;',
+          '  vec3 df2 = texture2D(uDetail, vTriPos.xy * 0.95 + 0.37).rgb;',
+          '  float mic = dot(vec3(bw.x, bw.y, bw.z), vec3(df.r, dm.r, df2.r));',
+          '  float fine = clamp((texture2D(uDetail, vTriPos.xz * 4.2 + 0.61).r - 0.35) / 0.5, 0.0, 1.0);',
+          '  float macro = clamp((dm.r - 0.30) / 0.45, 0.0, 1.0);',
+          '  float grain = texture2D(uDetail, vTriPos.xz * 13.0 + 0.17).r;',
+          '  diffuseColor.rgb *= 0.66 + 0.46 * mic + 0.13 * fine + 0.10 * (grain - 0.5);',
+          '  diffuseColor.rgb *= mix(vec3(0.86, 0.96, 0.82), vec3(1.10, 1.04, 0.88), macro);',
+          /* 경사면·절벽에는 이끼가 스밉니다 */
+          '  vec3 nrm = normalize(vTriN);',
+          '  float slope = 1.0 - clamp(nrm.y, 0.0, 1.0);',
+          '  float mossN = texture2D(uDetail, vTriPos.xz * 0.21 + 0.27).r;',
+          '  float moss = smoothstep(0.40, 0.92, slope) * smoothstep(0.34, 0.72, mossN);',
+          '  diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.26, 0.38, 0.19), moss * 0.52);',
+          /* 비에 젖은 윗면은 어둡고 푸르게 가라앉습니다 */
+          '  float wetTop = smoothstep(0.45, 0.95, nrm.y);',
+          '  diffuseColor.rgb *= mix(1.0, 0.62, uWet * wetTop);',
+          '  diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.80, 0.94, 1.03), uWet * wetTop * 0.7);',
+          /* 암반·자갈의 광물 알갱이 — 드물게 반짝 */
+          '  float spk = step(0.986, fract(sin(dot(floor(vTriPos * 13.0), vec3(12.9, 78.2, 37.7))) * 43758.5));',
+          '  diffuseColor.rgb += spk * vec3(0.10, 0.095, 0.07) * smoothstep(0.25, 0.8, slope);',
           /* 땅속 탐험 — 카메라 바로 앞(반경 uCutR) 흙만 갈라 냅니다.
              굴을 파며 다니므로 카메라 앞은 늘 뚫린 공기이고, 벽은 실제 지층 그대로
              불투명하게 남아 굴·뿌리·생물이 선명하게 보입니다. */
@@ -373,6 +460,15 @@
     this.underOn = v > 0.002;
   };
   /* 투시(X-ray) 상태를 재질에 반영 — 땅속 모드와 겹치지 않게 한 곳에서 */
+  P.setWet = function (v) {
+    this.uWet.value = Math.max(0, Math.min(1, v));
+  };
+
+  P.setWind = function (t, w) {
+    windU.uTime.value = t;
+    windU.uWind.value = w;
+  };
+
   P.setXray = function (on) {
     this._xrayOn = !!on;
     if (!this.underOn) {
@@ -756,6 +852,16 @@
         r += (_tmpC.r - r) * k2; g += (_tmpC.g - g) * k2; b += (_tmpC.b - b) * k2;
       }
     }
+    /* 정점 얼룩·색조 변화 — 같은 초록으로 칠한 판처럼 보이지 않게
+       마른 자리(누렇게)와 젖은 자리(진초록), 고운 반점을 세 겹으로 */
+    var mx = Math.floor(px * 2.6), mz = Math.floor(pz * 2.6);
+    var nA = hash2(mx, mz, 401), nB = hash2(Math.floor(px * 0.8) + 5, Math.floor(pz * 0.8) + 9, 402);
+    var nC = hash2(Math.floor(px * 8.5) + 1, Math.floor(pz * 8.5) + 2, 403);
+    var tone = 0.88 + (nB - 0.5) * 0.22 + (nA - 0.5) * 0.15 + (nC - 0.5) * 0.08;
+    var warm = (nB - 0.5) * 0.13 + (nA - 0.5) * 0.07;
+    r *= tone * (1 + warm);
+    g *= tone;
+    b *= tone * (1 - warm * 0.8);
     out[o] = r; out[o + 1] = g; out[o + 2] = b;
   };
 
@@ -795,6 +901,20 @@
           gx /= -gl; gy /= -gl; gz /= -gl;
           vn[o] = gx; vn[o + 1] = gy; vn[o + 2] = gz;
           this._vcolor(px, py, pz, gx, gy, gz, vc, o);
+          /* ── 정점 앰비언트 오클루전 ─────────────────────
+             주변 여섯 방향을 찔러 흙이 에워싼 정도를 재고 색을
+             어둡게 합니다. 움푹한 곳·바위 밑·굴 입구에 그늘이 앉아
+             표면이 평평한 판처럼 보이지 않습니다. */
+          var occ = 0, R2 = 0.62;
+          if (this._field((px + R2) / CELL, py / CELL, pz / CELL) > 0) occ++;
+          if (this._field((px - R2) / CELL, py / CELL, pz / CELL) > 0) occ++;
+          if (this._field(px / CELL, (py + R2) / CELL, pz / CELL) > 0) occ++;
+          if (this._field(px / CELL, (py - R2) / CELL, pz / CELL) > 0) occ++;
+          if (this._field(px / CELL, py / CELL, (pz + R2) / CELL) > 0) occ++;
+          if (this._field(px / CELL, py / CELL, (pz - R2) / CELL) > 0) occ++;
+          var ao = clamp((occ - 1) / 5, 0, 1);
+          var shade2 = 1 - ao * 0.46;
+          vc[o] *= shade2; vc[o + 1] *= shade2; vc[o + 2] *= shade2;
           vi[ci] = nv;
           nv++;
         }
@@ -1352,18 +1472,41 @@
       self.scene.add(m);
       return m;
     }
-    /* 풀잎 — 살짝 휜 삼각형 */
-    var blade = new THREE.ConeGeometry(0.055, 0.24, 4, 1, false);
-    blade.translate(0, 0.12, 0);
-    blade.scale(1, 1, 0.55);
-    this.decorBlade = inst(blade, 9000, { side: THREE.DoubleSide });
+    /* 풀잎 — 곧은 원뿔 대신 세 마디로 휘어 오르는 잎사귀.
+       밑동은 넓고 끝은 뾰족하며, 끝으로 갈수록 밝아집니다.
+       바람은 정점 셰이더가 마디 높이에 따라 흔듭니다. */
+    this.decorBlade = inst(bladeGeometry(), 16000, { side: THREE.DoubleSide, vertexColors: true });
+    var bladeMat = this.decorBlade.material;
+    bladeMat.onBeforeCompile = function (sh) {
+      sh.uniforms.uTime = windU.uTime;
+      sh.uniforms.uWind = windU.uWind;
+      sh.vertexShader = sh.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nuniform float uWind;')
+        .replace('#include <begin_vertex>', [
+          '#include <begin_vertex>',
+          '#ifdef USE_INSTANCING',
+          '  vec3 ip = instanceMatrix[3].xyz;',
+          '  float ph = ip.x * 1.63 + ip.z * 2.07;',
+          '  float sw = sin(uTime * 1.45 + ph) * 0.62 + sin(uTime * 3.3 + ph * 1.9) * 0.38;',
+          '  float hh = clamp(transformed.y / 0.34, 0.0, 1.4);',
+          '  transformed.x += sw * hh * hh * 0.06 * uWind;',
+          '  transformed.z += sw * hh * hh * 0.035 * uWind;',
+          '#endif'
+        ].join('\n'));
+    };
+    bladeMat.customProgramCacheKey = function () { return 'blade-wind-v1'; };
 
+    /* 고사리 · 갈대 — 잎이 여러 장 겹친 작은 다발 */
+    this.decorFern = inst(fernGeometry(), 900, { side: THREE.DoubleSide, vertexColors: true });
+    var fernMat = this.decorFern.material;
+    fernMat.onBeforeCompile = bladeMat.onBeforeCompile;
+    fernMat.customProgramCacheKey = function () { return 'fern-wind-v1'; };
 
     var peb = new THREE.IcosahedronGeometry(0.075, 0);
-    this.decorPeb = inst(peb, 500);
-    var fl = new THREE.SphereGeometry(0.055, 6, 5);
-    this.decorFlower = inst(fl, 260, { emissive: 0x111111 });
-    this.decorMush = inst(new THREE.ConeGeometry(0.07, 0.09, 7), 120);
+    this.decorPeb = inst(peb, 700);
+    var fl = new THREE.SphereGeometry(0.05, 6, 5);
+    this.decorFlower = inst(fl, 420, { emissive: 0x111111 });
+    this.decorMush = inst(new THREE.ConeGeometry(0.07, 0.09, 7), 160);
   };
 
   /* 지표 잔디면 — 스무스 곡면은 정점 색으로 칠하므로 만들지 않습니다 */
@@ -1371,16 +1514,87 @@
     if (this.turfCap) { this.turfCap.geometry.setDrawRange(0, 0); this.turfCap.visible = false; }
   };
 
+  /* ── 풀잎 지오메트리 ────────────────────────────────────
+     세 마디로 휘어 오르는 잎. 정점 색은 밑동이 어둡고 끝이 밝습니다. */
+  function bladeGeometry() {
+    var segs = 3, W0 = 0.032, H = 0.32, BEND = 0.10;
+    var pos = [], nrm = [], col = [], uvs = [];
+    var pts = [];
+    for (var i = 0; i <= segs; i++) {
+      var t = i / segs;
+      var w = W0 * (1 - 0.90 * t) + 0.0015;
+      pts.push({ y: H * t, z: BEND * t * t, w: w, t: t });
+    }
+    /* 십자 잎 — 같은 잎을 90도 돌려 한 장 더 둡니다.
+       위에서 내려다볼 때 납작한 면이 사라져 풀이 성기게 보이던 문제를 없앱니다. */
+    function push(x, y, z, t, ang) {
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var X = x * ca - z * sa;
+      var Z = x * sa + z * ca;
+      pos.push(X, y, Z);
+      nrm.push(0, 0.92, 0.40);
+      var k = 0.74 + 0.52 * t;
+      col.push(k, k, k);
+      uvs.push(0.5 + x * 8, t);
+    }
+    for (var a = 0; a < 2; a++) {
+      var ang = a * Math.PI * 0.5;
+      for (var s2 = 0; s2 < segs; s2++) {
+        var A = pts[s2], B = pts[s2 + 1];
+        push(-A.w, A.y, A.z, A.t, ang); push(A.w, A.y, A.z, A.t, ang); push(B.w, B.y, B.z, B.t, ang);
+        push(-A.w, A.y, A.z, A.t, ang); push(B.w, B.y, B.z, B.t, ang); push(-B.w, B.y, B.z, B.t, ang);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    return g;
+  }
+
+  /* 고사리 — 줄기를 축으로 잎이 좌우로 갈라지는 다발 */
+  function fernGeometry() {
+    var pos = [], nrm = [], col = [], uvs = [];
+    function push(x, y, z, c, t) {
+      pos.push(x, y, z); nrm.push(0, 0.9, 0.44); col.push(c, c * 1.04, c * 0.9); uvs.push(0.5, t);
+    }
+    for (var f = 0; f < 5; f++) {
+      var ang = f / 5 * Math.PI * 2;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var ln = 0.19 + (f % 2) * 0.08;
+      for (var i = 0; i < 4; i++) {
+        var t0 = i / 4, t1 = (i + 1) / 4;
+        var r0 = ln * Math.sin(t0 * Math.PI * 0.62) * 0.62;
+        var r1 = ln * Math.sin(t1 * Math.PI * 0.62) * 0.62;
+        var y0 = 0.02 + ln * 0.92 * t0, y1 = 0.02 + ln * 0.92 * t1;
+        var c0 = 0.5 + 0.5 * t0, c1 = 0.5 + 0.5 * t1;
+        push(ca * r0, y0, sa * r0, c0, t0); push(ca * r1, y1, sa * r1, c1, t1);
+        push(ca * (r1 + 0.035), y1 - 0.01, sa * (r1 + 0.035), c1 * 0.94, t1);
+        push(ca * r0, y0, sa * r0, c0, t0); push(ca * (r1 + 0.035), y1 - 0.01, sa * (r1 + 0.035), c1 * 0.94, t1);
+        push(ca * (r0 + 0.035), y0 - 0.01, sa * (r0 + 0.035), c0 * 0.94, t0);
+      }
+    }
+    var g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new THREE.Float32BufferAttribute(nrm, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+    return g;
+  }
+
   /* 표면 장식 재배치. 난수를 한 번도 쓰지 않고 칸 좌표 해시만 쓰므로
      파기·메우기로 다시 만들어도 같은 칸의 풀은 언제나 같은 자리에 섭니다. */
   P._rebuildDecor = function () {
     var pal = this.pal;
     var blade = this.decorBlade, peb = this.decorPeb, flow = this.decorFlower, mush = this.decorMush;
-    var nb = 0, np = 0, nf = 0, nm = 0;
+    var fern = this.decorFern;
+    var nb = 0, np = 0, nf = 0, nm = 0, nfern = 0;
     var gA = pal.grass;
     var c = new THREE.Color();
     var capB = blade.instanceMatrix.count, capP = peb.instanceMatrix.count,
-      capF = flow.instanceMatrix.count, capM = mush.instanceMatrix.count;
+      capF = flow.instanceMatrix.count, capM = mush.instanceMatrix.count,
+      capFern = fern ? fern.instanceMatrix.count : 0;
     var isSnow = this.biome === 'snow', isDesert = this.biome === 'desert';
     this._buildTurf();
     for (var z = 0; z < NZ; z++) {
@@ -1410,19 +1624,21 @@
         var wx = (x + 0.5) * CELL, wz = (z + 0.5) * CELL;
 
         var r = hash2(x, z, 1);
-        var blades = isDesert ? (r < 0.16 ? 2 : 0)
-          : (isSnow ? (r < 0.10 ? 2 : 0) : (r < 0.70 ? 3 + Math.floor(hash2(x, z, 2) * 4) : 0));
+        /* 잔디를 촘촘하게 — 한 칸에 여섯에서 열두 포기, 숲은 더 빽빽하게 */
+        var blades = isDesert ? (r < 0.22 ? 2 + Math.floor(hash2(x, z, 2) * 3) : 0)
+          : (isSnow ? (r < 0.16 ? 2 : 0)
+            : (r < 0.92 ? 9 + Math.floor(hash2(x, z, 2) * 7) : 0));
         for (var b = 0; b < blades && nb < capB; b++) {
           var k = 11 + b * 6;
-          var ox = hrange(x, z, k, -0.18, 0.18), oz = hrange(x, z, k + 1, -0.18, 0.18);
-          var s = hrange(x, z, k + 2, 0.6, 1.25) * (isDesert ? 0.9 : 1);
+          var ox = hrange(x, z, k, -0.22, 0.22), oz = hrange(x, z, k + 1, -0.22, 0.22);
+          var s = hrange(x, z, k + 2, 0.55, 1.12) * (isDesert ? 0.75 : 1);
           var lean = hrange(x, z, k + 3, -0.28, 0.28);
           var rot = hrange(x, z, k + 4, 0, Math.PI * 2);
           var o = nb * 16, mtx = blade.instanceMatrix.array;
-          var sx = Math.cos(rot) * s, sz = Math.sin(rot) * s;
-          mtx[o] = sx; mtx[o + 1] = 0; mtx[o + 2] = -sz * 0.3; mtx[o + 3] = 0;
-          mtx[o + 4] = lean * 0.35; mtx[o + 5] = s; mtx[o + 6] = lean * 0.2; mtx[o + 7] = 0;
-          mtx[o + 8] = sz * 0.3; mtx[o + 9] = 0; mtx[o + 10] = sx; mtx[o + 11] = 0;
+          var cs = Math.cos(rot) * s, sn = Math.sin(rot) * s;
+          mtx[o] = cs; mtx[o + 1] = 0; mtx[o + 2] = -sn; mtx[o + 3] = 0;
+          mtx[o + 4] = lean * 0.55; mtx[o + 5] = s * (1 - Math.abs(lean) * 0.16); mtx[o + 6] = lean * 0.22; mtx[o + 7] = 0;
+          mtx[o + 8] = sn; mtx[o + 9] = 0; mtx[o + 10] = cs; mtx[o + 11] = 0;
           mtx[o + 12] = wx + ox; mtx[o + 13] = y + 0.006; mtx[o + 14] = wz + oz; mtx[o + 15] = 1;
           c.setHex(isSnow ? 0xd9e6ee : (isDesert ? pal.grass[1] : gA[(x + z + b) % 3]));
           c.multiplyScalar(hrange(x, z, k + 5, 0.82, 1.18));
@@ -1453,6 +1669,21 @@
           flow.instanceColor.array[nf * 3] = c.r; flow.instanceColor.array[nf * 3 + 1] = c.g; flow.instanceColor.array[nf * 3 + 2] = c.b;
           nf++;
         }
+        /* 고사리 — 풀보다 큰 잎 다발이 숲 바닥을 채웁니다 */
+        if (fern && !isDesert && !isSnow && r > 0.80 && nfern < capFern) {
+          var of = nfern * 16, mf = fern.instanceMatrix.array;
+          var fs2 = hrange(x, z, 61, 0.7, 1.35);
+          var fr = hrange(x, z, 62, 0, Math.PI * 2);
+          var cf = Math.cos(fr) * fs2, sf = Math.sin(fr) * fs2;
+          mf[of] = cf; mf[of + 1] = 0; mf[of + 2] = -sf; mf[of + 3] = 0;
+          mf[of + 4] = 0; mf[of + 5] = fs2; mf[of + 6] = 0; mf[of + 7] = 0;
+          mf[of + 8] = sf; mf[of + 9] = 0; mf[of + 10] = cf; mf[of + 11] = 0;
+          mf[of + 12] = wx + hrange(x, z, 63, -0.16, 0.16); mf[of + 13] = y + 0.005; mf[of + 14] = wz + hrange(x, z, 64, -0.16, 0.16); mf[of + 15] = 1;
+          c.setHex(0x5f8f46);
+          c.multiplyScalar(hrange(x, z, 65, 0.8, 1.15));
+          fern.instanceColor.array[nfern * 3] = c.r; fern.instanceColor.array[nfern * 3 + 1] = c.g; fern.instanceColor.array[nfern * 3 + 2] = c.b;
+          nfern++;
+        }
         if (!isDesert && r > 0.978 && nm < capM) {
           var o4 = nm * 16, mx4 = mush.instanceMatrix.array;
           var ms = hrange(x, z, 51, 0.7, 1.2);
@@ -1467,7 +1698,9 @@
       }
     }
     blade.count = nb; peb.count = np; flow.count = nf; mush.count = nm;
-    [blade, peb, flow, mush].forEach(function (m2) {
+    if (fern) fern.count = nfern;
+    [blade, fern, peb, flow, mush].forEach(function (m2) {
+      if (!m2) return;
       m2.instanceMatrix.needsUpdate = true;
       m2.instanceColor.needsUpdate = true;
     });
@@ -1581,7 +1814,7 @@
       var w = this.water[z * NX + x];
       if (w > 0) waters.push(x, z, Math.round(w * 20) / 20);
     }
-    return { r: rle, w: waters, b: this.biome };
+    return { r: rle, w: waters, b: this.biome, rooms: this.rooms };
   };
 
   P.restore = function (data) {
@@ -1600,6 +1833,7 @@
       if (x < NX && z < NZ) this.water[z * NX + x] = lvl;
     }
     if (data.b && data.b !== this.biome) { /* 색은 바이옴에서 */ }
+    this.rooms = data.rooms || [];
     /* 저장된 흙에서 연속 높이 기준을 다시 세웁니다(곡면이 계단 없이 이어지도록) */
     this._initNoise(this.biome);
     for (var z5 = 0; z5 < NZ; z5++) {
