@@ -1641,7 +1641,7 @@
     T.hideTurf = !!xray;
     if (T.turfCap) T.turfCap.visible = !xray && !fp.on;
     if (T.decorBlade) {
-      [T.decorBlade, T.decorPeb, T.decorFlower, T.decorMush]
+      [T.decorBlade, T.decorFern, T.decorPeb, T.decorFlower, T.decorMush]
         .forEach(function (d2) { if (d2) d2.visible = !xray; });
     }
     glassGroup.visible = !xray && !fp.on;
@@ -3522,6 +3522,8 @@
     });
     craftCam.init = false;
     follow = null;
+    /* 조종 중에는 유리 모서리 선이 하늘에 실선처럼 걸려 보여 숨깁니다 */
+    if (glassGroup && !xray) glassGroup.visible = false;
     sliceOff();
     syncUnderPad();
     if (hooks.onCraft) hooks.onCraft(st);
@@ -3531,6 +3533,7 @@
     if (!CRAFT) return null;
     CRAFT.stop(W);
     craftCam.init = false;
+    if (glassGroup) glassGroup.visible = !xray;
     camera.fov = cssH > cssW * 1.15 ? 46 : 38;
     camera.updateProjectionMatrix();
     syncUnderPad();
