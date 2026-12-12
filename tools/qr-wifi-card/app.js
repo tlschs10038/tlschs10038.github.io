@@ -171,6 +171,9 @@
     if (margin < 4) notes.push('The quiet zone is ' + margin + ' modules; the standard asks for 4.');
     if (dims.px < 200) notes.push('At ' + dims.px + ' px this is small for print. Try 400 px or more.');
 
+    if (type === 'wifi' && val('wifiSecurity') !== 'nopass' && !val('wifiPassword').trim()) {
+      notes.unshift('This network has no password yet, so a phone will fail to join it. Type the password above.');
+    }
     if (notes.length) setNote(notes[0] + (notes.length > 1 ? ' ' + notes[1] : ''), 'warn');
     else setNote('Scan it with a phone camera to check before you print.');
 
