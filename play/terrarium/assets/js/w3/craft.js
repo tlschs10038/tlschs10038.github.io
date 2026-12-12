@@ -430,7 +430,7 @@
 
     var yawIn = input.yaw || 0, pitchIn = input.pitch || 0;
     C.yaw -= yawIn * dt * 1.9;
-    C.pitch = clamp(C.pitch + pitchIn * dt * 1.5, -1.05, 1.05);
+    C.pitch = clamp(C.pitch + pitchIn * dt * 1.5, -1.30, 1.30);
 
     var cy = Math.cos(C.yaw), sy = Math.sin(C.yaw);
     var fx = -sy * Math.cos(C.pitch), fz = -cy * Math.cos(C.pitch);
@@ -575,7 +575,7 @@
   /* 화면 끌기로 기수를 돌립니다 */
   function turn(dyaw, dpitch) {
     C.yaw += dyaw;
-    C.pitch = clamp(C.pitch + dpitch, -1.05, 1.05);
+    C.pitch = clamp(C.pitch + dpitch, -1.30, 1.30);
   }
 
   /* 휠 — 앞뒤 추진 한 번 */

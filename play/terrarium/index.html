@@ -127,16 +127,6 @@
         <button class="view-btn" id="btnFollow" data-i18n-title="ui.followTitle" aria-pressed="false">
           <svg aria-hidden="true"><use href="#i-follow"/></svg><span data-i18n="ui.follow">따라가기</span>
         </button>
-        <span class="rail-sep" aria-hidden="true"></span>
-        <div class="speed-group" role="group" data-i18n-aria="ui.speedTitle">
-          <button class="speed-btn" data-speed="0" data-i18n-title="ui.speedPause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
-          <button class="speed-btn is-on" data-speed="1">1×</button>
-          <button class="speed-btn" data-speed="2">2×</button>
-          <button class="speed-btn" data-speed="5">5×</button>
-        </div>
-        <button class="view-btn" id="btnResetBiome" data-i18n-title="ui.resetBiomeTitle">
-          <svg aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="ui.resetBiome">리셋</span>
-        </button>
       </div>
 
       <div class="jar-banner" id="jarBanner" hidden></div>
@@ -213,24 +203,6 @@
   </aside>
 </main>
 
-<nav class="mobile-bar" id="mobileBar" aria-label="Tabs">
-  <button data-mtab="shop">
-    <svg aria-hidden="true"><use href="#i-food"/></svg>
-    <span data-i18n="ui.tabShop">상점</span>
-  </button>
-  <button data-mtab="build">
-    <svg aria-hidden="true"><use href="#i-leaf"/></svg>
-    <span data-i18n="ui.tabBuild">배치</span>
-  </button>
-  <button data-mtab="dex">
-    <svg aria-hidden="true"><use href="#i-book"/></svg>
-    <span data-i18n="ui.tabDex">도감</span>
-  </button>
-  <button data-mtab="log">
-    <svg aria-hidden="true"><use href="#i-jar"/></svg>
-    <span data-i18n="ui.tabLog">일지</span>
-  </button>
-</nav>
 
 <div class="modal" id="modal" hidden>
   <div class="modal-backdrop" data-close></div>
@@ -263,6 +235,18 @@
       <button data-mact="lang"><span class="mg-em">🌐</span><b>EN / KO</b></button>
       <button data-mact="imm"><span class="mg-em">⛶</span><b data-i18n="ui.fullscreen">전체 화면</b></button>
       <button data-mact="help"><span class="mg-em">❔</span><b data-i18n="ui.help">안내</b></button>
+    </div>
+    <div class="menu-block">
+      <b class="menu-block-t" data-i18n="ui.speedTitle">시간 배속</b>
+      <div class="speed-group" role="group" data-i18n-aria="ui.speedTitle">
+        <button class="speed-btn" data-speed="0" data-i18n-title="ui.speedPause"><svg aria-hidden="true"><use href="#i-pause"/></svg></button>
+        <button class="speed-btn is-on" data-speed="1">1×</button>
+        <button class="speed-btn" data-speed="2">2×</button>
+        <button class="speed-btn" data-speed="5">5×</button>
+        <button class="view-btn" id="btnResetBiome" data-i18n-title="ui.resetBiomeTitle">
+          <svg aria-hidden="true"><use href="#i-reset"/></svg><span data-i18n="ui.resetBiome">리셋</span>
+        </button>
+      </div>
     </div>
   </div>
 </div>

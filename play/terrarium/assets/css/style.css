@@ -2126,3 +2126,99 @@ body.is-craft .w3-actmain { display: none !important; }
     flex-direction: row; height: auto !important;
   }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   HUD v4 (2026-12-12) — 조작 자리를 넓히고 오터치를 없앱니다
+   · 하단 탭 바는 ☰ 메뉴로 옮겼습니다(상점·배치·도감·일지)
+   · 시간 배속·리셋은 ☰ 메뉴 안으로
+   · '땅속 들어가기' 칩은 시점 레일의 '지하'와 같은 일이라 없앴습니다
+   · 남는 것은 시점 5개 · 탐사정 · 도구 7개 · 조이스틱 · 사용/▲▼ 뿐
+   ══════════════════════════════════════════════════════════════ */
+
+.mobile-bar { display: none !important; }
+.w3-underpad .w3-underbtn { display: none !important; }
+
+/* ☰ 메뉴 안 시간 배속 줄 */
+.menu-block { margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(226, 240, 214, .10); }
+.menu-block-t { display: block; padding: 0 4px 6px; font-size: 10.5px; letter-spacing: .04em; color: rgba(226, 238, 214, .56); }
+.menu-block .speed-group { display: flex; gap: 5px; padding: 0; border: 0; background: transparent; backdrop-filter: none; }
+.menu-block .speed-btn {
+  flex: 1 1 0; min-height: 34px; border-radius: 10px; font-size: 11.5px;
+  background: rgba(255, 255, 255, .05); border: 1px solid rgba(230, 244, 220, .10);
+}
+.menu-block .speed-btn.is-on { background: rgba(160, 190, 140, .3); box-shadow: inset 0 0 0 1px rgba(190, 220, 170, .34); }
+.menu-block #btnResetBiome {
+  flex: 1.4 1 0; flex-direction: row; gap: 5px; width: auto; min-height: 34px;
+  border-radius: 10px; background: rgba(255, 255, 255, .05); border: 1px solid rgba(230, 244, 220, .10);
+  font-size: 11px;
+}
+.menu-block #btnResetBiome svg { width: 14px; height: 14px; }
+.menu-block #btnResetBiome span { display: inline; font-size: 11px; }
+
+@media (max-width: 899px) {
+  /* 도구 막대만 아래에 — 탭 바가 있던 자리를 무대에 돌려줍니다 */
+  .jar-overlay { padding: 50px 9px calc(56px + env(safe-area-inset-bottom)); }
+  .jar-foot { gap: 0; margin-bottom: 0; }
+  .toolbar { padding: 3px 4px; border-radius: 14px; }
+  .tool { min-height: 42px; }
+
+  /* 시점 5개 — 한 줄, 엄지가 닿는 크기 */
+  .view-rail {
+    top: 82px; right: 8px; left: auto; bottom: auto; transform: none;
+    flex-direction: row; align-items: center; gap: 2px; width: auto;
+    padding: 3px; border-radius: 12px;
+    background: rgba(13, 21, 17, .46);
+    border: 1px solid rgba(228, 238, 214, .12);
+    backdrop-filter: blur(10px) saturate(1.05);
+    -webkit-backdrop-filter: blur(10px) saturate(1.05);
+  }
+  .view-rail .rail-sep { display: none; }
+  .view-btn { width: 36px; min-height: 32px; padding: 2px; border: 0; background: transparent; box-shadow: none; backdrop-filter: none; border-radius: 9px; }
+  .view-btn svg { width: 16px; height: 16px; }
+  .view-btn.is-on { background: rgba(178, 208, 150, .3); box-shadow: inset 0 0 0 1px rgba(210, 236, 190, .4); }
+
+  /* 탐사정 칩은 왼쪽 위 — 조작부와 겹치지 않게 */
+  .w3-underpad { left: 10px; right: auto; top: 82px; bottom: auto; flex-direction: row; align-items: center; gap: 5px; }
+  .w3-underpad .w3-craftbtn { font-size: 10.5px; padding: 7px 11px 7px 9px; }
+
+  /* 왼손 조이스틱 · 오른손 사용/▲▼ — 도구 막대 바로 위, 크게 */
+  .w3-joy { left: 12px; bottom: calc(114px + env(safe-area-inset-bottom)); width: 104px; height: 104px; }
+  .w3-joy-knob { width: 44px; height: 44px; }
+  .w3-actpad { right: 10px; bottom: calc(114px + env(safe-area-inset-bottom)); gap: 8px; align-items: flex-end; }
+  .w3-actmain { width: 76px; height: 76px; }
+  .w3-actmain svg { width: 25px; height: 25px; }
+  .w3-actpad .w3-lift-inner { flex-direction: row; gap: 8px; }
+  .w3-actpad .w3-lift .w3-liftbtn { width: 46px; height: 40px; border-radius: 13px; font-size: 13px; }
+
+  .notify { top: 124px; }
+
+  /* 탐사정을 타도 조이스틱·사용 버튼 자리는 그대로 (손이 기억한 자리에서 벗어나지 않게) */
+  body.is-craft .w3-joy { left: 12px; bottom: calc(114px + env(safe-area-inset-bottom)); width: 104px; height: 104px; }
+  body.is-craft .w3-actpad { right: 10px; bottom: calc(114px + env(safe-area-inset-bottom)); }
+}
+
+/* 가로로 낮은 화면 (예: 844×390) */
+@media (max-height: 470px) and (orientation: landscape) {
+  .jar-overlay { padding: 44px 8px calc(50px + env(safe-area-inset-bottom)); }
+  .jar-top { padding-right: 202px; }
+  .view-rail { top: 42px; right: 6px; flex-direction: row; flex-wrap: nowrap; width: auto; }
+  .view-btn { width: 34px; min-height: 30px; }
+  .view-btn span { display: none; }
+  .view-btn svg { width: 15px; height: 15px; }
+  .w3-underpad { top: 78px; left: 8px; }
+  .toolbar { max-width: calc(100vw - 200px) !important; }
+  .w3-joy { width: 86px; height: 86px; left: 8px; bottom: calc(104px + env(safe-area-inset-bottom)); }
+  .w3-joy-knob { width: 36px; height: 36px; }
+  .w3-actpad { right: 8px; bottom: calc(104px + env(safe-area-inset-bottom)); gap: 6px; }
+  .w3-actmain { width: 62px; height: 62px; }
+  .w3-actmain svg { width: 21px; height: 21px; }
+  .w3-actpad .w3-lift .w3-liftbtn { width: 40px; height: 32px; font-size: 11px; border-radius: 11px; }
+  .notify { top: 78px; }
+  body.is-craft .w3-joy { left: 8px; bottom: calc(104px + env(safe-area-inset-bottom)); width: 86px; height: 86px; }
+  body.is-craft .w3-actpad { right: 8px; bottom: calc(104px + env(safe-area-inset-bottom)); }
+}
+
+/* 넓은 화면 — 시점 레일은 오른쪽 세로줄 그대로, 탐사정 칩만 위로 */
+@media (min-width: 900px) {
+  .w3-underpad { left: 18px; bottom: auto; top: 152px; flex-direction: row; }
+}

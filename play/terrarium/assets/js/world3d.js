@@ -49,6 +49,16 @@
   };
   var EYE_H = 0.46;                 // 지표를 걸을 때 눈 높이
   var PITCH_MAX = 1.4312;           // ±82° — 짐벌락 없이 끝까지
+  /* ── 카메라 충돌 ────────────────────────────────────────
+     지표에서 뒤가 지형에 막힐 때 ‘거리를 줄이면’ 화면이 흙벽으로 가득 차는
+     줌인이 됩니다(정환 님이 지적한 증상). 그래서 지표에서는 거리를 그대로 두고
+     카메라를 ‘들어 올려’ 지형을 넘어봅니다. 들어 올릴 높이는 방향에 따라
+     연속으로 계산되므로 화면이 튀지 않습니다. */
+  var CAM_R = 0.36;                 // 카메라 몸통 반경 — 지형에 이만큼 여유
+  var CAM_LIFT_MAX = 3.2;           // 들어 올리는 최대 높이
+  var CAM_NEAR = 1.25;              // 그래도 막히면 이보다 가까워지지 않습니다
+  var camAct = -1;                  // 지표 밖(탐사정·굴) 카메라의 실제 거리(부드럽게)
+  var camAir = -1;                  // 땅속 카메라의 실제 거리(부드럽게)
   var DIST_MIN = 0.0, DIST_MAX = 42; // 카메라 거리: 0 = 1인칭
   var distSaved = 8.0;              // 1인칭에서 돌아올 때 기억해 두는 거리
   var rigLift = 0;                  // ▲(1)/▼(-1) 버튼을 누르고 있는 동안
@@ -830,65 +840,98 @@
     out.z = -Math.cos(yaw) * cp;
     return out;
   }
-  /* 지표 리그에서 뒤로 물러설 수 있는 거리 — ‘보이는 지표 곡면’을 기준으로 잽니다.
-     복셀 격자는 곡면보다 한 칸 가까이 솟아 있어 눈이 흙칸에 걸치는데, 그 상태로 복셀
-     광선을 쏘면 출발점에서 곧바로 적중해 카메라가 눈에 붙어 버립니다(화면이 풀숲·흙으로
-     덮이던 원인). 그래서 지표에서는 곡면 높이만 보고 가리는 지점 앞까지 물러섭니다. */
-  function backClearDistance(eye, back, dist) {
-    var t = 0.5;
-    while (t < dist) {
-      if (eye.y + back.y * t < surfaceAt(eye.x + back.x * t, eye.z + back.z * t) + 0.18) {
-        return Math.max(0.85, t - 0.40);
+  /* 지표 카메라가 뒤로 물러설 자리를 풀어 봅니다.
+     눈에서 뒤쪽으로 0.55 간격으로 지표 곡면을 훑으며, 막힌 지점마다
+     ‘카메라를 얼마나 들어 올리면 그 지점을 넘는지’ 를 계산해 최댓값을 씁니다.
+     (올린 높이는 직선상 비례하므로 lift ≥ (곡면 - 경로높이) × 거리/지점거리)
+     방향이 조금씩 바뀌면 이 값도 조금씩 바뀌므로 카메라가 튀지 않습니다. */
+  function groundCamLift(eye, back, want) {
+    var n = Math.max(7, Math.min(26, Math.ceil(want / 0.55)));
+    var need = 0;
+    for (var i = 1; i <= n; i++) {
+      var t = want * i / n;
+      var x = eye.x + back.x * t, y = eye.y + back.y * t, z = eye.z + back.z * t;
+      var g = surfaceAt(x, z) + CAM_R;
+      if (y < g) {
+        var lift = (g - y) * (want / Math.max(0.4, t));
+        if (lift > need) need = lift;
       }
-      t += 0.5;
     }
-    return dist;
+    return need;
   }
-  function placeRigCamera(eye, yaw, pitch, dist, ground) {
+  /* 눈·시선·거리로 카메라를 놓습니다.
+     · 지표(ground): 거리는 사용자가 고른 값 그대로 두고, 막히면 들어 올립니다.
+     · 그 밖(탐사정·굴): 흙·바위 속으로 들어가지 않게 그 앞까지만 — 부드럽게 따라갑니다.
+     시선 방향은 언제나 사용자가 고른 방향 그대로라, 조준선이 가리키는 곳이 흔들리지 않습니다. */
+  function placeRigCamera(eye, yaw, pitch, dist, ground, dt, floor) {
+    dt = dt || 0.016;
+    var minD = floor || CAM_NEAR;
     lookDir(yaw, pitch, _look);
-    var d = dist;
     var back = { x: -_look.x, y: -_look.y, z: -_look.z };
+    var d = dist, lift = 0;
     if (d > 0.03 && W && W.terrain) {
       if (ground) {
-        d = backClearDistance(eye, back, d);
+        /* 1인칭에 가까운 거리에서는 들어 올리지 않습니다(눈 위치가 기준). */
+        var w = clamp((d - 1.6) / 1.4, 0, 1);
+        if (w > 0) lift = Math.min(groundCamLift(eye, back, d), CAM_LIFT_MAX) * w;
       } else {
+        if (camAct < 0) camAct = d;
+        var tgt = d;
         try {
           var hit = W.terrain.raycast({ x: eye.x, y: eye.y, z: eye.z }, back, d + 0.30);
           if (hit) {
             var hd = Math.hypot(hit.x - eye.x, hit.y - eye.y, hit.z - eye.z);
-            if (hd > 0.35 && hd < d + 0.30) d = Math.max(0.35, hd - 0.20);
+            if (hd > 0.20 && hd < d + 0.30) tgt = clamp(hd - 0.22, minD, d);
           }
         } catch (e) {}
+        /* 막히면 재빨리, 트이면 천천히 — 어느 쪽도 튀지 않게 */
+        camAct += (tgt - camAct) * Math.min(1, dt * (tgt < camAct ? 18 : 4.5));
+        d = Math.min(d, camAct);
       }
     }
-    camera.position.set(eye.x - _look.x * d, eye.y - _look.y * d, eye.z - _look.z * d);
+    camera.position.set(eye.x - _look.x * d, eye.y - _look.y * d + lift, eye.z - _look.z * d);
     /* 카메라가 땅을 뚫고 내려가지 않게 — 지표 곡면 위로 살짝 띄웁니다 */
     if (W && W.terrain && (ground || underMix < 0.5)) {
-      var minY = surfaceAt(camera.position.x, camera.position.z) + 0.16;
+      var minY = surfaceAt(camera.position.x, camera.position.z) + CAM_R * 0.8;
       if (camera.position.y < minY) camera.position.y = minY;
     }
-    camera.lookAt(eye.x + _look.x * 1.4, eye.y + _look.y * 1.4, eye.z + _look.z * 1.4);
+    /* 시선은 사용자가 고른 방향 그대로 (카메라를 들어 올려도 조준이 흔들리지 않게) */
+    camera.lookAt(
+      camera.position.x + _look.x * 8,
+      camera.position.y + _look.y * 8,
+      camera.position.z + _look.z * 8
+    );
     return d;
   }
   /* 땅속 카메라 — 눈 뒤로 물러서되 흙·기체에 박히지 않는 ‘빈 공기’ 자리를 고릅니다.
      단계적으로 물러서며, 지표 가까이(단면이 뚫려 하늘이 보이는 자리)는 피합니다.
      트인 방에서는 뒤로 넉넉히, 좁은 굴에서는 몸에 붙어 1인칭처럼. */
-  function placeAir(eye, yaw, pitch, dist) {
+  function placeAir(eye, yaw, pitch, dist, dt) {
     lookDir(yaw, pitch, _look);
     var steps = [1, 0.85, 0.7, 0.58, 0.46, 0.36, 0.26, 0.16, 0.08];
+    var clearD = 0;
     for (var i = 0; i < steps.length; i++) {
       var d = dist * steps[i];
       var x = eye.x - _look.x * d, y = eye.y - _look.y * d, z = eye.z - _look.z * d;
       if (!camFreeAt(x, y, z, 0.16)) continue;
       /* 카메라 주변 흙을 들어내므로, 지표가 가까우면 천장이 뚫려 하늘이 보입니다 */
       if (surfaceAt(x, z) - y < 2.05) continue;
-      camera.position.set(x, y, z);
-      camera.lookAt(eye.x + _look.x * 1.2, eye.y + _look.y * 1.2, eye.z + _look.z * 1.2);
-      return d;
+      clearD = d;
+      break;
     }
-    camera.position.set(eye.x, eye.y, eye.z);
-    camera.lookAt(eye.x + _look.x, eye.y + _look.y, eye.z + _look.z);
-    return 0;
+    /* 방에서 굴로 들어설 때 카메라가 툭 당겨지지 않게 — 막히면 바로, 트이면 천천히 */
+    if (camAir < 0) camAir = clearD;
+    var k = clearD < camAir ? 1 : Math.min(1, (dt || 0.016) * 8);
+    camAir += (clearD - camAir) * k;
+    var used = Math.min(clearD, camAir);
+    if (used < 0.02) {
+      camera.position.set(eye.x, eye.y, eye.z);
+      camera.lookAt(eye.x + _look.x * 8, eye.y + _look.y * 8, eye.z + _look.z * 8);
+      return 0;
+    }
+    camera.position.set(eye.x - _look.x * used, eye.y - _look.y * used, eye.z - _look.z * used);
+    camera.lookAt(eye.x + _look.x * 1.2, eye.y + _look.y * 1.2, eye.z + _look.z * 1.2);
+    return used;
   }
   /* 그 자리에서 흙속으로 — 지표에서 ▼ 를 길게 누르거나 API 로 부를 때 */
   function diveHere() {
@@ -1040,6 +1083,8 @@
     fpGoal.yaw = fp.yaw = yaw || 0;
     fpGoal.pitch = fp.pitch = clamp(pitch || 0, -1.45, 1.45);
     fpCool = 0.9;
+    camAir = -1;
+    camAct = -1;
     underGoal = 1;
     lastCarve = 0;
     follow = null;
@@ -1078,6 +1123,8 @@
     fp.on = false;
     underGoal = 0;
     fpLift = 0;
+    camAir = -1;
+    camAct = -1;
     fpCool = 1.6;            /* 방금 나왔으니 곧바로 다시 빨려 들어가지 않게 */
     if (CRAFT) CRAFT.stop(W);
     craftCam.init = false;
@@ -1371,9 +1418,10 @@
       /* 같은 리그 카메라 — 기체 뒤에서 돌아보되 흙·바위에 막히면 당겨집니다.
          핀치·휠로 1인칭(0) ↔ 숄더 ↔ 멀리 조감까지. */
       var eye = { x: st0.x, y: st0.y + 0.26, z: st0.z };
-      var used = placeRigCamera(eye, st0.yaw, st0.pitch, Math.max(craftDist, 0.7));
+      var used = placeRigCamera(eye, st0.yaw, st0.pitch, Math.max(craftDist, 0.7), false, dt, 0.85);
       var obj = CRAFT.obj();
-      if (obj) { obj.forceHide = used < 0.95; obj.beamOff = false; }
+      /* 가까워지면 기체를 숨기되, 경계에서 깜박이지 않게 히스테리시스를 둡니다 */
+      if (obj) { obj.forceHide = used < (obj.forceHide ? 1.15 : 0.98); obj.beamOff = false; }
     }
     if (camera.fov !== fov) { camera.fov = fov; camera.updateProjectionMatrix(); }
   }
@@ -1426,7 +1474,7 @@
       fpDist += (fpDistGoal - fpDist) * Math.min(1, dt * 12);
       /* 같은 리그 카메라 — 행에 막히면 저절로 가까워져 1인칭이 됩니다.
          기체(굴착기)에 바짝 붙었을 때는 몸체를 숨겨 화면을 가리지 않게. */
-      var usedD = placeAir(fp.eye, fp.yaw, fp.pitch, fpDist);
+      var usedD = placeAir(fp.eye, fp.yaw, fp.pitch, fpDist, dt);
       if (craftOn() && CRAFT.obj) {
         var co = CRAFT.obj();
         co.forceHide = usedD < 2.4;
@@ -1491,7 +1539,7 @@
     /* 거리만 부드럽게 — 시선·위치는 손에 딱 붙습니다 */
     rig.dist += (rig.distGoal - rig.dist) * Math.min(1, dt * 14);
     if (Math.abs(rig.distGoal - rig.dist) < 0.004) rig.dist = rig.distGoal;
-    placeRigCamera(rig, rig.yaw, rig.pitch, rig.dist, true);
+    placeRigCamera(rig, rig.yaw, rig.pitch, rig.dist, true, dt);
     var wantFov = cssH > cssW * 1.15 ? 46 : 38;
     if (camera.fov !== wantFov) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
     /* 앱·테스트가 보는 카메라 상태 — 리그를 그대로 비춥니다 */
@@ -1787,7 +1835,17 @@
     canvas.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     window.addEventListener('keydown', onKey);
     window.addEventListener('keyup', onKey);
-    window.addEventListener('blur', function () { keys = {}; rigLift = 0; fpLift = 0; actRelease(); mouseToolPid = null; });
+    window.addEventListener('blur', function () { keys = {}; rigLift = 0; fpLift = 0; actRelease(); mouseToolPid = null; clearTouches(); });
+    /* 화면 밖에서 손을 떼거나 앱이 백그라운드로 가면 캔버스가 업을 못 받습니다.
+       남은 포인터가 다음 한 손가락과 묶여 ‘유령 핀치 줌’이 되던 원인이라 여기서 지웁니다. */
+    var prunePtr = function (e) {
+      if (!e || e.target === canvas) return;      /* 캔버스 손가락은 onUp 이 처리합니다 */
+      if (e.pointerId != null) dropTouch(e.pointerId);
+      if (!Object.keys(touches).length) { pinchState = null; multiTouch = false; }
+    };
+    window.addEventListener('pointerup', prunePtr, true);
+    window.addEventListener('pointercancel', prunePtr, true);
+    document.addEventListener('visibilitychange', function () { if (document.hidden) clearTouches(); });
     window.addEventListener('resize', resize);
     window.addEventListener('orientationchange', function () { setTimeout(resize, 120); setTimeout(resize, 420); });
     bindJoystick();
@@ -2077,8 +2135,16 @@
   var craftDist = 2.0, craftDistGoal = 2.0; // 탐사정 카메라 거리
 
   /* ── 카메라 거리 — 핀치·휠이 같은 함수를 부릅니다 ─────────────
-     지표·지하·공중·물속·탐사정 모두 1인칭(0) ↔ 숄더 ↔ 전체 조감. */
+     지표·지하·공중·물속·탐사정 모두 1인칭(0) ↔ 숄더 ↔ 전체 조감.
+     이벤트 빈도에 상관없이 ‘초당 400%’ 를 넘지 않게 속도를 제한합니다 —
+     손가락이 빠르게 움직여도 화면이 갑자기 빨려 들어가지 않습니다. */
+  var lastZoomT = 0;
   function applyZoom(k) {
+    var znow = performance.now();
+    var zdt = lastZoomT ? clamp((znow - lastZoomT) / 1000, 0.004, 0.25) : 0.05;
+    var maxStep = clamp(1 + 4.0 * zdt, 1.02, 1.7);
+    lastZoomT = znow;
+    k = clamp(k, 1 / maxStep, maxStep);
     if (fp.on) {
       /* 땅속 — 굴에 막히면 저절로 가까워지고, 트인 방에서는 뒤로 물러섭니다 */
       var n0 = Math.max(fpDistGoal, 0.62) * k;
@@ -2096,10 +2162,19 @@
     rig.distGoal = clamp(next, 0, DIST_MAX);
   }
 
+  function zoomGoal() {
+    return fp.on ? fpDistGoal : (craftOn() ? craftDistGoal : rig.distGoal);
+  }
+  /* 1인칭(0)으로 딱 붙이기 — 끝까지 오므렸을 때만 */
+  function zoomSnap0() {
+    if (fp.on) { fpDistGoal = 0; return; }
+    if (craftOn()) { craftDistGoal = 0; return; }
+    rig.distGoal = 0;
+  }
+
   function lookSens() {
-    /* 화면 한 땀당 각도 — 손끌에 딱 붙는 감도(관성 없음) */
-    if (fp.on) return { x: 0.0058, y: 0.0052 };
-    if (craftOn()) return { x: 0.0048, y: 0.0042 };
+    /* 화면 한 땀당 각도 — 손끌에 딱 붙는 감도(관성 없음).
+       보행·굴·탐사정이 같은 감도여야 모드를 오갈 때 손맛이 바뀌지 않습니다. */
     return { x: 0.0058, y: 0.0052 };
   }
   function applyLook(dx, dy, dt) {
@@ -2129,10 +2204,14 @@
 
   function startPinch(a, b) {
     var ta = touches[a], tb = touches[b];
-    if (!ta || !tb) return;
+    if (!ta || !tb) return false;
+    var d0 = Math.hypot(ta.x - tb.x, ta.y - tb.y);
+    /* 두 손가락이 붙어 있으면 핀치가 아닙니다 — 손가락 하나가 살짝 스친 것으로 봅니다. */
+    if (d0 < 36) return false;
     pinchState = {
       a: a, b: b,
-      d: Math.hypot(ta.x - tb.x, ta.y - tb.y),
+      d0: d0, armD: d0, base: d0, d: d0, z0: 0,
+      armed: false,
       theta: Math.atan2(tb.y - ta.y, tb.x - ta.x),
       cx: (ta.x + tb.x) / 2, cy: (ta.y + tb.y) / 2
     };
@@ -2140,16 +2219,38 @@
     lookVel.x = 0; lookVel.y = 0;
     pointer.dragging = false;
     multiTouch = true;
+    return true;
+  }
+
+  /* 손가락 하나가 남지 않도록 — 업 이벤트를 못 받은 포인터를 지웁니다.
+     (남은 포인터가 다음 한 손가락과 묶이면 ‘갑자기 핀치 줌’이 됩니다) */
+  var TOUCH_STALE_MS = 4000;
+  function dropTouch(pid) {
+    if (!touches[pid]) return false;
+    delete touches[pid];
+    return true;
+  }
+  function clearTouches() {
+    touches = {};
+    pinchState = null;
+    multiTouch = false;
+    pointer.down = false; pointer.dragging = false; pointer.moved = 0;
+    mouseToolPid = null;
   }
 
   function onDown(e) {
     try { canvas.setPointerCapture && canvas.setPointerCapture(e.pointerId); } catch (err) {}
     var p = localPos(e);
     pointer.type = e.pointerType || pointer.type;
-    touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: performance.now(), type: e.pointerType, kind: null, applied: false };
+    /* 오래 남아 있던 포인터(업을 못 받은 것)는 버립니다 */
+    var now0 = performance.now();
+    Object.keys(touches).forEach(function (id) {
+      if (now0 - (touches[id].t || 0) > TOUCH_STALE_MS) delete touches[id];
+    });
+    touches[e.pointerId] = { x: p.x, y: p.y, sx: p.x, sy: p.y, t: now0, type: e.pointerType, kind: null, applied: false };
     var ids = Object.keys(touches);
-    if (ids.length === 2) { startPinch(ids[0], ids[1]); return; }
-    if (ids.length > 2) return;
+    if (ids.length === 2 && startPinch(ids[0], ids[1])) return;
+    if (ids.length > 2) { pinchState = null; return; }
     pointer.down = true; pointer.moved = 0; pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
     if (hooks.onGesture) hooks.onGesture();
     /* 컴퓨터 마우스 — 클릭은 그 자리에 도구, 끌면 시점 회전.
@@ -2185,32 +2286,37 @@
     var now = performance.now();
     var dts = Math.max(0.001, (now - (t.lastT || (now - 16))) / 1000);
     t.lastT = now;
-    t.x = p.x; t.y = p.y;
+    t.x = p.x; t.y = p.y; t.t = now;
     pointer.moved += Math.abs(dx) + Math.abs(dy);
 
     var pid = String(e.pointerId);
     if (pinchState && (pid === pinchState.a || pid === pinchState.b)) {
-      /* 두 손가락 — 벌리면 확대(지하에서는 앞으로), 오무리면 축소(지하에서는 떠오르기) */
+      /* 두 손가락 — 벌리면 확대, 오므리면 축소. 비틀기는 쓰지 않습니다(시점은 한 손가락만). */
       var ta = touches[pinchState.a], tb = touches[pinchState.b];
-      if (!ta || !tb) return;
+      if (!ta || !tb) { pinchState = null; return; }
       var nd = Math.hypot(ta.x - tb.x, ta.y - tb.y);
-      var ang = Math.atan2(tb.y - ta.y, tb.x - ta.x);
-      var cx = (ta.x + tb.x) / 2, cy = (ta.y + tb.y) / 2;
-      var dth = ang - pinchState.theta;
-      var dcx = cx - pinchState.cx, dcy = cy - pinchState.cy;
-      if (pinchState.d > 10 && nd > 10) {
-        var ratio = nd / pinchState.d;              // >1 벌림, <1 오므림
-        ratio = clamp(ratio, 0.90, 1.14);
-        /* 두 손가락 = 카메라 거리 (1인칭 ↔ 숄더 ↔ 전체 조감). 어디서나 같습니다. */
-        applyZoom(1 / Math.pow(ratio, 1.25));
-        /* 살짝 비틀면 시선도 그만큼 따라 돕니다 */
-        if (Math.abs(dth) > 0.05) {
-          if (fp.on) fpTurn(dth * 0.55, 0);
-          else if (!craftOn()) rig.yaw += dth * 0.55;
+      if (!pinchState.armed) {
+        /* 데드존 — 두 손가락 사이가 24px 넘게 벌어지거나 좁혀져야 비로소 줌이 시작됩니다.
+           (한 손가락으로 돌리다 두 번째 손가락이 살짝 닿아도 줌이 튀지 않게) */
+        if (Math.abs(nd - pinchState.d0) > 24 && nd > 8) {
+          pinchState.armed = true;
+          pinchState.armD = Math.max(24, nd);
+          pinchState.z0 = zoomGoal();
         }
+        pinchState.d = nd;
+        return;
       }
-      pinchState.d = nd; pinchState.theta = ang;
-      pinchState.cx = cx; pinchState.cy = cy;
+      if (nd > 12) {
+        /* 손가락 사이 거리에 ‘비례’해서 — 손을 멈추면 줌도 멈춥니다(누적·폭주 없음) */
+        /* 두 손가락이 거의 붙어도 비율이 폭주하지 않게 24px 을 바닥으로 */
+        var f = Math.max(24, pinchState.armD) / Math.max(24, nd);
+        /* 1인칭에서 시작해도 벌리면 다시 멀어질 수 있게 — 0 은 0.62 로 봅니다 */
+        var want = clamp(Math.max(0.62, pinchState.z0) * f, 0, DIST_MAX);
+        var cur = zoomGoal();
+        if (f < 0.98 && want <= 0.35 && cur <= 2.2) zoomSnap0();
+        else if (Math.abs(want - cur) > 0.015) applyZoom(want / Math.max(0.35, cur));
+      }
+      pinchState.d = nd;
       return;
     }
 
@@ -2244,8 +2350,9 @@
     mouseToolPid = null;
     if (t.kind === 'tool') actRelease();
     var p = localPos(e);
-    /* 8px 미만의 짧은 탭 = 그 자리에 도구 사용 (끌었으면 시점 회전이었음) */
-    var quick = !multiTouch && pointer.moved < 8;
+    /* 8px 미만의 짧은 탭 = 그 자리에 도구 사용 (끌었으면 시점 회전이었음).
+       취소(pointercancel)는 탭이 아닙니다 — 엉뚝한 자리에 도구를 쓰지 않게. */
+    var quick = !multiTouch && pointer.moved < 8 && e.type !== 'pointercancel';
     if (quick && !t.applied && e.button !== 2) useAt(p.x, p.y);
     pointer.down = false; pointer.dragging = false; pointer.moved = 0;
   }
@@ -2266,10 +2373,10 @@
     var dy = e.deltaY;
     if (e.deltaMode === 1) dy *= 16;
     else if (e.deltaMode === 2) dy *= 90;
-    dy = clamp(dy, -260, 260);
+    dy = clamp(dy, -240, 240);
     if (!dy) return;
     /* 휠 = 카메라 거리 (지표·지하·공중 모두). 위로 굴리면 가까이 붙습니다. */
-    applyZoom(Math.exp(dy * 0.0016));
+    applyZoom(Math.exp(dy * 0.0009));
     follow = null;
   }
 
@@ -3749,6 +3856,7 @@
       view: opts.view || 'tp'
     });
     craftCam.init = false;
+    camAct = -1;
     craftDistGoal = clamp(rig.dist * 0.5, 2.0, 4.5);
     craftDist = craftDistGoal;
     follow = null;
@@ -3763,6 +3871,7 @@
     if (!CRAFT) return null;
     CRAFT.stop(W);
     craftCam.init = false;
+    camAct = -1;
     if (glassGroup) glassGroup.visible = !xray;
     var wantFov = cssH > cssW * 1.15 ? 46 : 38;
     if (camera.fov !== wantFov) { camera.fov = wantFov; camera.updateProjectionMatrix(); }
@@ -3865,7 +3974,23 @@
       recipes: function () { return (BREED ? BREED.recipes() : []).map(function (r) { return { a: r.a, b: r.b, out: r.out, chance: r.chance }; }); },
       variants: function () { return BREED ? BREED.VARIANT_KEYS : []; }
     },
-    zoom: function () { return { diving: !!zoomDive, threshold: ZOOM_DIVE_DIST, dist: +rig.dist.toFixed(2), goal: +rig.distGoal.toFixed(2), fp: +fpDist.toFixed(2), fpGoal: +fpDistGoal.toFixed(2), craft: +craftDist.toFixed(2) }; },
+    zoom: function () { return { diving: !!zoomDive, threshold: ZOOM_DIVE_DIST, dist: +rig.dist.toFixed(2), goal: +rig.distGoal.toFixed(2), fp: +fpDist.toFixed(2), fpGoal: +fpDistGoal.toFixed(2), craft: +craftDist.toFixed(2), camAct: +camAct.toFixed(2) }; },
+    /* 계측용 — 실제 카메라가 눈에서 얼마나 떨어져 있고 어디에 있는지 */
+    camProbe: function () {
+      var e = fp.on ? { x: fp.eye.x, y: fp.eye.y, z: fp.eye.z }
+        : craftOn() ? { x: CRAFT.state().x, y: CRAFT.state().y + 0.26, z: CRAFT.state().z }
+        : { x: rig.x, y: rig.y, z: rig.z };
+      var dx = camera.position.x - e.x, dy = camera.position.y - e.y, dz = camera.position.z - e.z;
+      return {
+        pos: { x: +camera.position.x.toFixed(3), y: +camera.position.y.toFixed(3), z: +camera.position.z.toFixed(3) },
+        eye: { x: +e.x.toFixed(3), y: +e.y.toFixed(3), z: +e.z.toFixed(3) },
+        camDist: +Math.hypot(dx, dy, dz).toFixed(3),
+        distGoal: +rig.distGoal.toFixed(3), dist: +rig.dist.toFixed(3), fpDist: +fpDist.toFixed(3),
+        fp: !!fp.on, craft: craftOn(), fov: +camera.fov.toFixed(1),
+        inSolid: !camFreeAt(camera.position.x, camera.position.y, camera.position.z, 0.05),
+        belowSurface: +(surfaceAt(camera.position.x, camera.position.z) - camera.position.y).toFixed(3)
+      };
+    },
     diveAt: function (x, z) {
       if (x != null) rig.x = x;
       if (z != null) rig.z = z;

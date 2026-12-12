@@ -247,6 +247,10 @@
     s.addEventListener('click', function (e) {
       var t = e.target.closest('[data-mtab]');
       if (t) { openMenu(false); setTab(t.getAttribute('data-mtab'), { open: true }); return; }
+      /* 시간 배속·리셋은 ☰ 메뉴 안으로 옮겼습니다 — 무대 위 버튼을 줄이기 위해 */
+      var sp = e.target.closest('[data-speed]');
+      if (sp) { setSpeed(parseFloat(sp.getAttribute('data-speed'))); return; }
+      if (e.target.closest('#btnResetBiome')) { openMenu(false); resetBiomeAsk(); return; }
       var a = e.target.closest('[data-mact]');
       if (!a) return;
       openMenu(false);
