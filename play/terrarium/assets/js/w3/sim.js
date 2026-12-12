@@ -82,6 +82,10 @@
       c.wx = wp.x + rand(-0.6, 0.6); c.wz = wp.z + rand(-0.5, 0.5);
       c.wy = soilY(world, c.wx, c.wz) + 0.3;
       c.anim = 'swim';
+      if (sp.id === 'water-strider') {                     // 소금쟁이는 수면 위에
+        c.wy = world.terrain.heightAt(c.wx, c.wz) + 0.012;
+        c.anim = 'walk';
+      }
     } else if (zone === 'sky' || zone === 'air') {
       c.wx = rand(LAND.x0 + 1, LAND.x1 - 1); c.wz = rand(LAND.z0 + 1, LAND.z1 - 1);
       c.wy = flyY(world, c, c.wx, c.wz);
@@ -98,7 +102,11 @@
         c.hasPerch = false; c.anim = 'walk';
       }
     } else {
-      c.wx = rand(LAND.x0, LAND.x1); c.wz = rand(LAND.z0, LAND.z1);
+      /* 지상 생물은 마른 땅에 옵니다 — 연못 한가운데 물 위에 서지 않게 */
+      for (var gt = 0; gt < 12; gt++) {
+        c.wx = rand(LAND.x0, LAND.x1); c.wz = rand(LAND.z0, LAND.z1);
+        if (world.terrain.waterAt(c.wx, c.wz) < 0.05) break;
+      }
       c.wy = groundY(world, c.wx, c.wz);
       c.anim = 'walk';
     }
@@ -167,6 +175,22 @@
     var T = world.terrain;
     return T.soilAt ? T.soilAt(x, z) : groundY(world, x, z);
   }
+  /* 가장 가까운 마른 땅 — 물에 빠진 땅 생물이 걸어 나갈 곳 */
+  function nearestDry(world, x, z) {
+    var T = world.terrain, best = null, bd = 1e9;
+    for (var r = 0.7; r <= 4.2; r += 0.7) {
+      for (var a = 0; a < 12; a++) {
+        var ang = a / 12 * TAU + r;
+        var px = clamp(x + Math.cos(ang) * r, LAND.x0, LAND.x1);
+        var pz = clamp(z + Math.sin(ang) * r, LAND.z0, LAND.z1);
+        if (T.waterAt(px, pz) > 0.02) continue;
+        var d = dist2(px, pz, x, z);
+        if (d < bd) { bd = d; best = { x: px, z: pz }; }
+      }
+      if (best) return best;
+    }
+    return best;
+  }
 
   /* ── 나는 생물의 고도 띠 ───────────────────────────────
      예전에는 테라리움 절대 높이(H*0.72)에 띄웠습니다. 지형이 낮은 곳에서는
@@ -207,9 +231,19 @@
   function pickTarget(world, c) {
     var zone = c.sp.art.zone;
     if (zone === 'water' || zone === 'deepwater') {
-      var wp = world.findWaterNear(c.wx, c.wz);
-      c.tx = wp ? wp.x : c.wx; c.tz = wp ? wp.z : c.wz;
-      c.ty = wp ? wp.y : c.wy;
+      /* 제자리 근처 물속을 골라 이리저리 헤엄칩니다(모두 한 곳으로 몰리지 않게) */
+      var T = world.terrain, best = null, bd = -1;
+      for (var t = 0; t < 10; t++) {
+        var nx = clamp(c.wx + rand(-3.4, 3.4), LAND.x0, LAND.x1);
+        var nz = clamp(c.wz + rand(-2.8, 2.8), LAND.z0, LAND.z1);
+        var dd = T.waterAt(nx, nz);
+        if (dd > bd) { bd = dd; best = { x: nx, z: nz, y: T.heightAt(nx, nz) }; }
+        if (dd > 0.16) break;
+      }
+      if (!best || bd < 0.04) best = world.findWaterNear(c.wx, c.wz) || best;
+      c.tx = best ? best.x : c.wx; c.tz = best ? best.z : c.wz;
+      /* 수면 바로 아래 ~ 바닥 위 사이를 오갑니다 */
+      c.ty = best ? best.y - rand(0.22, 0.55) : c.wy;
       return;
     }
     if (zone === 'air' || zone === 'sky') {
@@ -257,7 +291,7 @@
       nx = clamp(c.wx + rand(-3.5, 3.5), LAND.x0, LAND.x1);
       nz = clamp(c.wz + rand(-2.6, 2.6), LAND.z0, LAND.z1);
       tries++;
-    } while (tries < 8 && world.terrain.waterAt(nx, nz) > 0.25 && c.sp.kind !== 'amphibian');
+    } while (tries < 12 && world.terrain.waterAt(nx, nz) > 0.06 && c.sp.kind !== 'amphibian');
     c.tx = nx; c.tz = nz;
     c.ty = groundY(world, nx, nz);
   }
@@ -319,7 +353,8 @@
       if (zone === 'under') {
         updateBurrower(world, c, dt);
       } else if (zone === 'water' || zone === 'deepwater') {
-        updateSwimmer(world, c, dt);
+        if (c.sp.id === 'water-strider') updateSkater(world, c, dt);
+        else updateSwimmer(world, c, dt);
       } else if (zone === 'air' || zone === 'sky') {
         updateFlyer(world, c, dt);
       } else if (zone === 'canopy' || zone === 'branch') {
@@ -354,11 +389,19 @@
 
   function updateWalker(world, c, dt) {
     var terrain = world.terrain;
-    var onWater = terrain.waterAt(c.wx, c.wz) > 0.12;
+    var wd = terrain.waterAt(c.wx, c.wz);
+    var onWater = wd > 0.05;
     if (onWater && c.sp.kind !== 'amphibian' && c.sp.art.form !== 'bird') {
-      /* 물에 들어가면 물바닥에 잠기지 않고 물 표면을 디디고, 곳바로 마른 땅을 향해 걷습니다 */
-      c.wy = Math.max(c.wy, terrain.heightAt(c.wx, c.wz));
-      if (c.state !== 'walk') { c.state = 'walk'; c.stateT = rand(2.5, 5); pickTarget(world, c); }
+      /* 마른 땅 생물이 물에 들어가면 물 위에 서지 않고 물바닥을 딛고,
+         汚은 가장 가까운 마른 땅으로 곧장 걸어 나옵니다. */
+      if (!c.dryTarget || Math.random() < dt * 0.7) c.dryTarget = nearestDry(world, c.wx, c.wz);
+      if (c.dryTarget) {
+        c.state = 'walk'; c.stateT = rand(1.4, 2.8);
+        c.tx = c.dryTarget.x; c.tz = c.dryTarget.z;
+      }
+      if (Math.random() < dt * 1.6) world.ripple(c.wx, terrain.heightAt(c.wx, c.wz), c.wz);
+    } else if (!onWater) {
+      c.dryTarget = null;
     }
     var moved = false;
     if (c.state === 'idle') {
@@ -398,10 +441,8 @@
     }
     /* 표면에 붙습니다 — 땅이 파여 발밑이 비면 중력을 받아 실제로 떨어집니다 */
     var gy = groundY(world, c.wx, c.wz);
-    if (onWater && c.sp.kind !== 'amphibian' && c.sp.art.form !== 'bird') {
-      gy = Math.max(gy, terrain.heightAt(c.wx, c.wz));      // 물 위를 디딘 경우
-    } else if (onWater && c.sp.art.form === 'bird') {
-      gy = Math.max(gy, terrain.heightAt(c.wx, c.wz));      // 새도 물에 잠기지 않게
+    if (onWater && c.sp.art.form === 'bird') {
+      gy = Math.max(gy, terrain.heightAt(c.wx, c.wz));      // 새만 물 위에 가볍게 앉습니다
     }
     if (gy < c.wy - 0.03) {
       c.fallV = (c.fallV || 0) - 9.7 * dt;
@@ -483,7 +524,8 @@
     moveToward(c, dt, 0.55 * (c.sp.art.s || 1));
     var bed = soilY(world, c.wx, c.wz);
     var surf = bed + depth;
-    c.ty = clamp(c.ty, bed + 0.18, surf - 0.1);
+    /* 수면에 딱 붙어 떠 보이지 않게 — 수면에서 22cm 아래까지만 */
+    c.ty = clamp(c.ty, bed + 0.22, Math.max(bed + 0.24, surf - 0.22));
     c.wy += (c.ty - c.wy) * Math.min(1, dt * 2);
     if (Math.random() < dt * 0.8) world.bubbleAt(c.wx, c.wy + 0.2, c.wz);
     /* 물고기가 바닥을 쪼아 작은 구멍을 냅니다 */
@@ -491,6 +533,35 @@
       terrain.dig(c.wx, bed - 0.25, c.wz, 0.32);
       world.puff(c.wx, bed - 0.1, c.wz, 4, 0x8f7a5a);
     }
+  }
+
+  /* 소금쟁이 — 물 위를 미끄러지듯 딛고 다닙니다(물속으로 잠기지 않음) */
+  function updateSkater(world, c, dt) {
+    var terrain = world.terrain;
+    var depth = terrain.waterAt(c.wx, c.wz);
+    if (depth < 0.04) {
+      var wp = world.findWaterNear(c.wx, c.wz);
+      if (wp) {
+        c.tx = wp.x; c.tz = wp.z;
+        turnTo(c, c.tx, c.tz, dt, 3.2);
+        moveToward(c, dt, 0.75);
+        c.anim = 'walk';
+        c.wy += (terrain.heightAt(c.wx, c.wz) - c.wy) * Math.min(1, dt * 6);
+      } else { c.anim = 'idle'; }
+      return;
+    }
+    c.anim = 'walk';
+    if (c.stateT > 0) c.stateT -= dt;
+    if (c.stateT <= 0 || Math.hypot(c.tx - c.wx, c.tz - c.wz) < 0.12) {
+      pickTarget(world, c); c.stateT = rand(1.6, 3.6);
+    }
+    turnTo(c, c.tx, c.tz, dt, 3.4);
+    moveToward(c, dt, 0.62 * (c.sp.art.s || 1));
+    /* 수면에 발을 딛습니다 — 살짝 띄우고 잔물결 */
+    var sy = terrain.heightAt(c.wx, c.wz) + 0.012 + Math.sin(c.t * 3.1) * 0.006;
+    c.wy += (sy - c.wy) * Math.min(1, dt * 8);
+    c.ty = c.wy;
+    if (Math.random() < dt * 1.5) world.ripple(c.wx, c.wy, c.wz);
   }
 
   function updatePerched(world, c, dt) {
@@ -858,9 +929,10 @@
     sh.visible = true;
     sh.position.set(c.wx, gy + 0.028, c.wz);
     var k = clamp(1 - alt / 5.0, 0.15, 1);
-    sh.material.opacity = 0.62 * k;
-    /* 몸 크기에 맞춰 그립니다 — 높이 뜨면 조금 넓어지고 흐려집니다 */
-    var k2 = (c.group.scale.x || 1) * (1 + Math.min(Math.max(alt, 0), 4) * 0.22);
+    sh.material.opacity = 0.42 * k;
+    /* 몸 크기에 맞춰 그립니다 — 높이 뜨면 조금 넓어지고 흐려집니다(화면을 덮던 큰 그림자 방지) */
+    var k2 = clamp((c.group.userData.baseScale || c.group.scale.x || 1) * 0.55 *
+      (1 + Math.min(Math.max(alt, 0), 4) * 0.12), 0.22, 1.25);
     sh.scale.set(k2, k2, 1);
   }
 

@@ -102,6 +102,7 @@
     this.scene = scene;
     this.mat = new Uint8Array(NX * NY * NZ);
     this.water = new Float32Array(NX * NZ);      // 물 표면 높이(칸 단위, 0이면 없음)
+    this.pondMask = new Uint8Array(NX * NZ);     // 설계된 연못 — 물이 흘러 빠지지 않게 고정
     this.biome = 'forest';
     this.time = 0;
     this.chunks = [];
@@ -852,6 +853,20 @@
         r += (_tmpC.r - r) * k2; g += (_tmpC.g - g) * k2; b += (_tmpC.b - b) * k2;
       }
     }
+    /* 물속·물가 — 잠긴 바닥은 깊이에 따라 빛을 먹어 푸르게 가라앉습니다 */
+    var wlv = this.water[ciz * NX + cix];
+    if (wlv > 0 && this.pondY != null) {
+      var underW = wlv * CELL - py;
+      if (underW > 0.01) {
+        var absb = 1 - Math.exp(-underW * 2.1);
+        var algae = clamp(0.5 + 0.5 * Math.sin(px * 1.7 + pz * 2.3), 0, 1);
+        r *= 1 - 0.52 * absb; g *= 1 - 0.40 * absb; b *= 1 - 0.34 * absb;
+        g += 0.030 * absb * algae; b += 0.035 * absb;
+      } else if (underW > -0.16) {
+        var damp = clamp(1 + underW / 0.16, 0, 1) * 0.45;
+        r *= 1 - 0.16 * damp; g *= 1 - 0.09 * damp; b *= 1 - 0.04 * damp;
+      }
+    }
     /* 정점 얼룩·색조 변화 — 같은 초록으로 칠한 판처럼 보이지 않게
        마른 자리(누렇게)와 젖은 자리(진초록), 고운 반점을 세 겹으로 */
     var mx = Math.floor(px * 2.6), mz = Math.floor(pz * 2.6);
@@ -1208,8 +1223,14 @@
       h += 1.9 * Math.exp(-Math.pow((u - 0.24) * 3.1, 2) - Math.pow((v - 0.55) * 2.4, 2));
     }
     if (biomeId === 'pond') {
+      /* 연못 — 가운데는 넓고 평평한 바닥, 물가로 완만히 올라오는 사발.
+         안쪽은 노이즈를 눌러 잔물결 하나 없이 매끈한 진흙·모래 바닥이 되게 합니다.
+         (노이즈를 그대로 두면 바닥 봉우리가 물높이를 뚫고 올라와 물이 격자처럼 끊깁니다) */
       var dd = Math.hypot((u - 0.50) * 1.15, (v - 0.55) * 1.35);
-      h -= 4.4 * Math.exp(-Math.pow(dd * 1.9, 2));
+      var bt = clamp((dd - 0.115) / 0.255, 0, 1);
+      var bowl = 1 - bt * bt * (3 - 2 * bt);        // 1(바닥 가운데) → 0(물가)
+      var bed = this._nBase * 0.585;                // ≈ 5.4칸 — 물가보다 1.3~2m 깊게
+      h = h + (bed - h) * bowl * 0.94;
     }
     if (biomeId === 'snow') {
       h += 1.4 * Math.exp(-Math.pow((u - 0.7) * 3.2, 2) - Math.pow((v - 0.4) * 2.6, 2));
@@ -1223,6 +1244,7 @@
     this.pal = p;
     this.mat.fill(AIR);
     this.water.fill(0);
+    if (this.pondMask) this.pondMask.fill(0);
     this._initNoise(biomeId);
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
@@ -1252,27 +1274,68 @@
         }
       }
     }
-    /* 연못 · 물 — 분지 안쪽만, 둘레(rim)보다 한 칸 낮게 */
-    if (biomeId === 'pond') {
-      var rim = 0, inside = [];
-      for (var z2 = 0; z2 < NZ; z2++) {
-        for (var x2 = 0; x2 < NX; x2++) {
-          var u2 = (x2 + 0.5) / NX, v2 = (z2 + 0.5) / NZ;
-          var dd = Math.hypot((u2 - 0.50) * 1.15, (v2 - 0.55) * 1.35);
-          var t2 = this.colTop(x2, z2) + 1;
-          if (dd < 0.30) { rim = Math.max(rim, t2); inside.push(x2, z2, t2); }
-        }
-      }
-      for (var k2 = 0; k2 < inside.length; k2 += 3) {
-        var xx2 = inside[k2], zz2 = inside[k2 + 1], tt2 = inside[k2 + 2];
-        if (tt2 < rim - 0.2) this.water[zz2 * NX + xx2] = rim - 0.35;
-      }
-    }
     /* 땅속 굴 몇 개 — 처음부터 지렁이·두더지가 다닐 길 */
     this._seedTunnels();
     this.markAll();
     this.waterDirty = true;
     this.rebuild(true);
+    /* 연못 — 곡면을 실제로 잰 뒤에 물을 채웁니다.
+       정수 칸 높이(colTop+1)로 물높이를 잡으면 화면에 그려지는 등위면과 거의 같은 높이에
+       깔려 z-fighting(물이 초록 격자판으로 보이는 현상)이 생깁니다. */
+    if (biomeId === 'pond') {
+      this._fillPond();
+      this.markAll();
+      this.rebuild(true);
+      this.waterDirty = true;
+    }
+  };
+
+  /* 연못 물 — 눈에 보이는 지면 곡면(surfCol)을 재서 물높이를 정합니다.
+     물가 고리에서 가장 낮은 지면보다 살짝 아래가 수면이고, 그보다 낮은 바닥은 모두 잠깁니다. */
+  P._fillPond = function () {
+    var sc = this.surfCol;
+    if (!sc || this.biome !== 'pond') return;
+    var x, z, i, floorY = Infinity, ringYs = [];
+    for (z = 1; z < NZ - 1; z++) {
+      for (x = 1; x < NX - 1; x++) {
+        var u = (x + 0.5) / NX, v = (z + 0.5) / NZ;
+        var dd = Math.hypot((u - 0.50) * 1.15, (v - 0.55) * 1.35);
+        var s = sc[z * NX + x];
+        if (dd < 0.22) { if (s < floorY) floorY = s; }            // 분지 바닥
+        else if (dd > 0.33 && dd < 0.47) ringYs.push(s);          // 물가 둘레
+      }
+    }
+    if (!isFinite(floorY) || !ringYs.length) return;
+    ringYs.sort(function (a, b) { return a - b; });
+    var lowRing = ringYs[Math.floor(ringYs.length * 0.18)];       // 둘레의 낮은 쪽
+    /* 바닥에서 1.25m 깊이까지 — 둘레가 낮으면 그보다 7cm 아래에서 넘칩니다 */
+    var waterY = Math.min(floorY + 1.25, lowRing - 0.07);
+    if (waterY < floorY + 0.35) waterY = floorY + 0.35;
+    var wl = waterY / CELL;
+    var deep = 0;
+    for (z = 1; z < NZ - 1; z++) {
+      for (x = 1; x < NX - 1; x++) {
+        var u2 = (x + 0.5) / NX, v2 = (z + 0.5) / NZ;
+        var dd2 = Math.hypot((u2 - 0.50) * 1.15, (v2 - 0.55) * 1.35);
+        if (dd2 > 0.52) continue;
+        i = z * NX + x;
+        if (sc[i] > waterY - 0.08) continue;       // 물가 바로 위 — 물 없음
+        this.water[i] = Math.min(NY - 1, wl);
+        if (this.pondMask) this.pondMask[i] = 1;
+        if (waterY - sc[i] > deep) deep = waterY - sc[i];
+        /* 연못 바닥 — 모래·자갈에 이끼가 드문드문, 깊은 곳은 진흙 */
+        var top = this.colTop(x, z);
+        if (top > 0) {
+          var hsh = (x * 7 + z * 13) % 13;
+          var bedM = hsh < 2 ? M.gravel : (hsh < 4 ? M.moss : (hsh === 5 ? M.mud : M.sand));
+          this.mat[(top * NZ + z) * NX + x] = bedM;
+          if (top > 1 && hsh === 6) this.mat[((top - 1) * NZ + z) * NX + x] = M.gravel;
+        }
+      }
+    }
+    this.pondY = waterY;
+    this.pondDepth = deep;
+    this.waterDirty = true;
   };
 
   /* 칸 좌표(실수) 반경 파기 — 지표를 뚫지 않게 표면 3칸 아래까지만 */
@@ -1412,11 +1475,18 @@
   };
 
   /* ── 물 ──────────────────────────────────────────────── */
+  /* 기둥의 바닥 높이(칸 단위) — 눈에 보이는 등위면 기준.
+     정수 칸(colTop+1)으로 잡으면 보이는 곡면과 어긋나 물과 지면이 겹칩니다. */
+  P.floorCells = function (x, z) {
+    if (this.surfCol) return this.surfCol[z * NX + x] / CELL;
+    return this.colTop(x, z) + 1;
+  };
   P.pour = function (wx, wz, amount) {
     var x = clamp(Math.floor(wx / CELL), 0, NX - 1);
     var z = clamp(Math.floor(wz / CELL), 0, NZ - 1);
     var i = z * NX + x;
-    var top = (this.colTop(x, z) + 1) * CELL;
+    var surf = this.surfCol ? this.surfCol[i] : (this.colTop(x, z) + 1) * CELL;
+    var top = Math.max((this.colTop(x, z) + 1) * CELL, surf) + 0.05;
     var cur = this.water[i] * CELL;
     var want = Math.max(cur, top) + amount;
     this.water[i] = Math.min(NY - 1, want / CELL);
@@ -1426,22 +1496,26 @@
   };
 
   P._spreadWater = function () {
-    var w = this.water;
+    var w = this.water, pm = this.pondMask;
     for (var pass = 0; pass < 3; pass++) {
       for (var z = 0; z < NZ; z++) {
         for (var x = 0; x < NX; x++) {
           var i = z * NX + x;
           if (w[i] <= 0) continue;
-          var top = (this.colTop(x, z) + 1);
+          if (pm && pm[i]) continue;              // 연못은 늘 같은 높이로 고여 있습니다
+          var top = this.floorCells(x, z);
           if (w[i] < top) { w[i] = 0; continue; }
           for (var k = 0; k < 4; k++) {
             var nx = x + (k === 0 ? 1 : k === 1 ? -1 : 0);
             var nz = z + (k === 2 ? 1 : k === 3 ? -1 : 0);
             if (nx < 0 || nx >= NX || nz < 0 || nz >= NZ) continue;
             var j = nz * NX + nx;
-            var ntop = this.colTop(nx, nz) + 1;
+            if (pm && pm[j]) continue;
+            var ntop = this.floorCells(nx, nz);
+            /* 바닥이 더 낮은 쪽으로만 흘러 고입니다 — 물가 언덕을 넘어 번지지 않게 */
+            if (ntop > top - 0.01) continue;
             var diff = w[i] - Math.max(w[j], ntop);
-            if (diff > 0.05 && ntop < w[i]) {
+            if (diff > 0.05) {
               var move = Math.min(diff * 0.45, 0.4);
               w[i] -= move; w[j] = Math.max(w[j], ntop) + move * 0.9;
             }
@@ -1620,18 +1694,19 @@
           dv = Math.abs(scA[(z < NZ - 1 ? z + 1 : z) * NX + x] - c0); if (dv > dmax) dmax = dv;
           if (dmax > 0.62) continue;
         }
-        /* 물에 잠긴 땅은 장식 없음 */
+        /* 물에 잠긴 땅 — 풀·꽃은 자라지 않고, 물밑에 자갈만 깔립니다 */
         var wl = this.water[z * NX + x];
-        if (wl > 0 && wl * CELL > top * CELL + 0.02) continue;
+        var scW = this.surfCol ? this.surfCol[z * NX + x] : top * CELL;
+        var underW2 = wl > 0 && wl * CELL > scW + 0.02;
         var m = this.mat[(top * NZ + z) * NX + x];
-        var y = this.heightAt((x + 0.5) * CELL, (z + 0.5) * CELL);
+        var y = underW2 ? scW + 0.006 : this.heightAt((x + 0.5) * CELL, (z + 0.5) * CELL);
         var wx = (x + 0.5) * CELL, wz = (z + 0.5) * CELL;
 
         var r = hash2(x, z, 1);
         /* 잔디를 촘촘하게 — 한 칸에 여섯에서 열두 포기, 숲은 더 빽빽하게 */
-        var blades = isDesert ? (r < 0.22 ? 2 + Math.floor(hash2(x, z, 2) * 3) : 0)
+        var blades = underW2 ? 0 : (isDesert ? (r < 0.22 ? 2 + Math.floor(hash2(x, z, 2) * 3) : 0)
           : (isSnow ? (r < 0.16 ? 2 : 0)
-            : (r < 0.92 ? 9 + Math.floor(hash2(x, z, 2) * 7) : 0));
+            : (r < 0.92 ? 9 + Math.floor(hash2(x, z, 2) * 7) : 0)));
         for (var b = 0; b < blades && nb < capB; b++) {
           var k = 11 + b * 6;
           var ox = hrange(x, z, k, -0.22, 0.22), oz = hrange(x, z, k + 1, -0.22, 0.22);
@@ -1651,17 +1726,17 @@
         }
         if (r > 0.90 && np < capP) {
           var o2 = np * 16, mx2 = peb.instanceMatrix.array;
-          var sc = hrange(x, z, 31, 0.5, 1.3);
+          var sc = hrange(x, z, 31, 0.5, 1.3) * (underW2 ? 0.72 : 1);
           mx2[o2] = sc; mx2[o2 + 1] = 0; mx2[o2 + 2] = 0; mx2[o2 + 3] = 0;
           mx2[o2 + 4] = 0; mx2[o2 + 5] = sc * 0.8; mx2[o2 + 6] = 0; mx2[o2 + 7] = 0;
           mx2[o2 + 8] = 0; mx2[o2 + 9] = 0; mx2[o2 + 10] = sc; mx2[o2 + 11] = 0;
           mx2[o2 + 12] = wx + hrange(x, z, 32, -0.15, 0.15); mx2[o2 + 13] = y + 0.02; mx2[o2 + 14] = wz + hrange(x, z, 33, -0.15, 0.15); mx2[o2 + 15] = 1;
-          c.setHex(isDesert ? 0x9c7c52 : (isSnow ? 0xb8c8d4 : 0x7d7466));
+          c.setHex(isDesert ? 0x9c7c52 : (isSnow ? 0xb8c8d4 : (underW2 ? 0x6d7060 : 0x7d7466)));
           c.multiplyScalar(hrange(x, z, 34, 0.85, 1.15));
           peb.instanceColor.array[np * 3] = c.r; peb.instanceColor.array[np * 3 + 1] = c.g; peb.instanceColor.array[np * 3 + 2] = c.b;
           np++;
         }
-        if (!isDesert && !isSnow && r > 0.965 && nf < capF) {
+        if (!isDesert && !isSnow && !underW2 && r > 0.965 && nf < capF) {
           var o3 = nf * 16, mx3 = flow.instanceMatrix.array;
           var fs = hrange(x, z, 41, 0.7, 1.1);
           mx3[o3] = fs; mx3[o3 + 1] = 0; mx3[o3 + 2] = 0; mx3[o3 + 3] = 0;
@@ -1674,7 +1749,7 @@
           nf++;
         }
         /* 고사리 — 풀보다 큰 잎 다발이 숲 바닥을 채웁니다 */
-        if (fern && !isDesert && !isSnow && r > 0.80 && nfern < capFern) {
+        if (fern && !isDesert && !isSnow && !underW2 && r > 0.80 && nfern < capFern) {
           var of = nfern * 16, mf = fern.instanceMatrix.array;
           var fs2 = hrange(x, z, 61, 0.7, 1.35);
           var fr = hrange(x, z, 62, 0, Math.PI * 2);
@@ -1688,7 +1763,7 @@
           fern.instanceColor.array[nfern * 3] = c.r; fern.instanceColor.array[nfern * 3 + 1] = c.g; fern.instanceColor.array[nfern * 3 + 2] = c.b;
           nfern++;
         }
-        if (!isDesert && r > 0.978 && nm < capM) {
+        if (!isDesert && !underW2 && r > 0.978 && nm < capM) {
           var o4 = nm * 16, mx4 = mush.instanceMatrix.array;
           var ms = hrange(x, z, 51, 0.7, 1.2);
           mx4[o4] = ms; mx4[o4 + 1] = 0; mx4[o4 + 2] = 0; mx4[o4 + 3] = 0;
@@ -1736,8 +1811,8 @@
   P.buildWaterMesh = function (mat, target) {
     var pos = [], dep = [], idx = [];
     var v = 0;
-    /* 0.25 격자로 나눠 물가가 칸 계단이 아니라 부드러운 곡선이 되게 */
-    var SUB = 2, step = CELL / SUB;
+    /* 0.125 격자 — 물가가 칸 계단이 아니라 부드러운 곡선이 되게 */
+    var SUB = 4, step = CELL / SUB;
     for (var z = 0; z < NZ; z++) {
       for (var x = 0; x < NX; x++) {
         var wl = this.water[z * NX + x];
@@ -1746,14 +1821,17 @@
         for (var sz = 0; sz < SUB; sz++) {
           for (var sx = 0; sx < SUB; sx++) {
             var cx = (x + (sx + 0.5) / SUB) * CELL, cz = (z + (sz + 0.5) / SUB) * CELL;
-            /* 그 자리의 부드러운 흙이 물 위로 올라오면 물이 없습니다 */
-            if (this.groundAt(cx, cz) > y - 0.01) continue;
+            /* 그 자리의 눈에 보이는 흙 곡면이 물 위로 올라오면 물이 없습니다.
+               0.045 여유를 두어 지면과 정확히 겹치는(z-fighting) 자리를 없앱니다. */
+            if (this.soilAt(cx, cz) > y - 0.045) continue;
             var x0 = x * CELL + sx * step, x1 = x0 + step;
             var z0 = z * CELL + sz * step, z1 = z0 + step;
-            var d = Math.max(0, (wl - (this.colTop(x, z) + 1)) * CELL + 0.2);
-            var dv = Math.min(1, d / 2);
+            /* 정점마다 실제 깊이 — 칸마다 끊기던 물빛 얼룩이 사라집니다 */
+            var d00 = y - this.soilAt(x0, z0), d10 = y - this.soilAt(x1, z0),
+              d11 = y - this.soilAt(x1, z1), d01 = y - this.soilAt(x0, z1);
             pos.push(x0, y, z0, x1, y, z0, x1, y, z1, x0, y, z1);
-            dep.push(dv, dv, dv, dv);
+            dep.push(clamp(d00 / 1.5, 0, 1), clamp(d10 / 1.5, 0, 1),
+              clamp(d11 / 1.5, 0, 1), clamp(d01 / 1.5, 0, 1));
             idx.push(v, v + 1, v + 2, v, v + 2, v + 3);
             v += 4;
           }
@@ -1818,11 +1896,15 @@
       var w = this.water[z * NX + x];
       if (w > 0) waters.push(x, z, Math.round(w * 20) / 20);
     }
-    return { r: rle, w: waters, b: this.biome, rooms: this.rooms };
+    return { r: rle, w: waters, b: this.biome, rooms: this.rooms, ver: 2 };
   };
 
   P.restore = function (data) {
     if (!data || !data.r) return false;
+    /* 예전 연못(물이 지면과 같은 높이에 깔리던 판)은 복원하지 않습니다 — 새 분지로 다시 만듭니다 */
+    if (data.b === 'pond' && data.ver !== 2) return false;
+    /* 저장본의 바이옴으로 곡면 기본 높이를 잡아야 지형과 지표가 어깋나지 않습니다 */
+    if (data.b) this.biome = data.b;
     this.mat.fill(AIR);
     var i = 0, k = 0;
     while (i < data.r.length && k < this.mat.length) {
@@ -1843,8 +1925,17 @@
     for (var z5 = 0; z5 < NZ; z5++) {
       for (var x5 = 0; x5 < NX; x5++) this.hgtBase[z5 * NX + x5] = this._hAt(this.biome, x5, z5);
     }
+    /* 연못 — 저장본은 물을 2칸마다만 담아 두므로, 복원 뒤 잰 지면을 기준으로 다시 채웁니다.
+       (물이 흘러 빠지지 않게 고정하는 pondMask·물밑 색도 여기서 같이 생깁니다) */
+    if (this.pondMask) this.pondMask.fill(0);
+    this.pondY = null;
     this.markAll();
     this.rebuild(true);
+    if (data.b === 'pond') {
+      this._fillPond();
+      this.markAll();
+      this.rebuild(true);
+    }
     this.waterDirty = true;
     return true;
   };

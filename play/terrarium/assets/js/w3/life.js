@@ -1144,11 +1144,29 @@
         if (ball) head.add(mesh(SG.sph, acc, s * r * 2.0, r * 1.1 + len * 0.85, r * 0.85, r * 0.3, r * 0.3, r * 0.3));
       });
     }
+    /* 다리 — 허벅지·정강이 두 마디를 무릎에서 꺾어 땅을 딛는 모양.
+       바늘처럼 곧은 막대기 하나던 다리를 관절 있는 곤충 다리로 바꿉니다. */
     function sixLegs(bodyR, y, sideX, spread) {
+      var legMat = mat(0x2f2620, { rough: 0.5 });
+      var tipMat = mat(0x1e1813, { rough: 0.6 });
       for (var l = 0; l < 6; l++) {
         var s = l % 2 ? 1 : -1;
-        var lp = grp(g, s * sideX, y, 0.10 - Math.floor(l / 2) * spread);
-        lp.add(mesh(SG.cap, mat(0x3a3028, { rough: 0.55 }), s * bodyR * 0.55, -bodyR * 0.52, 0, bodyR * 0.11, bodyR * 0.62, bodyR * 0.11));
+        var zp = 0.10 - Math.floor(l / 2) * spread;
+        var lp = grp(g, s * sideX * 0.92, y, zp);
+        var r1 = bodyR * 0.115, r2 = bodyR * 0.10;
+        var len1 = bodyR * 0.62, len2 = bodyR * 0.82;
+        /* 허벅지 — 바깥·위로 뻗어 무릎을 만듭니다 */
+        var up = capsule(legMat, s * len1 * 0.40, len1 * 0.16, 0, r1, len1);
+        up.rotation.z = s * -1.02;
+        lp.add(up);
+        /* 정강이 — 무릎에서 아래·안쪽으로 꺾입니다 */
+        var kn = grp(lp, s * len1 * 0.78, len1 * 0.26, 0);
+        var dn = capsule(legMat, s * len2 * 0.06, -len2 * 0.36, 0, r2, len2);
+        dn.rotation.z = s * 0.30;
+        kn.add(dn);
+        /* 발끝 — 땅을 딛는 작은 마디 */
+        kn.add(mesh(SG.sph, tipMat, s * len2 * 0.20, -len2 * 0.74, 0, r1 * 0.8, r1 * 0.55, r1 * 1.5));
+        lp.userData.knee = kn;
         g.add(lp);
         legs.push(lp);
       }
@@ -1184,15 +1202,32 @@
       /* 머리 */
       var head = grp(g, 0, 0.108, shellR * 1.20);
       head.add(mesh(SG.sph, kind === 'ladybug' ? mat(0x24201c, { rough: 0.3 }) : sec, 0, 0, 0, 0.052, 0.048, 0.042));
+      /* 앞가슴판 — 머리와 등딱지 사이의 어두운 마디 */
+      if (kind === 'ladybug') {
+        g.add(mesh(SG.mid, mat(0x26211c, { rough: 0.35 }), 0, 0.098, shellR * 0.95,
+          shellR * 0.58, shellR * 0.42, shellR * 0.34));
+      }
       var bf = insectFace(head, 0.014, 0.032);
       eyes = bf.eyes; happy = bf.happy;
       antenna(head, 0.016, 0.06, kind === 'ladybug' || kind === 'longhorn');
 
       if (kind === 'ladybug' || flags.spots) {
-        for (var i = 0; i < 5; i++) {
-          var a = (i / 5) * TAU + 0.4;
-          g.add(mesh(SG.mid, mat(kind === 'ladybug' ? 0x201c18 : acc, { rough: 0.35 }),
-            Math.cos(a) * shellR * 0.55, 0.15, Math.sin(a) * shellR * 0.85 + 0.01, 0.030, 0.014, 0.030));
+        /* 등딱지 표면을 따라 앉힌 점 — 돔 밖에 둥둥 또 보이지 않게 곡면 위에 붙입니다 */
+        var domY = 0.105, domZ = -0.015;
+        var spX = shellR, spY = shellR * 0.78, spZ = shellR * 1.28;
+        var spotMat = mat(kind === 'ladybug' ? 0x1d1915 : acc, { rough: 0.4 });
+        var spots = kind === 'ladybug'
+          ? [[0.52, 0.60], [-0.52, 0.60], [1.24, 0.58], [-1.24, 0.58], [2.36, 0.32], [-2.36, 0.32], [0.02, 0.14]]
+          : [[0.62, 0.55], [-0.62, 0.55], [2.30, 0.40], [-2.30, 0.40]];
+        for (var i = 0; i < spots.length; i++) {
+          var ax = spots[i][0], hh = spots[i][1];
+          var rr = Math.sqrt(Math.max(0.08, 1 - hh * hh));
+          var sR = shellR * (kind === 'ladybug' ? 0.24 : 0.20);
+          var sm = mesh(SG.mid, spotMat,
+            Math.sin(ax) * spX * rr * 0.90, domY + spY * hh, domZ + Math.cos(ax) * spZ * rr * 0.90,
+            sR, sR * 0.38, sR);
+          sm.rotation.x = -hh * 0.55;
+          g.add(sm);
         }
       }
       if (kind === 'longhorn' || flags.longHorn) {

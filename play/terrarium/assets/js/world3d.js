@@ -400,9 +400,9 @@
       transparent: true, depthWrite: false, side: THREE.DoubleSide,
       uniforms: {
         uTime: { value: 0 },
-        uShallow: { value: new THREE.Color(biomeId === 'pond' ? 0x59a8a8 : 0x6fb7c4) },
-        uDeep: { value: new THREE.Color(0x1d4f5e) },
-        uOpacity: { value: 0.72 },
+        uShallow: { value: new THREE.Color(biomeId === 'pond' ? 0x63c8c4 : 0x78c2cc) },
+        uDeep: { value: new THREE.Color(0x175a70) },
+        uOpacity: { value: 0.60 },
         uSky: { value: new THREE.Color(0xbfd8e2) },
         uSunDir: { value: new THREE.Vector3(0.4, 0.8, 0.2) },
         uSunCol: { value: new THREE.Color(0xfff1cf) }
@@ -423,20 +423,29 @@
         /* 물결 법선 — 잔물결이 빛을 가르며 흐릅니다 */
         '  float wx = sin(vW.x*3.1 + uTime*1.7) * cos(vW.z*2.4 - uTime*1.3);',
         '  float wz = cos(vW.x*2.2 - uTime*1.1) * sin(vW.z*3.3 + uTime*1.9);',
-        '  vec3 N = normalize(vec3(wx*0.11, 1.0, wz*0.11));',
+        '  vec3 N = normalize(vec3(wx*0.085, 1.0, wz*0.085));',
         '  vec3 V = normalize(cameraPosition - vW);',
         '  float fres = pow(1.0 - clamp(dot(V, N), 0.0, 1.0), 3.0);',
-        '  vec3 deep = mix(uShallow, uDeep, clamp(vD*1.25, 0.0, 1.0));',
-        '  vec3 c = mix(deep, uSky, 0.16 + fres*0.60);',
+        '  vec3 deep = mix(uShallow, uDeep, clamp(vD*1.15, 0.0, 1.0));',
+        '  vec3 c = mix(deep, uSky, 0.08 + fres*0.50);',
+        /* 물속 바닥에 비치는 잔물결 집광(caustics) — 얕은 곳에 얇은 무늬로만 */
+        '  float ca = sin(vW.x*9.0 + uTime*1.15) * sin(vW.z*8.0 - uTime*0.85)',
+        '           + sin((vW.x - vW.z)*11.5 + uTime*0.7) * 0.5;',
+        '  ca = pow(max(ca, 0.0), 3.2);',
+        '  c += vec3(0.62, 0.70, 0.64) * ca * (1.0 - clamp(vD*1.9, 0.0, 1.0)) * 0.20;',
         '  float s = sin(vW.x*3.0+uTime*2.0)*sin(vW.z*3.4-uTime*1.6);',
-        '  c += s*0.035;',
+        '  c += s*0.022;',
         /* 해 반짝임 */
         '  vec3 H = normalize(normalize(uSunDir) + V);',
-        '  c += uSunCol * pow(max(dot(N, H), 0.0), 96.0) * 1.25;',
-        /* 물가 포말 */
-        '  float foam = smoothstep(0.11, 0.0, vD) * (0.55 + 0.45*sin(vW.x*9.0 + vW.z*7.0 + uTime*2.2));',
-        '  c = mix(c, vec3(0.93, 0.97, 0.98), clamp(foam, 0.0, 1.0) * 0.5);',
-        '  gl_FragColor = vec4(c, clamp(uOpacity + fres*0.12 + foam*0.15, 0.0, 0.96));',
+        '  c += uSunCol * pow(max(dot(N, H), 0.0), 120.0) * 1.05;',
+        /* 물가 — 아주 얕은 데서만 하얀 포말이 살짝, 가장자리는 투명하게 사라집니다 */
+        '  float edgeT = smoothstep(0.012, 0.062, vD);',
+        '  float foam = (1.0 - edgeT) * (0.55 + 0.45*sin(vW.x*9.0 + vW.z*7.0 + uTime*2.2));',
+        '  c = mix(c, vec3(0.94, 0.97, 0.96), clamp(foam, 0.0, 1.0) * 0.34);',
+        /* 엎은 물은 투명하고 깊은 물만 살짝 푸르게 — 바닥 결이 그대로 보입니다 */
+        '  float a = mix(0.44, 0.86, clamp(vD*1.7, 0.0, 1.0)) + fres*0.15;',
+        '  a *= smoothstep(0.0, 0.030, vD);',
+        '  gl_FragColor = vec4(c, clamp(a + foam*0.08, 0.0, 0.94));',
         '}'
       ].join('\n')
     });
@@ -537,8 +546,12 @@
     if (BREED) BREED.clear(W);
     PHYS.clear();
     foods.length = 0;
-    if (saved) {
-      W.terrain.restore(saved.terrain);
+    /* 예저에 있던 연못(물이 지면과 겹쳐 격자로 보이던 판)은 저장본을 버리고 다시 만듭니다.
+       새 연못은 사발 모양 분지 + 진짜 수심이므로 저장된 지형이 있으면 그것만은 못 씁니다. */
+    if (saved && saved.terrain && saved.terrain.b === 'pond' && saved.terrain.ver !== 2) saved = null;
+    var restored = false;
+    if (saved) restored = W.terrain.restore(saved.terrain);
+    if (restored) {
       W.terrain.biome = id;
       W.terrain.pal = TL.PAL[id] || TL.PAL.forest;
       W.terrain.markAll();
@@ -556,6 +569,7 @@
     }
     refreshWater();
     seedPlants();
+    if (!restored) pondDressing();
     scatterDecor();
     buildCaveDecor();
     applySkyColors(true);
@@ -583,6 +597,43 @@
       if (W.terrain.waterAt(x, z) > 0.4) continue;
       SIM.plantAt(W, x, z, sp, 1 + Math.floor(Math.random() * 3));
     }
+  }
+
+  /* 연못 단장 — 연잎·부레옥잠은 얕은 물에 뜨고, 갈대는 물가에 섭니다.
+     물식물은 물이 있어야 뿌리내리므로 기본 씨뿌리기에서는 빠져 있습니다. */
+  function pondDressing() {
+    if (!W || biomeId !== 'pond') return;
+    var T = W.terrain;
+    var lotus = SIM.spec('lotus'), hyac = SIM.spec('waterhyacinth'), reed = SIM.spec('silvergrass');
+    if (!lotus && !hyac && !reed) return;
+    var shallow = [], shore = [];
+    for (var z = 1; z < WZ - 1; z += 0.5) {
+      for (var x = 1; x < WX - 1; x += 0.5) {
+        var d = T.waterAt(x, z);
+        if (d > 0.07 && d < 0.5) shallow.push({ x: x, z: z, d: d });
+        else if (d === 0 && T.waterAt(x, z + 0.5) > 0.05 && T.waterAt(x, z - 0.5) > 0.05) shore.push({ x: x, z: z });
+        else if (d === 0 && T.waterAt(x + 0.5, z) > 0.05 && T.waterAt(x - 0.5, z) > 0.05) shore.push({ x: x, z: z });
+      }
+    }
+    function spaced(list, minD, n) {
+      var out = [];
+      for (var t = 0; t < 220 && out.length < n && list.length; t++) {
+        var c = list[Math.floor(Math.random() * list.length)];
+        var ok = true;
+        for (var k = 0; k < out.length; k++) {
+          if (Math.hypot(out[k].x - c.x, out[k].z - c.z) < minD) { ok = false; break; }
+        }
+        if (ok) out.push(c);
+      }
+      return out;
+    }
+    var pads = spaced(shallow, 1.5, 4);
+    for (var i = 0; i < pads.length; i++) {
+      var sp = (i === 1 && hyac) ? hyac : (lotus || hyac);
+      if (sp) SIM.plantAt(W, pads[i].x, pads[i].z, sp, 3);
+    }
+    var reeds = spaced(shore, 1.4, 6);
+    if (reed) for (var r = 0; r < reeds.length; r++) SIM.plantAt(W, reeds[r].x, reeds[r].z, reed, 2 + Math.floor(Math.random() * 2));
   }
 
   function updatePlantable() {
@@ -676,7 +727,7 @@
     lightBase.moon = moonLight.intensity;
     lightBase.fill = W.fill ? W.fill.intensity : 0.42;
     lightBase.front = W.front ? W.front.intensity : 0.30;
-    waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x4f9e9e : 0x69b2c0);
+    waterMat.uniforms.uShallow.value.set(biomeId === 'pond' ? 0x63c8c4 : 0x78c2cc);
     /* 수면이 비추는 하늘과 해 */
     waterMat.uniforms.uSky.value.copy(skyBot).lerp(skyTop, 0.55);
     waterMat.uniforms.uSunDir.value.set((sx - WX / 2) / 60, Math.max(0.12, sy / 50), -0.4).normalize();
@@ -684,10 +735,10 @@
     if (night) {
       waterMat.uniforms.uShallow.value.multiplyScalar(0.55);
       waterMat.uniforms.uDeep.value.set(0x102a38);
-      waterMat.uniforms.uOpacity.value = 0.82;
+      waterMat.uniforms.uOpacity.value = 0.78;
     } else {
-      waterMat.uniforms.uDeep.value.set(0x1d4f5e);
-      waterMat.uniforms.uOpacity.value = 0.72;
+      waterMat.uniforms.uDeep.value.set(0x175a70);
+      waterMat.uniforms.uOpacity.value = 0.60;
     }
   }
 
