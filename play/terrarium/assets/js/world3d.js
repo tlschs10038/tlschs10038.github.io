@@ -439,13 +439,13 @@
         '  vec3 H = normalize(normalize(uSunDir) + V);',
         '  c += uSunCol * pow(max(dot(N, H), 0.0), 120.0) * 1.05;',
         /* 물가 — 아주 얕은 데서만 하얀 포말이 살짝, 가장자리는 투명하게 사라집니다 */
-        '  float edgeT = smoothstep(0.012, 0.062, vD);',
+        '  float edgeT = smoothstep(0.010, 0.042, vD);',
         '  float foam = (1.0 - edgeT) * (0.55 + 0.45*sin(vW.x*9.0 + vW.z*7.0 + uTime*2.2));',
-        '  c = mix(c, vec3(0.94, 0.97, 0.96), clamp(foam, 0.0, 1.0) * 0.34);',
+        '  c = mix(c, vec3(0.94, 0.97, 0.96), clamp(foam, 0.0, 1.0) * 0.20);',
         /* 엎은 물은 투명하고 깊은 물만 살짝 푸르게 — 바닥 결이 그대로 보입니다 */
         '  float a = mix(0.44, 0.86, clamp(vD*1.7, 0.0, 1.0)) + fres*0.15;',
         '  a *= smoothstep(0.0, 0.030, vD);',
-        '  gl_FragColor = vec4(c, clamp(a + foam*0.08, 0.0, 0.94));',
+        '  gl_FragColor = vec4(c, clamp(a + foam*0.05, 0.0, 0.94));',
         '}'
       ].join('\n')
     });

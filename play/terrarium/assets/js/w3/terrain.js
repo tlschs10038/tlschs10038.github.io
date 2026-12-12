@@ -863,8 +863,8 @@
         r *= 1 - 0.52 * absb; g *= 1 - 0.40 * absb; b *= 1 - 0.34 * absb;
         g += 0.030 * absb * algae; b += 0.035 * absb;
       } else if (underW > -0.16) {
-        var damp = clamp(1 + underW / 0.16, 0, 1) * 0.45;
-        r *= 1 - 0.16 * damp; g *= 1 - 0.09 * damp; b *= 1 - 0.04 * damp;
+        var damp = clamp(1 + underW / 0.16, 0, 1) * 0.7;
+        r *= 1 - 0.26 * damp; g *= 1 - 0.16 * damp; b *= 1 - 0.08 * damp;
       }
     }
     /* 정점 얼룩·색조 변화 — 같은 초록으로 칠한 판처럼 보이지 않게
@@ -1323,11 +1323,13 @@
         this.water[i] = Math.min(NY - 1, wl);
         if (this.pondMask) this.pondMask[i] = 1;
         if (waterY - sc[i] > deep) deep = waterY - sc[i];
-        /* 연못 바닥 — 모래·자갈에 이끼가 드문드문, 깊은 곳은 진흙 */
+        /* 연못 바닥 — 물가 얕은 퇴은 젖은 진흙, 안쪽은 모래·자갈에 이끼가 드문드문 */
         var top = this.colTop(x, z);
+        var dep = waterY - sc[i];
         if (top > 0) {
           var hsh = (x * 7 + z * 13) % 13;
-          var bedM = hsh < 2 ? M.gravel : (hsh < 4 ? M.moss : (hsh === 5 ? M.mud : M.sand));
+          var bedM = dep < 0.22 ? M.mud
+            : (hsh < 2 ? M.gravel : (hsh < 4 ? M.moss : (hsh === 5 ? M.mud : M.sand)));
           this.mat[(top * NZ + z) * NX + x] = bedM;
           if (top > 1 && hsh === 6) this.mat[((top - 1) * NZ + z) * NX + x] = M.gravel;
         }
