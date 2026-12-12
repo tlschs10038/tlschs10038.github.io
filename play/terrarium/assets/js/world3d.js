@@ -458,9 +458,24 @@
     W.terrain.buildWaterMesh(waterMat, W.waterMesh);
   }
 
-  /* ── 3D 조준 인디케이터 ─────────────────────────────────
-     지표든 굴벽이든 가리키는 표면에 딱 붙어 링과 십자선을 그립니다. */
+  /* ── 3D 조준 인디케이터 + 조준 보정 ───────────────────
+     · 지형 도구 — 가리키는 표면에 링을 붙입니다. 레이캐스트가 0.17m 간격으로
+       샘플해 점이 계단처럼 튀던 것을 이분법으로 표면까지 좁히고, 위치·방향을
+       부드럽게 이어 링이 흔들리지 않습니다(3인칭·1인칭 공통).
+     · 쓰다듬기 도구 — 십자선(＋) 반경 38px 안에서 가장 가까운 생물·알·수확 버블·
+       식물에 링이 달라붙고 금빛으로 바뀌어 ‘지금 잡혔다’를 알립니다. 한 번 잡힌
+       대상은 1.35배(≈51px)까지 놓지 않아 두 마리 사이에서 링이 떨리지 않습니다.
+       [사용] 은 잡힌 대상에 정확히 들어갑니다. */
   var aimRing = null, aimPulse = 0, aimHit = null, aimTick = 0;
+  var aimTarget = null;             // { kind, ref, x, y, z, sx, sy, d, dist }
+  var aimRaw = null;                // 이분 정밀화 전의 레이캐스트 지점(계측용)
+  var aimScanT = 0;                 // 다음 대상 스캔까지의 시간
+  var AIM_R = 38;                   // 조준선에서 대상까지 붙는 반경(px)
+  var AIM_R_KEEP = 1.35;            // 이미 잡은 대상을 놓지 않는 배율
+  var aimPos = new THREE.Vector3(), aimQuat = new THREE.Quaternion();
+  var aimReady = false;             // 첫 배치 — 보간 없이 바로 놓습니다
+  var AIM_LOCK_HEX = 0xffe6a4;      // 잡았을 때의 금빛
+  var lockOn = false, xhairEl = null;
   function buildAim() {
     var geo = new THREE.CircleGeometry(0.44, 48);
     var mtl = new THREE.ShaderMaterial({
@@ -503,40 +518,173 @@
       : t === 'light' ? 0xfff3c0
       : 0xd8f0b4;
   }
+  /* 캔버스 안 좌표(px) — 조준 보정 반경과 같은 자로 재기 */
+  function canvasPx(x, y, z) {
+    var v = new THREE.Vector3(x, y, z).project(camera);
+    if (v.z > 1) return null;              /* 카메라 뒤 */
+    return { x: (v.x * 0.5 + 0.5) * cssW, y: (-v.y * 0.5 + 0.5) * cssH };
+  }
+  /* 레이캐스트는 0.5칸의 0.34 간격(0.17m)으로 샘플해 표면 점이 계단처럼 튑니다.
+    마지막 공기 샘플(prev)과 흙 샘플 사이를 다섯 번 이분해 표면 점을 연속으로 잡습니다. */
+  function refineHit(hit) {
+    if (!hit || !hit.prev || !W || !W.terrain) return hit;
+    var T = W.terrain;
+    var a = hit.prev, b = hit;
+    var nx = TL.NX, ny = TL.NY, nz = TL.NZ;
+    for (var i = 0; i < 5; i++) {
+      var mx = (a.x + b.x) * 0.5, my = (a.y + b.y) * 0.5, mz = (a.z + b.z) * 0.5;
+      var cx = Math.floor(mx / CELL), cy = Math.floor(my / CELL), cz = Math.floor(mz / CELL);
+      if (cx >= 0 && cx < nx && cy >= 0 && cy < ny && cz >= 0 && cz < nz &&
+          T.mat[(cy * nz + cz) * nx + cx]) b = { x: mx, y: my, z: mz };
+      else a = { x: mx, y: my, z: mz };
+    }
+    return { x: b.x, y: b.y, z: b.z, cx: hit.cx, cy: hit.cy, cz: hit.cz, mat: hit.mat };
+  }
+  /* 조준선 반경 안에서 가장 가까운 상호작용 대상 — 생물 > 알 > 수확 버블 > 식물 */
+  function aimVisible(wx, wy, wz) {
+    var o = camera.position;
+    var dx = wx - o.x, dy = wy - o.y, dz = wz - o.z;
+    var L = Math.hypot(dx, dy, dz);
+    if (L < 0.05) return true;
+    var hit = null;
+    try {
+      hit = W.terrain.raycast(o, { x: dx / L, y: dy / L, z: dz / L }, Math.max(0.2, L - 0.12));
+    } catch (e) { hit = null; }
+    if (!hit) return true;
+    /* 카메라가 흙을 갈라 낸 땅속에서는 코앞이 흙으로 잡힙니다 — 그건 가림이 아닙니다 */
+    if (Math.hypot(hit.x - o.x, hit.y - o.y, hit.z - o.z) < 0.45) return true;
+    return false;
+  }
+  function aimCandidate() {
+    if (!W) return null;
+    var cx = cssW * 0.5, cy = cssH * 0.5;
+    var best = null;
+    function consider(kind, ref, wx, wy, wz, bonus) {
+      var s = canvasPx(wx, wy, wz);
+      if (!s) return;
+      var d = Math.hypot(s.x - cx, s.y - cy);
+      var kept = !!(aimTarget && aimTarget.kind === kind && aimTarget.ref === ref);
+      if (d > AIM_R * (kept ? AIM_R_KEEP : 1)) return;
+      /* 흙 뒤에 가려진 대상은 잡지 않습니다 — 그 대상(정수리 쪽)으로 직접 광선을 쏘아 확인.
+         발밑이 풀숲에 가려도 머리가 보이면 잡히도록 조금 위에서 봅니다. */
+      if (best && d - bonus > best.score) return;
+      if (!aimVisible(wx, wy + 0.22, wz)) return;
+      var dist = Math.hypot(wx - camera.position.x, wy - camera.position.y, wz - camera.position.z);
+      var score = d - bonus;
+      if (!best || score < best.score) best = { kind: kind, ref: ref, uid: ref.uid || ref.id || null, x: wx, y: wy, z: wz, sx: s.x, sy: s.y, d: d, dist: dist, score: score };
+    }
+    var i, c;
+    for (i = 0; i < W.creatures.length; i++) {
+      c = W.creatures[i];
+      if (!c.group || c.group.visible === false) continue;
+      consider('creature', c, c.wx, c.wy + (c.group.userData.h || 0.55) * 0.62, c.wz, 6);
+    }
+    var eggList = BREED ? BREED.eggs() : [];
+    for (i = 0; i < eggList.length; i++) {
+      var eg = eggList[i];
+      if (!eg.mesh || eg.mesh.visible === false) continue;
+      consider('egg', eg, eg.x, (eg.body ? eg.body.y : eg.y) + 0.2, eg.z, 4);
+    }
+    for (i = 0; i < orbs.length; i++) {
+      var ob = orbs[i];
+      if (!ob.mesh || ob.mesh.visible === false) continue;
+      consider('orb', ob, ob.mesh.position.x, ob.mesh.position.y, ob.mesh.position.z, 2);
+    }
+    for (i = 0; i < W.plants.length; i++) {
+      var p = W.plants[i];
+      if (!p.group || p.group.visible === false) continue;
+      consider('plant', p, p.wx, p.wy + (p.h || 0.3) * 0.5, p.wz, 0);
+    }
+    return best;
+  }
+  /* 잡힌 대상 → pickObject 와 같은 모양으로 */
+  function aimObject() {
+    if (!aimTarget) return null;
+    var k = aimTarget.kind;
+    return k === 'creature' ? { type: 'creature', c: aimTarget.ref }
+      : k === 'egg' ? { type: 'egg', egg: aimTarget.ref }
+      : k === 'orb' ? { type: 'orb', orb: aimTarget.ref }
+      : k === 'plant' ? { type: 'plant', p: aimTarget.ref } : null;
+  }
+  function setLock(on) {
+    if (lockOn === on) return;
+    lockOn = on;
+    if (!xhairEl) xhairEl = document.querySelector('.w3-xhair');
+    if (xhairEl) xhairEl.classList.toggle('is-lock', on);
+  }
   function updateAim(dt) {
     if (!aimRing) return;
-    aimPulse += dt;
+    var locked = !!(tool === 'pet' && aimTarget);
+    aimPulse += dt * (locked ? 1.7 : 1);
     /* 조준선(＋)이 가리키는 곳 — 지표·굴벽·공중 어디서나 같은 곳에 붙습니다 */
     var want = !!W && !(CRAFT && CRAFT.state().on && CRAFT.state().view === 'fp');
-    if (!want) { aimRing.visible = false; return; }
-    aimTick -= dt;
-    if (aimTick <= 0) {
-      aimTick = 0.06;
+    if (!want) { aimRing.visible = false; aimTarget = null; setLock(false); return; }
+    aimScanT -= dt;
+    /* 시점을 돌리거나 도구를 누르는 동안에는 매 프레임 — 링이 손끝보다 늦지 않게 */
+    var busy = pointer.down || actDown || Math.abs(lookSpd) > 40;
+    if (aimScanT <= 0) {
+      aimScanT = busy ? 0.016 : 0.07;
       var hit = null;
       try { hit = terrainHit(cssW * 0.5, cssH * 0.5); } catch (e) { hit = null; }
-      aimHit = hit;
+      aimRaw = hit;
+      aimHit = hit ? refineHit(hit) : null;
+      aimTarget = tool === 'pet' ? aimCandidate() : null;
+      setLock(!!aimTarget);
     }
-    if (!aimHit) { aimRing.visible = false; return; }
-    var h = aimHit;
-    var cx = (Math.floor(h.x / CELL) + 0.5) * CELL;
-    var cy = (Math.floor(h.y / CELL) + 0.5) * CELL;
-    var cz = (Math.floor(h.z / CELL) + 0.5) * CELL;
-    var n = new THREE.Vector3(h.x - cx, h.y - cy, h.z - cz);
-    if (n.lengthSq() < 0.0004) n.set(0, 1, 0);
-    n.normalize();
-    /* 카메라 앞면만: 표면에서 조금 띄워 z-파이팅 회피 */
-    aimRing.position.set(h.x + n.x * 0.012, h.y + n.y * 0.012, h.z + n.z * 0.012);
-    aimRing.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n);
-    var sc = tool === 'dig' ? 1.0 : tool === 'fill' ? 0.9 : tool === 'water' ? 0.85 : 0.8;
-    /* 조준선에 딱 붙은 느낌 — 거리에 맞춰 크기를 따라가게 */
-    var dd = Math.hypot(h.x - camera.position.x, h.y - camera.position.y, h.z - camera.position.z);
-    var distK = clamp(dd / 5, 0.55, 2.4);
-    aimRing.scale.setScalar(sc * distK * (1 + Math.sin(aimPulse * 3.4) * 0.03));
-    aimRing.material.uniforms.uC.value.setHex(aimColors(tool));
+    locked = !!(tool === 'pet' && aimTarget);
+    setLock(locked);
+    if (!aimHit && !locked) { aimRing.visible = false; return; }
+
+    var goal = _aimGoalV, goalQ = _aimGoalQ, sc;
+    if (locked) {
+      /* 대상 한가운데 — 카메라를 향해 똑바로 서서 어느 각도에서나 같은 모양.
+         크기는 화면에서 늘 같은 반경(생물 27px)이 되게 거리에 비례해 키웁니다 —
+         작은 개구리도 링 안에 또렷이 들어오고, 멀리 있어도 잃어버리지 않습니다. */
+      var t = aimTarget;
+      var rpx = t.kind === 'creature' ? 27 : t.kind === 'egg' ? 22 : t.kind === 'orb' ? 17 : 26;
+      var tanF = Math.tan(camera.fov * Math.PI / 360);
+      var rWorld = 2 * rpx * t.dist * tanF / Math.max(240, cssH);
+      goal.set(t.x, t.y, t.z);
+      goalQ.copy(camera.quaternion);
+      sc = clamp(rWorld / 0.44, 0.16, 4.2);
+    } else {
+      var h = aimHit;
+      var cx = (Math.floor(h.x / CELL) + 0.5) * CELL;
+      var cy = (Math.floor(h.y / CELL) + 0.5) * CELL;
+      var cz = (Math.floor(h.z / CELL) + 0.5) * CELL;
+      var n = _aimNrmV.set(h.x - cx, h.y - cy, h.z - cz);
+      if (n.lengthSq() < 0.0004) n.set(0, 1, 0);
+      n.normalize();
+      /* 카메라 앞면만: 표면에서 조금 띄워 z-파이팅 회피 */
+      goal.set(h.x + n.x * 0.012, h.y + n.y * 0.012, h.z + n.z * 0.012);
+      goalQ.setFromUnitVectors(_aimZAxis, n);
+      var base = tool === 'dig' ? 1.0 : tool === 'fill' ? 0.9 : tool === 'water' ? 0.85 : 0.8;
+      var dd = Math.hypot(h.x - camera.position.x, h.y - camera.position.y, h.z - camera.position.z);
+      sc = base * clamp(dd / 5, 0.55, 2.4);
+    }
+    /* 위치·방향 모두 부드럽게 — 표면 칸이 바뀌어도 링이 튀지 않습니다.
+       방향은 각속도도 제한합니다(초당 9rad) — 칸이 바뀌며 법선이 뒤집혀도
+       한 프레임에 확 돌아가지 않고 짧게 미끄러져 자리를 잡습니다. */
+    var k = aimReady ? 1 - Math.exp(-dt * 26) : 1;
+    aimPos.lerp(goal, k);
+    if (aimReady) {
+      var ang = aimQuat.angleTo(goalQ);
+      if (ang > 1e-4 && ang * k > dt * 9) k = (dt * 9) / ang;
+    }
+    aimQuat.slerp(goalQ, k);
+    aimReady = true;
+    aimRing.position.copy(aimPos);
+    aimRing.quaternion.copy(aimQuat);
+    aimRing.scale.setScalar(sc * (1 + Math.sin(aimPulse * 3.4) * (locked ? 0.05 : 0.03)));
+    aimRing.material.uniforms.uC.value.setHex(locked
+      ? (aimTarget.kind === 'orb' ? 0xa9ecff : aimTarget.kind === 'plant' ? 0xd9ffb0 : AIM_LOCK_HEX)
+      : aimColors(tool));
     aimRing.material.uniforms.uT.value = aimPulse;
-    aimRing.material.uniforms.uA.value = (pointer.down || actDown) ? 1 : 0.82;
+    aimRing.material.uniforms.uA.value = (pointer.down || actDown) ? 1 : (locked ? 0.95 : 0.82);
     aimRing.visible = true;
   }
+  var _aimGoalV = new THREE.Vector3(), _aimGoalQ = new THREE.Quaternion(), _aimNrmV = new THREE.Vector3();
+  var _aimZAxis = new THREE.Vector3(0, 0, 1);
 
   /* ── 바이옴 ─────────────────────────────────────────── */
   function loadBiome(id) {
@@ -2006,6 +2154,8 @@
   function actOnce() {
     if (!W || !W.terrain) return;
     if (CRAFT && CRAFT.state().on) return;     /* 탐사정 조종 중에는 도구가 없습니다 */
+    /* 조준 보정으로 잡힌 대상이 있으면 그 대상에 정확히 — [사용] 한 번에 들어갑니다 */
+    if (tool === 'pet' && aimTarget && interactObject(aimObject())) return;
     applyTool(cssW * 0.5, cssH * 0.5, false, true);
   }
   function actPress() {
@@ -2060,6 +2210,7 @@
       xh.innerHTML = '<i></i><i></i><i></i><i></i>';
       host.appendChild(xh);
     }
+    xhairEl = document.querySelector('.w3-xhair');
     syncAct();
   }
   /* 지금 고른 도구를 버튼에 그대로 반영합니다(언어가 바뀌어도 자동) */
@@ -2180,6 +2331,10 @@
      포인터는 pointerId 별로 나누어 조이스틱·시점·핀치가 서로 겹치지 않습니다. */
   var lookVel = { x: 0, y: 0 };          // 놓은 뒤 남는 회전 관성 (rad/s)
   var lookHold = 0;                      // 이번 프레임에도 손가락이 시점을 잡고 있는지
+  var lookSpd = 0;                       // 스무딩된 손가락 속도(px/s) — 감도 곡선의 입력
+  var lookK = 1;                          // 지금 적용된 감도 배율 (0.44 미세 ~ 1.0 기본)
+  var lookPeakK = 0;                      // 이번 드래그에서 가장 높았던 배율 (계측용)
+  var lookFresh = false;                  // 이번 드래그의 첫 이동인지
   var lastLookT = 0;
   var pinchClose = 0;                    // 이번 핀치에서 오므린 누적량(지하에서 떠오르기)
   var fpDist = 0, fpDistGoal = 0;        // 땅속 카메라 거리 (0 = 1인칭)
@@ -2228,10 +2383,31 @@
        보행·굴·탐사정이 같은 감도여야 모드를 오갈 때 손맛이 바뀌지 않습니다. */
     return { x: 0.0058, y: 0.0052 };
   }
+  /* 손가락 속도에 따른 감도 곡선.
+     · 천천히 밀 때(≤60px/s)  0.44배 — 1px 에 약 0.0026rad, 작은 생물에 미세 조준
+     · 빠르게 스와이프(≥500px/s) 1.0배 — 한 번에 크게 돌아보기
+     · 그 사이는 smoothstep 으로 부드럽게 이어져, 조금씩 밀다가 빨라져도 손맛이 튀지 않습니다. */
+  function lookCurve(spd) {
+    /* 60px/s 아래는 0.44배(1px≈0.0026rad) — 1px 씩 밀어 미세 조준.
+       500px/s 위는 1.0배 — 손끝을 따라 크게 돕니다. 그 사이는 smoothstep. */
+    var t = clamp((spd - 60) / 440, 0, 1);
+    return 0.44 + 0.56 * (t * t * (3 - 2 * t));
+  }
   function applyLook(dx, dy, dt) {
     var s = lookSens();
+    /* 손가락 이동 속도로 감도를 정합니다 — 속도는 빨리 올라가고 천천히 내려갑니다.
+       (미세 조정 중 손이 살짝 튀어도 감도가 널뛰지 않게) */
+    /* 속도는 최대 50ms 간격으로 봅니다 — 프레임이 밀려 이벤트가 0.2초씩 띄엄띄엄 와도
+       손끌을 '느린 미세 조정'으로 오해해 감도를 떨어뜨리지 않게. */
+    var spd = Math.hypot(dx, dy) / clamp(dt, 0.004, 0.05);
+    /* 드래그 첫 땀은 속도를 그대로 받습니다 — 0 에서 올라오느라 첫 스와이프가 무뎌지지 않게 */
+    if (lookFresh) { lookSpd = spd; lookFresh = false; }
+    else if (spd > lookSpd) lookSpd += (spd - lookSpd) * 0.65;
+    else lookSpd += (spd - lookSpd) * Math.min(1, dt * 9);
+    lookK = lookCurve(lookSpd);
+    if (lookK > lookPeakK) lookPeakK = lookK;
     /* 마우스는 화면이 넓어 같은 감도가 더 빠르게 느껴집니다 — 살짝 줄입니다 */
-    var mul = pointer.type === 'mouse' ? 0.62 : 1;
+    var mul = (pointer.type === 'mouse' ? 0.62 : 1) * lookK;
     var ax = -dx * s.x * mul, ay = -dy * s.y * mul;
     if (fp.on) { fpGoal.yaw += ax; fpGoal.pitch = clamp(fpGoal.pitch + ay, -PITCH_MAX, PITCH_MAX); }
     else if (craftOn()) CRAFT.turn(ax, ay);
@@ -2249,6 +2425,7 @@
   }
   /* 놓은 뒤 관성 없음 — 손을 떼면 그 자리에 바로 섭니다 */
   function lookInertia(dt) {
+    if (!lookHold) lookSpd *= Math.max(0, 1 - dt * 7);
     lookHold = 0;
     lookVel.x = 0; lookVel.y = 0;
   }
@@ -2303,6 +2480,7 @@
     if (ids.length === 2 && startPinch(ids[0], ids[1])) return;
     if (ids.length > 2) { pinchState = null; return; }
     pointer.down = true; pointer.moved = 0; pointer.x = p.x; pointer.y = p.y; pointer.last = performance.now();
+    lookPeakK = 0; lookFresh = true;
     if (hooks.onGesture) hooks.onGesture();
     /* 컴퓨터 마우스 — 클릭은 그 자리에 도구, 끌면 시점 회전.
        누른 순간 바로 도구를 쓰면 시점을 돌릴 때마다 삽이 한 번씩 들어가므로,
@@ -2408,12 +2586,17 @@
     pointer.down = false; pointer.dragging = false; pointer.moved = 0;
   }
 
-  /* 탭 지점에 도구 — 그 자리에 생물·알·이슬이 있으면 그것부터,
-     아니면 화면 가운데 조준선(＋)이 가리키는 곳에 씁니다. */
+  /* 탭 지점에 도구 — 생물·알·수확 버블은 도구와 상관없이 그 자리에서 바로 상호작용
+     (작은 생물을 겨냥한 톡 탭이 땅파기로 새지 않게, 그리고 [사용]까지 누를 필요 없이).
+     그 밖에는 그 자리에 지금 도구를 쓰고, 아무것도 없으면 조준선(＋) 자리에 씁니다. */
   function useAt(x, y) {
     if (CRAFT && CRAFT.state().on && CRAFT.state().view === 'fp') return;
     var o = null;
     try { o = pickObject(x, y); } catch (e) { o = null; }
+    if (o && (o.type === 'creature' || o.type === 'egg' || o.type === 'orb')) {
+      if (interactObject(o)) return;
+    }
+    if (o && o.type === 'plant' && tool === 'pet' && interactObject(o)) return;
     if (o) applyTool(x, y, false, true);
     else applyTool(cssW * 0.5, cssH * 0.5, false, true);
   }
@@ -2491,7 +2674,22 @@
 
   function terrainHit(x, y) {
     var ray = rayFrom(x, y);
-    return W.terrain.raycast(ray.origin, ray.direction, 90);
+    var o = ray.origin, d = ray.direction;
+    if (!W || !W.terrain) return null;
+    /* 1인칭은 눈이 표면 바로 위(흙 한 칸의 위쪽)에 있어 광선이 출발점에서 바로 흙을
+       맞힙니다 — 그러면 링이 발밑(카메라 위치)에 붙어 버립니다. 출발 칸이 흙이면
+       광선을 따라 공기층까지 살짝 빼서 그 너머의 표면을 겨냥합니다. */
+    var T = W.terrain;
+    var cx = Math.floor(o.x / CELL), cy = Math.floor(o.y / CELL), cz = Math.floor(o.z / CELL);
+    if (T.solid(cx, cy, cz)) {
+      for (var t = 0.12; t <= 1.25; t += 0.12) {
+        var px = o.x + d.x * t, py = o.y + d.y * t, pz = o.z + d.z * t;
+        if (!T.solid(Math.floor(px / CELL), Math.floor(py / CELL), Math.floor(pz / CELL))) {
+          return T.raycast({ x: px, y: py, z: pz }, d, 90 - t);
+        }
+      }
+    }
+    return T.raycast(o, d, 90);
   }
 
   function pickObject(x, y) {
@@ -2584,27 +2782,38 @@
     }
   }
 
+  /* 대상 하나에 ‘상호작용’ 한 번 — 쓰다듬기 · 알 데우기 · 이슬 줍기 · 식물 쓰기.
+     [사용]·모바일 탭·조준 보정이 모두 이 한 곳을 거칩니다. */
+  function interactObject(obj) {
+    if (!obj) return false;
+    if (obj.type === 'creature') {
+      if (obj.c.hidden) { revealCreature(obj.c); return true; }
+      heartBurst(obj.c);
+      W.spark(obj.c.wx, obj.c.wy + 0.4, obj.c.wz, 4, 0xfff0c0);
+      if (hooks.onCreature) hooks.onCreature(obj.c);
+      return true;
+    }
+    if (obj.type === 'egg') {
+      if (BREED) {
+        var pr = BREED.warm(W, obj.egg);
+        W.spark(obj.egg.x, (obj.egg.body ? obj.egg.body.y : obj.egg.y) + 0.24, obj.egg.z, 5, 0xfff0c0);
+        if (hooks.onEggWarm) hooks.onEggWarm(obj.egg, pr);
+      }
+      return true;
+    }
+    if (obj.type === 'orb') { harvestOrb(obj.orb); return true; }
+    if (obj.type === 'plant') { if (hooks.onPlantTap) hooks.onPlantTap(obj.p); return true; }
+    return false;
+  }
+
   function applyTool(x, y, down, tap) {
     if (tool === 'pet') {
       if (!tap) return;
-      var obj = pickObject(x, y);
-      if (obj && obj.type === 'creature') {
-        if (obj.c.hidden) { revealCreature(obj.c); return; }
-        heartBurst(obj.c);
-        W.spark(obj.c.wx, obj.c.wy + 0.4, obj.c.wz, 4, 0xfff0c0);
-        if (hooks.onCreature) hooks.onCreature(obj.c);
-        return;
-      }
-      if (obj && obj.type === 'egg') {
-        if (BREED) {
-          var pr = BREED.warm(W, obj.egg);
-          W.spark(obj.egg.x, (obj.egg.body ? obj.egg.body.y : obj.egg.y) + 0.24, obj.egg.z, 5, 0xfff0c0);
-          if (hooks.onEggWarm) hooks.onEggWarm(obj.egg, pr);
-        }
-        return;
-      }
-      if (obj && obj.type === 'orb') { harvestOrb(obj.orb); return; }
-      if (obj && obj.type === 'plant') { if (hooks.onPlantTap) hooks.onPlantTap(obj.p); return; }
+      /* 십자선 한가운데를 누를 때는 조준 보정으로 잡힌 대상을 먼저 — 작은 생물도 정확히 */
+      var obj = null;
+      if (Math.abs(x - cssW * 0.5) < 2 && Math.abs(y - cssH * 0.5) < 2) obj = aimObject();
+      if (!obj) obj = pickObject(x, y);
+      if (interactObject(obj)) return;
       var hit = terrainHit(x, y);
       if (hit && hooks.onEmpty) hooks.onEmpty(hit.x / WX, 1 - hit.y / WY, x, y);
       return;
@@ -3662,8 +3871,10 @@
     mouseToolStep();
     lookInertia(dt);
     craftCreatureReact(dt);
-    updateAim(dt);
+    /* 카메라를 먼저 옮긴 뒤 조준 링을 붙입니다 — 링이 십자선보다 한 프레임 늦게
+       따라오면 빠르게 돌릴 때 손끝과 어긋나 보입니다. */
     updateCamera(dt);
+    updateAim(dt);
     skyMesh.position.copy(camera.position);
     clouds.forEach(function (c) {
       c.g.position.x += c.sp * dt;
@@ -3934,6 +4145,30 @@
   root.TScene = {
     init: init, resize: resize, setBiome: setBiome, setWeather: setWeather, setHour: setHour,
     setTool: setTool, setMode: setMode, getMode: getMode,
+    getTool: function () { return tool; },
+    /* 조준 계측 — 감도 곡선·보정 판정·링 위치 (검증·튜닝용) */
+    aim: function () {
+      return {
+        radius: AIM_R,
+        tool: tool,
+        lock: aimTarget ? {
+          kind: aimTarget.kind, uid: aimTarget.uid, sx: +aimTarget.sx.toFixed(1), sy: +aimTarget.sy.toFixed(1),
+          d: +aimTarget.d.toFixed(1), dist: +aimTarget.dist.toFixed(2),
+          x: +aimTarget.x.toFixed(2), y: +aimTarget.y.toFixed(2), z: +aimTarget.z.toFixed(2)
+        } : null,
+        xhair: !!(xhairEl && xhairEl.classList.contains('is-lock')),
+        ring: aimRing && aimRing.visible ? {
+          x: +aimRing.position.x.toFixed(3), y: +aimRing.position.y.toFixed(3), z: +aimRing.position.z.toFixed(3),
+          qx: +aimRing.quaternion.x.toFixed(4), qy: +aimRing.quaternion.y.toFixed(4),
+          qz: +aimRing.quaternion.z.toFixed(4), qw: +aimRing.quaternion.w.toFixed(4),
+          hex: aimRing.material.uniforms.uC.value.getHex()
+        } : null,
+        hit: aimHit ? { x: +aimHit.x.toFixed(3), y: +aimHit.y.toFixed(3), z: +aimHit.z.toFixed(3) } : null,
+        raw: aimRaw ? { x: +aimRaw.x.toFixed(3), y: +aimRaw.y.toFixed(3), z: +aimRaw.z.toFixed(3) } : null,
+        look: { speed: Math.round(lookSpd), k: +lookK.toFixed(3), peakK: +lookPeakK.toFixed(3), sensX: lookSens().x }
+      };
+    },
+    project: function (x, y, z) { return projectPx(x, y, z); },
     lightLevel: lightLevel, hour: function () { return +hour.toFixed(2); },
     setGesture: setGesture, gesture: getGesture,
     joy: function () { return { on: !!joy.on, x: joy.x, y: joy.y, dx: joy.dx, dy: joy.dy }; },

@@ -2047,6 +2047,13 @@ body.is-craft .w3-cockpit.is-tp .ck-glass { opacity: .18; }
 .w3-xhair i:nth-child(4) { top: 50%; right: 0; height: 2px; width: 7px; margin-top: -1px; }
 body.is-craft .w3-xhair { opacity: 0; }
 body.is-immersive .w3-xhair { opacity: .55; }
+/* 조준 보정이 대상을 잡았을 때 — 금빛으로 커지며 “지금 잡혔다”를 알립니다 */
+.w3-xhair { transition: opacity .16s ease, transform .12s ease; }
+.w3-xhair.is-lock { opacity: 1; transform: scale(1.22); }
+.w3-xhair.is-lock i {
+  background: #ffe6a4;
+  box-shadow: 0 0 6px rgba(255, 214, 120, .95), 0 0 2px rgba(255, 255, 255, .9);
+}
 
 /* 오른쪽 엄지 자리 — ▲▼ 위, [사용/파기] 아래 */
 .w3-actpad {
