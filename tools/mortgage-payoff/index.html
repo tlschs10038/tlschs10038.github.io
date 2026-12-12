@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Mortgage Payoff Calculator — Extra Payments and Interest Saved</title>
+<meta name="description" content="See how much a monthly extra payment or a yearly lump sum cuts off a mortgage: the new payoff date, the interest saved, and a year-by-year schedule. Free, in your browser.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/mortgage-payoff/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Mortgage Payoff Calculator with Extra Payments">
+<meta property="og:description" content="Add $100 or $500 a month and see the months and interest it saves, with a year-by-year breakdown of principal and interest.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/mortgage-payoff/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/calc/site.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Mortgage Payoff Calculator",
+      "url": "https://tlschs10038.github.io/tools/mortgage-payoff/",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A fixed-rate mortgage amortisation calculator that shows the payoff date, total interest and year-by-year split of principal and interest with an extra monthly payment or an annual lump sum.",
+      "featureList": [
+        "Monthly amortisation at a fixed rate",
+        "Extra monthly payment and annual lump sum",
+        "Payoff date and months saved",
+        "Total interest before and after",
+        "Year-by-year principal and interest chart and table",
+        "Comparison of extra payment amounts"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to see what an extra mortgage payment saves",
+      "totalTime": "PT3M",
+      "step": [
+        { "@type": "HowToStep", "name": "Enter the balance", "text": "Use the amount still owed from your latest statement, not the original purchase price." },
+        { "@type": "HowToStep", "name": "Add the rate and the term", "text": "The fixed interest rate and the years left on the loan. The page shows the payment your lender has set." },
+        { "@type": "HowToStep", "name": "Try an extra amount", "text": "Put $100 or $200 into the extra monthly field, or a yearly lump sum like a bonus." },
+        { "@type": "HowToStep", "name": "Read the saving", "text": "The summary gives the new payoff date, the months saved and the interest removed. The table shows each year's split between principal and interest." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Why does an extra $200 a month save so much?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Because every dollar of extra principal also removes all the interest that dollar would have earned for the rest of the loan. On a $320,000 loan at 6.5% over 30 years, $200 a month is about 16 years of payments compressed into the remaining term, and it removes roughly $105,000 of interest. The saving is front-loaded: extra payments in the first years do far more than the same amount in year 25." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the calculator handle a biweekly payment plan?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not directly, but a biweekly plan that makes a half payment every two weeks is the same as 13 full payments a year instead of 12. Enter one twelfth of your monthly payment as the extra monthly amount to get almost the same result. Lenders who charge a fee to set up a biweekly plan are selling arithmetic you can do for free." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is not included?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Property tax, homeowners insurance, mortgage insurance (PMI), HOA dues, closing costs and any escrow adjustments. Those are real monthly costs but they are not part of the loan balance, and paying them early does not shorten the loan. Adjustable rates are also not modelled: the calculation uses one fixed rate for the whole term." }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I pay the mortgage down or invest the money?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Compare the after-tax interest rate on the mortgage with the after-tax return you expect on the investment, and remember that a mortgage prepayment is a guaranteed saving while an investment is not. At 6.5%, prepaying is a risk-free 6.5% return. If the loan is at 3%, the same money in a savings account may do better. Neither answer is universal." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can the lender refuse extra payments?",
+          "acceptedAnswer": { "@type": "Answer", "text": "On a standard fixed-rate mortgage in the US, no: prepayment is allowed, and the lender must apply the extra to principal. Some loans carry a prepayment penalty for the first two or three years, and some servicers apply extra money to the next payment unless you tell them to put it on principal. Check the statement after the first extra payment." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is this a loan offer or financial advice?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It is arithmetic on the numbers you enter, using standard monthly amortisation. Your lender's schedule is the authority on what you owe, and a mortgage adviser or accountant is the right place for a decision about your own finances." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Mortgage payoff calculator", "item": "https://tlschs10038.github.io/tools/mortgage-payoff/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">Mortgage payoff</a>
+      <a href="../freelance-rate/">Freelance rate</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Borrowing · Mortgage payoff</p>
+      <h1>What an extra payment takes off the loan</h1>
+      <p class="lede">A mortgage is front-loaded with interest: in the first year of a 30-year loan at 6.5%, more than eight dollars of every ten go to the lender. Extra principal paid early removes interest for every year that follows. See how many months and how much interest it saves.</p>
+    </div>
+  </section>
+
+  <div class="wrap app app-top">
+    <form class="panel controls" id="mortForm" novalidate>
+      <div class="panel-head">
+        <h2>Your loan</h2>
+        <button type="button" class="link" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="field">
+        <label for="principal">Amount still owed</label>
+        <div class="input-group">
+          <span class="affix" data-cur>$</span>
+          <input id="principal" name="principal" type="text" inputmode="decimal" autocomplete="off" value="320,000" aria-describedby="principalHint">
+        </div>
+        <span class="hint" id="principalHint">The balance on the statement, not the purchase price.</span>
+      </div>
+
+      <div class="field">
+        <label for="currency">Currency</label>
+        <div class="select-wrap">
+          <select id="currency" name="currency" class="mini">
+            <option value="USD" selected>USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="CAD">CAD C$</option>
+            <option value="AUD">AUD A$</option>
+            <option value="NZD">NZD NZ$</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="ratePct">Interest rate</label>
+        <div class="input-group">
+          <input id="ratePct" name="ratePct" type="text" inputmode="decimal" value="6.5">
+          <span class="suffix">% a year</span>
+        </div>
+        <span class="hint">Fixed for the whole term. An adjustable rate will change the answer.</span>
+      </div>
+
+      <div class="field">
+        <label for="years">Years left on the term</label>
+        <div class="range-row">
+          <div class="input-group">
+            <input id="years" name="years" type="number" min="1" max="40" step="1" inputmode="numeric" value="30">
+          </div>
+          <input id="yearsRange" type="range" min="1" max="40" step="1" value="30" aria-label="Years left on the term">
+        </div>
+        <span class="hint" id="paymentHint">Your lender's payment works out to $2,023 a month.</span>
+      </div>
+
+      <details class="adv" open>
+        <summary>Extra payments <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="extraMonthly">Extra on every monthly payment</label>
+            <div class="input-group">
+              <span class="affix" data-cur>$</span>
+              <input id="extraMonthly" name="extraMonthly" type="text" inputmode="decimal" value="200">
+            </div>
+            <span class="hint">Applied to principal, so it also cuts the next month's interest.</span>
+          </div>
+          <div class="field">
+            <label for="annualLump">Extra once a year</label>
+            <div class="input-group">
+              <span class="affix" data-cur>$</span>
+              <input id="annualLump" name="annualLump" type="text" inputmode="decimal" value="0">
+            </div>
+            <span class="hint">A bonus or tax refund, paid at the end of each 12-month period. 0 for none.</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="hint" style="margin-top:16px">Payments start this month. The calculation assumes a fixed rate, a fixed payment and no fees.</p>
+    </form>
+
+    <div class="results">
+      <section class="summary">
+        <p class="summary-label">Paid off in</p>
+        <p class="summary-big"><span data-out="payoffTime">—</span></p>
+        <p class="summary-real" data-out="payoffLine">—</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="k">Interest saved</span>
+            <span class="v" data-out="interestSaved">—</span>
+          </div>
+          <div>
+            <span class="k">Time saved</span>
+            <span class="v" data-out="timeSaved">—</span>
+          </div>
+          <div>
+            <span class="k">Total interest</span>
+            <span class="v" data-out="interestPlan">—</span>
+          </div>
+        </div>
+
+        <div class="split-bar" role="img" aria-label="Share of the whole payoff that is interest and principal">
+          <span class="bar-c" id="barInterest" style="width:50%"></span>
+          <span class="bar-take" id="barPrincipal" style="width:50%"></span>
+        </div>
+        <div class="split-foot">
+          <span id="footInterest">interest</span>
+          <span id="footPrincipal">principal</span>
+        </div>
+        <p class="summary-note" id="summaryNote">—</p>
+      </section>
+
+      <section class="panel chart-card">
+        <div class="chart-head">
+          <div>
+            <h2>Interest and principal by year</h2>
+            <p class="chart-sub" id="chartSub">The first years are mostly interest. Extra payments flip that sooner.</p>
+          </div>
+          <div class="seg" role="group" aria-label="Chart unit">
+            <button type="button" class="seg-btn is-on" data-unit="amount" aria-pressed="true">Amount</button>
+            <button type="button" class="seg-btn" data-unit="share" aria-pressed="false">Share</button>
+          </div>
+        </div>
+        <div class="chart-wrap" id="chartWrap">
+          <canvas id="chart" role="img" aria-label="Stacked bars showing interest and principal paid each year"></canvas>
+          <div class="tooltip" id="tooltip" hidden></div>
+        </div>
+        <ul class="legend">
+          <li><i class="sw sw-cost"></i>Interest</li>
+          <li><i class="sw sw-growth"></i>Principal</li>
+          <li class="legend-note" id="legendNote">Year 1 of 30</li>
+        </ul>
+      </section>
+
+      <section class="panel table-card">
+        <details id="tableDetails">
+          <summary>
+            <span>Year by year</span>
+            <span class="sum-meta"><span id="rowCount">30</span> rows</span>
+            <span class="chev" aria-hidden="true"></span>
+          </summary>
+          <div class="table-scroll">
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Year</th>
+                  <th scope="col">Paid</th>
+                  <th scope="col">Interest</th>
+                  <th scope="col">Principal</th>
+                  <th scope="col">Balance</th>
+                </tr>
+              </thead>
+              <tbody id="yearBody"></tbody>
+            </table>
+          </div>
+          <div class="table-foot">
+            <p>End-of-year balances. The final row is a part year.</p>
+            <button type="button" class="btn btn-ghost btn-sm" id="copyCsv">Copy as CSV</button>
+          </div>
+        </details>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>What each extra amount would do</h2>
+        <p class="figure-basis" style="margin-top:4px">The annual lump sum above stays the same in every row, so only the monthly choice changes.</p>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Extra a month</th>
+                <th scope="col" class="num">Paid off in</th>
+                <th scope="col" class="num">Time saved</th>
+                <th scope="col" class="num">Interest saved</th>
+              </tr>
+            </thead>
+            <tbody id="cmpBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the money goes</h2>
+        <ul class="kv-list">
+          <li><span class="k">Monthly payment the lender set</span><span class="v" data-out="basePayment">—</span></li>
+          <li><span class="k">Interest in the first payment</span><span class="v" data-out="firstInterest">—</span></li>
+          <li><span class="k">Principal in the first payment, extra included</span><span class="v" data-out="firstPrincipal">—</span></li>
+          <li><span class="k">Extra paid over the life of the plan</span><span class="v" data-out="extraPaid">—</span></li>
+          <li><span class="k">Interest without extra payments</span><span class="v" data-out="interestBase">—</span></li>
+          <li class="is-total"><span class="k">Total cost of the plan</span><span class="v" data-out="totalCost">—</span></li>
+        </ul>
+      </section>
+
+      <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <button type="button" class="btn" id="shareBtn">Copy a link to these numbers</button>
+        <p class="note">The inputs travel in the address bar. Nothing is sent to a server.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps">
+      <li><span class="n">01</span><b>Enter the balance, rate and term</b><p>From your latest statement. The page shows the payment your lender set.</p></li>
+      <li><span class="n">02</span><b>Try an extra amount</b><p>$100 or $200 a month, or a lump sum once a year.</p></li>
+      <li><span class="n">03</span><b>Read the new payoff date</b><p>With the months and the interest it removes from the loan.</p></li>
+      <li><span class="n">04</span><b>Look at the year-by-year split</b><p>Interest falls and principal rises: the chart and the table show when the loan turns.</p></li>
+    </ol>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="amort-title">
+      <h2 id="amort-title">How a fixed-rate payment is split</h2>
+      <p>A mortgage payment is calculated so the loan reaches zero exactly at the end of the term. Interest is charged on the balance each month; whatever is left of the payment reduces the balance. At the start the balance is large, so interest takes most of the payment. As the balance falls, the same payment covers more principal, and the loan accelerates on its own.</p>
+      <div class="formula" role="img" aria-label="Payment equals principal times the monthly rate, divided by one minus one plus the monthly rate to the power of minus the number of payments">
+        payment = P × i ÷ (1 − (1 + i)<sup>−n</sup>)<br>
+        i = annual rate ÷ 12, &nbsp; n = years × 12
+      </div>
+      <p>For $320,000 at 6.5% over 30 years, that formula gives $2,022.62 a month. In the first payment, $1,733.33 is interest and $289.29 is principal: 86% of the money goes to the lender, and the balance barely moves. Over the whole loan you pay $408,142 of interest on top of the $320,000 borrowed.</p>
+      <p>By year 15 the split is near even. In the last year almost the entire payment is principal. This shape is why an extra dollar today is worth more than an extra dollar in year 25: today's dollar removes interest for every remaining month.</p>
+    </section>
+
+    <section aria-labelledby="extra-title">
+      <h2 id="extra-title">What extra principal does</h2>
+      <p>An extra payment goes straight to principal, so the next month's interest is charged on a smaller balance. Nothing else changes: the payment stays as it was, but more of it now counts as principal, and the loan finishes sooner.</p>
+      <p>On the same $320,000 loan at 6.5%:</p>
+      <ul>
+        <li><strong>$100 a month</strong> pays it off in 26 years 2 months instead of 30, and saves about $61,700 of interest.</li>
+        <li><strong>$200 a month</strong> pays it off in 23 years 5 months, saving about $105,400.</li>
+        <li><strong>$500 a month</strong> pays it off in 18 years, saving about $185,600.</li>
+      </ul>
+      <p>The same arithmetic works for a lump sum. One extra payment a year, applied to principal, takes roughly four to five years off a 30-year loan at today's rates. Two habits make it stick: tell the servicer in writing that extra money goes to principal, and check the next statement to confirm.</p>
+      <div class="callout"><b>Small, early, and boring wins.</b> Ten extra dollars a month is not a rounding error over 30 years; it is years of interest. Set the extra payment at an amount you will not miss, and raise it when a regular bill ends.</div>
+    </section>
+
+    <section aria-labelledby="compare-title">
+      <h2 id="compare-title">Pay down the loan, or invest?</h2>
+      <p>Paying down a 6.5% mortgage is a guaranteed 6.5% return before tax, with no market risk. Few investments offer that for certain. When the rate is 3%, the same money in a savings account or a bond fund may earn more after tax, and the mortgage becomes the cheaper place to hold debt.</p>
+      <p>Three things tilt the decision. An emergency fund comes first, because a missed payment costs more than any interest saved. Retirement contributions with an employer match beat both options. And the interest may be deductible: in the US, mortgage interest is deductible on loans up to $750,000 for taxpayers who itemise, which lowers the effective rate. This calculator ignores that, and so should any comparison that claims to be exact.</p>
+      <p>If you want to see what the same monthly money would become in a market account instead, run it through the <a href="../compound-interest/">compound interest calculator</a> beside this one. Then decide with both numbers in front of you.</p>
+    </section>
+
+    <section aria-labelledby="limits-title">
+      <h2 id="limits-title">What this does not include</h2>
+      <p>Property tax, homeowners insurance, mortgage insurance and HOA dues are usually collected with the mortgage payment, but they are not part of the loan and paying them early does not shorten it. Closing costs, points and any lender fee are also outside this model.</p>
+      <p>The rate is fixed for the whole term. An adjustable-rate mortgage will reset, and the answer will change with it; rerun the numbers at the fully indexed rate to see the risk. A prepayment penalty, if your loan has one, is not counted either.</p>
+      <p>Your lender's amortisation schedule is the authority on what you owe. This page is arithmetic, done the standard way, on the numbers you type.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Why does an extra $200 a month save so much?</summary>
+          <div class="answer"><p>Every extra dollar of principal also removes all the interest it would have earned for the rest of the loan. On $320,000 at 6.5% for 30 years, $200 a month removes about $105,000 of interest and finishes the loan 6 years 7 months early. The saving shrinks the later you start.</p></div>
+        </details>
+        <details>
+          <summary>Does this cover a biweekly payment plan?</summary>
+          <div class="answer"><p>A biweekly plan that pays half a payment every two weeks amounts to 13 payments a year. Enter one twelfth of your monthly payment as the extra monthly amount for nearly the same result, without the setup fee some lenders charge.</p></div>
+        </details>
+        <details>
+          <summary>What about tax, insurance and PMI?</summary>
+          <div class="answer"><p>They are not in the model. They are real monthly costs, but they do not sit in the loan balance, so prepaying them changes nothing about the term. Escrow adjustments can change your payment without changing your loan.</p></div>
+        </details>
+        <details>
+          <summary>Should I pay the loan down or invest?</summary>
+          <div class="answer"><p>Compare the after-tax mortgage rate with the after-tax return you expect. Prepayment is a guaranteed return, an investment is not. At 6.5% prepaying wins for most cautious investors; at 3% it usually loses to a decent savings rate. Keep an emergency fund either way.</p></div>
+        </details>
+        <details>
+          <summary>Can my lender refuse extra payments?</summary>
+          <div class="answer"><p>On a standard US fixed-rate mortgage, no. Prepayment penalties exist on some loans for the first few years, and some servicers apply extra money to the next instalment unless told otherwise. Confirm on the statement after the first extra payment.</p></div>
+        </details>
+        <details>
+          <summary>Is this financial advice?</summary>
+          <div class="answer"><p>No. It is standard monthly amortisation on the figures you enter. Your lender's schedule is what you owe, and a mortgage adviser or accountant is the right place for a decision about your own money.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A fixed rate for the full term, with interest charged monthly on the balance.</li>
+        <li>The payment is the lender's own: principal and interest only, with no escrow.</li>
+        <li>The extra monthly amount is paid every month until the loan clears; the annual lump sum is paid at the end of each 12-month period.</li>
+        <li>No fees, penalties, insurance, property tax or tax deduction is modelled.</li>
+        <li>The loan starts this month. The payoff date is that month plus the number of payments.</li>
+        <li>Everything runs in your browser. Nothing is sent to a server, and the inputs are stored in the address bar only when you copy the link.</li>
+      </ul>
+      <p class="source-note">The payment formula is the standard fixed-rate amortisation used by lenders. Example figures are rounded to the nearest dollar and depend on the inputs shown. Nothing here is a loan offer, a quote or financial advice. Last updated 12 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+<div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not financial, investment, tax, legal or real-estate advice, and it is not an offer of credit or a quote from any lender.</p><p>All figures are estimates produced from the numbers you enter, assuming a fixed interest rate and standard monthly amortisation. Actual mortgage terms, fees, escrow amounts, taxes and insurance differ, and rates change. Your lender's amortisation schedule governs what you owe.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied, including accuracy and fitness for a particular purpose. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output.</p><p>Every calculation runs locally in your browser; nothing you type is sent to or stored on a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Mortgage payoff calculator</span>
+      <div class="foot-links">
+        <a href="../freelance-rate/">Freelance rate</a>
+        <a href="../compound-interest/">Compound interest</a>
+        <a href="../json-csv-studio/">JSON ↔ CSV</a>
+        <a href="../qr-wifi-card/">QR &amp; Wi-Fi</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for planning, not financial advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/money.js" defer></script>
+<script src="../assets/calc/ads.js" defer></script>
+<script src="core.js" defer></script>
+<script src="chart.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

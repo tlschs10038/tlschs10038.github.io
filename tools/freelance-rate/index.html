@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Freelance Hourly Rate Calculator — What Your Hour Must Earn</title>
+<meta name="description" content="Work out the hourly, day and weekly rate your freelance income needs, once tax, unpaid time off, admin hours and business costs are counted. Free, no sign-up.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/freelance-rate/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Freelance Hourly Rate Calculator">
+<meta property="og:description" content="Turn a take-home income goal into an hourly rate, with unpaid leave, non-billable hours, tax and fixed costs included.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/freelance-rate/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/calc/site.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Freelance Hourly Rate Calculator",
+      "url": "https://tlschs10038.github.io/tools/freelance-rate/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Turns a target take-home or pre-tax income into the hourly, day, week and month you have to bill, with tax, paid and unpaid days off, non-billable hours and fixed business costs taken into account.",
+      "featureList": [
+        "Target income before or after tax",
+        "Days off, sick days and public holidays",
+        "Non-billable share of the working week",
+        "Fixed monthly costs and percentage costs",
+        "Day, week and month rates",
+        "Fixed-price project quote with a risk buffer",
+        "Scenario table for different amounts of billable time"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to set a freelance hourly rate",
+      "totalTime": "PT5M",
+      "step": [
+        { "@type": "HowToStep", "name": "Pick the income you need", "text": "Enter the take-home amount you want to keep in a year, after tax. Use the before-tax option if you already know your gross target." },
+        { "@type": "HowToStep", "name": "Add the time you will not work", "text": "Enter vacation days, public holidays and sick days. A freelancer is not paid for any of them." },
+        { "@type": "HowToStep", "name": "Count the hours that cannot be billed", "text": "Sales, invoicing, email, learning and travel take a share of every week. Set it at 30% unless your own records say otherwise." },
+        { "@type": "HowToStep", "name": "Add business costs", "text": "Software, insurance, accounting, bank fees and any payment processing percentage come out of revenue before income reaches you." },
+        { "@type": "HowToStep", "name": "Read the rate and check the scenarios", "text": "The summary gives the rate your plan needs. The scenario table shows how much it rises if less of your week is billable." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What percentage of a freelancer's week is billable?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Between 55% and 75% for most independent professionals, and closer to 50% when you are finding new clients. The rest goes to proposals, email, invoicing, bookkeeping, learning and travel. The calculator starts at 70% billable (a 30% non-billable share) because that is a common, defensible figure; use your own time records if you have them." }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I enter my income before or after tax?",
+          "acceptedAnswer": { "@type": "Answer", "text": "After tax, if you are thinking in terms of what lands in your account each month. The calculator then adds the tax back in to find the revenue you need. If you already know the gross figure you want to earn, switch to the before-tax option and the tax rate is only used to tell you what you keep." }
+        },
+        {
+          "@type": "Question",
+          "name": "What tax rate should a freelancer use?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In the US, self-employment tax alone is 15.3% of net earnings, and income tax sits on top of that, so 25% to 35% is a normal range for a single filer earning a middle income. Elsewhere the mix differs. A rough combined rate is enough here: this is a planning tool, not a tax return, and your accountant's figure will be more exact." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does this include retirement savings and health insurance?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Only if you put them in. Health and dental premiums belong in the monthly business costs, as do any professional insurance and accounting fees. Retirement saving is your choice: add it to the income target, or treat it as a cost, but put it somewhere, because nobody else is contributing for you." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the day rate more than eight times the hourly rate?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is not: the day rate is the hourly rate times the hours you actually spend working on a billed day, including the non-billable share. If you bill 5.6 hours out of 8, a day billed at the hourly rate would lose money. The day figure shown is what to charge for a day of your time, not for 8 billable hours." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much buffer should a fixed-price quote carry?",
+          "acceptedAnswer": { "@type": "Answer", "text": "15% is a reasonable start for work you understand well, 25% to 40% for new clients, unclear scope or a fixed deadline. The buffer is not padding: it pays for the revision rounds, the discovery you did not charge for and the risk of a project running long. Write the scope down and name what costs extra." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Freelance hourly rate calculator", "item": "https://tlschs10038.github.io/tools/freelance-rate/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">Freelance rate</a>
+      <a href="../mortgage-payoff/">Mortgage payoff</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Freelancing · Pricing your time</p>
+      <h1>What your hour has to earn</h1>
+      <p class="lede">A rate is not a salary divided by hours. It has to cover the days you do not work, the hours that never reach an invoice, tax, and the cost of running a business. Start from what you want to keep and work backwards.</p>
+    </div>
+  </section>
+
+  <div class="wrap app app-top">
+    <form class="panel controls" id="rateForm" novalidate>
+      <div class="panel-head">
+        <h2>Your numbers</h2>
+        <button type="button" class="link" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="modeLabel">Income target</span>
+        <div class="seg" role="group" aria-labelledby="modeLabel">
+          <button type="button" class="seg-btn is-on" data-mode="net" aria-pressed="true">After tax</button>
+          <button type="button" class="seg-btn" data-mode="gross" aria-pressed="false">Before tax</button>
+        </div>
+        <div class="input-group" style="margin-top:9px">
+          <span class="affix" data-cur>$</span>
+          <input id="target" name="target" type="text" inputmode="decimal" autocomplete="off" value="80,000" aria-label="Income target" aria-describedby="targetHint">
+        </div>
+        <span class="hint" id="targetHint">What you want to keep in a year, after tax.</span>
+      </div>
+
+      <div class="field">
+        <label for="currency">Currency</label>
+        <div class="select-wrap">
+          <select id="currency" name="currency" class="mini">
+            <option value="USD" selected>USD $</option>
+            <option value="EUR">EUR €</option>
+            <option value="GBP">GBP £</option>
+            <option value="CAD">CAD C$</option>
+            <option value="AUD">AUD A$</option>
+            <option value="NZD">NZD NZ$</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="taxPct">Income tax and contributions</label>
+        <div class="input-group">
+          <input id="taxPct" name="taxPct" type="text" inputmode="decimal" value="30">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">The share of profit taken before it reaches you. US self-employment tax alone is 15.3%, before income tax.</span>
+      </div>
+
+      <details class="adv" open>
+        <summary>Time you do not bill <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field-grid">
+            <div class="field">
+              <label for="vacationDays">Vacation days</label>
+              <div class="input-group">
+                <input id="vacationDays" name="vacationDays" type="number" min="0" max="200" step="1" inputmode="numeric" value="15">
+              </div>
+            </div>
+            <div class="field">
+              <label for="holidayDays">Public holidays</label>
+              <div class="input-group">
+                <input id="holidayDays" name="holidayDays" type="number" min="0" max="60" step="1" inputmode="numeric" value="10">
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="sickDays">Sick days a year</label>
+            <div class="input-group">
+              <input id="sickDays" name="sickDays" type="number" min="0" max="120" step="1" inputmode="numeric" value="5">
+            </div>
+            <span class="hint">Nobody pays you for these. A year has 260 weekdays.</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="adv" open>
+        <summary>The working week <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="hoursPerDay">Hours at the desk, per working day</label>
+            <div class="range-row">
+              <div class="input-group">
+                <input id="hoursPerDay" name="hoursPerDay" type="number" min="1" max="16" step="0.5" inputmode="decimal" value="8">
+              </div>
+              <input id="hoursRange" type="range" min="1" max="16" step="0.5" value="8" aria-label="Hours at the desk per working day">
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="nonBillPct">Share of the day that is not billable</label>
+            <div class="range-row">
+              <div class="input-group">
+                <input id="nonBillPct" name="nonBillPct" type="text" inputmode="decimal" value="30">
+                <span class="suffix">%</span>
+              </div>
+              <input id="nonBillRange" type="range" min="0" max="90" step="1" value="30" aria-label="Non-billable share of the day">
+            </div>
+            <span class="hint">Proposals, email, invoicing, sales, travel, learning. 30% is a common starting point.</span>
+          </div>
+        </div>
+      </details>
+
+      <details class="adv">
+        <summary>Business costs <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="fixedMonthly">Fixed costs, per month</label>
+            <div class="input-group">
+              <span class="affix" data-cur>$</span>
+              <input id="fixedMonthly" name="fixedMonthly" type="text" inputmode="decimal" value="500">
+            </div>
+            <span class="hint">Software, insurance, accounting, bank and card fees, coworking, equipment.</span>
+          </div>
+          <div class="field">
+            <label for="variablePct">Percentage costs on every invoice</label>
+            <div class="input-group">
+              <input id="variablePct" name="variablePct" type="text" inputmode="decimal" value="3">
+              <span class="suffix">%</span>
+            </div>
+            <span class="hint">Payment processing, platform commission, subcontractors. 0 if you are paid by bank transfer.</span>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <div class="results">
+      <section class="summary">
+        <p class="summary-label">Your rate has to be at least</p>
+        <p class="summary-big"><span data-out="hourly">$0</span><span style="font-size:18px;color:var(--summary-mut);font-weight:400"> an hour</span></p>
+        <p class="summary-real">or <b data-out="daily">$0</b> a day · <b data-out="netHour">$0</b> of it reaches you</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="k">Per week</span>
+            <span class="v" data-out="weekly">—</span>
+          </div>
+          <div>
+            <span class="k">Per month</span>
+            <span class="v" data-out="monthly">—</span>
+          </div>
+          <div>
+            <span class="k">Billable hours</span>
+            <span class="v"><span data-out="billableHours">—</span> <small>a year</small></span>
+          </div>
+        </div>
+
+        <div class="split-bar" id="splitBar" role="img" aria-label="Share of revenue going to costs, tax and your income">
+          <span class="bar-c" id="barCosts" style="width:10%"></span>
+          <span class="bar-a" id="barTax" style="width:20%"></span>
+          <span class="bar-take" id="barTake" style="width:70%"></span>
+        </div>
+        <div class="split-foot">
+          <span id="footCosts">costs</span>
+          <span id="footTax">tax</span>
+          <span id="footTake">you keep</span>
+        </div>
+        <p class="summary-note" id="summaryNote">At 30% tax and $500 a month in costs, you have to bill about $124,000 to keep $80,000.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the money goes</h2>
+        <ul class="kv-list">
+          <li><span class="k">Revenue you invoice</span><span class="v" data-out="revenue">—</span></li>
+          <li><span class="k">Fixed and percentage costs</span><span class="v" data-out="expenses">—</span></li>
+          <li><span class="k">Tax on profit</span><span class="v" data-out="tax">—</span></li>
+          <li class="is-total"><span class="k">What you keep</span><span class="v" data-out="takeHome">—</span></li>
+          <li><span class="k">That is, per month</span><span class="v" data-out="takeHomeMonthly">—</span></li>
+        </ul>
+        <p class="figure-basis" id="breakdownNote">Costs include $6,000 of fixed costs a year.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Your working year</h2>
+        <ul class="kv-list">
+          <li><span class="k">Weekdays in a year</span><span class="v">260</span></li>
+          <li><span class="k">Days off</span><span class="v"><span data-out="daysOff">—</span> <small>vacation, holidays, sick</small></span></li>
+          <li><span class="k">Working days</span><span class="v" data-out="billableDays">—</span></li>
+          <li><span class="k">Hours at the desk</span><span class="v" data-out="deskHours">—</span></li>
+          <li><span class="k">Of those, not billable</span><span class="v" data-out="nonBillHours">—</span></li>
+          <li class="is-total"><span class="k">Hours you can bill</span><span class="v"><span data-out="billableHours2">—</span> <small>= <span data-out="billableWeek">—</span> a week</small></span></li>
+        </ul>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Fixed-price quote</h2>
+        <div class="field-grid" style="margin-top:12px">
+          <div class="field" style="margin-bottom:0">
+            <label for="quoteHours">Hours you expect to spend</label>
+            <div class="input-group">
+              <input id="quoteHours" name="quoteHours" type="number" min="0" step="1" inputmode="numeric" value="40">
+            </div>
+          </div>
+          <div class="field" style="margin-bottom:0">
+            <label for="quoteBuffer">Risk buffer</label>
+            <div class="input-group">
+              <input id="quoteBuffer" name="quoteBuffer" type="text" inputmode="decimal" value="15">
+              <span class="suffix">%</span>
+            </div>
+          </div>
+        </div>
+        <p class="figure-out"><span data-out="quote">—</span>
+          <small data-out="quoteBasis">40 hours at $96 plus 15%</small>
+        </p>
+        <p class="figure-basis">A quote is not the rate times hours. It carries the risk of the work running long, and the time you already spent on the proposal.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>If less of your week is billable</h2>
+        <p class="figure-basis" style="margin-top:4px">Same income target, different amounts of time to earn it in.</p>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Scenario</th>
+                <th scope="col" class="num">Year</th>
+                <th scope="col" class="num">Week</th>
+                <th scope="col" class="num">Hourly</th>
+                <th scope="col" class="num">Day</th>
+              </tr>
+            </thead>
+            <tbody id="scenarioBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>If you charge a different rate</h2>
+        <p class="figure-basis" style="margin-top:4px">The same <span data-out="billableHours3">—</span> billable hours, at rates around the one above.</p>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Hourly rate</th>
+                <th scope="col" class="num">Revenue</th>
+                <th scope="col" class="num">You keep</th>
+                <th scope="col" class="num">A month</th>
+                <th scope="col" class="num">Vs target</th>
+              </tr>
+            </thead>
+            <tbody id="rateBody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Reality check</h2>
+        <ul class="kv-list" id="checkList">
+          <li><span class="k">Employer cost of an equivalent salary</span><span class="v" data-out="employerCost">—</span></li>
+          <li><span class="k">Rate that would just fund it</span><span class="v" data-out="breakEven">—</span></li>
+          <li><span class="k">Billable days a month</span><span class="v" data-out="daysMonth">—</span></li>
+        </ul>
+        <p class="figure-basis" id="checkNote">A salaried job that pays what you want to keep costs an employer about a third more than the salary, so this rate is not a raise on paper.</p>
+      </section>
+
+      <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <button type="button" class="btn" id="shareBtn">Copy a link to these numbers</button>
+        <p class="note">The inputs travel in the address bar. Nothing is sent to a server.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps">
+      <li><span class="n">01</span><b>Set the income you want to keep</b><p>After tax, or before it if you already know the gross figure.</p></li>
+      <li><span class="n">02</span><b>Take the days off out of the year</b><p>Vacation, public holidays and sick days are unpaid when you are self-employed.</p></li>
+      <li><span class="n">03</span><b>Count the hours that never reach an invoice</b><p>Sales, email, invoicing and learning take a share of every week.</p></li>
+      <li><span class="n">04</span><b>Read the rate, then check the scenarios</b><p>The table shows how much higher the rate goes when less of your week is billable.</p></li>
+    </ol>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="how-title">
+      <h2 id="how-title">How the number is built</h2>
+      <p>Start with what you want to keep, add the costs and tax that stand between you and it, and divide by the hours you can actually sell. With the values loaded above, that is $80,000 to keep, 30% tax, $500 a month of fixed costs and 3% of every invoice going to processing fees.</p>
+      <div class="formula" role="img" aria-label="Revenue equals the take-home target divided by one minus the tax rate, plus fixed costs, divided by one minus the percentage costs">
+        revenue = (take-home ÷ (1 − tax) + fixed costs) ÷ (1 − % costs)<br>
+        hour rate = revenue ÷ (working days × hours a day × (1 − non-billable share))
+      </div>
+      <p>The first line gives $124,006 of revenue. The second divides it by 1,288 billable hours: 230 working days at 8 hours, of which 70% can be billed. That is <strong>$96 an hour</strong>. A day of your time is worth $770, a month of billing $10,334, and $62 of every hour is yours to keep.</p>
+      <p>Change one line and the answer moves in a way worth understanding. Ten points more non-billable time, from 30% to 40%, takes the rate to $112 an hour for the same income. A $2,000 rise in monthly costs adds about $6.60 to the hourly rate. Cutting paid leave from 30 days to 15 adds about $3.30 an hour of capacity, not of rate.</p>
+    </section>
+
+    <section aria-labelledby="unbilled-title">
+      <h2 id="unbilled-title">The hours nobody pays for</h2>
+      <p>Independent work is usually sold by the hour and managed outside it. The average week holds proposals, client email, invoicing, chasing late payments, bookkeeping, a little marketing and whatever you have to learn to stay useful. None of it appears on an invoice, and all of it comes out of the week.</p>
+      <p>This is the single number freelancers most often get wrong, in both directions. Too generous a figure and your rate looks impossible; too low and you are quietly working a second, unpaid job. If you have never measured it, keep one week of time logs: write down what you did in half-hour blocks. Most people discover that four to six hours of a nominal eight-hour day can be billed in a good week, and fewer in a week spent finding work.</p>
+      <div class="callout"><b>Watch the month, not the week.</b> A rate that works in a busy month fails in a thin one. The scenario table above exists to show that the same income costs a higher rate when the pipeline is quiet: at 40% non-billable time, the same plan needs $112 an hour.</div>
+    </section>
+
+    <section aria-labelledby="costs-title">
+      <h2 id="costs-title">What belongs in your costs</h2>
+      <p>Fixed costs are the ones that arrive whether or not you work: software subscriptions, professional insurance, an accountant, bank and card fees, a coworking desk, hosting, equipment replacement, and in the US your own health insurance premiums. Add them up for a month rather than guessing at a year, and revisit the figure when a subscription changes.</p>
+      <p>Percentage costs scale with revenue, which is why they are entered as a rate rather than an amount: payment processing of 3%, a marketplace taking 20%, a subcontractor on a share of the work. A platform fee can move your required rate more than a software subscription ever will.</p>
+      <ul>
+        <li><strong>Health and dental insurance</strong>: for a US freelancer this is often the largest single line, $400 to $800 a month for one adult on a marketplace plan.</li>
+        <li><strong>Accounting</strong>: $50 to $200 a month averaged over the year is normal for a sole trader.</li>
+        <li><strong>Equipment</strong>: a laptop every four years is a real cost. Divide it rather than pretending it is not.</li>
+        <li><strong>Retirement</strong>: not a business cost, but only you will fund it. Put 15% of income aside and treat that as part of the target.</li>
+      </ul>
+      <p>If you would rather see what those same monthly costs become over a decade, the <a href="../compound-interest/">compound interest calculator</a> will show it.</p>
+    </section>
+
+    <section aria-labelledby="salary-title">
+      <h2 id="salary-title">Why salary ÷ 2,000 fails</h2>
+      <p>The usual shortcut is to divide a salary by 2,000 hours, or to swap the salary for the rate one to one: $80,000 becomes $80 an hour. Both undercount. An employee is paid for about 2,000 hours but only works around 1,750 of them once holidays and leave are taken out, and the employer pays payroll taxes, insurance, pension and equipment on top: in the US, total cost typically runs 1.25 to 1.4 times salary.</p>
+      <p>So a salaried role that pays $80,000 costs an employer something like $100,000 to $110,000. Recovered over 1,288 billable hours, that is $78 to $85 an hour before any profit exists. The $96 this calculator asks for is not a 20% premium for being self-employed: it is roughly break-even, plus a margin for the risk you now carry alone.</p>
+    </section>
+
+    <section aria-labelledby="quote-title">
+      <h2 id="quote-title">Pricing a project instead of an hour</h2>
+      <p>Fixed prices are what clients ask for and what experienced freelancers prefer, because the work is valued by its result rather than its duration. The arithmetic is still the same: hours you expect, times the rate, plus a buffer. Where quotes fail is in the hours nobody estimated: the kickoff call, the third revision, the data that arrived in the wrong format, the stakeholder who joined late.</p>
+      <p>Three habits keep fixed prices honest. Write the scope down, including how many revision rounds are inside the price and what happens after them. Split the fee into a deposit and milestones, so a stalled project does not become a loan. And when the scope changes, quote the change rather than absorbing it: a client who asks for a small addition on every project is asking for a discount you did not offer.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>What percentage of a freelancer's week is billable?</summary>
+          <div class="answer"><p>Between 55% and 75% for most independent professionals, less while you are building a pipeline. The rest is proposals, email, invoicing, bookkeeping, learning and travel. The calculator starts at 70% billable because that is a common, defensible figure; your own time logs beat any average.</p></div>
+        </details>
+        <details>
+          <summary>Should I enter my income before or after tax?</summary>
+          <div class="answer"><p>After tax if you think in monthly take-home. The calculator adds the tax back to find the revenue you need. If you already know the gross figure, switch to before tax and the tax rate only tells you what you keep.</p></div>
+        </details>
+        <details>
+          <summary>What tax rate should I use?</summary>
+          <div class="answer"><p>In the US, self-employment tax alone is 15.3% of net earnings and income tax sits on top, so 25% to 35% is normal for a single filer on a middle income. Elsewhere the mix differs. One combined rate is enough here: this is a planning tool, not a tax return.</p></div>
+        </details>
+        <details>
+          <summary>Does this include health insurance and retirement?</summary>
+          <div class="answer"><p>Health premiums belong in the monthly fixed costs. Retirement is not a business cost, but nobody is contributing for you: put 15% of income aside and add it to the target, or your rate is quietly understating what you need.</p></div>
+        </details>
+        <details>
+          <summary>Why is the day rate more than eight times the hourly rate?</summary>
+          <div class="answer"><p>It is the hourly rate times the hours you work on a billed day, not times the hours you can bill. If 5.6 of 8 hours reach an invoice, charging eight times the rate for a day would mean working the rest for nothing.</p></div>
+        </details>
+        <details>
+          <summary>How much buffer should a quote carry?</summary>
+          <div class="answer"><p>15% for work you know well, 25% to 40% for new clients, unclear scope or a hard deadline. The buffer covers revision rounds, discovery you did not charge for and the risk of running long. Name the scope and what costs extra.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A year has 260 weekdays; weekends are never billed. Vacation, public holidays and sick days are subtracted from that.</li>
+        <li>Non-billable time is a flat share of every working day. Real weeks are lumpier: a sales-heavy month bills less than a delivery-heavy one.</li>
+        <li>Tax is one flat rate on profit. Progressive bands, deductions, VAT or sales tax and pension rules are not modelled, so your effective rate may differ from the one you enter.</li>
+        <li>Fixed costs are the same every month, even in a month with no work. That is the point of calling them fixed.</li>
+        <li>Percentage costs apply to revenue, not profit.</li>
+        <li>Everything runs in your browser. The numbers are stored in the address bar only when you copy the link.</li>
+      </ul>
+      <p class="source-note">The 260-weekday year, the 15.3% US self-employment tax and the 1.25–1.4 employer cost multiple are rounded public figures used to frame the defaults, not advice for your situation. Nothing on this page is tax, legal or financial advice. Last updated 12 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+<div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not tax, accounting, financial, legal or business advice, and it is not a substitute for a rate card you have tested in your own market.</p><p>All figures are estimates built from the inputs you supply. Tax rules, costs and rates of pay change, and your own circumstances — residency, business structure, deductions and client terms — will change the result. Check anything that matters against a qualified professional before you rely on it.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the rates you set and the consequences of them.</p><p>Every calculation runs locally in your browser; nothing you type is sent to or stored on a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Freelance rate calculator</span>
+      <div class="foot-links">
+        <a href="../mortgage-payoff/">Mortgage payoff</a>
+        <a href="../json-csv-studio/">JSON ↔ CSV</a>
+        <a href="../qr-wifi-card/">QR &amp; Wi-Fi</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for planning, not tax or financial advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/money.js" defer></script>
+<script src="../assets/calc/ads.js" defer></script>
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

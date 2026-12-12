@@ -1,3 +1,4 @@
 node_modules/
 node_modules
 **/tests/screens/
+**/tests/screens-v2/

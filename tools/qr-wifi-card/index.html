@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>QR Code Generator — Wi-Fi, vCard and links, offline in your browser</title>
+<meta name="description" content="Make a QR code for a link, a Wi-Fi network or a contact card. Choose size, colours and error correction, then download PNG or SVG. Generated in your browser, no upload.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/qr-wifi-card/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="QR Code Generator for Wi-Fi, Contacts and Links">
+<meta property="og:description" content="A QR code made on your own device: Wi-Fi join code, contact card or link, as a PNG or SVG, with the size and colours you choose.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/qr-wifi-card/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/calc/site.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "QR Code Generator for Wi-Fi, Contacts and Links",
+      "url": "https://tlschs10038.github.io/tools/qr-wifi-card/",
+      "applicationCategory": "UtilitiesApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Builds QR codes for plain text or links, Wi-Fi network credentials and vCard contact details, entirely in the browser, and downloads them as PNG or SVG.",
+      "featureList": [
+        "Text and URL codes",
+        "WPA, WEP and open Wi-Fi join codes",
+        "vCard 3.0 contact cards",
+        "Size, quiet zone, foreground and background colour",
+        "Error correction level L, M, Q or H",
+        "PNG and SVG download"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to make a Wi-Fi QR code",
+      "totalTime": "PT2M",
+      "step": [
+        { "@type": "HowToStep", "name": "Choose Wi-Fi", "text": "Pick the Wi-Fi tab and type the network name exactly, including capitals." },
+        { "@type": "HowToStep", "name": "Add the password", "text": "Choose the security type and enter the password. Semicolons, colons and quotes in either field are escaped for you." },
+        { "@type": "HowToStep", "name": "Set the size and colours", "text": "512 pixels is enough for a printed card. Keep dark modules on a light background and leave the quiet zone at four modules." },
+        { "@type": "HowToStep", "name": "Download and test", "text": "Save a PNG for print or an SVG for a designer, then scan the code with a phone camera before you print it." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does the Wi-Fi password leave my device?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The code is drawn by JavaScript on this page: the network name and password never travel over the network, which is the whole point of a local generator. A hosted generator that posts the password to a server has, by definition, received your password." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do phones read a Wi-Fi QR code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "With the normal camera app on Android 10 and later, and on iOS 11 and later. A correctly formed code starts WIFI:T:WPA;S:network;P:password;; and the phone offers to join that network. Older Android versions may need a scanner app." }
+        },
+        {
+          "@type": "Question",
+          "name": "What goes into a contact QR code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A vCard: the same text format that email attachments use for contacts. Version 3.0 is the one every phone reads. It carries a name, organisation, phone, email, website and address, and the phone offers to save it to contacts when scanned." }
+        },
+        {
+          "@type": "Question",
+          "name": "What size should I print a QR code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A common rule is one tenth of the scanning distance: a code read from 30 cm needs about 3 cm across, and a poster read from 3 m needs about 30 cm. Below 2 cm, printing quality and phone cameras start to matter more than anything the generator can do." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much data fits in one code?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Version 40 at error correction L holds 2,953 bytes in byte mode. A UTF-8 character takes two to four bytes, so Korean or Japanese text fills a code about three times faster than Latin text. Codes near that limit become dense and hard to scan, which is why a short link beats a long one." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which error correction level should I choose?",
+          "acceptedAnswer": { "@type": "Answer", "text": "M recovers about 15% of a damaged code and is the sensible default. Use Q or H when the code goes on a surface that gets scratched, wet or partly covered, or when you want to put a logo in the middle. Higher levels make the pattern denser for the same data." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "QR code generator", "item": "https://tlschs10038.github.io/tools/qr-wifi-card/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the generator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">QR &amp; Wi-Fi</a>
+      <a href="../json-csv-studio/">JSON ↔ CSV</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Everyday · QR codes</p>
+      <h1>A QR code made here, not on someone's server</h1>
+      <p class="lede">A Wi-Fi password typed into a web generator has been sent to that generator. This page draws the pattern in your browser instead: the network name, the password and the contact details stay in the tab, and you can keep working with the connection off.</p>
+    </div>
+  </section>
+
+  <div class="wrap qr-layout">
+    <form class="panel controls" id="qrForm" novalidate>
+      <div class="panel-head">
+        <h2>What the code should say</h2>
+        <button type="button" class="link" id="resetBtn">Reset</button>
+      </div>
+
+      <div class="seg-lg" role="group" aria-label="Code type" style="display:flex;width:100%">
+        <button type="button" data-type="text" aria-pressed="true" style="flex:1">Text &amp; link</button>
+        <button type="button" data-type="wifi" aria-pressed="false" style="flex:1">Wi-Fi</button>
+        <button type="button" data-type="card" aria-pressed="false" style="flex:1">Contact</button>
+      </div>
+
+      <div data-panel="text" style="margin-top:18px">
+        <div class="field">
+          <label for="textValue">Address or text</label>
+          <textarea id="textValue" class="editor short" spellcheck="false" placeholder="https://example.com/menu">https://example.com/menu</textarea>
+          <span class="hint">A link opens in the browser. Anything else is shown as text.</span>
+        </div>
+      </div>
+
+      <div data-panel="wifi" hidden style="margin-top:18px">
+        <div class="field">
+          <label for="ssid">Network name (SSID)</label>
+          <div class="input-group">
+            <input id="ssid" type="text" autocomplete="off" spellcheck="false" value="Cafe Guest">
+          </div>
+          <span class="hint">Case matters. Copy it from the phone rather than typing it.</span>
+        </div>
+        <div class="field">
+          <label for="wifiSecurity">Security</label>
+          <div class="select-wrap">
+            <select id="wifiSecurity" class="mini">
+              <option value="WPA" selected>WPA / WPA2 / WPA3</option>
+              <option value="WEP">WEP (old routers)</option>
+              <option value="nopass">Open, no password</option>
+            </select>
+          </div>
+        </div>
+        <div class="field" id="passwordField">
+          <label for="wifiPassword">Password</label>
+          <div class="input-group">
+            <input id="wifiPassword" type="text" autocomplete="off" spellcheck="false" value="">
+          </div>
+          <span class="hint">Shown as you type. It is not stored anywhere, and it is not sent to a server.</span>
+        </div>
+        <div class="switch-row">
+          <span class="switch-label">Hidden network
+            <small>Only for networks that do not broadcast their name.</small>
+          </span>
+          <span class="switch">
+            <input type="checkbox" id="wifiHidden">
+            <span class="track" aria-hidden="true"></span>
+          </span>
+        </div>
+      </div>
+
+      <div data-panel="card" hidden style="margin-top:18px">
+        <div class="field-grid">
+          <div class="field">
+            <label for="firstName">First name</label>
+            <div class="input-group"><input id="firstName" type="text" autocomplete="off" value="Mira"></div>
+          </div>
+          <div class="field">
+            <label for="lastName">Last name</label>
+            <div class="input-group"><input id="lastName" type="text" autocomplete="off" value="Halvorsen"></div>
+          </div>
+        </div>
+        <div class="field">
+          <label for="org">Company</label>
+          <div class="input-group"><input id="org" type="text" autocomplete="off" value="Northwind Studio"></div>
+        </div>
+        <div class="field">
+          <label for="title">Job title</label>
+          <div class="input-group"><input id="title" type="text" autocomplete="off" value="Designer"></div>
+        </div>
+        <div class="field">
+          <label for="phone">Phone</label>
+          <div class="input-group"><input id="phone" type="tel" autocomplete="off" value="+47 900 00 000"></div>
+        </div>
+        <div class="field">
+          <label for="email">Email</label>
+          <div class="input-group"><input id="email" type="email" autocomplete="off" value="mira@example.com"></div>
+        </div>
+        <div class="field">
+          <label for="website">Website</label>
+          <div class="input-group"><input id="website" type="text" autocomplete="off" value=""></div>
+        </div>
+        <details class="adv">
+          <summary>Address and note <span class="chev" aria-hidden="true"></span></summary>
+          <div class="adv-body">
+            <div class="field-grid">
+              <div class="field">
+                <label for="street">Street</label>
+                <div class="input-group"><input id="street" type="text" autocomplete="off" value=""></div>
+              </div>
+              <div class="field">
+                <label for="city">City</label>
+                <div class="input-group"><input id="city" type="text" autocomplete="off" value=""></div>
+              </div>
+            </div>
+            <div class="field-grid">
+              <div class="field">
+                <label for="region">Region</label>
+                <div class="input-group"><input id="region" type="text" autocomplete="off" value=""></div>
+              </div>
+              <div class="field">
+                <label for="postcode">Postcode</label>
+                <div class="input-group"><input id="postcode" type="text" autocomplete="off" value=""></div>
+              </div>
+            </div>
+            <div class="field">
+              <label for="country">Country</label>
+              <div class="input-group"><input id="country" type="text" autocomplete="off" value=""></div>
+            </div>
+            <div class="field">
+              <label for="note">Note</label>
+              <div class="input-group"><input id="note" type="text" autocomplete="off" value=""></div>
+            </div>
+          </div>
+        </details>
+      </div>
+
+      <details class="adv" open>
+        <summary>Look and size <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="size">Image size</label>
+            <div class="range-row">
+              <div class="input-group">
+                <input id="size" type="number" min="128" max="2048" step="16" inputmode="numeric" value="512">
+              </div>
+              <input id="sizeRange" type="range" min="128" max="1024" step="16" value="512" aria-label="Image size in pixels">
+            </div>
+            <span class="hint">Pixels on the long edge. The saved file is an exact multiple of the pattern, so it stays sharp.</span>
+          </div>
+
+          <div class="field">
+            <label for="margin">Quiet zone</label>
+            <div class="range-row">
+              <div class="input-group">
+                <input id="margin" type="number" min="0" max="10" step="1" inputmode="numeric" value="4">
+              </div>
+              <input id="marginRange" type="range" min="0" max="10" step="1" value="4" aria-label="Quiet zone in modules">
+            </div>
+            <span class="hint">The empty border. The standard asks for 4 modules; below that, scanners struggle.</span>
+          </div>
+
+          <div class="field">
+            <label for="ecc">Error correction</label>
+            <div class="select-wrap">
+              <select id="ecc" class="mini">
+                <option value="L">L — 7% recoverable, smallest pattern</option>
+                <option value="M" selected>M — 15% recoverable</option>
+                <option value="Q">Q — 25% recoverable</option>
+                <option value="H">H — 30% recoverable, densest</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="fgColor">Foreground</label>
+            <div class="color-row">
+              <input type="color" id="fgColor" value="#101614">
+              <span class="hex" id="fgHex">#101614</span>
+              <div class="chip-row" id="fgPresets">
+                <button type="button" class="chip-sq" data-color="#101614" style="background:#101614" aria-label="Near black" aria-pressed="true"></button>
+                <button type="button" class="chip-sq" data-color="#0b6b53" style="background:#0b6b53" aria-label="Green" aria-pressed="false"></button>
+                <button type="button" class="chip-sq" data-color="#1b3a6b" style="background:#1b3a6b" aria-label="Navy" aria-pressed="false"></button>
+                <button type="button" class="chip-sq" data-color="#6b1b2a" style="background:#6b1b2a" aria-label="Burgundy" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="bgColor">Background</label>
+            <div class="color-row">
+              <input type="color" id="bgColor" value="#ffffff">
+              <span class="hex" id="bgHex">#ffffff</span>
+              <div class="chip-row" id="bgPresets">
+                <button type="button" class="chip-sq" data-color="#ffffff" style="background:#ffffff" aria-label="White" aria-pressed="true"></button>
+                <button type="button" class="chip-sq" data-color="#fbfaf7" style="background:#fbfaf7" aria-label="Warm paper" aria-pressed="false"></button>
+                <button type="button" class="chip-sq" data-color="#eef2ee" style="background:#eef2ee" aria-label="Pale green" aria-pressed="false"></button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </details>
+    </form>
+
+    <div class="results">
+      <section class="panel qr-stage">
+        <h2 class="sr-only">Preview</h2>
+        <div class="qr-frame">
+          <canvas id="qrCanvas" width="300" height="300" role="img" aria-label="QR code preview"></canvas>
+        </div>
+        <p class="qr-meta" id="qrMeta">—</p>
+        <div class="qr-actions">
+          <button type="button" class="btn" id="btnPng">Download PNG</button>
+          <button type="button" class="btn btn-ghost" id="btnSvg">Download SVG</button>
+        </div>
+        <p class="figure-basis" id="qrNote" style="text-align:center">Scan it with a phone camera to check before you print.</p>
+
+        <details class="payload">
+          <summary>What is encoded <span aria-hidden="true">▾</span></summary>
+          <pre id="payloadText">—</pre>
+        </details>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps">
+      <li><span class="n">01</span><b>Choose what the code should say</b><p>A link, a Wi-Fi network, or a contact card.</p></li>
+      <li><span class="n">02</span><b>Type the details exactly</b><p>Network names are case-sensitive, and passwords with punctuation are escaped for you.</p></li>
+      <li><span class="n">03</span><b>Set the size and colours</b><p>Dark on light, quiet zone of four modules, 512 pixels for a printed card.</p></li>
+      <li><span class="n">04</span><b>Download and scan it</b><p>PNG for print, SVG for a designer. Test with a phone camera before you print 200 of them.</p></li>
+    </ol>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="local-title">
+      <h2 id="local-title">Why a Wi-Fi code should never leave the room</h2>
+      <p>A Wi-Fi QR code contains the network name and its password in plain text. Any generator that receives it over the network has, by definition, been given your password, and its privacy policy is the only thing standing between that password and a database. The pattern itself gives nothing away when it is drawn locally: the page holds the text, the browser encodes it, and the result is a picture.</p>
+      <p>This page ships the encoder as a file on the same site. No request carries your text, and nothing calls an image service. If you open the page, load it once, and then disconnect, it still produces codes.</p>
+    </section>
+
+    <section aria-labelledby="wifi-title">
+      <h2 id="wifi-title">The Wi-Fi format phones understand</h2>
+      <p>A join code is a line of text with a fixed shape: <code>WIFI:T:WPA;S:network;P:password;;</code>. The <code>T</code> is the security type, <code>S</code> the network name, <code>P</code> the password, and <code>H:true</code> marks a network that does not broadcast its name. Phone cameras on Android 10+ and iOS 11+ recognise it and offer to join.</p>
+      <p>Four characters have meaning inside those fields, so they have to be escaped with a backslash: the backslash itself, the semicolon, the comma, the colon and the double quote. A network called <code>Cafe; Guest</code> is written <code>S:Cafe\; Guest</code>. This generator escapes them for you; a guest network with a semicolon in its name is the usual reason a hand-made code fails.</p>
+      <div class="callout"><b>One code per network.</b> The format carries one SSID. A guest network and a staff network need two codes, which is also the right way to keep the staff password off the wall.</div>
+    </section>
+
+    <section aria-labelledby="card-title">
+      <h2 id="card-title">What a contact card carries</h2>
+      <p>A contact code is a vCard, the same text format an email client attaches when you send someone a contact. Version 3.0 is the one every phone reads. It holds a structured name, a display name, an organisation, a title, a phone number, an email address, a website and a postal address, each on its own line.</p>
+      <p>The catch is size. A full vCard with an address runs to about 200 characters, which is comfortable; adding a photo or a long note makes the pattern dense and harder to scan from a distance. If the code will be printed small, keep it to name, phone and email.</p>
+    </section>
+
+    <section aria-labelledby="print-title">
+      <h2 id="print-title">Size, contrast and error correction</h2>
+      <p>A QR code is read by finding three square markers, measuring the grid between them and sampling each module. Everything that helps that process is a matter of scale and contrast rather than of the encoder.</p>
+      <ul>
+        <li><strong>Print size.</strong> About a tenth of the scanning distance: 3 cm for a hand-held phone at 30 cm, 30 cm for a poster read across a room. Under 2 cm, a phone camera at close range is doing the work, and results get flaky.</li>
+        <li><strong>Quiet zone.</strong> The empty border is part of the specification. Four modules on every side; printing the code hard against a dark background is a common failure.</li>
+        <li><strong>Contrast.</strong> Dark modules on a light background. Inverted codes (light on dark) are read by many modern phones and rejected by many older scanners, which is a risk not worth taking on a menu or a poster.</li>
+        <li><strong>Error correction.</strong> Level M recovers about 15% of a damaged code and suits most work. Q or H for surfaces that get scratched or wet, or when a logo sits in the middle.</li>
+      </ul>
+      <p>Test the print, not the screen. A code that fills a phone display perfectly can fail at 2 cm on paper, and the only reliable check is the device your audience will use.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does the Wi-Fi password leave my device?</summary>
+          <div class="answer"><p>No. The encoder is a file on this site and the drawing happens in your tab. Nothing carries the network name or the password over the network. That is exactly why a local generator is the right tool for this job.</p></div>
+        </details>
+        <details>
+          <summary>How do phones read a Wi-Fi code?</summary>
+          <div class="answer"><p>With the camera app on Android 10+ and iOS 11+. The phone recognises the WIFI: prefix and offers to join the network. Older Android versions may need a scanner app, and a few carrier-branded cameras ignore it entirely.</p></div>
+        </details>
+        <details>
+          <summary>What is in a contact code?</summary>
+          <div class="answer"><p>A vCard 3.0: name, organisation, title, phone, email, website and address. When scanned, the phone offers to add the person to contacts. Photographs and long notes make the pattern dense, so keep them out if the code will be small.</p></div>
+        </details>
+        <details>
+          <summary>What size should I print?</summary>
+          <div class="answer"><p>Roughly a tenth of the distance you expect people to scan from. A table card at arm's length needs about 3 cm; a poster needs 20 to 30 cm. Below 2 cm, printing quality and camera focus dominate.</p></div>
+        </details>
+        <details>
+          <summary>How much data fits?</summary>
+          <div class="answer"><p>2,953 bytes at the largest version and error correction L, and less at higher levels. Korean or Japanese text takes two to four bytes per character, so it fills a code quickly. A short link is always easier to scan than a long one.</p></div>
+        </details>
+        <details>
+          <summary>Which error correction level?</summary>
+          <div class="answer"><p>M for most uses. Q or H when the code may get damaged, or when a logo is placed in the middle. Higher levels add redundant data, which makes the pattern denser for the same content.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The pattern is generated locally with a bundled encoder (qrcode-generator 1.4.4, MIT licence, in <code>vendor/</code>) and drawn on a canvas.</li>
+        <li>Text is encoded as UTF-8 bytes. Latin text takes one byte per character, most other scripts take two to four.</li>
+        <li>The saved PNG is an exact multiple of the module grid, so no module is cut in half. Its pixel size may be a little above or below the number you asked for.</li>
+        <li>The quiet zone is what you set it to; the standard asks for four modules, and the page warns below that.</li>
+        <li>Nothing about scanning is guaranteed: a phone camera, a printed surface and a lighting condition decide that. Test before you print.</li>
+        <li>No analytics, no account, no upload.</li>
+      </ul>
+      <p class="source-note">QR Code is a registered trademark of DENSO WAVE INCORPORATED. The encoding follows ISO/IEC 18004 as implemented by the bundled MIT-licensed library. Error-correction figures (7%, 15%, 25%, 30%) and the 2,953-byte capacity are from the specification. Last updated 12 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+<div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p>Everything you enter is processed in your browser. <strong>Nothing is sent to or stored on a server.</strong> Do not use this page on a shared or public computer for a network password you would not want a later user of that machine to see.</p><p>A QR code is easy to overprint: check that the code still scans after printing, laminating or mounting it, and use your own judgement about where a Wi-Fi or contact code is displayed in public.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any loss or damage arising from the use of this page, from a code that fails to scan, or from the information you choose to encode in it.</p><p>Third-party advertising scripts such as Google AdSense may set cookies; they do not receive the text you encode. See the <a href="../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · QR and Wi-Fi codes</span>
+      <div class="foot-links">
+        <a href="../freelance-rate/">Freelance rate</a>
+        <a href="../mortgage-payoff/">Mortgage payoff</a>
+        <a href="../json-csv-studio/">JSON ↔ CSV</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Generated in your browser; no account, no upload, no image service. Test the code before you print it.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/ads.js" defer></script>
+<script src="core.js" defer></script>
+<script src="vendor/qrcode.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

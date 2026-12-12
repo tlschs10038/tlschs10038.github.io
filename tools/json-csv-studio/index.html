@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>JSON Formatter &amp; JSON to CSV Converter — Runs in Your Browser</title>
+<meta name="description" content="Format and validate JSON with line numbers, convert JSON to CSV and CSV to JSON, and preview the result as a table. Nothing is uploaded and no account is needed.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/json-csv-studio/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="JSON Formatter and JSON ↔ CSV Converter">
+<meta property="og:description" content="Pretty-print, minify and repair JSON, convert between JSON and CSV in both directions, and check the result in a table. All local.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/json-csv-studio/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/calc/site.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "JSON Formatter and JSON ↔ CSV Converter",
+      "url": "https://tlschs10038.github.io/tools/json-csv-studio/",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A local studio for JSON and CSV: pretty-print and minify JSON, find syntax errors by line, convert nested JSON to CSV and CSV back to JSON, and preview the rows.",
+      "featureList": [
+        "Pretty-print and minify JSON",
+        "Syntax errors reported by line and column",
+        "Repair of trailing commas, comments, single quotes and curly quotes",
+        "JSON to CSV with nested objects flattened",
+        "CSV to JSON with quoting and line breaks handled",
+        "Table preview, copy and file download"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to convert JSON to CSV",
+      "totalTime": "PT2M",
+      "step": [
+        { "@type": "HowToStep", "name": "Paste the JSON", "text": "Drop a .json file on the input box or paste the text. It is checked as you type and any error is reported with a line number." },
+        { "@type": "HowToStep", "name": "Pick JSON → CSV", "text": "Choose the conversion above the input box. Turn flattening off to keep nested objects as JSON in one cell." },
+        { "@type": "HowToStep", "name": "Check the rows", "text": "The table under the panes shows the first twenty rows, so a missing column or a wrong delimiter is visible before you download." },
+        { "@type": "HowToStep", "name": "Download or copy", "text": "Download a .csv file or copy the text. Add the UTF-8 BOM if the file is going into Excel with accented characters." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is my data uploaded anywhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The page has no server behind it: the parsing, formatting and conversion all happen in JavaScript in the tab you have open. You can open the page, load your file and then switch off your connection; it keeps working. Like most pages carrying ads, the ad script may set cookies, but it never sees what you paste." }
+        },
+        {
+          "@type": "Question",
+          "name": "How are nested objects turned into columns?",
+          "acceptedAnswer": { "@type": "Answer", "text": "With flattening on, a nested object becomes a column per leaf joined by dots, so {\"customer\":{\"city\":\"Oslo\"}} becomes a column named customer.city. Arrays of simple values are joined with a vertical bar inside one cell. Switch flattening off to keep the nested object as JSON text in a single cell." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does Excel show my CSV in one column?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually because of the list separator. Excel follows the Windows regional setting, which uses a semicolon in much of Europe and a comma in the US and UK. Choose the delimiter on this page to match, or use the Data → From Text/CSV import and set it there. A UTF-8 BOM also helps Excel read accented characters and non-Latin scripts correctly." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my ZIP codes lose their leading zeros?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Because 01234 and 1234 are the same number, and a spreadsheet quietly converts the text. Turn off number detection on this page and the value stays a string. In Excel, import the column as text instead of letting it convert." }
+        },
+        {
+          "@type": "Question",
+          "name": "How big a file can it handle?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Comfortably a few megabytes: tens of thousands of rows. Beyond that the tab will slow down and eventually run out of memory, because the whole document is held in memory as text and as objects. For very large exports, a command-line tool such as csvkit or jq is the right instrument." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the CSV it produces standard?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It follows RFC 4180: fields containing the delimiter, a double quote or a line break are wrapped in double quotes, and an embedded quote is doubled. Lines end with CRLF. Delimiters other than a comma are not covered by that RFC, so quotation is the only part that different tools agree on." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "JSON and CSV studio", "item": "https://tlschs10038.github.io/tools/json-csv-studio/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the tool</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">JSON ↔ CSV</a>
+      <a href="../qr-wifi-card/">QR &amp; Wi-Fi</a>
+      <a href="../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Data · Format and convert</p>
+      <h1>JSON in, CSV out, and back again</h1>
+      <p class="lede">Paste a document on the left. Check it, tidy it, turn it into a table or a spreadsheet file, and look at the rows before you download them. Nothing leaves this tab, and there is no upload button because there is no server.</p>
+    </div>
+  </section>
+
+  <div class="wrap">
+    <div class="two-pane">
+      <section class="panel pane" aria-labelledby="inTitle">
+        <div class="pane-head">
+          <h2 id="inTitle">Input</h2>
+          <div class="seg-lg" role="group" aria-label="What to do">
+            <button type="button" data-mode="format" aria-pressed="true">Format JSON</button>
+            <button type="button" data-mode="json2csv" aria-pressed="false">JSON → CSV</button>
+            <button type="button" data-mode="csv2json" aria-pressed="false">CSV → JSON</button>
+          </div>
+        </div>
+
+        <label class="sr-only" for="input">Your JSON or CSV</label>
+        <textarea id="input" class="editor tall" spellcheck="false" autocomplete="off" autocapitalize="off" placeholder="Paste JSON here, or drop a .json or .csv file."></textarea>
+
+        <div class="status-line" id="status"><span class="status-dot" aria-hidden="true"></span><span id="statusText">Waiting for something to check.</span></div>
+        <ul class="issues" id="issueList" hidden></ul>
+
+        <div class="toolbar">
+          <button type="button" class="btn" id="btnConvert">Convert</button>
+          <button type="button" class="btn btn-ghost" id="btnRepair" hidden>Repair what I can</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnSample">Load a sample</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnClear">Clear</button>
+        </div>
+
+        <div class="drop-inline" id="dropZone">
+          <span>Drop a .json, .csv or .txt file here, or</span>
+          <button type="button" class="link" id="btnFile">choose a file</button>
+          <input type="file" id="fileInput" accept=".json,.csv,.txt,.tsv,application/json,text/csv,text/plain" aria-label="Choose a JSON or CSV file" hidden>
+        </div>
+      </section>
+
+      <section class="panel pane" aria-labelledby="outTitle">
+        <div class="pane-head">
+          <h2 id="outTitle">Output</h2>
+          <span class="spacer"></span>
+          <span class="meta" id="stats" style="font-size:12px;color:var(--muted)"></span>
+        </div>
+
+        <div class="toolbar" style="margin:0 0 12px" id="optBar">
+          <label class="check-row" data-opt="minify"><input type="checkbox" id="optMinify"> Minify</label>
+          <label class="check-row" data-opt="flatten"><input type="checkbox" id="optFlatten" checked> Flatten nested objects</label>
+          <label class="check-row" data-opt="header"><input type="checkbox" id="optHeader" checked> <span id="headerLabel">First row contains column names</span></label>
+          <label class="check-row" data-opt="infer"><input type="checkbox" id="optInfer" checked> Detect numbers and true/false</label>
+          <label class="check-row" data-opt="bom"><input type="checkbox" id="optBom"> Add a UTF-8 BOM for Excel</label>
+          <label class="check-row" data-opt="delimiter"><span>Delimiter</span>
+            <select class="mini" id="delimiter">
+              <option value="auto" selected>Auto</option>
+              <option value=",">Comma</option>
+              <option value=";">Semicolon</option>
+              <option value="&#9;">Tab</option>
+              <option value="|">Pipe</option>
+            </select>
+          </label>
+        </div>
+
+        <pre id="output" class="code-out" data-placeholder="The result appears here." tabindex="0" aria-live="polite"></pre>
+
+        <div class="toolbar">
+          <button type="button" class="btn btn-ghost btn-sm" id="btnCopy">Copy</button>
+          <button type="button" class="btn btn-ghost btn-sm" id="btnDownload">Download</button>
+          <span class="hint" id="outHint">Nothing yet.</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="preview-head">
+      <h2 id="pvTitle">Rows</h2>
+      <span class="meta" id="previewMeta">—</span>
+    </div>
+    <div class="preview-scroll" id="previewWrap" aria-labelledby="pvTitle">
+      <div class="preview-empty" id="previewEmpty">Convert something and the first rows appear here.</div>
+      <table id="preview" hidden>
+        <thead><tr id="previewHead"></tr></thead>
+        <tbody id="previewBody"></tbody>
+      </table>
+    </div>
+
+    <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps">
+      <li><span class="n">01</span><b>Paste or drop the document</b><p>It is checked as you type, and an error is reported with its line number.</p></li>
+      <li><span class="n">02</span><b>Pick a direction</b><p>Format JSON, JSON → CSV, or CSV → JSON. Flatten nested objects unless you want them as text.</p></li>
+      <li><span class="n">03</span><b>Check the rows below</b><p>The first twenty rows show a missing column or a wrong delimiter before you download.</p></li>
+      <li><span class="n">04</span><b>Copy or download</b><p>CSV uses CRLF and quotes what needs quoting; add the BOM if Excel is the destination.</p></li>
+    </ol>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="local-title">
+      <h2 id="local-title">Why this runs in the tab</h2>
+      <p>Most JSON formatters on the web post your document to a server, format it, and send it back. That is fine for a sample payload and a bad idea for anything with a customer's name, an address or an API key in it. A document you pasted into a stranger's form is a document you have handed over, and the privacy policy rarely says how long they keep it.</p>
+      <p>This page has no server component. The JavaScript in the tab parses and rewrites the text, and the download is created from memory. Load the page, then cut your connection: it still works, which is the simplest proof that nothing was sent anywhere. The only request after that point is the ad script, which sees the page, not the text box.</p>
+    </section>
+
+    <section aria-labelledby="csv-title">
+      <h2 id="csv-title">What CSV really is</h2>
+      <p>CSV has a specification, RFC 4180, and it is shorter than most people expect. Fields are separated by commas and records by CRLF; a field that contains a comma, a quote or a line break is wrapped in double quotes; a double quote inside such a field is written twice. There is no rule about encoding, no header requirement, and no agreed meaning for an empty field.</p>
+      <p>Everything else is a local habit. Excel on a German or French system writes semicolons, because the comma is the decimal separator. Tab-separated files are common in exports. Databases quote every field or none. A file called .csv may therefore be anything, which is why this page detects the delimiter from the first line and lets you override the guess.</p>
+      <div class="callout"><b>The three things that break a CSV.</b> A leading zero on a number (ZIP codes, product codes), a value that starts with = or + (a spreadsheet treats it as a formula), and a non-ASCII character read in the wrong encoding. Keep the first as text, prefix the second with an apostrophe or a space, and add the BOM or save as UTF-8 for the third.</div>
+    </section>
+
+    <section aria-labelledby="flat-title">
+      <h2 id="flat-title">Nested JSON has no columns</h2>
+      <p>A table has a fixed set of columns and a varying number of rows. JSON has neither: an object can hold an object, an array, or nothing at all, and two records side by side need not share a single key. Conversion is therefore a decision, not a translation.</p>
+      <p>The usual decision is to flatten: every leaf becomes a column, and the path to it becomes the name. <code>{"customer":{"city":"Oslo"}}</code> becomes a column called <code>customer.city</code>. Keys that appear in some records and not others leave blanks in the others. An array of simple values is joined into one cell, since giving each item its own column would mean a different table per record.</p>
+      <p>The other decision is to keep the nested value as JSON text in a single cell. That round-trips without loss and is unreadable in a spreadsheet. If the shape is deep or irregular, it is usually worth reshaping the data before converting it: a table with a column called <code>items.3.price</code> is a sign the source should have been two tables.</p>
+    </section>
+
+    <section aria-labelledby="errors-title">
+      <h2 id="errors-title">The JSON errors people actually hit</h2>
+      <p>Almost every broken document in the wild fails for one of eight reasons, and each has a one-line fix. The checker points at the line; the repair button handles the mechanical ones.</p>
+      <ul>
+        <li><strong>A trailing comma.</strong> <code>{"a":1,}</code> is invalid JSON, though it is valid JavaScript. The repair drops the comma.</li>
+        <li><strong>Comments.</strong> JSON has none. <code>//</code> and <code>/* */</code> are stripped by the repair.</li>
+        <li><strong>Single quotes.</strong> Strings must use double quotes. Copied Python dictionaries are the usual source.</li>
+        <li><strong>Curly quotes.</strong> A word processor turns <code>"key"</code> into <code>“key”</code>, and JSON does not accept it.</li>
+        <li><strong>Unquoted keys.</strong> <code>{name:"Mira"}</code> needs <code>"name"</code>. The repair adds the quotes.</li>
+        <li><strong>Python literals.</strong> <code>True</code>, <code>False</code> and <code>None</code> become <code>true</code>, <code>false</code> and <code>null</code>.</li>
+        <li><strong><code>NaN</code> and <code>Infinity</code>.</strong> Not JSON numbers. They become <code>null</code>, which is the only honest choice.</li>
+        <li><strong>Two objects in one file.</strong> A stream of records needs brackets and commas, or one record per line as JSON Lines.</li>
+      </ul>
+      <p>A trailing comma at the end of a long list is the most common of all, and the hardest to see by eye, which is why the error line matters more than the message.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is my data uploaded anywhere?</summary>
+          <div class="answer"><p>No. There is no server side to this page: parsing and conversion happen in JavaScript in your tab. Turn off your connection after it loads and it keeps working. The ad script may set cookies, but it does not see what you paste.</p></div>
+        </details>
+        <details>
+          <summary>How are nested objects turned into columns?</summary>
+          <div class="answer"><p>With flattening on, each leaf becomes a column and the path becomes its name, so <code>customer.city</code>. Arrays of simple values join into one cell with a bar between them. With flattening off, the whole nested object stays as JSON text in a single cell.</p></div>
+        </details>
+        <details>
+          <summary>Why does Excel put everything in one column?</summary>
+          <div class="answer"><p>The list separator follows the Windows regional setting, which is a semicolon in much of Europe. Match it with the delimiter option, or use Data → From Text/CSV and set the separator there. A UTF-8 BOM helps with accented letters and non-Latin scripts.</p></div>
+        </details>
+        <details>
+          <summary>Why did my leading zeros disappear?</summary>
+          <div class="answer"><p>A spreadsheet reads 01234 as a number and shows 1234. Turn off number detection here, and import the column as text in the spreadsheet. A value that must keep its zeros is a label, not a quantity.</p></div>
+        </details>
+        <details>
+          <summary>How large a file can it handle?</summary>
+          <div class="answer"><p>A few megabytes, tens of thousands of rows, is comfortable. Past that the tab slows and then runs out of memory, because the document lives in memory twice over. For very large exports use jq or csvkit on the command line.</p></div>
+        </details>
+        <details>
+          <summary>Which way round does the quote go?</summary>
+          <div class="answer"><p>CSV wraps the field in quotes and doubles a quote inside it: <code>"He said ""stop"""</code>. JSON escapes it with a backslash: <code>"He said \"stop\""</code>. Mixing the two is what breaks most hand-made converters.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>JSON is read as UTF-8 text. A UTF-8 byte order mark at the start is ignored.</li>
+        <li>Only objects and arrays of objects convert to rows. An array of numbers becomes one column called <code>value</code>.</li>
+        <li>Flattening stops after six levels. Deeper values are written as JSON text.</li>
+        <li>Numbers, <code>true</code>, <code>false</code> and <code>null</code> are detected on CSV import unless you turn that off.</li>
+        <li>A leading zero keeps a value as text, because ZIP codes and product codes are not quantities.</li>
+        <li>CSV output uses CRLF line endings, as the RFC specifies, and quotes only what has to be quoted.</li>
+        <li>The preview shows the first 20 rows. The download holds everything.</li>
+      </ul>
+      <p class="source-note">JSON syntax follows RFC 8259; CSV follows RFC 4180 (October 2005). The two are not compatible formats, and this page is a converter between them, not a guarantee that a given spreadsheet will behave. Last updated 12 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+<div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p>All processing happens in your browser. <strong>Nothing you paste, drop or download is sent to or stored on a server.</strong> You are responsible for reviewing the output before you use it, including checking that no field was misread, no row was dropped and no value changed type.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied, including accuracy and fitness for a particular purpose. To the fullest extent permitted by law, the operator disclaims all liability for any loss, corruption or damage arising from the use of this page or its output.</p><p>Third-party advertising scripts such as Google AdSense may set cookies; they do not receive the content you work on. See the <a href="../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · JSON and CSV studio</span>
+      <div class="foot-links">
+        <a href="../freelance-rate/">Freelance rate</a>
+        <a href="../mortgage-payoff/">Mortgage payoff</a>
+        <a href="../qr-wifi-card/">QR &amp; Wi-Fi</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Runs entirely in your browser; no account, no upload. Check the output before you rely on it.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/ads.js" defer></script>
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
