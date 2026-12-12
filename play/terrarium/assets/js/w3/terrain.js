@@ -1559,10 +1559,9 @@
             var j = nz * NX + nx;
             if (pm && pm[j]) continue;
             var ntop = this.floorCells(nx, nz);
-            /* 바닥이 더 낮은 쪽으로만 흘러 고입니다 — 물가 언덕을 넘어 번지지 않게 */
-            if (ntop > top - 0.01) continue;
+            /* 수면이 이웃 바닥보다 높으면 넘칩니다 — 고인 물은 낮은 쪽으로 흘러 고입니다 */
             var diff = w[i] - Math.max(w[j], ntop);
-            if (diff > 0.05) {
+            if (diff > 0.05 && ntop < w[i]) {
               var move = Math.min(diff * 0.45, 0.4);
               w[i] -= move; w[j] = Math.max(w[j], ntop) + move * 0.9;
             }
