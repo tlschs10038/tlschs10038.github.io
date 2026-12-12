@@ -1,0 +1,281 @@
+{
+  "schema_version": 1,
+  "site": "https://tlschs10038.github.io/radar/",
+  "last_verified": "2026-12-12",
+  "last_verified_at": "2026-12-12T16:05:00+09:00",
+  "next_check": "2026-12-13",
+  "categories": [
+    {
+      "id": "research",
+      "label": "연구지원·장학",
+      "short": "연구지원"
+    },
+    {
+      "id": "credits",
+      "label": "AI·개발 크레딧",
+      "short": "크레딧"
+    },
+    {
+      "id": "oss",
+      "label": "오픈소스 릴리스",
+      "short": "릴리스"
+    }
+  ],
+  "items": [
+    {
+      "id": "woonhae-2027-2",
+      "category": "research",
+      "status": "open",
+      "title": "운해장학재단 2027년 제2기 학술연구지원사업",
+      "summary": "방위산업·자동차(부품)·발전설비 같은 국가 기간산업 분야의 자유 주제 연구. 대학원생 1인이 1년 동안 1억 원 규모로 수행한다.",
+      "eligibility": "국내 대학원에 재학 중인 대학원생(전공 제한 없음)",
+      "amount": "과제당 1억 원(제세공과금 8.8% 공제 후, 선정 시 50%·완료 시 50%)",
+      "conditions": "KCI 등재지 이상 게재, 결과보고서와 연구비 정산서 제출 필수. 다른 기관 지원을 받는 같은 주제는 신청 불가.",
+      "deadline": "2026-12-28",
+      "deadline_note": "12월 28일까지 이메일 접수(khlee@hisnt.com). 우편 접수 없음.",
+      "date": "2026-11-30",
+      "source": "운해장학재단",
+      "url": "http://woonhaefoundation.org/kor/information/scholarship_notice.html?bbsData=bm89MTY4MDQ%3D%7C%7C&code=sub04_01&mode=view&p=&page=1&subcode=",
+      "tags": [
+        "대학원생",
+        "연구비",
+        "국가기간산업"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "google-ai-plus-student",
+      "category": "credits",
+      "status": "open",
+      "title": "Google AI Plus 학생 요금제 1년 무료",
+      "summary": "Gemini 사용 한도 2배, 400GB 저장 공간, Gemini Omni를 1년 무료로 쓴다. 무료 기간은 신청한 날부터 12개월이다.",
+      "eligibility": "만 18세 이상 대학(원)생. 개인 Gmail 계정과 SheerID 학생 인증이 필요하다.",
+      "amount": "월 7,500원 요금제 1년 무료(약 9만 원 상당)",
+      "conditions": "신청 시 결제 수단 등록 필수. 무료 기간이 끝나기 전에 해지하지 않으면 유료로 넘어간다.",
+      "deadline": "2026-12-31",
+      "deadline_note": "2026년 12월 31일까지 등록해야 한다(약관: Offer expires and must be redeemed by December 31, 2026).",
+      "date": "2026-08-20",
+      "source": "Google",
+      "url": "https://gemini.google/kr/students/?hl=ko",
+      "tags": [
+        "Gemini",
+        "학생인증",
+        "AI"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "rda-agri-2027-1",
+      "category": "research",
+      "status": "open",
+      "title": "2027년 농촌진흥청 농업과학기술 연구개발사업 신규과제 1차 공모",
+      "summary": "14개 사업 78개 과제, 2027년 369억 원 규모. AI 기반 바이오데이터, 스마트팜, 그린바이오, 병해충·농업 빅데이터 등이 포함된다.",
+      "eligibility": "국가연구개발혁신법상 연구개발기관(대학·연구소·기업). 주관기관 승인까지 완료해야 접수된다.",
+      "amount": "2027년 369억 원(총 2,004억 원, 78과제)",
+      "conditions": "IRIS 온라인 접수만 가능. 마감 2~3일 전 제출 권장.",
+      "deadline": "2027-01-05",
+      "deadline_note": "2027년 1월 5일 18:00까지(기관 승인 포함).",
+      "date": "2026-12-07",
+      "source": "농촌진흥청 · IRIS",
+      "url": "https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=025097",
+      "tags": [
+        "농업",
+        "R&D",
+        "IRIS",
+        "AI"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "kosaf-national-2027-1",
+      "category": "research",
+      "status": "open",
+      "title": "2027학년도 1학기 국가장학금 1차 신청",
+      "summary": "소득구간에 따라 등록금을 지원한다. 재학생은 1차 신청이 원칙이고, 2차 신청은 재학 중 두 번만 쓸 수 있다.",
+      "eligibility": "국내 대학 재학생·신입생(입학 예정자)·편입생·재입학생·복학생",
+      "amount": "소득구간별 등록금 지원. 기초·차상위와 일부 다자녀는 전액 지원 대상이다.",
+      "conditions": "본인이 직접 신청하고 전자서명 수단(공동인증서·금융인증서·간편인증)을 준비해야 한다.",
+      "deadline": "2027-01-07",
+      "deadline_note": "2027년 1월 7일 18:00까지. 서류 제출과 가구원 동의는 1월 14일까지.",
+      "date": "2026-12-02",
+      "source": "한국장학재단",
+      "url": "https://www.kosaf.go.kr/ko/info.do?mode=view&naviParam=DN%2C08%2C02%2C00&pg=press01_02&seqNo=21553",
+      "tags": [
+        "등록금",
+        "국가장학금",
+        "학부"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "kosaf-work-2027-1",
+      "category": "research",
+      "status": "open",
+      "title": "2027학년도 1학기 국가근로장학금 1차 신청",
+      "summary": "교내·외 근로로 학비를 마련하는 국가근로. 1학기와 하계방학 집중근로를 원하면 이번 1차 기간에 신청해야 한다.",
+      "eligibility": "2027년 사업 참여 대학의 학부 재학생과 신(편)입생. 소속 대학이 정해지지 않은 신입생은 2차 기간을 쓴다.",
+      "amount": "근로 시간에 따라 지급(기관별 시급·근로 시간이 다르다)",
+      "conditions": "직전 학기 성적 70점 이상, 학자금 지원구간 라구간 이하 등 기본요건을 충족해야 한다.",
+      "deadline": "2027-01-07",
+      "deadline_note": "2027년 1월 7일 18:00까지. 서류 제출과 가구원 동의는 1월 14일까지.",
+      "date": "2026-11-19",
+      "source": "한국장학재단",
+      "url": "https://www.kosaf.go.kr/ko/notice.do?ctgrId1=0000000002&mode=view&seqNo=21507",
+      "tags": [
+        "국가근로",
+        "학부",
+        "등록금"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "msra-2027-joint-research",
+      "category": "research",
+      "status": "open",
+      "title": "2027년 마이크로소프트연구소 공동연구 프로젝트 공모",
+      "summary": "MSRA가 제시한 주제(에이전트 메모리, 학습용 인터랙티브 미디어, 자기진화 에이전트, AI 안전 등)로 석·박사 팀이 제안한다. 선정되면 공동연구원이 MSRA에 180일 파견된다.",
+      "eligibility": "국내 IT 관련 학과 대학원 전일제 석·박사과정생 2~5명과 지도교수로 팀 구성(한국 국적 내국인)",
+      "amount": "총 30억 원, 25~30개 과제(과제당 9천만~1억 8천만 원)",
+      "conditions": "제안서는 100% 영문. 학사과정·휴학생·박사후과정은 제외된다.",
+      "deadline": "2027-01-15",
+      "deadline_note": "2027년 1월 15일 17:00까지 이메일 접수.",
+      "date": "2026-12-10",
+      "source": "마이크로소프트 · IITP",
+      "url": "https://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7%88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%AC%EC%86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%A5%EC%9D%84-%EC%9C%84%ED%95%9C/?lang=ko",
+      "tags": [
+        "대학원생",
+        "MSRA",
+        "AI",
+        "공동연구"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "github-student-pack",
+      "category": "credits",
+      "status": "rolling",
+      "title": "GitHub Student Developer Pack",
+      "summary": "학생 확인 한 번으로 Copilot, JetBrains IDE, 1Password 2년, Heroku 월 13달러(24개월), MongoDB 50달러 크레딧 등을 쓴다.",
+      "eligibility": "만 13세 이상, 학위나 졸업장을 주는 과정에 재학 중인 학생. 학교 이메일이나 재학 증명으로 확인한다.",
+      "amount": "파트너별로 다르다. Heroku 312달러, MongoDB 50달러, Stripe 25달러 등.",
+      "conditions": "GitHub 계정으로 신청하고 학생 확인을 통과해야 한다. 일부 혜택은 결제 카드 등록이 필요하다.",
+      "deadline": null,
+      "deadline_note": "상시. 학생 신분인 동안 이용하고 일부는 해마다 다시 확인한다.",
+      "date": "2026-12-12",
+      "source": "GitHub Education",
+      "url": "https://education.github.com/pack/",
+      "tags": [
+        "Copilot",
+        "학생",
+        "개발도구",
+        "크레딧"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "azure-for-students",
+      "category": "credits",
+      "status": "rolling",
+      "title": "Azure for Students — 100달러 크레딧",
+      "summary": "신용카드 없이 가입한다. 100달러 크레딧과 65개 상시 무료 서비스, 12개월 무료 서비스 20여 종에 Azure OpenAI도 포함된다.",
+      "eligibility": "정규 대학(원)에 다니는 학생. 학교 이메일로 가입하고 학생 신분인 동안 해마다 갱신한다.",
+      "amount": "100달러 크레딧 + 무료 서비스",
+      "conditions": "12개월 무료 서비스는 신규 Azure 고객에게만 적용된다. 학생 확인은 해마다 다시 한다.",
+      "deadline": null,
+      "deadline_note": "상시. 학생 신분이 끝나면 갱신되지 않는다.",
+      "date": "2026-12-12",
+      "source": "Microsoft Azure",
+      "url": "https://azure.microsoft.com/en-us/free/students",
+      "tags": [
+        "Azure",
+        "클라우드",
+        "크레딧"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "rust-1-100",
+      "category": "oss",
+      "status": "release",
+      "title": "Rust 1.100",
+      "summary": "never 타입(!)이 안정화된 정기 릴리스. 1.100.1은 이터레이터 타입 추론이 깨지던 회귀를 고친 패치다.",
+      "eligibility": null,
+      "amount": null,
+      "conditions": "1.100.0은 2026년 11월 12일, 1.100.1은 11월 27일 공개.",
+      "deadline": null,
+      "deadline_note": "릴리스 완료. rustup update stable로 올린다.",
+      "date": "2026-11-12",
+      "source": "Rust 프로젝트",
+      "url": "https://github.com/rust-lang/rust/releases/tag/1.100.0",
+      "tags": [
+        "Rust",
+        "언어",
+        "릴리스"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "python-3-15-3",
+      "category": "oss",
+      "status": "release",
+      "title": "Python 3.15.3",
+      "summary": "3.15 계열 세 번째 유지보수 릴리스. 기여자 169명의 버그 수정·빌드 개선·문서 변경 약 423건이 들어갔다.",
+      "eligibility": null,
+      "amount": null,
+      "conditions": "3.15.0의 주요 변경은 지연 임포트(PEP 810), frozendict(PEP 814), 기본 UTF-8(PEP 686) 등.",
+      "deadline": null,
+      "deadline_note": "릴리스 완료. 3.15.0 기능은 문서(What's New)에서 볼 수 있다.",
+      "date": "2026-12-08",
+      "source": "Python Software Foundation",
+      "url": "https://www.python.org/downloads/release/python-3153/",
+      "tags": [
+        "Python",
+        "유지보수",
+        "릴리스"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "node-24-24-0-lts",
+      "category": "oss",
+      "status": "release",
+      "title": "Node.js 24.24.0 LTS 보안 릴리스",
+      "summary": "http2, tls, crypto에서 High 등급 CVE 여러 건을 고쳤다. 24.x LTS로 서비스 중이면 바로 올리는 편이 좋다.",
+      "eligibility": null,
+      "amount": null,
+      "conditions": "LTS 코드네임은 Krypton. 같은 날 26.15.0(현재 라인)도 함께 나 왔다.",
+      "deadline": null,
+      "deadline_note": "릴리스 완료. 24.x LTS를 쓰는 서비스는 업그레이드 대상이다.",
+      "date": "2026-12-09",
+      "source": "Node.js",
+      "url": "https://github.com/nodejs/node/releases/tag/v24.24.0",
+      "tags": [
+        "Node.js",
+        "LTS",
+        "보안"
+      ],
+      "verified_at": "2026-12-12"
+    },
+    {
+      "id": "kubernetes-1-38-rc1",
+      "category": "oss",
+      "status": "release",
+      "title": "Kubernetes 1.38.0-rc.1",
+      "summary": "1.38 정식 릴리스 후보. 운영 클러스터를 올리기 전에 CHANGELOG로 제거·변경 항목을 확인하는 단계다.",
+      "eligibility": null,
+      "amount": null,
+      "conditions": "정식 1.38.0은 후보 검증 뒤 나온다. 1.37.4 등 이전 라인 패치도 12월 9일 함께 배포됐다.",
+      "deadline": null,
+      "deadline_note": "후보 공개. 정식 1.38.0은 후보 검증 뒤 나온다.",
+      "date": "2026-12-10",
+      "source": "Kubernetes",
+      "url": "https://github.com/kubernetes/kubernetes/releases/tag/v1.38.0-rc.1",
+      "tags": [
+        "Kubernetes",
+        "RC",
+        "인프라"
+      ],
+      "verified_at": "2026-12-12"
+    }
+  ]
+}

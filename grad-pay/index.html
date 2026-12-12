@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>대학원생 인건비 실수령액 계산기 — 4대보험·8.8%·5월 종합소득세 (2026)</title>
+<meta name="description" content="석사·박사·박사후 과정의 과제 인건비를 근로소득과 기타소득으로 나눠 4대보험, 8.8% 원천징수, 월 실수령액과 5월 종합소득세 환급액, 근로장려금 해당 여부까지 한 화면에서 계산합니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/grad-pay/">
+<meta name="theme-color" content="#faf7f1">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="대학원생 인건비 계산기">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="대학원생 인건비 실수령액 계산기">
+<meta property="og:description" content="과제 인건비·BK21 장학금·조교 수당을 합산해 4대보험과 원천징수, 5월 종합소득세 환급액을 계산합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/grad-pay/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('calc.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "대학원생 인건비 실수령액 계산기",
+  "url": "https://tlschs10038.github.io/grad-pay/",
+  "applicationCategory": "FinanceApplication",
+  "operatingSystem": "모든 웹 브라우저",
+  "inLanguage": "ko",
+  "description": "석사·박사·박사후 과정의 학생인건비를 근로소득과 기타소득으로 나눠 4대보험·원천징수·5월 종합소득세·근로장려금을 추정하는 무료 계산기.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+  "publisher": { "@type": "Organization", "name": "대학원생 인건비 계산기" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "학생인건비는 근로소득인가요, 기타소득인가요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "둘 다 있습니다. 대학과 과제가 근로계약을 맺고 4대보험에 가입시키면 근로소득이고, 연구수당 형태로 지급하면 기타소득(8.8% 원천징수)입니다. BK21 FOUR 연구장학금은 근로의 대가가 아니어서 비과세 장학금으로 처리되는 경우가 많습니다. 같은 금액이라도 지급 형태에 따라 월 실수령액과 5월 정산이 달라집니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "기타소득 8.8%만 내면 세금이 끝나나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "기타소득금액(수입에서 필요경비를 뺀 금액)이 연 300만 원 이하이면 분리과세로 종결할 수 있습니다. 300만 원을 넘으면 다른 소득과 합산해 종합소득세를 신고해야 하고, 이때 8.8%로 원천징수된 세금과 실제 누진세액의 차이를 정산합니다. 소득이 적으면 환급, 많으면 추가 납부가 됩니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "5월에 꼭 신고해야 하나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "근로소득만 있으면 대학의 연말정산으로 끝나고 5월 신고 의무가 없습니다. 근로소득 외에 기타소득금액이 300만 원을 넘거나 사업소득이 있으면 5월에 종합소득세를 신고해야 합니다. 신고하지 않으면 원천징수된 세금 외에 가산세가 붙을 수 있습니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "대학원생도 근로장려금을 받을 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "근로소득이 있고 총소득이 가구 유형별 상한(단독 2,200만 원, 홑벌이 3,200만 원, 맞벌이 4,400만 원) 미만이며 재산이 2억 4천만 원 미만이면 신청할 수 있습니다. 기타소득만 있는 경우는 근로장려금 대상이 아닙니다. 부양자녀가 없고 배우자가 없으면 단독가구로 봅니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "BK21 연구장학금도 세금을 떼나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "BK21 FOUR 연구장학금은 연구활동의 대가가 아닌 장학금 성격이라 소득세법상 비과세로 처리되는 경우가 대부분입니다. 다만 같은 사업단에서 인건비로 지급되는 몫은 과세됩니다. 지급 명세서에서 장학금과 인건비가 어떻게 나뉘는지 확인해야 합니다."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "계산 결과와 실제 금액이 다를 수 있나요?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "이 계산기는 2025~2026년에 공개된 요율을 바탕으로 한 보수적 추정치입니다. 실제 금액은 대학의 지급 방식, 4대보험 가입 여부, 부양가족·의료비·월세 등 공제 항목, 다른 소득 유무에 따라 달라집니다. 정확한 금액은 소속 대학 산학협력단과 국세청 홈택스에서 확인해야 합니다."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="대학원생 인건비 계산기 홈">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.4 12 4l9 4.4-9 4.4z"/><path d="M6.6 10.6v4.2c0 1.7 2.4 3 5.4 3s5.4-1.3 5.4-3v-4.2"/><path d="M21 8.4v5.1"/><path d="M8.4 19.4h7.2"/></svg>
+      <span>인건비 <b>실수령</b></span>
+    </a>
+    <nav class="site-nav" aria-label="페이지 안내">
+      <a href="index.html" aria-current="page">계산기</a>
+      <a href="#compare">지급 형태</a>
+      <a href="#standard">기준표</a>
+      <a href="#may">5월 신고</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="다크 모드로 보기" title="다크 모드로 보기">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow">공개 요율 기준 · 2026년 12월 · 무료</p>
+    <h1>월 인건비에서<br>실제로 남는 돈</h1>
+    <p class="lede">석사·박사·박사후 과정의 과제 인건비를 근로소득과 기타소득으로 나눠 4대보험과 원천징수를 빼고, 5월 종합소득세 정산과 근로장려금까지 한 화면에서 확인합니다. BK21 장학금과 조교 수당도 합산됩니다.</p>
+    <p class="meta-line"><span>4대보험·8.8% 원천징수</span><span>5월 환급·추납 추정</span><span>입력값 저장 없음</span></p>
+  </div>
+
+  <div class="wrap calc-shell">
+    <form class="stack" id="pay-form" aria-label="인건비 계산 입력">
+      <!-- 01 -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="no">01</span>
+          <h2>과정과 참여율</h2>
+          <span class="aside">단가는 100% 기준</span>
+        </div>
+        <div class="panel-body">
+          <div class="field">
+            <span class="field-label">과정</span>
+            <div class="segmented three" role="radiogroup" aria-label="과정">
+              <label><input type="radio" name="process" value="master" checked><span>석사</span></label>
+              <label><input type="radio" name="process" value="phd"><span>박사</span></label>
+              <label><input type="radio" name="process" value="postdoc"><span>박사후</span></label>
+            </div>
+          </div>
+
+          <div class="fields" style="margin-top:14px">
+            <label class="field">
+              <span class="field-label">과제 월 인건비 단가 <span class="sub">(세전)</span></span>
+              <span class="input-group"><input type="text" name="unitPay" value="1,600,000" inputmode="numeric" autocomplete="off" data-money aria-label="과제 월 인건비 단가"><span class="unit">원</span></span>
+            </label>
+            <div class="field">
+              <span class="field-label">참여율</span>
+              <span class="range-row">
+                <input type="range" name="rate" min="10" max="100" step="5" value="100" aria-describedby="rate-out">
+                <output class="range-out" id="rate-out" for="rate">100%</output>
+              </span>
+            </div>
+          </div>
+          <span class="hint" id="unit-hint" style="margin-top:8px">석사과정 참고 범위 120만~200만 원 (대학·과제별 차이 큼)</span>
+          <div class="kv" style="margin-top:10px;padding-top:10px;border-top:1px solid var(--line)">
+            <dt>계산된 주 과제 인건비</dt>
+            <dd id="main-pay">1,600,000원</dd>
+          </div>
+          <p class="hint" id="process-note" style="margin-top:6px"></p>
+        </div>
+      </section>
+
+      <!-- 02 -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="no">02</span>
+          <h2>지급 형태</h2>
+          <span class="aside">명세서의 과세 구분</span>
+        </div>
+        <div class="panel-body">
+          <div class="segmented three" role="radiogroup" aria-label="지급 형태">
+            <label><input type="radio" name="mainType" value="work"><span>근로소득</span></label>
+            <label><input type="radio" name="mainType" value="other" checked><span>기타소득</span></label>
+            <label><input type="radio" name="mainType" value="exempt"><span>비과세 장학</span></label>
+          </div>
+          <p class="hint" style="margin-top:9px">근로계약을 맺고 4대보험에 가입하면 근로소득, 연구수당으로 지급하면 기타소득(8.8%), BK21 연구장학금처럼 근로의 대가가 아니면 비과세입니다. 명세서의 ‘과세’ ‘비과세’ 표기를 보세요.</p>
+          <label class="checkbox" id="employment-wrap" hidden style="margin-top:10px">
+            <input type="checkbox" name="employment">
+            <span>고용보험에도 가입되어 있음 <span class="hint" style="display:inline">(학생연구자는 가입하지 않는 경우가 많아 기본값은 미가입입니다)</span></span>
+          </label>
+        </div>
+      </section>
+
+      <!-- 03 -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="no">03</span>
+          <h2>추가 소득</h2>
+          <span class="aside">없으면 비워 두세요</span>
+        </div>
+        <div class="panel-body">
+          <ul class="income-list" id="rows-list" aria-live="polite"></ul>
+          <div class="fields" style="margin-top:14px">
+            <label class="field">
+              <span class="field-label">BK21 연구장학금 <span class="sub">(월)</span></span>
+              <span class="input-group"><input type="text" name="bk21" value="0" inputmode="numeric" autocomplete="off" data-money aria-label="BK21 연구장학금"><span class="unit">원</span></span>
+              <span class="hint" id="bk21-hint">BK21 FOUR 참여 시 월 80만 원 안팎(비과세).</span>
+            </label>
+            <div class="field">
+              <span class="field-label">조교·튜터 수당 <span class="sub">(월)</span></span>
+              <span class="input-group"><input type="text" name="ta" value="0" inputmode="numeric" autocomplete="off" data-money aria-label="조교 튜터 수당"><span class="unit">원</span></span>
+              <select name="taType" aria-label="조교 수당 지급 형태">
+                <option value="other">기타소득으로 지급</option>
+                <option value="work">근로소득으로 지급</option>
+                <option value="exempt">비과세로 지급</option>
+              </select>
+            </div>
+            <div class="field">
+              <span class="field-label">다른 과제 인건비 <span class="sub">(월)</span></span>
+              <span class="input-group"><input type="text" name="project" value="0" inputmode="numeric" autocomplete="off" data-money aria-label="다른 과제 인건비"><span class="unit">원</span></span>
+              <select name="projectType" aria-label="다른 과제 지급 형태">
+                <option value="other">기타소득으로 지급</option>
+                <option value="work">근로소득으로 지급</option>
+                <option value="exempt">비과세로 지급</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 -->
+      <section class="panel">
+        <div class="panel-head">
+          <span class="no">04</span>
+          <h2>세금·장려금 기준</h2>
+          <span class="aside">대략적 판정용</span>
+        </div>
+        <div class="panel-body">
+          <div class="fields">
+            <label class="field">
+              <span class="field-label">부양가족 수 <span class="sub">(본인 제외)</span></span>
+              <select name="dependents">
+                <option value="0">없음</option>
+                <option value="1">1명</option>
+                <option value="2">2명</option>
+                <option value="3">3명</option>
+                <option value="4">4명 이상</option>
+              </select>
+            </label>
+            <label class="field">
+              <span class="field-label">가구 유형</span>
+              <select name="household">
+                <option value="single">단독 (배우자·부양자녀 없음)</option>
+                <option value="singleEarner">홑벌이 (배우자 또는 부양자녀 있음)</option>
+                <option value="dual">맞벌이 (배우자도 소득 있음)</option>
+              </select>
+            </label>
+            <div class="field">
+              <span class="field-label">재산 요건</span>
+              <label class="checkbox" style="padding-top:8px">
+                <input type="checkbox" name="assetsUnder" checked>
+                <span>재산 합계 2억 4천만 원 미만</span>
+              </label>
+            </div>
+          </div>
+        </div>
+        <div class="calc-foot">
+          <p class="hint">참고용 추정입니다. 실제 금액은 대학 지급 방식과 국세청 계산으로 정해집니다.</p>
+          <button type="reset" class="btn btn-ghost" id="reset-form">초기화</button>
+        </div>
+      </section>
+    </form>
+
+    <!-- 결과 -->
+    <aside class="result-card" aria-label="계산 결과">
+      <div class="result-top">
+        <p class="result-kicker">월 실수령액 (추정)</p>
+        <strong class="result-big" id="net-month">0원</strong>
+        <p class="result-sub" id="net-year">연 0원 · 세전 0원</p>
+      </div>
+      <div class="result-body">
+        <div class="result-block">
+          <h3 class="block-title">월 현금흐름</h3>
+          <dl id="ledger" style="margin:0"></dl>
+          <details class="more">
+            <summary>4대보험 내역</summary>
+            <div class="more-body" id="insurance-rows"></div>
+          </details>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">5월 종합소득세 <span class="tag">추정</span></h3>
+          <span id="refund-label" style="font-size:0.8rem;color:var(--muted)">5월 정산 예상</span>
+          <strong class="settle-amount" id="refund-amount">0원</strong>
+          <p class="mini-note" id="refund-note"></p>
+          <details class="more">
+            <summary>세액 계산 과정</summary>
+            <div class="more-body" id="annual-table"></div>
+          </details>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">근로장려금 <span class="tag" id="eitc-amount">—</span></h3>
+          <span class="badge badge-mid" id="eitc-badge">확인 중</span>
+          <ul class="check-list" id="eitc-checks"></ul>
+          <p class="mini-note" id="eitc-note"></p>
+        </div>
+
+        <div class="result-block">
+          <h3 class="block-title">5월 신고 안내</h3>
+          <p class="mini-note" id="filing-note" style="margin:0">소득을 입력하면 안내가 표시됩니다.</p>
+        </div>
+
+        <div class="warn-strip" id="calc-warn" hidden>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 8v5"/><circle cx="12" cy="16.5" r="0.6" fill="currentColor" stroke="none"/><path d="M10.6 3.9 2.9 18a1.4 1.4 0 0 0 1.2 2.1h15.8A1.4 1.4 0 0 0 21.1 18L13.4 3.9a1.5 1.5 0 0 0-2.8 0Z"/></svg>
+          <span>단가나 참여율을 입력하면 계산이 시작됩니다.</span>
+        </div>
+
+        <div style="display:flex;gap:8px;margin-top:16px">
+          <button type="button" class="btn" id="print-btn">결과 인쇄</button>
+          <a class="btn" href="#standard" style="text-decoration:none;text-align:center">기준표 보기</a>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <div class="mobile-bar" aria-hidden="true">
+    <div><span>월 실수령</span><b id="ms-net">—</b></div>
+    <div><span>5월 정산</span><b id="ms-settle">—</b></div>
+  </div>
+
+  <div class="wrap">
+    <!-- 광고: 승인 전에는 자리표시자만 두고 스크립트를 넣지 않는다(외부 요청 0) -->
+    <div class="ad-slot" data-ad-slot="0000000000" hidden aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap">
+    <section class="section" id="compare">
+      <div class="section-head">
+        <h2>같은 금액, 어떻게 받느냐에 따라</h2>
+        <span class="num">월 기준</span>
+      </div>
+      <p class="section-sub">주 과제 인건비를 근로소득·기타소득·비과세 장학금으로 받을 때의 월 실수령액을 비교합니다. 공제와 세금을 뺀 뒤 손에 남는 금액입니다.</p>
+      <div class="table-wrap">
+        <table class="data compare">
+          <caption class="sr-only" style="position:absolute;left:-9999px">지급 형태별 월 실수령액 비교</caption>
+          <thead>
+            <tr><th scope="col">지급 형태</th><th scope="col">공제·세금 (세전 대비)</th><th scope="col" class="num">월 실수령</th></tr>
+          </thead>
+          <tbody id="compare-body"></tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">비과세 장학금은 세금이 없지만 4대보험 가입 기간에 잡히지 않아, 나중에 실업급여·국민연금 가입 이력에서 불리할 수 있습니다. 기타소득은 8.8%로 끝나 보이지만 연 300만 원을 넘으면 5월에 합산 신고해야 합니다.</p>
+    </section>
+
+    <section class="section" id="standard">
+      <div class="section-head">
+        <h2>과정별 참고 단가와 요율</h2>
+        <span class="num">2026. 12.</span>
+      </div>
+      <p class="section-sub">아래 금액은 계산을 시작하기 위한 참고값입니다. 학생인건비는 과제·대학·사업단별로 크게 다르고, BK21 FOUR 연구장학금은 인건비와 별도로 지급됩니다. 과제 인건비는 근로 또는 기타소득으로, BK21 연구장학금은 비과세로 처리되는 경우가 많고, 박사후연구원은 근로계약과 4대보험이 일반적입니다.</p>
+      <div class="table-wrap">
+        <table class="data standard-table">
+          <thead>
+            <tr><th scope="col">과정</th><th scope="col" class="num">과제 인건비 참고 범위</th><th scope="col" class="num">BK21 FOUR 연구장학금</th><th scope="col">지급 형태</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">석사과정</th><td class="num">월 120만~200만 원</td><td class="num">월 80만 원 안팎</td><td>과제 인건비는 근로 또는 기타소득, BK21은 비과세 장학금</td></tr>
+            <tr><th scope="row">박사과정</th><td class="num">월 180만~260만 원</td><td class="num">월 110만 원 안팎</td><td>과제 인건비는 근로 또는 기타소득, BK21은 비과세 장학금</td></tr>
+            <tr><th scope="row">박사후연구원</th><td class="num">월 280만~400만 원</td><td class="num">해당 없음</td><td>근로계약·4대보험 가입이 일반적</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="cards" style="margin-top:16px">
+        <div class="mini-card">
+          <p class="k">4대보험 (근로자 부담)</p>
+          <h3>월 급여의 8.5~9.4%</h3>
+          <p>국민연금 4.5%, 건강보험 3.545%, 장기요양 0.4591%, 고용보험 0.9%. 고용보험은 계약 형태에 따라 빠질 수 있습니다.</p>
+        </div>
+        <div class="mini-card">
+          <p class="k">기타소득 원천징수</p>
+          <h3>받은 금액의 8.8%</h3>
+          <p>필요경비 60%를 인정해 기타소득금액의 20%를 떼고, 여기에 지방소득세 10%가 붙은 비율입니다.</p>
+        </div>
+        <div class="mini-card">
+          <p class="k">종합소득세 기본세율</p>
+          <h3>6%에서 45%까지</h3>
+          <p>과세표준 1,400만 원까지 6%, 5,000만 원까지 15%. 근로소득공제와 기본공제를 빼고 남은 금액에 적용합니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="may">
+      <div class="section-head">
+        <h2>5월에 신고해야 하는 경우</h2>
+        <span class="num">종합소득세</span>
+      </div>
+      <div class="prose">
+        <h3>근로소득만 있으면 신고하지 않습니다</h3>
+        <p>대학이 근로계약을 맺고 매달 소득세를 원천징수했다면 다음 해 2월 연말정산으로 끝납니다. 5월 종합소득세 신고 의무가 없습니다. 다만 놓친 의료비·월세·교육비 공제가 있으면 5년 안에 경정청구로 돌려받을 수 있습니다.</p>
+        <h3>기타소득금액 300만 원이 기준입니다</h3>
+        <p>기타소득은 받은 금액 전부가 아니라 필요경비를 뺀 <strong>기타소득금액</strong>으로 따집니다. 연구수당은 보통 필요경비 60%를 인정하므로, 월 160만 원을 받으면 기타소득금액은 월 64만 원, 연 768만 원입니다. 300만 원을 넘으면 근로소득과 합산해 신고해야 합니다. 300만 원 이하면 분리과세로 종결할 수 있고, 종합과세를 선택하면 돌려받을 수도 있습니다.</p>
+        <h3>환급인지 추가 납부인지</h3>
+        <p>기타소득은 낮은 소득 구간에서는 8.8%가 실제 세율보다 높아 환급이 생기고, 소득이 커지면 누진세율이 8.8%를 넘어 추가 납부가 됩니다. 근로소득과 합산하면 근로소득공제·기본공제가 이미 근로소득에 쓰여 기타소득에는 세율이 그대로 적용되는 점도 영향을 줍니다.</p>
+        <h3>신고하지 않으면</h3>
+        <p>신고 대상인데 신고하지 않으면 무신고 가산세 20%와 납부지연 가산세가 붙습니다. 원천징수로 세금을 냈다고 해서 신고 의무가 사라지지는 않습니다. 홈택스의 ‘모두채움 신고’를 쓰면 대학이 제출한 지급명세서를 불러와 계산할 수 있습니다.</p>
+      </div>
+    </section>
+
+    <section class="section" id="eitc">
+      <div class="section-head">
+        <h2>근로장려금 요건</h2>
+        <span class="num">2025년 공고 기준</span>
+      </div>
+      <p class="section-sub">2026년 귀속분은 국세청 공고로 다시 확인해야 합니다. 아래는 최근 공개된 요건과 최대 지급액입니다.</p>
+      <div class="table-wrap">
+        <table class="data eitc-table">
+          <thead><tr><th scope="col">가구 유형</th><th scope="col" class="num">총소득 상한</th><th scope="col" class="num">최대 지급액</th><th scope="col">판단 기준</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">단독</th><td class="num">2,200만 원</td><td class="num">165만 원</td><td>배우자와 부양자녀가 모두 없는 경우</td></tr>
+            <tr><th scope="row">홑벌이</th><td class="num">3,200만 원</td><td class="num">285만 원</td><td>배우자 또는 부양자녀가 있고 한 명만 소득이 있는 경우</td></tr>
+            <tr><th scope="row">맞벌이</th><td class="num">4,400만 원</td><td class="num">330만 원</td><td>배우자도 소득이 있는 경우</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="hint" style="margin-top:10px">단독은 배우자와 부양자녀가 모두 없는 경우, 홑벌이는 한 명만 소득이 있는 경우, 맞벌이는 배우자도 소득이 있는 경우입니다. 재산 합계 2억 4천만 원 미만이어야 하고, 근로소득 또는 사업소득이 있어야 합니다. 기타소득만 있는 경우와 4대보험 없이 장학금만 받는 경우는 대상이 아닙니다. 신청은 다음 해 5월 정기 신청, 9월 기한 후 신청, 3월·9월 반기 신청으로 나뉩니다.</p>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="section-head">
+        <h2>자주 묻는 질문</h2>
+        <span class="num">6</span>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>학생인건비는 근로소득인가요, 기타소득인가요?</summary>
+          <p>둘 다 있습니다. 대학과 과제가 근로계약을 맺고 4대보험에 가입시키면 근로소득이고, 연구수당 형태로 지급하면 기타소득(8.8% 원천징수)입니다. BK21 FOUR 연구장학금은 근로의 대가가 아니어서 비과세 장학금으로 처리되는 경우가 많습니다. 같은 금액이라도 지급 형태에 따라 월 실수령액과 5월 정산이 달라집니다.</p>
+        </details>
+        <details>
+          <summary>기타소득 8.8%만 내면 세금이 끝나나요?</summary>
+          <p>기타소득금액(수입에서 필요경비를 뺀 금액)이 연 300만 원 이하이면 분리과세로 종결할 수 있습니다. 300만 원을 넘으면 다른 소득과 합산해 종합소득세를 신고해야 하고, 이때 8.8%로 원천징수된 세금과 실제 누진세액의 차이를 정산합니다. 소득이 적으면 환급, 많으면 추가 납부가 됩니다.</p>
+        </details>
+        <details>
+          <summary>5월에 꼭 신고해야 하나요?</summary>
+          <p>근로소득만 있으면 대학의 연말정산으로 끝나고 5월 신고 의무가 없습니다. 근로소득 외에 기타소득금액이 300만 원을 넘거나 사업소득이 있으면 5월에 종합소득세를 신고해야 합니다. 신고하지 않으면 원천징수된 세금 외에 가산세가 붙을 수 있습니다.</p>
+        </details>
+        <details>
+          <summary>대학원생도 근로장려금을 받을 수 있나요?</summary>
+          <p>근로소득이 있고 총소득이 가구 유형별 상한(단독 2,200만 원, 홑벌이 3,200만 원, 맞벌이 4,400만 원) 미만이며 재산이 2억 4천만 원 미만이면 신청할 수 있습니다. 기타소득만 있는 경우는 근로장려금 대상이 아닙니다. 부양자녀가 없고 배우자가 없으면 단독가구로 봅니다.</p>
+        </details>
+        <details>
+          <summary>BK21 연구장학금도 세금을 떼나요?</summary>
+          <p>BK21 FOUR 연구장학금은 연구활동의 대가가 아닌 장학금 성격이라 소득세법상 비과세로 처리되는 경우가 대부분입니다. 다만 같은 사업단에서 인건비로 지급되는 몫은 과세됩니다. 지급 명세서에서 장학금과 인건비가 어떻게 나뉘는지 확인해야 합니다.</p>
+        </details>
+        <details>
+          <summary>계산 결과와 실제 금액이 다를 수 있나요?</summary>
+          <p>이 계산기는 2025~2026년에 공개된 요율을 바탕으로 한 보수적 추정치입니다. 실제 금액은 대학의 지급 방식, 4대보험 가입 여부, 부양가족·의료비·월세 등 공제 항목, 다른 소득 유무에 따라 달라집니다. 정확한 금액은 소속 대학 산학협력단과 국세청 홈택스에서 확인해야 합니다.</p>
+        </details>
+      </div>
+      <div class="warn-box" style="margin-top:18px">
+        <strong>확인해 주세요.</strong> 이 계산기는 참고용 추정치이며 세무 자문이 아닙니다. 법령·요율·공고는 예고 없이 바뀌므로 실제 신고 전에 국세청 홈택스와 소속 대학 산학협력단의 안내를 확인하세요.
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <!-- legal-note:start -->
+    <section class="legal" aria-labelledby="legal-h">
+      <h2 id="legal-h">면책 및 이용 안내</h2>
+      <p><strong>이 사이트는 대학·정부기관·세무대리기관이 아니며</strong> 세무·법률 자문을 제공하지 않습니다. 인건비 단가, 4대보험 가입, 원천징수, 종합소득세, 근로장려금은 대학의 지급 방식과 개인의 소득·공제 상황에 따라 달라지므로 소속 대학 산학협력단과 국세청 홈택스의 안내를 직접 확인하시기 바랍니다.</p>
+      <p>이 사이트의 계산 결과와 정보는 <strong>참고용 추정치</strong>이며, 세무·법률·재무 자문이 아닙니다. 법령·요율·공고는 예고 없이 바뀔 수 있으므로 실제 신고·신청 전에 국세청 홈택스, 회사 급여담당자, 금융기관, 주최 기관 등 공식 출처의 공고를 직접 확인하시기 바랍니다.</p>
+      <p>본 서비스는 어떠한 명시적·묵시적 보증도 없이 <strong>‘있는 그대로(as is)’</strong> 제공되며, 이용으로 인해 발생하는 직·간접적·부수적·특별·결과적 손해에 대해 운영자는 관련 법령이 허용하는 최대 범위에서 일체의 책임을 지지 않습니다. 모든 정보의 확인과 최종 판단·사용 및 그 결과에 대한 <strong>책임은 이용자 본인</strong>에게 있습니다.</p>
+      <p>모든 입력값은 이용자의 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인하세요.</p>
+    </section>
+    <!-- legal-note:end -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>대학원생 인건비 계산기</strong>
+      <p>과제 인건비·장학금·조교 수당을 합산해 월 실수령액과 5월 정산을 추정합니다. 입력값은 저장하지 않습니다.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3>사이트</h3>
+        <ul>
+          <li><a href="/calc/">생활 계산기</a></li>
+          <li><a href="/calc/salary-net/">연봉 실수령액</a></li>
+          <li><a href="/tax-refund/">연말정산 미리보기</a></li>
+          <li><a href="index.html">인건비 계산기</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>안내</h3>
+        <ul>
+          <li><a href="privacy.html">개인정보처리방침</a></li>
+          <li><a href="contact.html">문의</a></li>
+          <li><a href="/ads.txt">ads.txt</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 대학원생 인건비 계산기</span>
+    <span>기준일 2026. 12. 12.</span>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>

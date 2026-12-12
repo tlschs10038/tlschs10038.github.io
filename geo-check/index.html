@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>llms.txt Generator &amp; AI Crawler Checker (GEO) — free, local</title>
+<meta name="description" content="Generate a standard llms.txt and JSON-LD for your site, then audit robots.txt and llms.txt for GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and Google-Extended. Runs entirely in your browser.">
+<link rel="canonical" href="https://tlschs10038.github.io/geo-check/">
+<meta name="theme-color" content="#f7f8f6">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="GEO Check">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="llms.txt Generator &amp; AI Crawler Checker">
+<meta property="og:description" content="Write llms.txt in a minute and see whether AI crawlers can read your site. No uploads, no sign-up.">
+<meta property="og:url" content="https://tlschs10038.github.io/geo-check/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('calc.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) {
+      document.documentElement.setAttribute('data-theme', 'light');
+    }
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "GEO Check — llms.txt Generator & AI Crawler Checker",
+  "url": "https://tlschs10038.github.io/geo-check/",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any modern browser",
+  "inLanguage": ["en", "ko"],
+  "description": "Generates llms.txt and JSON-LD, and audits robots.txt and llms.txt for AI crawlers entirely in the browser.",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "publisher": { "@type": "Organization", "name": "GEO Check" }
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What is llms.txt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "llms.txt is a proposed Markdown file placed at the root of a website that gives large language models a short, curated map of the site: a title, a one-line summary, and links to the pages that matter. It is not a search ranking factor and no crawler is required to read it. It is a convenience for AI tools that fetch a site on demand."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does llms.txt replace robots.txt?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. robots.txt is the access-control standard: it tells crawlers which paths they may fetch. llms.txt is content guidance: it tells a model what the site is about and where the good pages are. Blocking GPTBot in robots.txt still stops the fetch even if llms.txt invites it in."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which AI crawlers should I allow?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It depends on what you want. Training crawlers such as GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot feed model training. Search crawlers such as OAI-SearchBot and PerplexityBot are used to answer queries and can send referral traffic. User-triggered agents such as ChatGPT-User and Claude-User only fetch a page when a person asks about it. Many publishers block training and allow search."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Is my pasted robots.txt uploaded anywhere?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Parsing, scoring and generation all run in JavaScript in your browser. The page makes no external requests, so the text you paste never leaves the device. You can check this in your browser's network panel."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Why is my llms.txt score low?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The most common misses are a missing '>' summary, fewer than three linked pages, relative links, links without a short description, and no contact section. Each check in the report lists the points it is worth so you can fix the biggest gaps first."
+      }
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="index.html" aria-label="GEO Check home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.4"/><path d="M3.6 12h16.8M12 3.6c2.4 2.3 3.7 5.2 3.7 8.4S14.4 18.1 12 20.4c-2.4-2.3-3.7-5.2-3.7-8.4S9.6 5.9 12 3.6Z"/></svg>
+      <span>GEO <b>Check</b></span>
+    </a>
+    <nav class="site-nav" aria-label="Page sections">
+      <a href="#generator" data-i18n="nav.gen">Generator</a>
+      <a href="#checker" data-i18n="nav.check">Checker</a>
+      <a href="#how" data-i18n="nav.how">How it works</a>
+      <a href="#faq" data-i18n="nav.faq">FAQ</a>
+    </nav>
+    <div class="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="ko" aria-pressed="false">한국어</button>
+    </div>
+    <button type="button" class="theme-btn" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="main">
+  <div class="wrap page-head">
+    <p class="eyebrow" data-i18n="hero.eyebrow">AI search readiness · nothing leaves your browser</p>
+    <h1 data-i18n="hero.h1">Make your site legible to AI search.</h1>
+    <p class="lede" data-i18n="hero.lede">Write a standard <code>llms.txt</code> and JSON-LD in a minute, then audit your <code>robots.txt</code> and <code>llms.txt</code> for the crawlers behind ChatGPT, Claude, Perplexity and Gemini. Parsing and generation run locally; there is no upload.</p>
+    <p class="meta-line">
+      <span data-i18n="hero.meta1">No sign-up</span>
+      <span data-i18n="hero.meta2">No uploads</span>
+      <span data-i18n="hero.meta3">Free</span>
+    </p>
+  </div>
+
+  <!-- generator -->
+  <section class="wrap gen-grid" id="generator" aria-labelledby="gen-h">
+    <form class="panel" id="gen-form" autocomplete="off">
+      <div class="panel-head">
+        <span class="no">01</span>
+        <h2 id="gen-h" data-i18n="gen.title">llms.txt generator</h2>
+        <span class="aside" data-i18n="gen.aside">writes as you type</span>
+      </div>
+      <div class="panel-body">
+        <div class="fields">
+          <label class="field">
+            <span class="field-label" data-i18n="f.name">Site name</span>
+            <input type="text" name="name" value="Acme Analytics" autocomplete="off" spellcheck="false">
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="f.url">Site URL</span>
+            <input type="url" name="url" value="https://analytics.example.com/" autocomplete="off" spellcheck="false" inputmode="url">
+          </label>
+        </div>
+        <label class="field">
+          <span class="field-label" data-i18n="f.summary">One-line summary</span>
+          <input type="text" name="summary" value="Privacy-first web analytics for small teams." autocomplete="off">
+          <span class="hint" data-i18n="f.summaryHint">This becomes the blockquote under the title. Keep it under 160 characters.</span>
+        </label>
+        <label class="field">
+          <span class="field-label" data-i18n="f.details">What the site is (optional)</span>
+          <textarea name="details" rows="3">Acme Analytics is a lightweight analytics tool for small teams. It sets no cookies, keeps all data in the EU, and starts at $5 a month.</textarea>
+        </label>
+
+        <fieldset class="pages-set">
+          <legend data-i18n="f.pages">Key pages</legend>
+          <div class="page-rows" id="page-rows"></div>
+          <button type="button" class="btn btn-sm" id="add-page" data-i18n="f.addPage">Add page</button>
+        </fieldset>
+
+        <div class="fields">
+          <label class="field">
+            <span class="field-label" data-i18n="f.contact">Contact line (optional)</span>
+            <input type="text" name="contact" value="Email: hello@analytics.example.com" autocomplete="off">
+          </label>
+          <label class="field">
+            <span class="field-label" data-i18n="f.notes">Notes (optional)</span>
+            <input type="text" name="notes" value="Pricing is public. No account is required for the free tier." autocomplete="off">
+          </label>
+        </div>
+        <p class="hint" data-i18n="f.caveat">llms.txt is a proposal, not a standard that crawlers must follow. It helps agents that look for it; it does not guarantee inclusion in answers.</p>
+      </div>
+    </form>
+
+    <div class="panel output-panel">
+      <div class="tabs" role="tablist" aria-label="Output format">
+        <button type="button" role="tab" id="tab-llms" aria-selected="true" aria-controls="out-body" data-out="llms">llms.txt</button>
+        <button type="button" role="tab" id="tab-json" aria-selected="false" aria-controls="out-body" data-out="json">JSON-LD</button>
+        <span class="tab-spacer"></span>
+        <span class="out-badge" id="out-badge">0 B</span>
+      </div>
+      <div id="out-body" role="tabpanel" aria-labelledby="tab-llms">
+        <pre class="code" tabindex="0" aria-label="Generated output"><code id="out-text"></code></pre>
+      </div>
+      <div class="out-foot">
+        <span class="out-meta" id="out-meta"></span>
+        <button type="button" class="btn btn-sm" id="copy-btn" data-i18n="out.copy">Copy</button>
+        <button type="button" class="btn btn-sm btn-solid" id="download-btn" data-i18n="out.download">Download</button>
+      </div>
+      <p class="out-note" id="out-note" data-i18n="out.note">Place the file at the root of your domain: <code>/llms.txt</code>.</p>
+    </div>
+  </section>
+
+  <!-- checker -->
+  <section class="wrap section" id="checker" aria-labelledby="check-h">
+    <div class="section-head">
+      <h2 id="check-h" data-i18n="check.title">Crawler &amp; llms.txt checker</h2>
+      <span class="num" data-i18n="check.aside">local rules · no fetch</span>
+    </div>
+    <p class="section-sub" data-i18n="check.sub">Paste your current files. The audit reads the text only — it never requests your site. Leave a box empty to see how the other file scores.</p>
+
+    <div class="check-grid">
+      <div class="stack">
+        <div class="panel">
+          <div class="panel-head">
+            <span class="no">02</span>
+            <h3>robots.txt</h3>
+            <span class="aside" id="robots-count">0 lines</span>
+          </div>
+          <div class="panel-body">
+            <label class="field">
+              <span class="visually-hidden" data-i18n="check.robotsLabel">Your robots.txt</span>
+              <textarea class="code-input" id="robots-input" rows="9" spellcheck="false" placeholder="User-agent: *&#10;Disallow: /admin"></textarea>
+            </label>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" data-sample="robotsSelective" data-i18n="check.sampleSelective">Example: selective</button>
+              <button type="button" class="btn btn-sm" data-sample="robotsBlockingAll" data-i18n="check.sampleAll">Example: block all</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-clear="robots" data-i18n="check.clear">Clear</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="no">03</span>
+            <h3>llms.txt</h3>
+            <span class="aside" id="llms-count">0 chars</span>
+          </div>
+          <div class="panel-body">
+            <label class="field">
+              <span class="visually-hidden" data-i18n="check.llmsLabel">Your llms.txt</span>
+              <textarea class="code-input" id="llms-input" rows="9" spellcheck="false" placeholder="# Site name&#10;&#10;&gt; One-line summary.&#10;&#10;## Pages&#10;- [Home](https://example.com/): What the site does."></textarea>
+            </label>
+            <div class="row-actions">
+              <button type="button" class="btn btn-sm" data-sample="llmsGood" data-i18n="check.sampleGood">Example: complete</button>
+              <button type="button" class="btn btn-sm" data-sample="llmsThin" data-i18n="check.sampleThin">Example: thin</button>
+              <button type="button" class="btn btn-sm btn-ghost" data-clear="llms" data-i18n="check.clear">Clear</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stack" aria-live="polite">
+        <div class="panel score-panel">
+          <div class="panel-head">
+            <span class="no">04</span>
+            <h3 data-i18n="check.score">llms.txt structure</h3>
+            <span class="aside" id="score-stats"></span>
+          </div>
+          <div class="panel-body">
+            <div class="score-top">
+              <div class="ring" aria-hidden="true">
+                <svg viewBox="0 0 120 120">
+                  <circle class="ring-bg" cx="60" cy="60" r="50"/>
+                  <circle class="ring-fg" id="ring-fg" cx="60" cy="60" r="50" stroke-dasharray="314.16" stroke-dashoffset="314.16"/>
+                </svg>
+                <div class="ring-label"><strong id="score-value">0</strong><span>/100</span></div>
+              </div>
+              <div class="score-copy">
+                <span class="badge" id="score-grade" data-i18n="grade.missing">Missing</span>
+                <p id="score-hint" data-i18n="check.noLlms">Paste an llms.txt to score it.</p>
+              </div>
+            </div>
+            <ul class="check-list" id="score-checks"></ul>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="no">05</span>
+            <h3 data-i18n="check.bots">AI crawler access</h3>
+            <span class="aside" id="bots-summary"></span>
+          </div>
+          <div class="panel-body">
+            <p class="hint" id="robots-note" data-i18n="check.noRobots">No robots.txt pasted. Crawlers are treated as allowed.</p>
+            <div class="table-wrap">
+              <table class="data bots-table">
+                <thead>
+                  <tr>
+                    <th scope="col" data-i18n="t.crawler">Crawler</th>
+                    <th scope="col" data-i18n="t.access">Access</th>
+                    <th scope="col" data-i18n="t.rule">Matched rule</th>
+                  </tr>
+                </thead>
+                <tbody id="bots-body"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- how it works -->
+  <section class="wrap section" id="how">
+    <div class="section-head">
+      <h2 data-i18n="how.title">What actually decides AI visibility</h2>
+      <span class="num">01–03</span>
+    </div>
+    <div class="cards">
+      <div class="mini-card">
+        <p class="k" data-i18n="how.c1k">Access</p>
+        <h3 data-i18n="how.c1h">robots.txt decides the fetch</h3>
+        <p data-i18n="how.c1p">If a bot is disallowed, no amount of good markup matters. Check the group for that bot, then the <code>*</code> group. A single <code>Disallow: /</code> closes the whole site.</p>
+      </div>
+      <div class="mini-card">
+        <p class="k" data-i18n="how.c2k">Structure</p>
+        <h3 data-i18n="how.c2h">Clean Markdown helps the extract</h3>
+        <p data-i18n="how.c2p">Agents parse headings, lists and links. A title, a one-line summary and short page descriptions cost ten minutes and make a site far easier to quote correctly.</p>
+      </div>
+      <div class="mini-card">
+        <p class="k" data-i18n="how.c3k">Meaning</p>
+        <h3 data-i18n="how.c3h">JSON-LD names the entity</h3>
+        <p data-i18n="how.c3p">Organization, WebSite and ItemList tell a parser that this domain is one organization with a set of pages, not a pile of unrelated documents.</p>
+      </div>
+    </div>
+    <div class="prose" style="margin-top:26px">
+      <h3 data-i18n="how.h1">llms.txt is not a replacement for robots.txt</h3>
+      <p data-i18n="how.p1">robots.txt is a crawler access protocol with decades of support. llms.txt is a newer proposal: a Markdown file at <code>/llms.txt</code> that a model or agent may fetch to understand the site quickly. Nothing obliges a crawler to read it, and it has no effect on classic search rankings. Treat it as a well-organized signpost, not a switch.</p>
+      <h3 data-i18n="how.h2">Training crawlers and search crawlers are different</h3>
+      <p data-i18n="how.p2">GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot feed model training or datasets. OAI-SearchBot and PerplexityBot build an index used to answer live queries, which can send visitors. ChatGPT-User and Claude-User fetch a page only because a person asked about it. If you want citations without training, block the first group and allow the second — that is the selective example in the checker.</p>
+      <h3 data-i18n="how.h3">What this tool does not do</h3>
+      <p data-i18n="how.p3">It does not fetch your site, submit it anywhere, or predict whether an AI will mention you. It reads the text you paste, applies public rules and shows what a crawler would most likely conclude. The rest is content quality.</p>
+    </div>
+  </section>
+
+  <!-- faq -->
+  <section class="wrap section" id="faq">
+    <div class="section-head">
+      <h2 data-i18n="faq.title">FAQ</h2>
+      <span class="num">5</span>
+    </div>
+    <div class="faq">
+      <details>
+        <summary data-i18n="faq.q1">What is llms.txt?</summary>
+        <p data-i18n="faq.a1">llms.txt is a proposed Markdown file placed at the root of a website that gives large language models a short, curated map of the site: a title, a one-line summary, and links to the pages that matter. It is not a search ranking factor and no crawler is required to read it. It is a convenience for AI tools that fetch a site on demand.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q2">Does llms.txt replace robots.txt?</summary>
+        <p data-i18n="faq.a2">No. robots.txt is the access-control standard: it tells crawlers which paths they may fetch. llms.txt is content guidance: it tells a model what the site is about and where the good pages are. Blocking GPTBot in robots.txt still stops the fetch even if llms.txt invites it in.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q3">Which AI crawlers should I allow?</summary>
+        <p data-i18n="faq.a3">It depends on what you want. Training crawlers such as GPTBot, ClaudeBot, Google-Extended, Applebot-Extended and CCBot feed model training. Search crawlers such as OAI-SearchBot and PerplexityBot are used to answer queries and can send referral traffic. User-triggered agents such as ChatGPT-User and Claude-User only fetch a page when a person asks about it. Many publishers block training and allow search.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q4">Is my pasted robots.txt uploaded anywhere?</summary>
+        <p data-i18n="faq.a4">No. Parsing, scoring and generation all run in JavaScript in your browser. The page makes no external requests, so the text you paste never leaves the device. You can check this in your browser's network panel.</p>
+      </details>
+      <details>
+        <summary data-i18n="faq.q5">Why is my llms.txt score low?</summary>
+        <p data-i18n="faq.a5">The most common misses are a missing '&gt;' summary, fewer than three linked pages, relative links, links without a short description, and no contact section. Each check in the report lists the points it is worth so you can fix the biggest gaps first.</p>
+      </details>
+    </div>
+    <div class="warn-box" style="margin-top:18px" data-i18n="faq.warn"><strong>Reference only.</strong> Search engines and AI providers change their crawler behaviour without notice. Confirm current rules in each provider's documentation before relying on them.</div>
+  </section>
+
+  <div class="wrap">
+    <!-- 광고: 승인 전에는 자리표시자만 두고 스크립트를 넣지 않는다(외부 요청 0) -->
+    <div class="ad-slot" data-ad-slot="0000000000" hidden aria-hidden="true"></div>
+  </div>
+
+  <div class="wrap">
+    <!-- legal-note:start -->
+    <section class="legal" aria-labelledby="legal-h">
+      <h2 id="legal-h" data-i18n="legal.h">Disclaimer</h2>
+      <p data-i18n="legal.p1">This site is an independent free tool. It is not affiliated with OpenAI, Anthropic, Google, Apple, Perplexity, Common Crawl or any search engine, and it does not speak for them. llms.txt is an emerging proposal; support may change or never arrive.</p>
+      <p data-i18n="legal.p2">Generated files and audit results are <strong>reference material</strong>, not legal, SEO or security advice. Review any file before publishing it and confirm crawler behaviour with the provider's own documentation.</p>
+      <p data-i18n="legal.p3">The service is provided <strong>“as is”</strong>, without warranties of any kind. To the maximum extent permitted by law, the operator accepts no liability for direct or indirect loss arising from use of the site or its output. All text is processed in your browser and is never sent or stored.</p>
+      <p><a href="privacy.html" data-i18n="legal.privacy">Privacy policy</a> · <a href="contact.html" data-i18n="legal.contact">Contact</a></p>
+    </section>
+    <!-- legal-note:end -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <strong>GEO Check</strong>
+      <p data-i18n="foot.tag">llms.txt, JSON-LD and AI crawler checks in one page. Runs locally.</p>
+    </div>
+    <div class="foot-links">
+      <div>
+        <h3 data-i18n="foot.tools">Tools</h3>
+        <ul>
+          <li><a href="#generator" data-i18n="nav.gen">Generator</a></li>
+          <li><a href="#checker" data-i18n="nav.check">Checker</a></li>
+          <li><a href="/tools/" data-i18n="foot.more">More web tools</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="foot.about">About</h3>
+        <ul>
+          <li><a href="privacy.html" data-i18n="legal.privacy">Privacy policy</a></li>
+          <li><a href="contact.html" data-i18n="legal.contact">Contact</a></li>
+          <li><a href="/ads.txt">ads.txt</a></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="wrap foot-bottom">
+    <span>© 2026 GEO Check</span>
+    <span data-i18n="foot.updated">Updated 2026-12-12</span>
+  </div>
+</footer>
+
+<script type="module" src="assets/js/app.js"></script>
+</body>
+</html>
