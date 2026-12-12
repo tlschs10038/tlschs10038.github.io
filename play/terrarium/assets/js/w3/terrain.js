@@ -1313,22 +1313,67 @@
     if (waterY < floorY + 0.35) waterY = floorY + 0.35;
     var wl = waterY / CELL;
     var deep = 0;
+    /* 연못은 한 덩어리입니다 — 가장 깊은 칸에서 연결된 바닥만 잠급니다.
+       멀리 떨어진 낮은 구석까지 물이 번져 잔디밭이 잠기는 일을 막습니다. */
+    var cand = new Uint8Array(NX * NZ), wet = new Uint8Array(NX * NZ);
+    var bi = -1, bx = 0, bz = 0, bDep = -1;
     for (z = 1; z < NZ - 1; z++) {
       for (x = 1; x < NX - 1; x++) {
-        var u2 = (x + 0.5) / NX, v2 = (z + 0.5) / NZ;
-        var dd2 = Math.hypot((u2 - 0.50) * 1.15, (v2 - 0.55) * 1.35);
-        if (dd2 > 0.52) continue;
+        var ub = (x + 0.5) / NX, vb = (z + 0.5) / NZ;
+        var db = Math.hypot((ub - 0.50) * 1.15, (vb - 0.55) * 1.35);
+        if (db > 0.50) continue;
+        var depb = waterY - sc[z * NX + x];
+        if (depb < 0.10) continue;
+        cand[z * NX + x] = 1;
+        if (depb > bDep) { bDep = depb; bx = x; bz = z; }
+      }
+    }
+    if (bDep > 0) {
+      var queue = [bz * NX + bx];
+      wet[queue[0]] = 1;
+      while (queue.length) {
+        var qi = queue.shift();
+        var qx = qi % NX, qz = (qi - qx) / NX;
+        for (var k4 = 0; k4 < 4; k4++) {
+          var ax = qx + (k4 === 0 ? 1 : k4 === 1 ? -1 : 0);
+          var az = qz + (k4 === 2 ? 1 : k4 === 3 ? -1 : 0);
+          if (ax < 1 || ax >= NX - 1 || az < 1 || az >= NZ - 1) continue;
+          var ai = az * NX + ax;
+          if (wet[ai] || !cand[ai]) continue;
+          wet[ai] = 1; queue.push(ai);
+        }
+      }
+      var fringe = [];
+      for (z = 1; z < NZ - 1; z++) {
+        for (x = 1; x < NX - 1; x++) {
+          i = z * NX + x;
+          if (wet[i] || cand[i]) continue;
+          if (waterY - sc[i] < 0.015) continue;
+          var u4 = (x + 0.5) / NX, v4 = (z + 0.5) / NZ;
+          if (Math.hypot((u4 - 0.50) * 1.15, (v4 - 0.55) * 1.35) > 0.50) continue;
+          var near = false;
+          if (x > 0 && wet[i - 1]) near = true;
+          if (x < NX - 1 && wet[i + 1]) near = true;
+          if (z > 0 && wet[i - NX]) near = true;
+          if (z < NZ - 1 && wet[i + NX]) near = true;
+          if (near) fringe.push(i);
+        }
+      }
+      for (var fi = 0; fi < fringe.length; fi++) wet[fringe[fi]] = 1;
+    }
+    for (z = 1; z < NZ - 1; z++) {
+      for (x = 1; x < NX - 1; x++) {
         i = z * NX + x;
-        if (sc[i] > waterY - 0.08) continue;       // 물가 바로 위 — 물 없음
+        if (!wet[i]) continue;
         this.water[i] = Math.min(NY - 1, wl);
         if (this.pondMask) this.pondMask[i] = 1;
-        if (waterY - sc[i] > deep) deep = waterY - sc[i];
-        /* 연못 바닥 — 물가 얕은 퇴은 젖은 진흙, 안쪽은 모래·자갈에 이끼가 드문드문 */
+        var depW = waterY - sc[i];
+        if (depW > deep) deep = depW;
+        /* 연못 바닥 — 물가 얕은 퇴는 젖은 진흙, 안쪽은 모래·자갈에 이끼가 드문드문 */
         var top = this.colTop(x, z);
-        var dep = waterY - sc[i];
         if (top > 0) {
           var hsh = (x * 7 + z * 13) % 13;
-          var bedM = dep < 0.22 ? M.mud
+          var bedM = depW < 0.22 ? M.mud
             : (hsh < 2 ? M.gravel : (hsh < 4 ? M.moss : (hsh === 5 ? M.mud : M.sand)));
           this.mat[(top * NZ + z) * NX + x] = bedM;
           if (top > 1 && hsh === 6) this.mat[((top - 1) * NZ + z) * NX + x] = M.gravel;
