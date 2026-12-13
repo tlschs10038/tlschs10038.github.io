@@ -1,7 +1,7 @@
 /* Shared money formatting for the calculator pages. */
 (function (root) {
   'use strict';
-  var SYMBOLS = { USD: '$', EUR: '\u20ac', GBP: '\u00a3', CAD: 'C$', AUD: 'A$', NZD: 'NZ$' };
+  var SYMBOLS = { USD: '$', EUR: '\u20ac', GBP: '\u00a3', CAD: 'C$', AUD: 'A$', NZD: 'NZ$', KRW: '\u20a9', JPY: '\u00a5' };
   var LIST = [
     { code: 'USD', label: 'USD $' },
     { code: 'EUR', label: 'EUR \u20ac' },

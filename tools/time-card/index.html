@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Time Card Calculator — Hours, Overtime and Gross Pay</title>
+<meta name="description" content="Free time card calculator: enter clock-in and clock-out times for each day and get daily and weekly hours, overtime above 8 h a day or 40 h a week, and gross pay. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Time Card Calculator">
+<meta property="og:description" content="Clock-in and clock-out times in, weekly hours and overtime out, with the gross pay for the week or the fortnight.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/calc/site.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Time Card Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "Adds up a week or two of clock-in and clock-out times, subtracts unpaid breaks, splits regular hours from overtime above a daily or weekly threshold, and multiplies the result by an hourly rate and an overtime multiplier to give gross pay.",
+      "featureList": [
+        "Clock-in and clock-out times for each day, with a second shift on any day",
+        "Unpaid break in minutes per shift",
+        "Daily hours as decimal hours and as h:m",
+        "Overtime after 8 h a day, 40 h a week, or both without double counting",
+        "Editable overtime multiplier, 1.25× to 2×",
+        "Gross pay for one week or a two-week period",
+        "Punch rounding to 5, 6 or 15 minutes",
+        "Copy, CSV and print",
+        "Saved in the browser, nothing uploaded"
+      ]
+    },
+    {
+      "@type": "HowTo",
+      "name": "How to fill in a time card and work out the pay",
+      "totalTime": "PT4M",
+      "step": [
+        { "@type": "HowToStep", "name": "Enter the times you worked", "text": "For each day, put in the clock-in time, the clock-out time and the unpaid break in minutes. Use the split-shift button when you stopped and started again on the same day." },
+        { "@type": "HowToStep", "name": "Set the overtime rule", "text": "Choose whether overtime starts after a number of hours a day, after 40 hours a week, or both, then set the multiplier your contract or award pays." },
+        { "@type": "HowToStep", "name": "Add the hourly rate", "text": "Enter the rate before tax and pick the currency. The card shows regular pay and overtime pay separately." },
+        { "@type": "HowToStep", "name": "Copy, download or print", "text": "Copy the summary into an email, download the CSV for a spreadsheet, or print the card to check it against a payslip." }
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How does the calculator handle a night shift?",
+          "acceptedAnswer": { "@type": "Answer", "text": "If the clock-out time is earlier than the clock-in time, it is read as the following day. A shift from 22:00 to 06:00 is eight hours, not minus sixteen. The day is credited to the date the shift started, which is how most payroll systems record it." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is the overtime here different from my payslip?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Four things usually explain it: the workweek your employer uses may not run Monday to Sunday, the payslip may use a different rounding rule, your state or award may add daily overtime or double time, and bonuses or shift differentials can change the regular rate that overtime is calculated on. Set the rule and the rounding to match your employer's and the two should agree to the cent." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn minutes into decimal hours?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Divide the minutes by 60. Five minutes is 0.08, ten is 0.17, fifteen is 0.25, twenty is 0.33, thirty is 0.50 and forty-five is 0.75. The card shows both the decimal and the h:m figure for every day, so you can copy whichever one your spreadsheet or manager asks for." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I use a two-week pay period?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Switch the period to two weeks and the second week starts as a copy of the first, which you can change. Overtime is still tested week by week, because in the US, Canada, the UK and Australia the threshold applies to a workweek, not to the pay period: two 45-hour weeks are 10 hours of overtime, not 0 in an 80-hour fortnight." }
+        },
+        {
+          "@type": "Question",
+          "name": "Where is my time card stored?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In this browser's local storage, on your device. There is no account and no server, so nothing is uploaded and nobody else can open the card. Clearing the card, clearing site data, or using a private window removes it. On a shared computer, print or copy the result before you close the tab." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the card include tax, social security or pension?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. It stops at gross pay: hours times rate, plus the overtime premium. Tax withholding, social security or national insurance, pension contributions and anything else deducted from a payslip depend on where you live and how you are employed, and are left out on purpose so the card states only what the times prove." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "Time card calculator", "item": "https://tlschs10038.github.io/tools/time-card/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="./" aria-current="page">Time card</a>
+      <a href="../freelance-rate/">Freelance rate</a>
+      <a href="../" class="hide-sm">All tools</a>
+      <a href="../../calc/" class="hide-sm" hreflang="ko" lang="ko">한국어 도구</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Hours into pay</p>
+      <h1>From clock-in to gross pay</h1>
+      <p class="lede">Put in the times you started and stopped. The card adds the hours, moves whatever passes the threshold into overtime, and turns the total into pay — with the arithmetic written out, so you can check a payslip instead of trusting one.</p>
+      <p class="tc-hub">Korean-language calculators: <a href="../../calc/" hreflang="ko" lang="ko">생활 계산기</a></p>
+    </div>
+  </section>
+
+  <div class="wrap app app-top">
+    <form class="panel controls" id="tcForm" novalidate>
+      <div class="panel-head">
+        <h2>Pay details</h2>
+        <button type="button" class="link" id="clearBtn">Clear times</button>
+      </div>
+
+      <div class="field">
+        <span class="field-label" id="periodLabel">Pay period</span>
+        <div class="seg" role="group" aria-labelledby="periodLabel">
+          <button type="button" class="seg-btn is-on" data-period="week" aria-pressed="true">One week</button>
+          <button type="button" class="seg-btn" data-period="biweek" aria-pressed="false">Two weeks</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="weekStart">Week starting</label>
+        <div class="input-group">
+          <input id="weekStart" name="weekStart" type="date">
+        </div>
+        <span class="hint">Monday of the week you are adding up. Only used to date the rows.</span>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="rate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" value="18.50">
+          </div>
+        </div>
+        <div class="field">
+          <label for="currency">Currency</label>
+          <div class="select-wrap">
+            <select id="currency" name="currency" class="mini">
+              <option value="USD" selected>USD $</option>
+              <option value="GBP">GBP £</option>
+              <option value="EUR">EUR €</option>
+              <option value="CAD">CAD C$</option>
+              <option value="AUD">AUD A$</option>
+              <option value="NZD">NZD NZ$</option>
+              <option value="KRW">KRW ₩</option>
+              <option value="JPY">JPY ¥</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <details class="adv" open>
+        <summary>Overtime <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="otRule">When does overtime start?</label>
+            <div class="select-wrap">
+              <select id="otRule" name="otRule" class="mini">
+                <option value="weekly" selected>After 40 hours a week</option>
+                <option value="daily">After 8 hours a day</option>
+                <option value="both">Both, without counting twice</option>
+              </select>
+            </div>
+          </div>
+          <div class="field-grid">
+            <div class="field">
+              <label for="dailyThreshold">Daily threshold</label>
+              <div class="input-group">
+                <input id="dailyThreshold" name="dailyThreshold" type="text" inputmode="decimal" value="8">
+                <span class="suffix">h</span>
+              </div>
+            </div>
+            <div class="field">
+              <label for="weeklyThreshold">Weekly threshold</label>
+              <div class="input-group">
+                <input id="weeklyThreshold" name="weeklyThreshold" type="text" inputmode="decimal" value="40">
+                <span class="suffix">h</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label for="overtimeMultiplier">Overtime multiplier</label>
+            <div class="input-group">
+              <input id="overtimeMultiplier" name="overtimeMultiplier" type="text" inputmode="decimal" value="1.5">
+              <span class="suffix">×</span>
+            </div>
+            <div class="chips">
+              <button type="button" class="chip" data-mult="1" aria-pressed="false">Straight time</button>
+              <button type="button" class="chip" data-mult="1.25" aria-pressed="false">1.25×</button>
+              <button type="button" class="chip" data-mult="1.5" aria-pressed="true">1.5×</button>
+              <button type="button" class="chip" data-mult="2" aria-pressed="false">2×</button>
+            </div>
+          </div>
+        </div>
+      </details>
+
+      <details class="adv" id="roundingDetails">
+        <summary>Rounding the punches <span class="chev" aria-hidden="true"></span></summary>
+        <div class="adv-body">
+          <div class="field">
+            <label for="rounding">Round each clock time to</label>
+            <div class="select-wrap">
+              <select id="rounding" name="rounding" class="mini">
+                <option value="0" selected>Exact minutes</option>
+                <option value="5">Nearest 5 minutes</option>
+                <option value="6">Nearest 6 minutes (tenth of an hour)</option>
+                <option value="15">Nearest 15 minutes (quarter hour)</option>
+              </select>
+            </div>
+            <span class="hint">Exact minutes by default. Rounding is applied to the clock times themselves, the way a payroll system rounds a punch, not to the daily total.</span>
+          </div>
+        </div>
+      </details>
+
+      <p class="hint tc-save" id="saveNote">The card is kept in this browser. Nothing is sent anywhere.</p>
+    </form>
+
+    <div class="results tc-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the period</p>
+        <p class="summary-big"><span data-out="gross">$740.00</span></p>
+        <p class="summary-real" id="summaryReal">40h 00m worked · no overtime</p>
+
+        <div class="summary-grid">
+          <div>
+            <span class="k">Total hours</span>
+            <span class="v" data-out="totalHours">40h 00m</span>
+          </div>
+          <div>
+            <span class="k">Regular</span>
+            <span class="v" data-out="regularHours">40h 00m</span>
+          </div>
+          <div>
+            <span class="k">Overtime</span>
+            <span class="v" data-out="otHours">0m</span>
+          </div>
+          <div>
+            <span class="k">Unpaid break</span>
+            <span class="v" data-out="breakHours">2h 30m</span>
+          </div>
+        </div>
+
+        <p class="summary-note" id="summaryNote">Overtime after 40 h a week, at 1.5×. 40.00 h at $18.50 an hour comes to $740.00 before tax.</p>
+      </section>
+
+      <p class="warn" id="rateWarn" hidden><strong>Hours only so far.</strong> Add an hourly rate on the left and the card will turn these hours into pay.</p>
+
+      <section class="panel tc-card" aria-labelledby="card-title">
+        <div class="tc-card-head">
+          <h2 id="card-title">The card</h2>
+          <div class="tc-tools">
+            <button type="button" class="btn btn-ghost btn-sm" id="sampleBtn">Sample week</button>
+          </div>
+        </div>
+        <p class="figure-basis">Unpaid break in minutes. Tab moves along each row; a second shift goes under the first.</p>
+        <div id="weekWrap"></div>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Pay breakdown</h2>
+        <ul class="kv-list">
+          <li><span class="k">Regular pay <small id="regularBasis"></small></span><span class="v" data-out="regularPay">—</span></li>
+          <li><span class="k">Overtime pay <small id="overtimeBasis"></small></span><span class="v" data-out="overtimePay">—</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">—</span></li>
+          <li><span class="k">The same hours at straight time</span><span class="v" data-out="straight">—</span></li>
+          <li><span class="k">What the overtime premium adds</span><span class="v" data-out="premium">—</span></li>
+          <li><span class="k">Average per hour worked</span><span class="v" data-out="averagePay">—</span></li>
+        </ul>
+        <p class="figure-basis">No tax, social security, insurance or pension is deducted: this is the figure a payslip starts from.</p>
+      </section>
+
+      <section class="panel figure-card" aria-labelledby="table-title">
+        <h2 id="table-title">Day by day</h2>
+        <p class="figure-basis" style="margin-top:4px">Hours in decimal and in h:m, split where the overtime falls.</p>
+        <div class="data-table">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Day</th>
+                <th scope="col">Times</th>
+                <th scope="col" class="num">Break</th>
+                <th scope="col" class="num">Hours</th>
+                <th scope="col" class="num">Regular</th>
+                <th scope="col" class="num">OT</th>
+                <th scope="col" class="num">Pay</th>
+              </tr>
+            </thead>
+            <tbody id="dayBody"></tbody>
+            <tfoot id="dayFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel figure-card" aria-labelledby="bars-title">
+        <h2 id="bars-title">Hours by day</h2>
+        <div class="tc-bars" id="bars" aria-hidden="true"></div>
+        <p class="figure-basis" id="barLegend">Hours worked each day.</p>
+      </section>
+
+      <p class="sr-only" id="liveResult" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <button type="button" class="btn" id="copyBtn">Copy summary</button>
+        <button type="button" class="btn btn-ghost" id="csvBtn">Download CSV</button>
+        <button type="button" class="btn btn-ghost" id="printBtn">Print</button>
+        <p class="note">The summary is tab- and comma-friendly: paste it into an email, a spreadsheet or a timesheet app.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <ol class="steps">
+      <li><span class="n">01</span><b>Fill the card</b><p>Clock-in, clock-out and the unpaid break for each day. A second shift goes under the first, for a lunch you spent away from the desk.</p></li>
+      <li><span class="n">02</span><b>Set the overtime rule</b><p>After 8 hours a day, after 40 a week, or both. Enter the multiplier your contract or award actually pays.</p></li>
+      <li><span class="n">03</span><b>Read the total</b><p>Hours in decimal and h:m, regular and overtime separated, and the gross pay both add up to.</p></li>
+      <li><span class="n">04</span><b>Keep it or send it</b><p>Copy the summary, download the CSV or print the card. It stays in this browser until you clear it.</p></li>
+    </ol>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="how-title">
+      <h2 id="how-title">How a card becomes a number</h2>
+      <p>Each shift gives its own figure: the clock-out time minus the clock-in time, minus the break nobody paid for. When the end is earlier than the start, the shift is read as running past midnight. The day is the sum of its shifts, and the week is the sum of its days.</p>
+      <div class="formula" role="img" aria-label="Shift minutes equals clock out minus clock in minus unpaid break; pay equals regular hours times rate plus overtime hours times rate times the multiplier">
+        shift&nbsp;minutes = clock&nbsp;out − clock&nbsp;in − unpaid&nbsp;break<br>
+        regular = min(hours, threshold)&nbsp;&nbsp;·&nbsp;&nbsp;overtime = hours − regular<br>
+        pay = regular × rate + overtime × rate × multiplier
+      </div>
+      <p>With the sample week loaded, four 8-hour days come to 32 hours, Thursday carries a split shift of 8½ hours and Saturday morning adds 4½. That is <strong>45 hours</strong>, 40 of them regular and 5 overtime. At $18.50 the regular hours are worth $740.00 and the five overtime hours at 1.5× add $138.75, so the card reads <strong>$878.75</strong> before tax. The premium for those five hours — what the 1.5× buys over straight time — is $46.25.</p>
+    </section>
+
+    <section aria-labelledby="ot-title">
+      <h2 id="ot-title">Overtime is a weekly test, even when you are paid fortnightly</h2>
+      <p>American federal law sets the floor: one and a half times the regular rate for every hour over 40 in a workweek. The workweek is a fixed, repeating seven-day period an employer chooses — it does not have to start on Monday, and it does not stretch to cover a pay period. Two 45-hour weeks are ten hours of overtime even though the fortnight only averages 45.</p>
+      <p>That is why a two-week card here tests each week separately. Doubling the threshold to 80 hours would quietly hand back ten hours of premium pay to an employer. If your payslip shows something different, the first thing to check is where your employer's workweek starts.</p>
+      <p>Weekly is not the only rule. California pays 1.5× after eight hours in a day and 2× after twelve, plus overtime on the seventh consecutive day of a workweek; Alaska and Nevada also have daily thresholds, and Australia's awards commonly step from 1.5× to 2× after a few hours. New Zealand and the United Kingdom have no statutory multiplier at all: the UK requires only that average pay stays at or above the National Minimum Wage, and a 48-hour week unless the worker has opted out.</p>
+      <p>Those rules differ by contract and by place, which is why the threshold and the multiplier are fields rather than fixed figures. Put in what your own terms say; this page will do the arithmetic and nothing more.</p>
+    </section>
+
+    <section aria-labelledby="break-title">
+      <h2 id="break-title">The half hour that is not paid</h2>
+      <p>A meal break is the usual reason a card adds up to less than the time between arriving and leaving. Deduct it per shift, in minutes, and use zero when you ate at the desk or the break never happened — the card cannot know that, but you can, and a break the employer did not let you take should not quietly come out of your pay.</p>
+      <p>In the United States federal law does not require meal breaks, but short breaks of five to twenty minutes must be counted as hours worked, and a break during which you are still answering the phone or watching the till is working time. California is stricter: a 30-minute meal period for a shift of more than five hours, and a second one for more than ten. Elsewhere the details differ again, so treat the break column as yours to fill in from what actually happened.</p>
+      <div class="callout"><b>Two shifts in a day are one day.</b> A split shift — 7 to 11, then 12 to 4:30 — goes under a single day as two rows. The daily threshold then applies to the combined hours, which is what a daily overtime rule means.</div>
+    </section>
+
+    <section aria-labelledby="round-title">
+      <h2 id="round-title">Rounding the punch</h2>
+      <p>Payroll systems rarely pay to the minute. A quarter-hour rule is common: one to seven minutes past the quarter counts as that quarter, eight to fourteen as the next one. Federal guidance in the United States allows that kind of rounding as long as it does not, over a run of shifts, systematically push the average below the time actually worked.</p>
+      <p>The rounding menu applies the same rule to the clock times before subtracting the break, because that is the order a payroll system works in. It is there to explain a payslip, not to improve one: leave it on exact minutes for your own record and switch it only when you are matching someone else's system. Note that rounding cuts both ways — 8:07 becomes 8:00, and 4:38 in the afternoon becomes 4:45.</p>
+    </section>
+
+    <section aria-labelledby="free-title">
+      <h2 id="free-title">Freelancers, day rates and fixed fees</h2>
+      <p>If you bill by the hour, the card works with the overtime multiplier set to 1 and any threshold you like: the total is then simply hours times rate, which is the figure that goes on an invoice. Set the multiplier to 1.5 only when a client has actually agreed to pay a premium for evening or weekend work, and keep the multiplier honest in both directions — a premium you did not agree is as wrong as one you agreed and forgot.</p>
+      <p>Freelancers and independent contractors are not covered by overtime law in the United States, Canada, the UK or Australia, so nothing here obliges a client to pay it. The number worth watching instead is the effective rate: what the whole week actually paid, divided by the hours it took, including the travel and admin that never reach an invoice. The <a href="../freelance-rate/">freelance rate calculator</a> works that side of the problem out.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>How does the calculator handle a night shift?</summary>
+          <div class="answer"><p>If the clock-out time is earlier than the clock-in time, it is read as the following day. A shift from 22:00 to 06:00 is eight hours, not minus sixteen. The day is credited to the date the shift started, which is how most payroll systems record it.</p></div>
+        </details>
+        <details>
+          <summary>Why is the overtime here different from my payslip?</summary>
+          <div class="answer"><p>Four things usually explain it: the workweek your employer uses may not run Monday to Sunday, the payslip may use a different rounding rule, your state or award may add daily overtime or double time, and bonuses or shift differentials can change the regular rate overtime is calculated on. Set the rule and the rounding to match your employer's and the two should agree to the cent.</p></div>
+        </details>
+        <details>
+          <summary>How do I turn minutes into decimal hours?</summary>
+          <div class="answer"><p>Divide the minutes by 60. Five minutes is 0.08, ten is 0.17, fifteen is 0.25, twenty is 0.33, thirty is 0.50 and forty-five is 0.75. The card shows both the decimal and the h:m figure for every day, so you can copy whichever one your spreadsheet or manager asks for.</p></div>
+        </details>
+        <details>
+          <summary>Can I use a two-week pay period?</summary>
+          <div class="answer"><p>Yes. Switch the period to two weeks and the second week starts as a copy of the first, which you can change. Overtime is still tested week by week, because in the US, Canada, the UK and Australia the threshold applies to a workweek, not to the pay period: two 45-hour weeks are 10 hours of overtime, not 0 in an 80-hour fortnight.</p></div>
+        </details>
+        <details>
+          <summary>Where is my time card stored?</summary>
+          <div class="answer"><p>In this browser's local storage, on your device. There is no account and no server, so nothing is uploaded and nobody else can open the card. Clearing the card, clearing site data, or using a private window removes it. On a shared computer, print or copy the result before you close the tab.</p></div>
+        </details>
+        <details>
+          <summary>Does the card include tax, social security or pension?</summary>
+          <div class="answer"><p>No. It stops at gross pay: hours times rate, plus the overtime premium. Tax withholding, social security or national insurance, pension contributions and anything else deducted from a payslip depend on where you live and how you are employed, and are left out on purpose so the card states only what the times prove.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>An end time earlier than the start time means the shift ran into the next day. An end time identical to the start time counts as zero.</li>
+        <li>The break is subtracted from the shift it is entered on, in whole minutes. Nothing checks whether the break was actually taken.</li>
+        <li>Overtime is tested week by week, even in a two-week period: each week gets the full weekly threshold.</li>
+        <li>With a weekly rule, the hours are counted in the order worked, so Monday's eight hours are regular and Saturday's are overtime. With a daily rule, each day is tested on its own. With both, daily overtime is taken first and the weekly threshold then applies to the remaining regular hours, so no hour is counted twice.</li>
+        <li>Rounding applies to the clock times, not to the daily or weekly total.</li>
+        <li>Only one multiplier and one set of thresholds is applied. Double time, shift differentials, holiday pay, call-out pay, tips and commute time are not modelled.</li>
+        <li>The result is gross pay. No tax, social insurance, pension or other deduction is taken off.</li>
+        <li>The card is held in this browser's local storage on this device. Nothing is uploaded, and no figure is sent anywhere, including the ad script.</li>
+      </ul>
+      <p class="source-note">The 40-hour workweek and the 1.5× multiplier are the United States Fair Labor Standards Act floor; California's daily overtime from eight hours (1.5×) and twelve hours (2×) comes from the state's labour code, and the 30-minute meal period from its wage orders. The quarter-hour rounding convention and the five-to-twenty-minute paid break are from US Department of Labor guidance. UK, Canadian and Australian figures are general descriptions of how those systems work, not rates. Last updated 13 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+<div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p>This time card calculator is provided for <strong>general informational and educational purposes only</strong>. It is not legal, payroll, tax, accounting or employment advice, and it is not a replacement for your employer's timekeeping system, your contract, a collective agreement or the labour law that applies where you work.</p><p>Overtime thresholds, multipliers, break rules, rounding conventions and pay-period definitions differ between countries, states, provinces and individual employers, and they change. All figures are estimates built only from the times and rates you enter. Check anything that matters against your contract, your employer's written policy and your local labour authority before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p><p>Every calculation runs locally in your browser; the card is saved in this browser's own storage on your device and nothing you type is sent to or stored on a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+</div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Time card calculator</span>
+      <div class="foot-links">
+        <a href="../freelance-rate/">Freelance rate</a>
+        <a href="../mortgage-payoff/">Mortgage payoff</a>
+        <a href="../json-csv-studio/">JSON ↔ CSV</a>
+        <a href="../../calc/" hreflang="ko" lang="ko">한국어 도구</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a payslip, not legal or payroll advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/money.js" defer></script>
+<script src="../assets/calc/ads.js" defer></script>
+<script src="core.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>
