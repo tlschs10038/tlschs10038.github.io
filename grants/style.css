@@ -1115,7 +1115,7 @@ button { font: inherit; color: inherit; }
   .sort select { width: 100%; }
   .card-sum { font-size: 0.88rem; }
   .chips { gap: 6px; }
-  .chip { height: 34px; font-size: 0.8rem; padding: 0 11px; }
+  .chip { height: 36px; font-size: 0.8rem; padding: 0 11px; }
   .toggles { width: 100%; }
   .list-actions { gap: 12px; }
   .foot-inner { flex-direction: column-reverse; gap: 16px; }

@@ -107,7 +107,7 @@ li { margin-bottom: 0.32em; }
 .site-nav { display: flex; gap: 18px; margin-left: auto; font-size: 0.88rem; }
 .site-nav a { color: var(--muted); text-decoration: none; padding: 4px 0; border-bottom: 1px solid transparent; }
 .site-nav a:hover, .site-nav a[aria-current="page"] { color: var(--ink); border-bottom-color: var(--ink); }
-.theme-btn { flex: none; width: 34px; height: 34px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; cursor: pointer; padding: 0; }
+.theme-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--line); background: var(--surface); color: var(--ink-soft); border-radius: 999px; cursor: pointer; padding: 0; }
 .theme-btn:hover { border-color: var(--line-2); }
 .theme-btn svg { width: 17px; height: 17px; }
 .theme-btn .icon-moon { display: none; }
@@ -160,7 +160,7 @@ select { appearance: none; background-image: linear-gradient(45deg, transparent 
 .row-label { font-size: 0.75rem; font-weight: 600; color: var(--faint); margin-right: 2px; }
 .btn { font: inherit; font-size: 0.83rem; font-weight: 600; border-radius: var(--radius-sm); padding: 8px 12px; cursor: pointer; border: 1px solid var(--line-2); background: var(--surface); color: var(--ink-soft); text-decoration: none; }
 .btn:hover { border-color: var(--ink-soft); color: var(--ink); }
-.btn-sm { font-size: 0.78rem; padding: 6px 10px; }
+.btn-sm { font-size: 0.78rem; padding: 8px 10px; min-height: 36px; }
 .btn-ghost { background: transparent; border-color: transparent; color: var(--muted); text-decoration: underline; text-underline-offset: 3px; }
 .btn-ghost:hover { color: var(--ink); }
 
@@ -340,4 +340,10 @@ table.data td { color: var(--ink-soft); }
   body { background: #fff; }
   .panel { box-shadow: none; }
   .tool-grid { grid-template-columns: 1fr; }
+}
+
+/* 모바일에서 손가락으로 누르기 쉽게 — 작은 토글의 위아래 여백 */
+@media (max-width: 620px) {
+  details.more > summary { padding: 8px 0; }
+  .faq summary { padding: 6px 0; }
 }

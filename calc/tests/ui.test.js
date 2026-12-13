@@ -116,7 +116,8 @@ try {
   /* ---------- 홈 카드 · 320px ---------- */
   await page.goto(base, { waitUntil: 'networkidle' });
   const cards = await page.locator('.cards .card').count();
-  check('홈 카드 8개', cards === 8, `${cards}개`);
+  /* 연말정산 카드가 더해져 9개 (2026-12-09) */
+  check('홈 카드 9개', cards === 9, `${cards}개`);
   const small = await browser.newPage({ viewport: { width: 320, height: 720 } });
   for (const p of ['unemployment.html', 'jeonse.html', 'brokerage.html', 'index.html']) {
     await small.goto(base + p, { waitUntil: 'networkidle' });

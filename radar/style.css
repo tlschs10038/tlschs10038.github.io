@@ -323,7 +323,8 @@ p { margin: 0 0 1em; }
 .chip {
   font: inherit;
   font-size: 0.82rem;
-  padding: 6px 11px;
+  min-height: 36px;
+  padding: 7px 11px;
   color: var(--ink-soft);
   background: transparent;
   border: 1px solid var(--line-strong);
@@ -592,7 +593,7 @@ p { margin: 0 0 1em; }
   .toolbar { position: static; padding: 8px 0 10px; }
   .tool-row { gap: 8px; }
   .sort select { font-size: 0.82rem; padding: 8px; }
-  .chip { font-size: 0.79rem; padding: 5px 9px; }
+  .chip { font-size: 0.79rem; padding: 7px 10px; }
   .row {
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;

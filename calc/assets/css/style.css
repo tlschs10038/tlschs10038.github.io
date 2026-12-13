@@ -186,7 +186,7 @@ li { margin-bottom: 0.35em; }
   color: var(--muted);
   text-decoration: none;
   font-size: 0.84rem;
-  padding: 3px 0;
+  padding: 7px 0;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
 }
@@ -937,3 +937,32 @@ table.data.schedule td:last-child { width: 27%; }
 .legal p:last-child { margin-bottom: 0; }
 .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .legal strong { font-weight: 650; }
+
+/* ---------- 결과 복사 · 초기화 버튼 ---------- */
+
+.result-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-left: auto;
+}
+.result-head .stamp + .result-tools { margin-left: 0; }
+.mini-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink-soft);
+  font: inherit;
+  font-size: 0.79rem;
+  font-weight: 650;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mini-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-sunk); }
+.mini-btn.is-done { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+@media print { .result-tools { display: none; } }

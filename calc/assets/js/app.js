@@ -78,6 +78,120 @@
     var d = new Date();
     return new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
   }
+
+  /* ---------- 결과 복사 · 입력 초기화 (모든 계산기 공통) ---------- */
+
+  function writeClipboard(text, done, fail) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(done, fail);
+      return;
+    }
+    fail();
+  }
+
+  function legacyCopy(text, done) {
+    var ta = document.createElement('textarea');
+    ta.value = text;
+    ta.setAttribute('readonly', '');
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    ta.style.top = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); done(); } catch (e) { /* 복사 실패는 조용히 넘어간다 */ }
+    document.body.removeChild(ta);
+  }
+
+  function resultSummary() {
+    var lines = [];
+    var h1 = qs('h1');
+    lines.push(h1 ? h1.textContent.trim() : document.title.split('—')[0].trim());
+
+    var label = qs('[data-out="mainLabel"]');
+    var main = qs('[data-out="main"]');
+    if (main) {
+      var raw = (main.textContent || '').trim();
+      var shown = raw === '—' ? raw : raw + '원';
+      lines.push('- ' + (label ? label.textContent.trim() : '결과') + ': ' + shown);
+    }
+
+    qsa('.sub-values > div').forEach(function (box) {
+      var k = qs('.eyebrow', box);
+      var v = qs('.sub-value', box);
+      if (k && v) lines.push('- ' + k.textContent.trim() + ': ' + v.textContent.trim());
+    });
+
+    var ledger = qs('.ledger');
+    if (ledger) {
+      qsa(':scope > div', ledger).forEach(function (row) {
+        var dt = qs('dt', row);
+        var dd = qs('dd', row);
+        if (dt && dd && dd.textContent.trim() && dd.textContent.trim() !== '—') {
+          lines.push('- ' + dt.textContent.trim() + ': ' + dd.textContent.trim());
+        }
+      });
+    }
+
+    lines.push('');
+    lines.push('생활 계산기 tlschs10038 · ' + location.href.split('#')[0]);
+    lines.push('2026년 요율 기준 참고용 추정치입니다.');
+    return lines.join('\n');
+  }
+
+  function buildResultTools(form, run) {
+    var box = qs('.result');
+    if (!box) return;
+    var head = qs('.result-head', box) || box;
+
+    var tools = document.createElement('div');
+    tools.className = 'result-tools';
+
+    var copy = document.createElement('button');
+    copy.type = 'button';
+    copy.className = 'mini-btn';
+    copy.textContent = '결과 복사';
+
+    var reset = document.createElement('button');
+    reset.type = 'button';
+    reset.className = 'mini-btn';
+    reset.textContent = '초기화';
+    reset.setAttribute('aria-label', '입력한 값을 처음 예시 값으로 되돌리기');
+
+    /* 처음 화면의 값을 기억해 두었다가 되돌린다 */
+    var initial = [];
+    Array.prototype.forEach.call(form.elements, function (el) {
+      if (!el.name || el.type === 'button' || el.type === 'submit') return;
+      if (el.type === 'radio' || el.type === 'checkbox') initial.push({ el: el, checked: el.checked });
+      else initial.push({ el: el, value: el.value });
+    });
+
+    copy.addEventListener('click', function () {
+      var text = resultSummary();
+      var done = function () {
+        copy.textContent = '복사했어요';
+        copy.classList.add('is-done');
+        setTimeout(function () {
+          copy.textContent = '결과 복사';
+          copy.classList.remove('is-done');
+        }, 1800);
+      };
+      writeClipboard(text, done, function () { legacyCopy(text, done); });
+    });
+
+    reset.addEventListener('click', function () {
+      initial.forEach(function (item) {
+        if ('checked' in item) item.el.checked = item.checked;
+        else item.el.value = item.value;
+      });
+      run();
+      reset.textContent = '되돌렸어요';
+      setTimeout(function () { reset.textContent = '초기화'; }, 1500);
+    });
+
+    tools.appendChild(copy);
+    tools.appendChild(reset);
+    head.appendChild(tools);
+  }
   function isoDate(d) {
     return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') + '-' + String(d.getUTCDate()).padStart(2, '0');
   }
@@ -399,6 +513,9 @@
     form.addEventListener('input', run);
     form.addEventListener('change', run);
     run();
+
+    /* ---------- 결과 복사 · 입력 초기화 ---------- */
+    buildResultTools(form, run);
   }
 
   /* ---------- 의견 보내기 ---------- */

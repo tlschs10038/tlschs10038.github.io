@@ -74,7 +74,11 @@ try {
   check('기본 정렬 = 마감 임박(운해 12/28 먼저)', firstId === 'woonhae-2027-2', firstId);
 
   const dday = await desktop.locator('.row[data-id="google-ai-plus-student"] .dday').innerText();
-  check('D-day 계산 (Google 12/31 → D-19)', dday === 'D-19', dday);
+  /* 12/31 마감이므로 오늘 날짜에서 계산한다 (날짜 고정값을 쓰면 하루만 지나도 깨진다) */
+  const seoul = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Seoul' }));
+  const startDay = new Date(seoul.getFullYear(), seoul.getMonth(), seoul.getDate());
+  const expected = Math.round((new Date(2026, 11, 31) - startDay) / 86400000);
+  check(`D-day 계산 (Google 12/31 → D-${expected})`, dday === `D-${expected}`, dday);
 
   const weekStat = await desktop.locator('[data-count-week]').innerText();
   check('이번 주 마감 수 표시', /^\d+$/.test(weekStat), weekStat);

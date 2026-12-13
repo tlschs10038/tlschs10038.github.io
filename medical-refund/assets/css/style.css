@@ -186,7 +186,7 @@ li { margin-bottom: 0.35em; }
   color: var(--muted);
   text-decoration: none;
   font-size: 0.84rem;
-  padding: 3px 0;
+  padding: 7px 0;
   border-bottom: 2px solid transparent;
   white-space: nowrap;
 }
