@@ -225,6 +225,7 @@ window.TERR_I18N.ko = {
     guideTitle: '가이드북 열기',
     eat: '냠',
     help: '안내',
+    privacy: '개인정보처리방침',
     close: '닫기',
     cancel: '취소',
     confirm: '확인',

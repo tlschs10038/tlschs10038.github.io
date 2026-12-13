@@ -224,6 +224,7 @@ window.TERR_I18N.en = {
     guideTitle: 'Open the guidebook',
     eat: 'nom',
     help: 'Guide',
+    privacy: 'Privacy policy',
     close: 'Close',
     cancel: 'Cancel',
     confirm: 'OK',

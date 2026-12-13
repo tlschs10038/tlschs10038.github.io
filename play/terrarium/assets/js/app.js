@@ -2468,6 +2468,7 @@
     });
     html += '</ol><p class="tiny muted" style="margin-top:14px">' + I.t('ui.helpPrivacy') + '</p>';
     html += '<p class="tiny muted" style="margin-top:8px">' + I.t('ui.helpLegal') + '</p>';
+    html += '<p class="tiny" style="margin-top:8px"><a href="../privacy.html" style="color:var(--moss-deep);text-decoration:underline;text-underline-offset:3px">' + I.t('ui.privacy') + '</a></p>';
     html += '<div class="modal-actions"><button class="btn btn-ghost" data-close>' + I.t('ui.close') + '</button></div>';
     openModal(html);
   }

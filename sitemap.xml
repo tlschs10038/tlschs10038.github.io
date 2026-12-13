@@ -301,6 +301,12 @@
     <priority>0.8</priority>
   </url>
   <url>
+    <loc>https://tlschs10038.github.io/play/privacy.html</loc>
+    <lastmod>2026-12-14</lastmod>
+    <changefreq>yearly</changefreq>
+    <priority>0.3</priority>
+  </url>
+  <url>
     <loc>https://tlschs10038.github.io/play/signup/</loc>
     <lastmod>2026-12-08</lastmod>
     <changefreq>weekly</changefreq>

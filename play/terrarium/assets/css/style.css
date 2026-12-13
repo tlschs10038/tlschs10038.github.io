@@ -2161,6 +2161,9 @@ body.is-craft .w3-actmain { display: none !important; }
 }
 .menu-block #btnResetBiome svg { width: 14px; height: 14px; }
 .menu-block #btnResetBiome span { display: inline; font-size: 11px; }
+.menu-legal { margin: 8px 2px 0; font-size: 10.5px; letter-spacing: .02em; text-align: right; }
+.menu-legal a { color: rgba(226, 238, 214, .62); text-decoration: underline; text-underline-offset: 3px; }
+.menu-legal a:active { color: rgba(232, 242, 222, .92); }
 
 @media (max-width: 899px) {
   /* 도구 막대만 아래에 — 탭 바가 있던 자리를 무대에 돌려줍니다 */
