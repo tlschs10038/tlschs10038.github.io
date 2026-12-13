@@ -257,7 +257,7 @@ export function rateResults(page, ctx) {
     '      <section class="summary">',
     '        <p class="summary-label">Your rate has to be at least</p>',
     `        <p class="summary-big"><span data-out="hourly">${t.hourly}</span><span style="font-size:18px;color:var(--summary-mut);font-weight:400">&nbsp;an hour</span></p>`,
-    `        <p class="summary-real">or <b data-out="daily">${t.daily}</b> a day · <b data-out="netHour">${t.netHour}</b> of it reaches you</p>`,
+    `        <p class="summary-real">or <b data-out="daily">${t.daily}</b> a day · <b data-out="netHour">${t.netHour}</b> an hour reaches you</p>`,
     '        <div class="summary-grid">',
     `          <div><span class="k">Per week</span><span class="v" data-out="weekly">${t.weekly}</span></div>`,
     `          <div><span class="k">Per month</span><span class="v" data-out="monthly">${t.monthly}</span></div>`,
