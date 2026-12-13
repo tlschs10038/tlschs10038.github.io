@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Copywriter Rate Calculator — Per Word, Per Hour, Per Project</title>
+<meta name="description" content="Work out the hourly and project rate a freelance copywriter needs, with research, revisions and non-billable time included. Free, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/freelance-rate/copywriter/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Copywriter Rate Calculator">
+<meta property="og:description" content="Turn an income target into an hourly and per-project rate that pays for research, revisions and the briefs that go nowhere.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/freelance-rate/copywriter/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Copywriter Rate Calculator",
+      "url": "https://tlschs10038.github.io/tools/freelance-rate/copywriter/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Work out the hourly and project rate a freelance copywriter needs, with research, revisions and non-billable time included. Free, nothing uploaded.",
+      "featureList": [
+        "Rate from a take-home target",
+        "Non-billable share for pitching and research",
+        "Low fixed costs, as writing has few",
+        "Hourly, day and month figures",
+        "The hourly rate behind a per-word price",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do I set a per-word rate?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Start from the hourly rate on this page, estimate the hours a piece takes including research and revisions, multiply, then divide by the word count. The result is a per-word rate that actually funds the work."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 10 cents a word too low?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the hours behind it. At $91 an hour, a 1,000-word piece that takes two hours needs a fee of about twice that — far above 10 cents a word. The rate per word only makes sense against the time it takes."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I charge for research separately?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Either separately or inside a word rate built to cover it. What you should not do is quote a word rate that assumes the research is free, which is how experienced writers end up earning less per hour than beginners."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is a fair kill fee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "A quarter of the fee if the project is cancelled before drafting, half if it is cancelled after. The point is to cover the research and the slot you reserved, not to punish the client."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need business insurance as a writer?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Professional indemnity is rarely demanded below the corporate market, but it appears in publishing and financial work. If a client asks, price the policy into the fixed costs rather than absorbing it."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Freelance rate calculator",
+          "item": "https://tlschs10038.github.io/tools/freelance-rate/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Copywriter rate calculator",
+          "item": "https://tlschs10038.github.io/tools/freelance-rate/copywriter/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Freelance rate</a>
+      <a href="../../time-card/" class="hide-sm">Time card</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Freelancing · Copywriting</p>
+      <h1>What a thousand words has to earn</h1>
+      <p class="lede">Per-word pricing hides the two costs that decide a copywriter’s year: the research before the first sentence and the revisions after the last. The hourly rate underneath the word rate is what tells you whether the job is worth taking.</p>
+      <p class="lt-preset"><b>Preset</b> $75,000 to keep, 27% tax, 35% of the week non-billable, $350 a month in costs. <span>A writer with a laptop, a research subscription and no studio.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your numbers</h2>
+        <button type="button" class="link" id="ltReset">Reset</button>
+      </div>
+      <div class="field">
+        <label for="target">Income you want to keep, a year after tax</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="target" name="target" type="text" inputmode="decimal" autocomplete="off" value="75,000">
+        </div>
+        <span class="hint">What has to reach your account. Tax is added back on top of it.</span>
+      </div>
+      <div class="field">
+        <label for="taxPct">Income tax and self-employment contributions</label>
+        <div class="input-group">
+          <input id="taxPct" name="taxPct" type="text" inputmode="decimal" autocomplete="off" value="27">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">The share taken out of profit. One flat rate is enough here.</span>
+      </div>
+      <div class="field">
+        <label for="nonBillPct">Share of the week that is not billable</label>
+        <div class="input-group">
+          <input id="nonBillPct" name="nonBillPct" type="text" inputmode="decimal" autocomplete="off" value="35">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Pitching, briefs, research, interviews, editing, invoicing, and the proposals that never become work.</span>
+      </div>
+      <div class="field">
+        <label for="fixedMonthly">Fixed business costs, a month</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="fixedMonthly" name="fixedMonthly" type="text" inputmode="decimal" autocomplete="off" value="350">
+        </div>
+        <span class="hint">Research tools, cloud storage, a website, accounting, professional memberships, the occasional book.</span>
+      </div>
+      <div class="field">
+        <label for="hoursPerDay">Hours at the desk, a working day</label>
+        <div class="input-group">
+          <input id="hoursPerDay" name="hoursPerDay" type="text" inputmode="decimal" autocomplete="off" value="8">
+          <span class="suffix">h</span>
+        </div>
+        <span class="hint">Desk hours, not billable hours.</span>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Reset to the example</button>
+      </div>
+      <p class="hint tc-save">Days off are fixed at 15 vacation days, 10 public holidays and 5 sick days for this page. Nothing is stored and nothing is sent anywhere.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Your rate has to be at least</p>
+        <p class="summary-big"><span data-out="hourly">$91</span><span style="font-size:18px;color:var(--summary-mut);font-weight:400">&nbsp;an hour</span></p>
+        <p class="summary-real">or <b data-out="daily">$730</b> a day · <b data-out="netHour">$63</b> of it reaches you</p>
+        <div class="summary-grid">
+          <div><span class="k">Per week</span><span class="v" data-out="weekly">$2,372</span></div>
+          <div><span class="k">Per month</span><span class="v" data-out="monthly">$9,094</span></div>
+          <div><span class="k">Billable hours</span><span class="v"><span data-out="billableHours">1,196</span> <small>a year</small></span></div>
+        </div>
+        <p class="summary-note" id="ltNote">To keep $75,000 at 27% tax and $350 a month in costs, you have to invoice about $109,122 a year: 1,196 billable hours at $91 an hour.</p>
+      </section>
+      <section class="panel figure-card">
+        <h2>Where the money goes</h2>
+        <ul class="kv-list">
+          <li><span class="k">Revenue you invoice</span><span class="v" data-out="revenue">$109,122</span></li>
+          <li><span class="k">Fixed and percentage costs</span><span class="v">$6,382</span></li>
+          <li><span class="k">Tax on profit</span><span class="v">$27,740</span></li>
+          <li class="is-total"><span class="k">What you keep</span><span class="v" data-out="takeHome">$75,000</span></li>
+          <li><span class="k">That is, per month</span><span class="v">$6,250</span></li>
+        </ul>
+        <p class="figure-basis">Includes $4,200 of fixed costs a year and 2% of revenue in fees. No pension or health insurance is added unless you put it in the monthly costs.</p>
+      </section>
+      <section class="panel figure-card">
+        <h2>Your working year</h2>
+        <ul class="kv-list">
+          <li><span class="k">Weekdays in a year</span><span class="v">260</span></li>
+          <li><span class="k">Days off</span><span class="v">30 <small>vacation, holidays, sick</small></span></li>
+          <li><span class="k">Working days</span><span class="v">230</span></li>
+          <li><span class="k">Hours at the desk</span><span class="v">1,840</span></li>
+          <li class="is-total"><span class="k">Hours you can bill</span><span class="v"><span data-out="billableHours2">1,196</span> <small>= <span data-out="billableWeek">26.0</span> a week</small></span></li>
+        </ul>
+        <p class="figure-basis">230 working days; a third of the desk hours produce no invoice.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Hourly rate</span><span class="v">$91</span></div>
+      <div><span class="k">Day rate</span><span class="v">$730</span></div>
+      <div><span class="k">Billable hours</span><span class="v">1,196 a year</span></div>
+      <div><span class="k">Revenue needed</span><span class="v">$109,122</span></div>
+      <div><span class="k">You keep</span><span class="v">$75,000</span></div>
+      <div><span class="k">Per billable hour</span><span class="v">$63</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="word-rate">
+      <h2 id="word-rate">The word rate is a price for the finished piece</h2>
+      <p>A 1,000-word article at 20 cents a word is $200. If it takes three hours including the research and one revision, that is about $67 an hour. If the client sends a 40-page source document and asks for two rewrites, it is $40. The word rate did not change; the job did.</p>
+      <p>That is why the hourly figure at the top of this page matters even to a writer who never bills by the hour. It is the floor under a word rate: divide the fee by the hours you expect, and if the result is below $91, the word rate is too low for that brief.</p>
+    </section>
+    <section aria-labelledby="numbers">
+      <h2 id="numbers">The numbers this page carries</h2>
+      <p>To keep $75,000 after 27% tax and $350 a month in costs, the business needs about $109,122 of invoiced work. Over 1,196 billable hours — 26.0 a week — that is $91 an hour, $730 a day and $9,094 a month, with $63 of each hour reaching you.</p>
+      <p>A writer who bills 20 hours a week and spends the rest on marketing is not failing at the craft; they are running a business with a 35% non-billable share. The rate is what makes that structure work.</p>
+    </section>
+    <section aria-labelledby="research">
+      <h2 id="research">Research is the invisible half</h2>
+      <p>A feature that reads easily usually rests on interviews, two source documents and a fact-check. None of that appears in a word count. Quote for it explicitly — a research fee, a per-interview line, or a word rate that assumes two hours of reading per thousand words — or it is done for free.</p>
+      <p>Interviews are worth scheduling in blocks. Three half-hour calls on one afternoon cost less in lost focus than three spread across a week, and the difference shows up in the hours the calculator divides by.</p>
+    </section>
+    <section aria-labelledby="revisions">
+      <h2 id="revisions">Revisions, kill fees and the brief that changes</h2>
+      <p>Two rounds of revision inside the fee is a fair standard, with the scope of each round defined: line edits within the brief are one thing, a new angle is another. A third round should be priced, and a project cancelled after the research should carry a kill fee — 25% to 50% depending on how far it got.</p>
+      <p>The most expensive brief is the one that keeps moving. If the audience, the offer or the tone changes after the first draft, that is a new project, not a revision, and saying so on the day is easier than saying it at invoicing.</p>
+      <div class="callout"><b>Ghostwriting is priced differently.</b> A byline carries value for the client, and losing it costs you portfolio material. Ghostwritten work usually commands 20% to 30% more than the same piece under your own name.</div>
+    </section>
+    <section aria-labelledby="portfolio">
+      <h2 id="portfolio">The work that produces the next job</h2>
+      <p>Portfolio upkeep, pitches and the sample you write for free to win a client all sit in the non-billable share. Keep that share honest: a writer who counts pitching as billable is comparing a rate against hours that were never invoiced, and the year comes up short.</p>
+      <p>One habit pays for itself: keep a short record of each project’s hours. After ten projects the pattern is obvious, and the next quote is a calculation rather than a guess.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>How do I set a per-word rate?</summary>
+          <div class="answer"><p>Start from the hourly rate on this page, estimate the hours a piece takes including research and revisions, multiply, then divide by the word count. The result is a per-word rate that actually funds the work.</p></div>
+        </details>
+        <details>
+          <summary>Is 10 cents a word too low?</summary>
+          <div class="answer"><p>It depends on the hours behind it. At $91 an hour, a 1,000-word piece that takes two hours needs a fee of about twice that — far above 10 cents a word. The rate per word only makes sense against the time it takes.</p></div>
+        </details>
+        <details>
+          <summary>Should I charge for research separately?</summary>
+          <div class="answer"><p>Either separately or inside a word rate built to cover it. What you should not do is quote a word rate that assumes the research is free, which is how experienced writers end up earning less per hour than beginners.</p></div>
+        </details>
+        <details>
+          <summary>What is a fair kill fee?</summary>
+          <div class="answer"><p>A quarter of the fee if the project is cancelled before drafting, half if it is cancelled after. The point is to cover the research and the slot you reserved, not to punish the client.</p></div>
+        </details>
+        <details>
+          <summary>Do I need business insurance as a writer?</summary>
+          <div class="answer"><p>Professional indemnity is rarely demanded below the corporate market, but it appears in publishing and financial work. If a client asks, price the policy into the fixed costs rather than absorbing it.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A 260-weekday year, less 30 days off.</li>
+        <li>Non-billable time is a flat 35% of every working day.</li>
+        <li>Tax is one flat rate on profit; deductions and bands are not modelled.</li>
+        <li>Fixed costs are level through the year.</li>
+        <li>Percentage costs apply to revenue, not profit.</li>
+        <li>Kill fees, licensing and royalties are not modelled.</li>
+      </ul>
+      <p class="source-note">US self-employment tax of 15.3% on net earnings (Internal Revenue Service Schedule SE); the working-year and non-billable conventions are planning assumptions rather than published statistics. Read 13 December 2026.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other trades</h2>
+      <p class="lt-more-lede">The same calculation with the costs and billable share a different trade carries.</p>
+      <ul class="lt-links">
+        <li><a href="../web-developer/">Web developer<small>Project work, retainers, non-billable build time</small></a></li>
+        <li><a href="../graphic-designer/">Graphic designer<small>Revisions, software, file handover</small></a></li>
+        <li><a href="../copywriter/" aria-current="page">Copywriter<small>Research, revisions, per-word pricing</small></a></li>
+        <li><a href="../photographer/">Photographer<small>Shoot days, edit days, gear and licensing</small></a></li>
+        <li><a href="../video-editor/">Video editor<small>Footage ratios, revisions, storage</small></a></li>
+        <li><a href="../virtual-assistant/">Virtual assistant<small>Hour blocks, availability, small costs</small></a></li>
+        <li><a href="../consultant/">Consultant<small>Day rates, proposals, travel</small></a></li>
+        <li><a href="../tutor/">Tutor<small>Evening sessions, seasonal demand, packages</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../freelance-rate/">The full freelance rate calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what your own pricing requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Copywriter rate calculator</span>
+      <div class="foot-links">
+        <a href="../">Freelance rate</a>
+        <a href="../../time-card/">Time card</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "rate",
+  "target": "75,000",
+  "taxPct": "27",
+  "nonBillPct": "35",
+  "fixedMonthly": "350",
+  "hoursPerDay": "8",
+  "vacationDays": 15,
+  "holidayDays": 10,
+  "sickDays": 5,
+  "variablePct": 2
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

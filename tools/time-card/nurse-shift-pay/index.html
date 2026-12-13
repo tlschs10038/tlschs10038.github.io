@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Nurse Shift Pay Calculator — 12-Hour Shifts, Nights and Overtime</title>
+<meta name="description" content="Free nurse shift pay calculator: four 12-hour shifts with a night shift that crosses midnight, overtime after 40 hours, gross pay before differentials.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/nurse-shift-pay/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Nurse Shift Pay Calculator">
+<meta property="og:description" content="Four twelve-hour shifts, a night shift that ends after midnight, and the overtime they produce, calculated hour by hour.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/nurse-shift-pay/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Nurse Shift Pay Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/nurse-shift-pay/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free nurse shift pay calculator: four 12-hour shifts with a night shift that crosses midnight, overtime after 40 hours, gross pay before differentials.",
+      "featureList": [
+        "Night shifts that end after midnight, credited to the start day",
+        "Four 12-hour shifts and the 48 hours they make",
+        "Overtime after 40 h a week, at 1.5×",
+        "30-minute unpaid break per shift",
+        "California 12-hour daily rules noted",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does four 12-hour shifts always mean eight hours of overtime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "In a state that tests only the workweek, yes: four twelve-hour shifts are 48 paid hours, which is eight over forty. In California, where the daily rule applies, the same shifts produce much more overtime because each shift past eight hours carries a premium of its own."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a night shift credited to the day it started?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "On this card, yes. A 19:00 to 07:30 shift is 11½ hours on the start date. That matches how most payroll systems assign the hours, and it keeps a Sunday-start pay period from splitting one shift across two weeks."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do shift differentials increase overtime pay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "They increase the regular rate, so they increase the overtime rate with it. Put the base rate in the card to see the hours, then remember that overtime on a differential is paid at 1.5× the higher regular rate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the unpaid meal break on a 12-hour shift legal?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "That depends on the state. California requires a second meal period on a shift over ten hours and allows only limited waivers; many other states have no meal requirement at all. A break that was not taken should not be deducted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my employer require a fifth shift?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Some states restrict mandatory overtime for hospital staff, but most allow it with a premium. The hour limits in those statutes are worth knowing before refusing a shift; the pay for hours worked is owed regardless."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Nurse shift pay calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/nurse-shift-pay/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Nursing</p>
+      <h1>Four twelves, and the overtime they carry</h1>
+      <p class="lede">A nurse’s week is built from twelve-hour shifts, so the hours arrive in blocks that cross midnight and push past forty faster than a five-day week. This card is preset for a four-shift week, with the overnight shift read the way payroll reads it.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 40 h a week, on four 12-hour night shifts. <span>Each shift runs 19:00 to 07:30 with a 30-minute break, and is credited to the day it started.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="42.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$2,184.00</span></p>
+        <p class="summary-real" id="ltReal">48h 00m worked · 8h 00m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">48h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">8h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 40 h a week at 1.5×. 48.00 h at $42.00 an hour comes to $2,184.00 before tax, of which $168.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $42.00</small></span><span class="v">$1,680.00</span></li>
+          <li><span class="k">Overtime <small>8h 00m × $63.00</small></span><span class="v">$504.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$2,184.00</span></li>
+          <li><span class="k">The same hours at straight time <small>48.00 h × $42.00</small></span><span class="v">$2,016.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$168.00</span></li>
+        </ul>
+        <p class="figure-basis">The fourth shift is where the week passes forty: its last eight hours are overtime.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">48h 00m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">8h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$2,184.00</span></div>
+      <div><span class="k">Premium</span><span class="v">$168.00</span></div>
+      <div><span class="k">Hours per shift</span><span class="v">12</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="four-twelves">
+      <h2 id="four-twelves">Why four twelves is 48 hours, not 40</h2>
+      <p>The shift on this card runs 19:00 to 07:30 — twelve and a half hours on the clock, less the half-hour meal, so twelve paid — and four of them come to 48h 00m, exactly forty-eight. The fourth shift passes the forty-hour line before it ends, so 8h 00m of the week is overtime and 40h 00m is straight.</p>
+      <p>At $42.00 an hour the week is $2,184.00 before any differential, and $168.00 of that is the premium. A night differential, a weekend rate or a charge-nurse supplement is not in the card; those go into the regular rate first, which raises the value of every overtime hour as well.</p>
+    </section>
+    <section aria-labelledby="night">
+      <h2 id="night">The shift that ends tomorrow</h2>
+      <p>A shift entered as 19:00 to 07:30 is read as running past midnight, so it counts as 11½ hours on the day it started rather than a negative figure. That is how payroll records it and how the card treats it, and it matters for a pay period that starts at midnight on Sunday: a Saturday night shift belongs to Saturday, even though most of it is worked on Sunday.</p>
+      <p>If your unit uses 8-hour shifts, enter them as they come and the card behaves like any weekly time card. The 12-hour pattern only changes the arithmetic because it puts more hours into fewer days, which is what pushes the fourth shift over forty.</p>
+    </section>
+    <section aria-labelledby="state-rules">
+      <h2 id="state-rules">Where the state changes the answer</h2>
+      <p>In California, a 12-hour shift triggers daily overtime: 1.5× after eight hours and 2× after twelve, so a 12-hour shift with a meal is eight regular hours and 3½ at time and a half. Hospitals there often use an alternative workweek of three twelves, adopted by a staff vote, which moves the daily threshold to the scheduled shift length.</p>
+      <p>Colorado pays daily overtime after twelve hours rather than eight, and twelve consecutive hours count even when no single workday reaches twelve. Nevada adds a daily threshold only for staff paid under $18.00 an hour. Most other states test the week alone, which is the preset here.</p>
+      <div class="callout"><b>Meal-break waivers are real, and narrower than they look.</b> A 12-hour shift in California requires two meal periods, and the second one can be waived only by written agreement in limited circumstances. A missed meal is paid as an extra hour at the regular rate, not as overtime.</div>
+    </section>
+    <section aria-labelledby="differentials">
+      <h2 id="differentials">Differentials, call shifts and bonuses</h2>
+      <p>Night and weekend differentials, shift bonuses, and non-discretionary attendance or retention bonuses all belong in the regular rate for the week. That means a $3 night differential on a 48-hour week raises the overtime rate, not just the base hours. A discretionary bonus paid at the employer’s sole option is the exception.</p>
+      <p>Call-in pay and on-call pay are different again: time actually worked on a call is hours worked, while being available without being called may be paid under a policy without counting as hours. The card can only record the hours you worked, so keep the call log beside it.</p>
+    </section>
+    <section aria-labelledby="mandatory">
+      <h2 id="mandatory">Mandatory overtime and the shift you cannot refuse</h2>
+      <p>Several states restrict mandatory overtime for nurses and other hospital staff, generally by allowing a refusal after a scheduled shift when the employer cannot show an emergency. The restriction does not reduce pay for hours actually worked — it limits what the employer can require — so the card stays the same either way.</p>
+      <p>What the card does not do is track licence renewal, continuing education or the unpaid handover that runs past the clock. If the handover is required, it is working time; if it is a courtesy, it is not. That judgement is worth making consistently, because it is the one managers dispute most often.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does four 12-hour shifts always mean eight hours of overtime?</summary>
+          <div class="answer"><p>In a state that tests only the workweek, yes: four twelve-hour shifts are 48 paid hours, which is eight over forty. In California, where the daily rule applies, the same shifts produce much more overtime because each shift past eight hours carries a premium of its own.</p></div>
+        </details>
+        <details>
+          <summary>Is a night shift credited to the day it started?</summary>
+          <div class="answer"><p>On this card, yes. A 19:00 to 07:30 shift is 11½ hours on the start date. That matches how most payroll systems assign the hours, and it keeps a Sunday-start pay period from splitting one shift across two weeks.</p></div>
+        </details>
+        <details>
+          <summary>Do shift differentials increase overtime pay?</summary>
+          <div class="answer"><p>They increase the regular rate, so they increase the overtime rate with it. Put the base rate in the card to see the hours, then remember that overtime on a differential is paid at 1.5× the higher regular rate.</p></div>
+        </details>
+        <details>
+          <summary>Is the unpaid meal break on a 12-hour shift legal?</summary>
+          <div class="answer"><p>That depends on the state. California requires a second meal period on a shift over ten hours and allows only limited waivers; many other states have no meal requirement at all. A break that was not taken should not be deducted.</p></div>
+        </details>
+        <details>
+          <summary>Can my employer require a fifth shift?</summary>
+          <div class="answer"><p>Some states restrict mandatory overtime for hospital staff, but most allow it with a premium. The hour limits in those statutes are worth knowing before refusing a shift; the pay for hours worked is owed regardless.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The federal 40-hour workweek is applied; no state daily threshold is used.</li>
+        <li>A shift ending earlier than it started is credited to the following day and counted on the start date.</li>
+        <li>The 30-minute meal break is deducted from each shift.</li>
+        <li>Differentials, bonuses, charge pay and on-call pay are not added to the rate.</li>
+        <li>Licence time, education and unpaid handover are outside the card.</li>
+        <li>The result is gross pay before tax and deductions.</li>
+      </ul>
+      <p class="source-note">Fair Labor Standards Act, 29 U.S.C. § 207 (overtime); California Labor Code § 510 and § 512 and the wage orders on meal periods and alternative workweeks; Colorado COMPS Order #40 rule 4; Nevada NRS 608.018. The example is a schedule, not a pay scale. Read 13 December 2026.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/" aria-current="page">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what overtime law where you work requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Nurse shift pay calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "42.00",
+  "days": [
+    [
+      "19:00",
+      "07:30",
+      "30"
+    ],
+    [
+      "19:00",
+      "07:30",
+      "30"
+    ],
+    [
+      "19:00",
+      "07:30",
+      "30"
+    ],
+    [
+      "19:00",
+      "07:30",
+      "30"
+    ],
+    [
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "weekly",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

@@ -81,7 +81,7 @@
   }
 
   function blankDay(name) {
-    return { name: name, date: '', minutes: 0, breakMinutes: 0, filled: 0, overnight: false, regularMinutes: 0, otMinutes: 0 };
+    return { name: name, date: '', minutes: 0, breakMinutes: 0, filled: 0, overnight: false, regularMinutes: 0, otMinutes: 0, doubleMinutes: 0 };
   }
 
   /* One week. Overtime is split day by day so the table can show where it came
@@ -110,18 +110,30 @@
     var dailyThreshold = Math.max(0, options.dailyThreshold) * 60;
     var weeklyThreshold = Math.max(0, options.weeklyThreshold) * 60;
     var rule = options.otRule;
+    /* A second, higher daily tier — California's double time after 12 hours.
+       Zero means the tier is switched off, which is every rule but a daily one. */
+    var doubleThreshold = Math.max(0, options.doubleThreshold || 0) * 60;
+    if (doubleThreshold <= dailyThreshold) doubleThreshold = 0;
 
     if (rule === 'daily') {
       out.forEach(function (row) {
         var regular = Math.min(row.minutes, dailyThreshold);
         row.regularMinutes = regular;
         row.otMinutes = row.minutes - regular;
+        if (doubleThreshold) {
+          row.doubleMinutes = Math.max(0, row.minutes - doubleThreshold);
+          row.otMinutes = row.minutes - regular - row.doubleMinutes;
+        }
       });
     } else if (rule === 'both') {
       out.forEach(function (row) {
         var regular = Math.min(row.minutes, dailyThreshold);
         row.regularMinutes = regular;
         row.otMinutes = row.minutes - regular;
+        if (doubleThreshold) {
+          row.doubleMinutes = Math.max(0, row.minutes - doubleThreshold);
+          row.otMinutes = row.minutes - regular - row.doubleMinutes;
+        }
       });
       var running = 0;
       out.forEach(function (row) {
@@ -144,11 +156,13 @@
 
     var regular = 0;
     var overtime = 0;
+    var doubleTime = 0;
     var breaks = 0;
     var worked = 0;
     out.forEach(function (row) {
       regular += row.regularMinutes;
       overtime += row.otMinutes;
+      doubleTime += row.doubleMinutes;
       breaks += row.breakMinutes;
       if (row.minutes > 0) worked++;
     });
@@ -158,6 +172,7 @@
       minutes: total,
       regularMinutes: regular,
       otMinutes: overtime,
+      doubleMinutes: doubleTime,
       breakMinutes: breaks,
       daysWorked: worked
     };
@@ -169,6 +184,10 @@
     var rateValid = isFinite(rate) && rate > 0;
     var multiplier = number(state.overtimeMultiplier);
     if (!isFinite(multiplier) || multiplier <= 0) multiplier = 1.5;
+    var doubleMultiplier = number(state.doubleMultiplier);
+    if (!isFinite(doubleMultiplier) || doubleMultiplier <= 0) doubleMultiplier = 2;
+    var doubleThreshold = number(state.doubleThreshold);
+    if (!isFinite(doubleThreshold) || doubleThreshold < 0) doubleThreshold = 0;
 
     var dailyThreshold = number(state.dailyThreshold);
     if (!isFinite(dailyThreshold) || dailyThreshold < 0) dailyThreshold = 8;
@@ -179,7 +198,8 @@
       rounding: number(state.rounding) || 0,
       otRule: state.otRule === 'daily' || state.otRule === 'both' ? state.otRule : 'weekly',
       dailyThreshold: dailyThreshold,
-      weeklyThreshold: weeklyThreshold
+      weeklyThreshold: weeklyThreshold,
+      doubleThreshold: doubleThreshold
     };
 
     var weeks = (state.weeks || []).map(function (days, index) {
@@ -191,19 +211,22 @@
     var minutes = 0;
     var regularMinutes = 0;
     var otMinutes = 0;
+    var doubleMinutes = 0;
     var breakMinutes = 0;
     var daysWorked = 0;
     weeks.forEach(function (week) {
       minutes += week.minutes;
       regularMinutes += week.regularMinutes;
       otMinutes += week.otMinutes;
+      doubleMinutes += week.doubleMinutes;
       breakMinutes += week.breakMinutes;
       daysWorked += week.daysWorked;
     });
 
     var regularPay = rateValid ? (rate * regularMinutes) / 60 : NaN;
     var overtimePay = rateValid ? (rate * multiplier * otMinutes) / 60 : NaN;
-    var gross = rateValid ? regularPay + overtimePay : NaN;
+    var doublePay = rateValid ? (rate * doubleMultiplier * doubleMinutes) / 60 : NaN;
+    var gross = rateValid ? regularPay + overtimePay + doublePay : NaN;
     var straight = rateValid ? (rate * minutes) / 60 : NaN;
 
     return {
@@ -211,17 +234,21 @@
       minutes: minutes,
       regularMinutes: regularMinutes,
       otMinutes: otMinutes,
+      doubleMinutes: doubleMinutes,
       breakMinutes: breakMinutes,
       daysWorked: daysWorked,
       rate: rate,
       rateValid: rateValid,
       multiplier: multiplier,
+      doubleMultiplier: doubleMultiplier,
       rule: options.otRule,
       dailyThreshold: dailyThreshold,
       weeklyThreshold: weeklyThreshold,
+      doubleThreshold: doubleThreshold,
       rounding: options.rounding,
       regularPay: regularPay,
       overtimePay: overtimePay,
+      doublePay: doublePay,
       gross: gross,
       straight: straight,
       premium: rateValid ? gross - straight : NaN,

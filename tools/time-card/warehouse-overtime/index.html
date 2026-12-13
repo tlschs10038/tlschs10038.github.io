@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Warehouse Overtime Calculator — Ten-Hour Shifts and Peak Season</title>
+<meta name="description" content="Free warehouse overtime calculator: five 10-hour shifts, overtime after 40 hours, and the peak-season week calculated hour by hour.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/warehouse-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Warehouse Overtime Calculator">
+<meta property="og:description" content="Five ten-hour shifts, the ten hours of overtime they produce, and what peak-season mandatory overtime really costs.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/warehouse-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Warehouse Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/warehouse-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free warehouse overtime calculator: five 10-hour shifts, overtime after 40 hours, and the peak-season week calculated hour by hour.",
+      "featureList": [
+        "Five 10-hour shifts, overtime after 40 h a week",
+        "The peak-season fifth day shown as overtime",
+        "Unpaid break per shift, editable hourly rate",
+        "Overtime premiums and productivity pay explained",
+        "Night and weekend shifts recorded the same way",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is a ten-hour day overtime in a warehouse?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not under federal law or in most states. The premium starts after forty hours in the week, so four tens are straight time and a fifth day is where the overtime appears. California, Nevada and a few other states add a daily test."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How much does an extra shift cost?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Ten hours at 1.5× is fifteen hours of base pay. In the example, the fifth day adds $105.00 of premium on top of the ten hours it would cost at straight time."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a productivity bonus change overtime pay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If the bonus is non-discretionary, it is part of the regular rate. Overtime is then calculated on total weekly earnings divided by hours worked, which is higher than the base rate."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my employer require overtime in peak season?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Most states allow mandatory overtime with the premium paid, subject to shift-length limits in a few. A policy against unauthorised overtime does not remove the obligation to pay for hours that were worked and accepted."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is pre-shift stretching paid?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "If it is required, it is working time and must be paid. A voluntary warm-up before clocking in is not, but a mandatory one is, and it counts toward the forty."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Warehouse overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/warehouse-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Warehouse</p>
+      <h1>Warehouse weeks: ten hours a day, and the fifth day</h1>
+      <p class="lede">A warehouse week is often four tens with a fifth day added in peak season. The premium is not in the long days — it is in the hours past forty, which is why the extra day costs an employer half again as much per hour as the schedule suggests.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 40 h a week, on five 10-hour shifts. <span>The fifth shift is almost entirely overtime: only the first hours of Friday bring the week to forty.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="21.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$1,155.00</span></p>
+        <p class="summary-real" id="ltReal">50h 00m worked · 10h 00m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">50h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">10h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 40 h a week at 1.5×. 50.00 h at $21.00 an hour comes to $1,155.00 before tax, of which $105.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $21.00</small></span><span class="v">$840.00</span></li>
+          <li><span class="k">Overtime <small>10h 00m × $31.50</small></span><span class="v">$315.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$1,155.00</span></li>
+          <li><span class="k">The same hours at straight time <small>50.00 h × $21.00</small></span><span class="v">$1,050.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$105.00</span></li>
+        </ul>
+        <p class="figure-basis">Under a weekly rule the ten-hour days are straight time until Friday afternoon crosses forty.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">50h 00m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">10h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$1,155.00</span></div>
+      <div><span class="k">Premium</span><span class="v">$105.00</span></div>
+      <div><span class="k">Cost of the fifth day</span><span class="v">$105.00</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="five-tens">
+      <h2 id="five-tens">Where the ten hours of overtime come from</h2>
+      <p>Five days from seven to half past five, with half an hour off, are ten hours each. That is 50h 00m in the week, and because the federal rule tests only the week, the first four days are straight time and Friday carries the premium: 40h 00m at the regular rate and 10h 00m at 1.5×. At $21.00 an hour the week is $1,155.00, of which $105.00 is the premium.</p>
+      <p>The number worth remembering is that last one. Adding the fifth day does not cost ten hours of pay; it costs fifteen hours of pay at the base rate. That is why peak-season schedules are expensive in a way the roster does not always show.</p>
+    </section>
+    <section aria-labelledby="four-tens">
+      <h2 id="four-tens">Four tens against five eights</h2>
+      <p>A four-day week of ten-hour shifts is 40 hours, no overtime, and three days off. The same 40 hours as five eights is also straight time. Neither schedule costs an employer a premium, which is why the four-ten pattern spread through distribution work: it gives the employee a longer weekend without adding to the wage bill.</p>
+      <p>The pattern only becomes expensive when a fifth day is added, or when the shifts stretch past ten. A 4×10 schedule with a ten-and-a-half-hour day is 42 hours: two of those hours are overtime, and they are the ones at the end of the week.</p>
+    </section>
+    <section aria-labelledby="state">
+      <h2 id="state">The states that change the fifth day</h2>
+      <p>California pays a daily premium after eight hours and double time after twelve, so a ten-hour day there is eight regular hours and two at 1.5× before the week is considered. Nevada does the same for staff paid under $18.00 an hour. Colorado and Alaska use a daily threshold of eight or twelve depending on the test applied, and Oregon adds a ten-hour daily rule only in manufacturing.</p>
+      <p>In those states the fifth day is not where the overtime starts — it starts on Monday afternoon. The card’s preset is the weekly rule that covers most warehouses; if you are in California or Nevada, the time-card page for that state has the right preset.</p>
+    </section>
+    <section aria-labelledby="productivity">
+      <h2 id="productivity">Productivity pay and off-the-clock work</h2>
+      <p>Some warehouses pay a base rate plus a productivity bonus per unit or per task. The bonus is part of the regular rate when it is not discretionary, which means overtime is calculated on the total divided by hours worked, not on the base rate alone. A picker on a $19 base with a $2 productivity average has a regular rate of $21 for overtime purposes.</p>
+      <p>The more common problem is work that never reaches the clock: pre-shift stretching that the employer requires, a queue that keeps the crew after clock-out, or a supervisor who asks for five more minutes without recording them. Required work is hours worked. A card built from the real times is the record that makes the difference visible.</p>
+      <div class="callout"><b>Attendance policies do not change hours.</b> A no-overtime policy, an attendance point system or a warning for unauthorised hours does not remove the obligation to pay for hours the employer knew about and accepted.</div>
+    </section>
+    <section aria-labelledby="breaks">
+      <h2 id="breaks">Breaks on a ten-hour shift</h2>
+      <p>Federal law does not require a meal break, but short breaks of five to twenty minutes must be paid, and a meal period of thirty minutes or more can be unpaid only if the employee is completely relieved of duty. Many warehouses run two paid rest breaks and one unpaid meal on a ten-hour shift; the card should deduct the meal and nothing else.</p>
+      <p>State rules sometimes add more: California requires a second meal period after ten hours, and Washington requires a paid rest break for every four hours worked. Where a break is required and missed, the remedy is usually a premium payment, not an adjustment to the overtime calculation.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is a ten-hour day overtime in a warehouse?</summary>
+          <div class="answer"><p>Not under federal law or in most states. The premium starts after forty hours in the week, so four tens are straight time and a fifth day is where the overtime appears. California, Nevada and a few other states add a daily test.</p></div>
+        </details>
+        <details>
+          <summary>How much does an extra shift cost?</summary>
+          <div class="answer"><p>Ten hours at 1.5× is fifteen hours of base pay. In the example, the fifth day adds $105.00 of premium on top of the ten hours it would cost at straight time.</p></div>
+        </details>
+        <details>
+          <summary>Does a productivity bonus change overtime pay?</summary>
+          <div class="answer"><p>If the bonus is non-discretionary, it is part of the regular rate. Overtime is then calculated on total weekly earnings divided by hours worked, which is higher than the base rate.</p></div>
+        </details>
+        <details>
+          <summary>Can my employer require overtime in peak season?</summary>
+          <div class="answer"><p>Most states allow mandatory overtime with the premium paid, subject to shift-length limits in a few. A policy against unauthorised overtime does not remove the obligation to pay for hours that were worked and accepted.</p></div>
+        </details>
+        <details>
+          <summary>Is pre-shift stretching paid?</summary>
+          <div class="answer"><p>If it is required, it is working time and must be paid. A voluntary warm-up before clocking in is not, but a mandatory one is, and it counts toward the forty.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The federal 40-hour workweek is applied; no daily threshold is used.</li>
+        <li>Hours are counted in the order worked, so Friday holds the overtime.</li>
+        <li>The unpaid meal break is deducted per shift in whole minutes.</li>
+        <li>Productivity bonuses and shift differentials are not added to the rate; the rate you type is used.</li>
+        <li>State daily overtime rules are described, not applied.</li>
+        <li>The result is gross pay before tax and deductions.</li>
+      </ul>
+      <p class="source-note">Fair Labor Standards Act, 29 U.S.C. § 207 and the Department of Labor’s rules on hours worked and the regular rate (29 C.F.R. part 778); state daily rules from California Labor Code § 510 and Nevada NRS 608.018. Read 13 December 2026.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/" aria-current="page">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what overtime law where you work requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Warehouse overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "21.00",
+  "days": [
+    [
+      "07:00",
+      "17:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "17:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "17:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "17:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "17:30",
+      "30"
+    ],
+    [
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "weekly",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

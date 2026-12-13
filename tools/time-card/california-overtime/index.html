@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>California Overtime Calculator — Daily and Double Time</title>
+<meta name="description" content="California overtime calculator: 1.5× after 8 hours a day or 40 a week, 2× after 12 hours, and the seventh-day rule. Free, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/california-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="California Overtime Calculator">
+<meta property="og:description" content="Time and a half after 8 hours a day or 40 a week, double time after 12, with the seventh-day rule explained.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/california-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "California Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/california-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "California overtime calculator: 1.5× after 8 hours a day or 40 a week, 2× after 12 hours, and the seventh-day rule. Free, nothing uploaded.",
+      "featureList": [
+        "Overtime after 8 h a day and 40 h a week, at 1.5×",
+        "Double time after 12 h in a day, at 2×",
+        "Daily split shown per day: regular, 1.5× and 2×",
+        "Unpaid break per shift, night shifts that pass midnight",
+        "Editable hourly rate and gross pay before tax",
+        "Calculated in the browser, nothing stored or uploaded"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does California pay double time after 12 hours even when I have not reached 40 in the week?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. The daily thresholds stand on their own. A single fourteen-hour Monday is eight regular hours, four at 1.5× and two at 2×, whatever the rest of the week holds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the seventh day always overtime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The seventh consecutive day worked in a workweek is paid at 1.5× for its first eight hours and 2× beyond that. Where the seventh day also passes forty hours in the week, each hour takes the greater treatment, not both added together."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is the regular rate found for a salaried employee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "For a non-exempt salaried employee the hourly regular rate is the weekly salary divided by forty, and the overtime premium is added on top of the salary rather than paid out of it. That rule comes from the wage orders, not from the salary itself."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do paid rest breaks count toward the eight hours?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Rest breaks of ten minutes or less are hours worked, so they count toward both the daily and the weekly totals. A meal period is unpaid and is deducted, which is why the break field on the card takes minutes rather than counting as time on the clock."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Why does my employer’s workday start at a different time from mine?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The workday is a consecutive 24 hours beginning at the same time every day, chosen by the employer. A shift that runs across that boundary can fall into two workdays for overtime purposes even though it was worked in one go."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "California overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/california-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · California</p>
+      <h1>California overtime, hour by hour</h1>
+      <p class="lede">California pays a premium twice over: 1.5× after eight hours in a day, 2× after twelve, and another scale on the seventh consecutive day. This card arrives with those rules set, so real times show which hours land in which tier.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 8 h a day or 40 h a week, 2× after 12 h in a day, on a week with a 13-hour Friday. <span>The seventh-day scale and the alternative workweek are described below.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="22.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$1,056.00</span></p>
+        <p class="summary-real" id="ltReal">45h 00m worked · 4h 00m overtime · 1h 00m at double time</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">45h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">4h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">1h 00m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 8 h a day or 40 h a week, at 1.5×, and 2× after 12 h in a day. 45.00 h at $22.00 an hour comes to $1,056.00 before tax, of which $66.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $22.00</small></span><span class="v">$880.00</span></li>
+          <li><span class="k">Overtime <small>4h 00m × $33.00</small></span><span class="v">$132.00</span></li>
+          <li><span class="k">Double time <small>1h 00m × $44.00</small></span><span class="v">$44.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$1,056.00</span></li>
+          <li><span class="k">The same hours at straight time <small>45.00 h × $22.00</small></span><span class="v">$990.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$66.00</span></li>
+        </ul>
+        <p class="figure-basis">Regular is up to 8 h a day and 40 h a week; OT is 1.5×, the 2× column is hours past 12 in a day.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">45h 00m</span></div>
+      <div><span class="k">Regular</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">4h 00m</span></div>
+      <div><span class="k">At 2×</span><span class="v">1h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$1,056.00</span></div>
+      <div><span class="k">Premium over straight time</span><span class="v">$66.00</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="what-the-law-says">
+      <h2 id="what-the-law-says">What California actually requires</h2>
+      <p>Labor Code section 510 sets three thresholds that run at once. Hours past eight in a workday, and hours past forty in a workweek, are paid at one and a half times the regular rate; hours past twelve in a workday are paid at double. The tests do not replace each other, and an employer may not average a long day against a short one to stay under the weekly line.</p>
+      <p>A workday is any consecutive 24 hours beginning at the same time each day, and a workweek is a fixed and recurring 168 hours. The employer chooses both. That is why a night shift can cross a workday boundary even when it feels like one stretch of work, and why the same hours can produce a different answer at two employers.</p>
+      <div class="callout"><b>One rate per hour, not two.</b> An hour past twelve is paid at double, not double plus time and a half. The card splits each day into regular, 1.5× and 2× hours so that no hour is counted in two tiers.</div>
+    </section>
+    <section aria-labelledby="example-week">
+      <h2 id="example-week">Where the example week lands</h2>
+      <p>The week loaded above is four eight-hour days and one long Friday: 45h 00m in total, of which 40h 00m is regular, 4h 00m at time and a half and 1h 00m at double time. At $22.00 an hour that comes to $1,056.00 before tax. The same hours at straight time would be $990.00, so the California tiers add $66.00.</p>
+      <p>Friday on its own produces all three tiers: eight regular hours up to the daily threshold, four at 1.5× up to the twelfth, and one at 2×. Add a sixth day and the week passes forty hours, which turns that day into overtime even if none of its hours passes eight. A seventh consecutive day brings in a separate scale — the first eight hours at 1.5× and anything beyond at 2× — which this page explains rather than automates.</p>
+    </section>
+    <section aria-labelledby="meals-and-rest">
+      <h2 id="meals-and-rest">Meals, rest breaks and the hour that is not overtime</h2>
+      <p>A meal period of thirty minutes is required on a shift of more than five hours, beginning before the end of the fifth hour, with a second thirty minutes on a shift of more than ten. It can be waived by mutual consent when the shift is six hours or less. Rest breaks of ten minutes for every four hours worked are paid time and count as hours worked, so they belong inside the daily total.</p>
+      <p>When a meal or rest break is not provided, the remedy under Labor Code section 226.7 is one additional hour of pay at the regular rate for each workday affected. That is a premium for the missed break, not an hour of overtime; it should not be entered as hours worked, or the card and the payslip will disagree by exactly that hour.</p>
+      <p>Split shifts carry a separate wage-order obligation in several industries: one extra hour at the minimum wage when a day is broken into separate stretches. It is not overtime either, but it is the other line that makes a hospitality payslip look larger than the clock times suggest.</p>
+    </section>
+    <section aria-labelledby="payslip">
+      <h2 id="payslip">Checking the card against a payslip</h2>
+      <p>Two things explain most differences. The regular rate is not always the hourly rate: a night-shift differential, a production bonus or a commission is included in the regular rate, so the overtime premium is calculated on a higher figure than the base wage. And some employers use an alternative workweek — four ten-hour days or three twelve-hour days, adopted by a two-thirds secret ballot — where the scheduled hours up to ten are straight time and the daily thresholds move to the scheduled day.</p>
+      <p>Rounding is permitted only if it does not systematically underpay over a run of shifts. If a card built from your actual clock times is a few minutes short on the payslip every day, in the same direction, the rounding convention is where to look.</p>
+    </section>
+    <section aria-labelledby="who-is-excluded">
+      <h2 id="who-is-excluded">Who these numbers do not cover</h2>
+      <p>Executives, administrative and professional employees who meet both the salary and the duties tests are exempt, and so are outside salespeople and employees under a collective agreement that already provides premium pay for hours over eight and over forty. Agricultural workers have their own schedule, phased in over several years, with different daily and weekly triggers.</p>
+      <p>If you are unsure which side of an exemption you fall on, the card still adds up the hours correctly. It cannot tell you whether the law owes you a premium for them, and it does not try.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does California pay double time after 12 hours even when I have not reached 40 in the week?</summary>
+          <div class="answer"><p>Yes. The daily thresholds stand on their own. A single fourteen-hour Monday is eight regular hours, four at 1.5× and two at 2×, whatever the rest of the week holds.</p></div>
+        </details>
+        <details>
+          <summary>Is the seventh day always overtime?</summary>
+          <div class="answer"><p>The seventh consecutive day worked in a workweek is paid at 1.5× for its first eight hours and 2× beyond that. Where the seventh day also passes forty hours in the week, each hour takes the greater treatment, not both added together.</p></div>
+        </details>
+        <details>
+          <summary>How is the regular rate found for a salaried employee?</summary>
+          <div class="answer"><p>For a non-exempt salaried employee the hourly regular rate is the weekly salary divided by forty, and the overtime premium is added on top of the salary rather than paid out of it. That rule comes from the wage orders, not from the salary itself.</p></div>
+        </details>
+        <details>
+          <summary>Do paid rest breaks count toward the eight hours?</summary>
+          <div class="answer"><p>Yes. Rest breaks of ten minutes or less are hours worked, so they count toward both the daily and the weekly totals. A meal period is unpaid and is deducted, which is why the break field on the card takes minutes rather than counting as time on the clock.</p></div>
+        </details>
+        <details>
+          <summary>Why does my employer’s workday start at a different time from mine?</summary>
+          <div class="answer"><p>The workday is a consecutive 24 hours beginning at the same time every day, chosen by the employer. A shift that runs across that boundary can fall into two workdays for overtime purposes even though it was worked in one go.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>An end time earlier than the start time is read as the following day, so 22:00–06:00 is eight hours.</li>
+        <li>The unpaid break is deducted from the shift it is entered on, in whole minutes.</li>
+        <li>The daily 8 h and 12 h thresholds and the 40-hour week are automated. The seventh-day scale, the alternative workweek and split-shift premiums are described but not calculated.</li>
+        <li>Double time applies only to hours past twelve in a single workday. It is never applied to a seventh day by this page.</li>
+        <li>Shift differentials, bonuses, commissions and tips are not folded into the regular rate; the rate you type is the rate used.</li>
+        <li>The result is gross pay before tax, social security, insurance and any other deduction.</li>
+      </ul>
+      <p class="source-note">California Labor Code §§ 500–512 (overtime and alternative workweeks), the Industrial Welfare Commission wage orders, and the Division of Labor Standards Enforcement overtime FAQ at <a href="https://dir.ca.gov/dlse/FAQ_Overtime.htm" rel="nofollow noopener">dir.ca.gov/dlse/FAQ_Overtime.htm</a>; meal and rest periods from the wage orders and Labor Code § 226.7. Read 13 December 2026. Rules change, so check the statute or the DLSE before relying on a figure.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/" aria-current="page">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what California law requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · California overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "22.00",
+  "days": [
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "21:30",
+      "30"
+    ],
+    [
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "both",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 12,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

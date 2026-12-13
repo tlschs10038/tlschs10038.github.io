@@ -366,6 +366,7 @@ window.TERR_I18N.en = {
       'Dew gathers slowly while you are away, and the journal tells you who stopped by.'
     ],
     helpPrivacy: 'This game has no server. Your save stays in this browser only and is never sent anywhere. Sound is synthesized in the browser.',
+    helpLegal: 'This is a fictional simulation made for entertainment. The creatures and habitat conditions are game settings, not a guide to keeping, collecting or releasing real animals, and they are not ecological advice. Third-party ad scripts such as Google AdSense may set cookies.',
     welcomeTitle: 'A glass jar has arrived',
     welcomeBody: 'A small jar with moss and a water dish. Place a prop, then drop some food to welcome your first guest.',
     welcomeStart: 'Begin',

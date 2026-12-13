@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>New York Overtime Calculator — 40-Hour Week and Spread of Hours</title>
+<meta name="description" content="New York overtime calculator: 1.5× after 40 hours a week, with spread-of-hours and call-in pay explained. Free, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/new-york-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="New York Overtime Calculator">
+<meta property="og:description" content="Time and a half after 40 hours a week, with the spread-of-hours and call-in rules that make New York payslips look odd.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/new-york-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "New York Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/new-york-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "New York overtime calculator: 1.5× after 40 hours a week, with spread-of-hours and call-in pay explained. Free, nothing uploaded.",
+      "featureList": [
+        "Overtime after 40 hours in a workweek, at 1.5×",
+        "No daily threshold: a long Tuesday stays straight time",
+        "Saturday and Sunday hours shown as the overtime they are",
+        "Unpaid break per shift, editable hourly rate",
+        "Spread of hours and call-in pay explained, not guessed at",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does New York require overtime after eight hours in a day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not generally. The 40-hour week is the statutory test. Daily overtime applies to a few occupations under specific wage orders and to work under a union agreement or contract that provides it, which is why some New York workers see daily overtime and most do not."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is spread of hours pay?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When the interval from the beginning to the end of a workday exceeds ten hours, counting meal breaks and off-duty gaps, the employee earns one additional hour of pay at the minimum wage. In restaurants and all-year hotels it is owed regardless of the hourly rate; in other industries it mainly bites at rates close to the minimum."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I get paid for showing up to a shift that is cancelled?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Call-in pay is generally due when an employee reports for work and is sent home before three hours are up, at the basic minimum wage for the hours not worked, subject to the notice exceptions in the wage order. It is separate from overtime."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is overtime calculated for a tipped employee?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Take the regular rate before the tip credit, multiply by 1.5, then subtract the tip credit from the result. Subtracting the credit first and then multiplying produces a lower, and unlawful, figure."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my employer average two weeks to avoid overtime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Each workweek stands alone. Fifty hours one week and thirty the next is ten hours of overtime, not zero across a fortnight."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "New York overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/new-york-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · New York</p>
+      <h1>New York overtime: the week is the test</h1>
+      <p class="lede">New York has no daily overtime outside a few industries. What it has instead is a 40-hour week, and a set of add-ons — spread of hours, call-in pay, tip credits — that often explain why a payslip is larger or smaller than the clock times suggest.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 40 h a week, on a 45-hour week with a Saturday morning. <span>Five eight-hour days and five hours on Saturday: five hours at time and a half, and no daily tier to split.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="20.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$950.00</span></p>
+        <p class="summary-real" id="ltReal">45h 00m worked · 5h 00m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">45h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">5h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 40 h a week at 1.5×. 45.00 h at $20.00 an hour comes to $950.00 before tax, of which $50.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $20.00</small></span><span class="v">$800.00</span></li>
+          <li><span class="k">Overtime <small>5h 00m × $30.00</small></span><span class="v">$150.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$950.00</span></li>
+          <li><span class="k">The same hours at straight time <small>45.00 h × $20.00</small></span><span class="v">$900.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$50.00</span></li>
+        </ul>
+        <p class="figure-basis">With a weekly rule the hours are counted in the order worked, so Saturday is the overtime rather than a slice of every day.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">45h 00m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">5h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$950.00</span></div>
+      <div><span class="k">Premium</span><span class="v">$50.00</span></div>
+      <div><span class="k">Average per hour</span><span class="v">$21.11</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="the-week">
+      <h2 id="the-week">One threshold, and it is weekly</h2>
+      <p>The Minimum Wage Act and the minimum wage orders require one and a half times the regular rate for hours worked beyond forty in a workweek. A workweek is a fixed, recurring 168 hours chosen by the employer; it does not have to begin on Monday. Because the test is weekly, a twelve-hour Tuesday is straight time if the week stays under forty, and a six-hour Saturday is overtime if it does not.</p>
+      <p>That single fact changes what a card should look like. The preset here counts the week in the order the hours were worked, so the last hours of the week are the ones that cross forty. An employer that pays daily overtime is paying more than the statute asks, under a contract or a union agreement — enter that arrangement with the daily rule instead.</p>
+    </section>
+    <section aria-labelledby="example">
+      <h2 id="example">The example week, line by line</h2>
+      <p>Five nine-to-six days at an hour’s lunch give 40 straight hours. Saturday morning adds five more, so the week is 45h 00m: 40h 00m at the regular rate and 5h 00m at 1.5×. At $20.00 an hour the gross is $950.00 before tax, and $50.00 of it exists only because of the premium.</p>
+      <p>If the same 45 hours were spread as four ten-hour days and a five-hour Friday, the total and the pay would be identical. That is what a weekly test means, and it is the first thing to check when someone insists their long days should have earned more.</p>
+    </section>
+    <section aria-labelledby="spread">
+      <h2 id="spread">Spread of hours: the extra hour that is not overtime</h2>
+      <p>In restaurants and all-year hotels, a workday whose spread — the interval from the start of the day to its end, including meals and time off duty — exceeds ten hours earns one additional hour of pay at the basic minimum wage, whatever the employee’s rate. A split shift triggers the same hour. The payment is not wages for time worked and is left out of the regular rate when overtime is calculated, which is exactly why it can be hard to spot on a payslip.</p>
+      <p>The general industries order has a similar provision, but it mainly protects people paid at or near the minimum: an employer can satisfy it by paying at least the minimum wage for every hour worked plus one more hour at that rate, so a rate well above the minimum usually absorbs it.</p>
+      <div class="callout"><b>A long gap is not a long shift.</b> A day from 7 to 10 and 7 to 10 is six hours of work but a fifteen-hour spread. Enter only the worked time in the card; the extra hour belongs to the spread rule, not to the hours total.</div>
+    </section>
+    <section aria-labelledby="call-in">
+      <h2 id="call-in">Call-in pay and the shift that never happens</h2>
+      <p>An employee who reports for work and is sent home before completing three hours is generally owed at least three hours of call-in pay at the basic minimum wage, with exceptions for a shift cancelled with enough notice and for a few situations the order names. It is a reporting obligation, not an overtime one, and it does not appear in a card built from hours actually worked.</p>
+      <p>For tipped employees the overtime rate is calculated on the regular rate before the tip credit is subtracted, then the credit is applied to the result. Doing it the other way round — reducing the rate first, then multiplying by 1.5 — underpays, and the hospitality order says so in as many words.</p>
+    </section>
+    <section aria-labelledby="rate">
+      <h2 id="rate">What the regular rate includes</h2>
+      <p>The regular rate is total remuneration for the week divided by hours worked, so a shift differential, a production bonus or a commission raises it and raises every overtime hour with it. A flat hourly rate typed into the card gives the right answer only when there is nothing else in the week’s pay.</p>
+      <p>New York’s minimum wage is set by region and changes on 1 January: $17.00 an hour in New York City, Long Island and Westchester, $16.00 in the rest of the state for 2026. Those figures matter to the spread-of-hours hour and to the tip credit, not to the overtime multiplier, which is always 1.5× the regular rate.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does New York require overtime after eight hours in a day?</summary>
+          <div class="answer"><p>Not generally. The 40-hour week is the statutory test. Daily overtime applies to a few occupations under specific wage orders and to work under a union agreement or contract that provides it, which is why some New York workers see daily overtime and most do not.</p></div>
+        </details>
+        <details>
+          <summary>What is spread of hours pay?</summary>
+          <div class="answer"><p>When the interval from the beginning to the end of a workday exceeds ten hours, counting meal breaks and off-duty gaps, the employee earns one additional hour of pay at the minimum wage. In restaurants and all-year hotels it is owed regardless of the hourly rate; in other industries it mainly bites at rates close to the minimum.</p></div>
+        </details>
+        <details>
+          <summary>Do I get paid for showing up to a shift that is cancelled?</summary>
+          <div class="answer"><p>Call-in pay is generally due when an employee reports for work and is sent home before three hours are up, at the basic minimum wage for the hours not worked, subject to the notice exceptions in the wage order. It is separate from overtime.</p></div>
+        </details>
+        <details>
+          <summary>How is overtime calculated for a tipped employee?</summary>
+          <div class="answer"><p>Take the regular rate before the tip credit, multiply by 1.5, then subtract the tip credit from the result. Subtracting the credit first and then multiplying produces a lower, and unlawful, figure.</p></div>
+        </details>
+        <details>
+          <summary>Can my employer average two weeks to avoid overtime?</summary>
+          <div class="answer"><p>No. Each workweek stands alone. Fifty hours one week and thirty the next is ten hours of overtime, not zero across a fortnight.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A workweek of 40 hours is presumed, and it is tested on its own rather than as part of a two-week period.</li>
+        <li>No daily threshold is applied; hours past eight in one day are straight time unless the week passes forty.</li>
+        <li>The break is deducted per shift in whole minutes and is assumed unpaid.</li>
+        <li>Spread-of-hours pay, call-in pay, uniform maintenance pay and tip credits are described in the article and left out of the arithmetic.</li>
+        <li>The rate you enter is treated as the regular rate; bonuses, differentials and commissions are not spread across the hours.</li>
+        <li>The result is gross pay before tax and deductions.</li>
+      </ul>
+      <p class="source-note">New York Labor Law article 19 and the minimum wage orders, including 12 NYCRR Part 142 (miscellaneous industries) and Part 146 (hospitality: overtime, spread of hours, call-in pay), with the 2026 minimum wage rates. Read 13 December 2026 at the Department of Labor’s published wage orders.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/" aria-current="page">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what New York law requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · New York overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "20.00",
+  "days": [
+    [
+      "09:00",
+      "18:00",
+      "60"
+    ],
+    [
+      "09:00",
+      "18:00",
+      "60"
+    ],
+    [
+      "09:00",
+      "18:00",
+      "60"
+    ],
+    [
+      "09:00",
+      "18:00",
+      "60"
+    ],
+    [
+      "09:00",
+      "18:00",
+      "60"
+    ],
+    [
+      "09:00",
+      "14:00",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "weekly",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

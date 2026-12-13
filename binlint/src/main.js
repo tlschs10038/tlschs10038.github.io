@@ -630,6 +630,7 @@ function renderFooter() {
   return `
     <footer class="foot">
       <p>${esc(t('footNote'))}</p>
+      <p class="muted">${esc(t('footLegal'))}</p>
       <p class="muted">Binlint · ${new Date().getFullYear()}</p>
     </footer>
   `;

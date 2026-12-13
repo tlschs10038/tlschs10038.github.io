@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Oregon Overtime Calculator — 40-Hour Week and Manufacturing</title>
+<meta name="description" content="Oregon overtime calculator: 1.5× after 40 hours a week, with the manufacturing 10-hour daily rule and hour limits explained. Free, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/oregon-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Oregon Overtime Calculator">
+<meta property="og:description" content="Oregon pays 1.5× after 40 hours a week, and after 10 hours a day in manufacturing. The daily rule and its limits explained.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/oregon-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Oregon Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/oregon-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Oregon overtime calculator: 1.5× after 40 hours a week, with the manufacturing 10-hour daily rule and hour limits explained. Free, nothing uploaded.",
+      "featureList": [
+        "Overtime after 40 hours a week, at 1.5×",
+        "Nine-hour days shown as straight time under the general rule",
+        "The manufacturing 10-hour daily rule explained",
+        "Thirteen-hour and fifty-five-hour limits for manufacturing",
+        "Unpaid break per shift, editable rate",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Oregon require daily overtime?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Only in manufacturing establishments, canneries, driers and packing plants, and on some public works and hospital schedules. For most employers the test is forty hours in the workweek."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How long can a manufacturing shift be in Oregon?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Thirteen hours in a twenty-four-hour period, with at least ten hours of rest after a shift of eight hours or more. The week is capped at fifty-five hours, or sixty with the employee’s written consent, subject to the perishable-product provisions."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a ten-hour day overtime in an office?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. A ten-hour day in an office is straight time unless the week passes forty hours. The daily threshold is specific to manufacturing and the other listed industries."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How are daily and weekly overtime combined in manufacturing?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The employer calculates both and pays the greater. The same hour is not paid twice, which is why a fifty-hour manufacturing week with two ten-and-a-half-hour days does not simply add the daily premium on top of ten weekly hours."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are breaks paid in Oregon?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Rest breaks of ten minutes for every four hours are paid. A meal period of at least thirty minutes, required on shifts of six hours or more in most industries, may be unpaid when the employee is relieved of all duty."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Oregon overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/oregon-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Oregon</p>
+      <h1>Oregon overtime: the week, and manufacturing’s day</h1>
+      <p class="lede">Most Oregon workers earn overtime only after forty hours in a week. Inside a mill, factory or cannery there is a second test — ten hours in a day — and a cap on how long a shift can run at all.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 40 h a week, the general Oregon rule, on a 45-hour week of five nine-hour days. <span>In manufacturing, switch the daily threshold to 10 and use both tests; the difference is described below.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="22.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$1,045.00</span></p>
+        <p class="summary-real" id="ltReal">45h 00m worked · 5h 00m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">45h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">5h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 40 h a week at 1.5×. 45.00 h at $22.00 an hour comes to $1,045.00 before tax, of which $55.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $22.00</small></span><span class="v">$880.00</span></li>
+          <li><span class="k">Overtime <small>5h 00m × $33.00</small></span><span class="v">$165.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$1,045.00</span></li>
+          <li><span class="k">The same hours at straight time <small>45.00 h × $22.00</small></span><span class="v">$990.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$55.00</span></li>
+        </ul>
+        <p class="figure-basis">Under the general rule the week passes forty on Friday morning; the last five hours are overtime.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">45h 00m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">5h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$1,045.00</span></div>
+      <div><span class="k">Premium</span><span class="v">$55.00</span></div>
+      <div><span class="k">Manufacturing daily line</span><span class="v">10 hours</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="general">
+      <h2 id="general">The general rule is weekly</h2>
+      <p>ORS 653.261 and the rules under it require one and a half times the regular rate for hours worked beyond forty in a workweek. There is no daily overtime outside a list of industries, and BOLI says so plainly: a worker who puts in twenty-four hours in one day is owed no daily premium if the week stays at forty.</p>
+      <p>The workweek is a fixed period of 168 hours, seven consecutive 24-hour periods, and it can begin on any day and hour. Each week is tested separately. Oregon also requires a meal period of at least thirty minutes for a shift of six hours or more in most industries, and rest breaks of ten minutes for every four hours, both of which matter because they change the hours on the card.</p>
+    </section>
+    <section aria-labelledby="example">
+      <h2 id="example">The example week</h2>
+      <p>Five days from seven to half past four, with half an hour off, are nine hours each: 45h 00m by Friday. Under the general rule 40h 00m is straight and 5h 00m is overtime, worth $1,045.00 at $22.00 an hour, with $55.00 of premium.</p>
+      <p>Had those hours been worked in a manufacturing establishment, the tenth hour of each day would not have been reached, so the daily test would add nothing and the answer would be identical. A ten-and-a-half-hour day would change it: the half hour past ten becomes overtime the moment it happens, whatever the weekly total.</p>
+    </section>
+    <section aria-labelledby="manufacturing">
+      <h2 id="manufacturing">Manufacturing: ten a day, and a ceiling</h2>
+      <p>Employees of mills, factories and manufacturing establishments earn overtime after ten hours in a day as well as after forty in a week, and the employer must pay the greater of the two calculations rather than both. Canneries, driers and packing plants work the same way. It is the only broad daily overtime rule in the state.</p>
+      <p>The same rules cap the day at thirteen hours in a manufacturing establishment and the week at fifty-five, or sixty with the employee’s written consent. Perishable-product processors can apply for an undue-hardship period with higher limits and written consent. A bakery or tortilla factory cannot impose mandatory overtime without five days’ notice of the shift.</p>
+      <div class="callout"><b>Two calculations, not two payments.</b> When a manufacturing week has both daily and weekly overtime, the employer works out both figures and pays the larger. The card’s daily-rule preset does the same thing, which is why the overtime hours do not simply add up.</div>
+    </section>
+    <section aria-labelledby="rate">
+      <h2 id="rate">The regular rate and the industries outside</h2>
+      <p>Overtime is based on the regular rate, which includes commissions, production bonuses and shift differentials, divided by the hours worked. A piece-rate worker’s regular rate is total piece earnings in the week divided by hours, and overtime is the premium on that figure.</p>
+      <p>Government agencies, public works projects, hospitals and some agricultural employers have their own schedules under the statute and the bureau’s rules. Nurses in acute care hospitals under a collective agreement that sets meal and rest periods are outside the rule on breaks, though not on overtime.</p>
+    </section>
+    <section aria-labelledby="closing">
+      <h2 id="closing">What to do with a payslip that disagrees</h2>
+      <p>Check three things in order: the workweek boundary, the hours recorded against your own, and the rate the premium was applied to. Oregon’s weekly test means a single missed clock-out can move five hours in or out of overtime, so the hours matter more than the arithmetic.</p>
+      <p>If the employer is in manufacturing and the payslip shows no daily overtime on a day over ten hours, the daily rule is the likely gap. The card can be switched to the daily threshold by entering it as the daily rule in the full calculator, and the two figures compared side by side.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does Oregon require daily overtime?</summary>
+          <div class="answer"><p>Only in manufacturing establishments, canneries, driers and packing plants, and on some public works and hospital schedules. For most employers the test is forty hours in the workweek.</p></div>
+        </details>
+        <details>
+          <summary>How long can a manufacturing shift be in Oregon?</summary>
+          <div class="answer"><p>Thirteen hours in a twenty-four-hour period, with at least ten hours of rest after a shift of eight hours or more. The week is capped at fifty-five hours, or sixty with the employee’s written consent, subject to the perishable-product provisions.</p></div>
+        </details>
+        <details>
+          <summary>Is a ten-hour day overtime in an office?</summary>
+          <div class="answer"><p>No. A ten-hour day in an office is straight time unless the week passes forty hours. The daily threshold is specific to manufacturing and the other listed industries.</p></div>
+        </details>
+        <details>
+          <summary>How are daily and weekly overtime combined in manufacturing?</summary>
+          <div class="answer"><p>The employer calculates both and pays the greater. The same hour is not paid twice, which is why a fifty-hour manufacturing week with two ten-and-a-half-hour days does not simply add the daily premium on top of ten weekly hours.</p></div>
+        </details>
+        <details>
+          <summary>Are breaks paid in Oregon?</summary>
+          <div class="answer"><p>Rest breaks of ten minutes for every four hours are paid. A meal period of at least thirty minutes, required on shifts of six hours or more in most industries, may be unpaid when the employee is relieved of all duty.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The general weekly 40-hour rule is applied; the manufacturing daily rule is described and can be reached by changing the threshold.</li>
+        <li>Hours are counted in the order worked, so Friday is where the week crosses forty.</li>
+        <li>The unpaid meal break is deducted per shift in whole minutes.</li>
+        <li>Daily and weekly overtime are not added together; only one rule is active in the card at a time.</li>
+        <li>Public works, hospital and agricultural schedules are not modelled.</li>
+        <li>The result is gross pay before tax and deductions.</li>
+      </ul>
+      <p class="source-note">ORS 653.261 (minimum employment conditions and overtime), ORS 652.020 and OAR 839-001-0100 to -0160 (manufacturing hours and daily overtime), ORS 653.265 (canneries), with the Bureau of Labor and Industries pages on overtime and on manufacturing and canneries. Read 13 December 2026 at oregon.gov/boli.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/" aria-current="page">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what Oregon law requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Oregon overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "22.00",
+  "days": [
+    [
+      "07:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "07:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "weekly",
+    "dailyThreshold": 10,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

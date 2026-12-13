@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Nevada Overtime Calculator — The $18 Line and the 4×10 Day</title>
+<meta name="description" content="Free Nevada overtime calculator: daily 8-hour and weekly 40-hour overtime for workers under $18 an hour, weekly only above it. 4×10 schedules explained.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/nevada-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Nevada Overtime Calculator">
+<meta property="og:description" content="Nevada pays daily and weekly overtime to workers under $18 an hour, and weekly only above it. A 4×10 schedule is allowed by agreement.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/nevada-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Nevada Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/nevada-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free Nevada overtime calculator: daily 8-hour and weekly 40-hour overtime for workers under $18 an hour, weekly only above it. 4×10 schedules explained.",
+      "featureList": [
+        "Daily overtime after 8 h for workers under $18.00 an hour",
+        "Weekly overtime after 40 h for everyone",
+        "The 4×10 schedule and how it changes the daily test",
+        "A floating workday, as Nevada defines it",
+        "Unpaid break per shift, editable rate",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Who gets daily overtime in Nevada?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Employees paid less than one and a half times the state minimum wage — below $18.00 an hour from 1 July 2026 — earn 1.5× for hours past eight in a workday as well as past forty in a week. At or above that rate only the weekly test applies."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a four-day, ten-hour schedule allowed?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes, by mutual agreement. NRS 608.018 allows a scheduled ten-hour day over four days of a week, with overtime for hours beyond the scheduled day or beyond forty in the week."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "When does a Nevada workday begin?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "When the employee begins work, for a period of twenty-four consecutive hours. Unlike states with a fixed workday, Nevada’s moves with the shift start."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my employer average two weeks?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Overtime is calculated on the scheduled week of work, which is a fixed recurring period of seven consecutive days."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do tips count toward the $18.00 line?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The test is the regular wage rate paid by the employer. Tips are not part of it, so a tipped worker on a low cash wage can be under the line and owed daily overtime even when total earnings are higher."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Nevada overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/nevada-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Nevada</p>
+      <h1>Nevada overtime: the $18 line</h1>
+      <p class="lede">Nevada is the rare state where the overtime rule depends on the wage. Below one and a half times the minimum wage — $18.00 an hour from July 2026 — a worker earns overtime for hours past eight in a day as well as past forty in a week. Above it, only the week counts.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 8 h a day or 40 h a week, on a week with a 10-hour Friday and a short Saturday. <span>This is the rule for a worker paid under $18.00 an hour; above that line the daily tier drops away.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="16.00">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$784.00</span></p>
+        <p class="summary-real" id="ltReal">46h 00m worked · 6h 00m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">46h 00m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">6h 00m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 8 h a day or 40 h a week, at 1.5×. 46.00 h at $16.00 an hour comes to $784.00 before tax, of which $48.00 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $16.00</small></span><span class="v">$640.00</span></li>
+          <li><span class="k">Overtime <small>6h 00m × $24.00</small></span><span class="v">$144.00</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$784.00</span></li>
+          <li><span class="k">The same hours at straight time <small>46.00 h × $16.00</small></span><span class="v">$736.00</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$48.00</span></li>
+        </ul>
+        <p class="figure-basis">After 8 h in a day, and after 40 h in a week: the two tests overlap and no hour is counted twice.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">46h 00m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">6h 00m</span></div>
+      <div><span class="k">Gross pay</span><span class="v">$784.00</span></div>
+      <div><span class="k">Premium</span><span class="v">$48.00</span></div>
+      <div><span class="k">Minimum wage</span><span class="v">$12.00 from 1 Jul 2026</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="two-tiers">
+      <h2 id="two-tiers">One statute, two thresholds</h2>
+      <p>NRS 608.018 pays one and a half times the regular rate to an employee paid less than one and a half times the minimum wage for hours past forty in a scheduled week or past eight in a workday. Once the wage reaches that line, only the forty-hour week earns a premium. With the state minimum at $12.00 from 1 July 2026, the dividing wage is $18.00 an hour.</p>
+      <p>That makes a Nevada card depend on something a payslip shows plainly and a wage calculator often ignores: the rate. The preset here is the under-$18 version. If your rate is at or above $18.00, the daily tier does not apply to you, and a day of ten hours is straight time until the week passes forty.</p>
+    </section>
+    <section aria-labelledby="workday">
+      <h2 id="workday">A workday that starts when you do</h2>
+      <p>Nevada defines the workday as a period of twenty-four consecutive hours beginning when the employee begins work — not at a fixed hour chosen by the employer, as California and Colorado do. A shift that starts at 6 a.m. on Monday therefore has a workday that runs to 6 a.m. on Tuesday, and a late-night shift can be counted differently from the same hours a day earlier.</p>
+      <p>The scheduled week of work is seven consecutive 24-hour periods, and it can begin on any day and hour. If an employer has a genuine 4×10 schedule, four ten-hour days by mutual agreement, the daily test is met by those four days and the deviations from them are where overtime accrues.</p>
+      <div class="callout"><b>4×10 is in the statute.</b> Nevada is one of the few states that writes the four-ten schedule into the overtime section: a scheduled ten-hour day over four calendar days of a week is allowed by mutual agreement, and hours beyond the scheduled day or beyond forty in the week are paid at 1.5×.</div>
+    </section>
+    <section aria-labelledby="example">
+      <h2 id="example">The example week</h2>
+      <p>Four eight-hour days and a ten-hour Friday come to 42 hours by Friday, and Saturday morning adds four more: 46h 00m in all. The daily test turns Friday’s last two hours into overtime; the weekly test then turns Saturday’s four hours into overtime as well, because the week has passed forty. The result is 40h 00m straight, 6h 00m at 1.5×, and $784.00 at $16.00 an hour, with $48.00 of premium.</p>
+      <p>On a mutual 4×10 schedule the same 42 hours would be arranged as four tens and a two-hour Friday, and the daily premium would disappear — the schedule, not the total, decides that part.</p>
+    </section>
+    <section aria-labelledby="exemptions">
+      <h2 id="exemptions">Who is outside the section</h2>
+      <p>The statute exempts executive, administrative and professional employees, employees of businesses with gross sales under $250,000 a year, agricultural workers, outside buyers, taxicab and limousine drivers, railroad and air carrier employees, and drivers and mechanics for motor carriers subject to federal law. Commission-paid retail and service employees above one and a half times the minimum wage, earning most of their pay from commission, are also outside it.</p>
+      <p>An employer cannot solve a wage problem by labelling a worker exempt. The Office of the Labor Commissioner enforces the section, and a claim that a rate was misstated — a worker really paid $17.50 described as salaried — is the kind of thing it hears regularly.</p>
+    </section>
+    <section aria-labelledby="daily-record">
+      <h2 id="daily-record">Keeping a daily record</h2>
+      <p>Because the daily test depends on when the workday began and on the rate, a Nevada card is worth more than most: it shows each day’s start and end, not just a weekly total. If a dispute arises about whether Tuesday was eight hours or nine, only a record made at the time settles it.</p>
+      <p>Nevada also requires overtime to be paid at the time wages are due for the period, and an employer may not substitute time off for the premium without the employee’s agreement in the cases the statute allows. Paid time off does not count toward the forty.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Who gets daily overtime in Nevada?</summary>
+          <div class="answer"><p>Employees paid less than one and a half times the state minimum wage — below $18.00 an hour from 1 July 2026 — earn 1.5× for hours past eight in a workday as well as past forty in a week. At or above that rate only the weekly test applies.</p></div>
+        </details>
+        <details>
+          <summary>Is a four-day, ten-hour schedule allowed?</summary>
+          <div class="answer"><p>Yes, by mutual agreement. NRS 608.018 allows a scheduled ten-hour day over four days of a week, with overtime for hours beyond the scheduled day or beyond forty in the week.</p></div>
+        </details>
+        <details>
+          <summary>When does a Nevada workday begin?</summary>
+          <div class="answer"><p>When the employee begins work, for a period of twenty-four consecutive hours. Unlike states with a fixed workday, Nevada’s moves with the shift start.</p></div>
+        </details>
+        <details>
+          <summary>Can my employer average two weeks?</summary>
+          <div class="answer"><p>No. Overtime is calculated on the scheduled week of work, which is a fixed recurring period of seven consecutive days.</p></div>
+        </details>
+        <details>
+          <summary>Do tips count toward the $18.00 line?</summary>
+          <div class="answer"><p>The test is the regular wage rate paid by the employer. Tips are not part of it, so a tipped worker on a low cash wage can be under the line and owed daily overtime even when total earnings are higher.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The under-$18.00 rule is applied: daily 8 h and weekly 40 h, with no hour counted twice.</li>
+        <li>If your rate is $18.00 or more, only the weekly test applies; the daily column would then be straight time.</li>
+        <li>The workday is assumed to begin at the clock-in time each day.</li>
+        <li>A mutual 4×10 schedule is described but not modelled; the card uses the eight-hour daily threshold.</li>
+        <li>The break is deducted per shift in whole minutes.</li>
+        <li>The result is gross pay before tax and deductions.</li>
+      </ul>
+      <p class="source-note">Nevada Revised Statutes 608.0123 (week of work), 608.0126 (workday) and 608.018 (overtime), with the Office of the Labor Commissioner’s 2026 daily overtime bulletin ($12.00 minimum wage and $18.00 threshold from 1 July 2026). Read 13 December 2026 at labor.nv.gov.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/" aria-current="page">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what Nevada law requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Nevada overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "16.00",
+  "days": [
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "16:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "18:30",
+      "30"
+    ],
+    [
+      "08:00",
+      "12:00",
+      ""
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "both",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

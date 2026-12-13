@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Virtual Assistant Rate Calculator — Hour Blocks and Availability</title>
+<meta name="description" content="Work out the hourly rate a virtual assistant needs from a take-home target, with admin, tools and unpaid availability included. Free, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/freelance-rate/virtual-assistant/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Virtual Assistant Rate Calculator">
+<meta property="og:description" content="Work out the hourly rate a virtual assistant needs when clients buy hour blocks and the week is spent between several of them.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/freelance-rate/virtual-assistant/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Virtual Assistant Rate Calculator",
+      "url": "https://tlschs10038.github.io/tools/freelance-rate/virtual-assistant/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Work out the hourly rate a virtual assistant needs from a take-home target, with admin, tools and unpaid availability included. Free, nothing uploaded.",
+      "featureList": [
+        "Rate from a take-home target",
+        "A modest non-billable share for a low-admin trade",
+        "Small fixed costs, itemised",
+        "Hourly, week and month figures",
+        "Billable hours a year, the real constraint",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "What is a fair hourly rate for a virtual assistant?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It depends on the service and the market, but the useful starting point is the figure this page produces from your income target. If the market will not pay it, the answer is a narrower service, not a longer week."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Should I sell hours or packages?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Packages with a monthly block, priced at the hourly rate or slightly below it, give a predictable base. Hourly work fills the gaps. Most assistants use both, with the block as the default."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How many hours a week can I really bill?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Twenty-five to thirty billable hours is realistic for a full-time assistant with several clients; the rest goes to onboarding, admin and the gaps between blocks. The preset assumes 32.0 a week."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I need insurance?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It is rarely required, but it is cheap and it answers the question a client asks when they hand over access to their accounts. Professional liability and cyber cover are the two worth pricing."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I stop scope creep?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Put the included tasks in writing, name the response times, and quote anything outside the agreement before doing it. The conversation is easier before the work than after the invoice."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Freelance rate calculator",
+          "item": "https://tlschs10038.github.io/tools/freelance-rate/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Virtual assistant rate calculator",
+          "item": "https://tlschs10038.github.io/tools/freelance-rate/virtual-assistant/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Freelance rate</a>
+      <a href="../../time-card/" class="hide-sm">Time card</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Freelancing · Virtual assistance</p>
+      <h1>What a billable hour of support has to earn</h1>
+      <p class="lede">A virtual assistant sells hours in blocks, but the week is not a block: onboarding a new client, keeping three calendars straight and the admin of being a business all come out of the same time. The rate has to cover them.</p>
+      <p class="lt-preset"><b>Preset</b> $48,000 to keep, 25% tax, 20% of the week non-billable, $250 a month in costs. <span>A low-overhead trade: the cost base is small, and the rate is decided mostly by how many hours can actually be sold.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your numbers</h2>
+        <button type="button" class="link" id="ltReset">Reset</button>
+      </div>
+      <div class="field">
+        <label for="target">Income you want to keep, a year after tax</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="target" name="target" type="text" inputmode="decimal" autocomplete="off" value="48,000">
+        </div>
+        <span class="hint">What has to reach your account. Tax is added back on top of it.</span>
+      </div>
+      <div class="field">
+        <label for="taxPct">Income tax and self-employment contributions</label>
+        <div class="input-group">
+          <input id="taxPct" name="taxPct" type="text" inputmode="decimal" autocomplete="off" value="25">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">The share taken out of profit. One flat rate is enough here.</span>
+      </div>
+      <div class="field">
+        <label for="nonBillPct">Share of the week that is not billable</label>
+        <div class="input-group">
+          <input id="nonBillPct" name="nonBillPct" type="text" inputmode="decimal" autocomplete="off" value="20">
+          <span class="suffix">%</span>
+        </div>
+        <span class="hint">Onboarding, invoicing, client admin, sales calls and the gaps between blocks. Lower than most trades, but not zero.</span>
+      </div>
+      <div class="field">
+        <label for="fixedMonthly">Fixed business costs, a month</label>
+        <div class="input-group">
+          <span class="affix">$</span>
+          <input id="fixedMonthly" name="fixedMonthly" type="text" inputmode="decimal" autocomplete="off" value="250">
+        </div>
+        <span class="hint">Scheduling and project tools, cloud storage, a phone line, accounting, payment fees.</span>
+      </div>
+      <div class="field">
+        <label for="hoursPerDay">Hours at the desk, a working day</label>
+        <div class="input-group">
+          <input id="hoursPerDay" name="hoursPerDay" type="text" inputmode="decimal" autocomplete="off" value="8">
+          <span class="suffix">h</span>
+        </div>
+        <span class="hint">Desk hours, not billable hours.</span>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Reset to the example</button>
+      </div>
+      <p class="hint tc-save">Days off are fixed at 15 vacation days, 10 public holidays and 5 sick days for this page. Nothing is stored and nothing is sent anywhere.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Your rate has to be at least</p>
+        <p class="summary-big"><span data-out="hourly">$46</span><span style="font-size:18px;color:var(--summary-mut);font-weight:400">&nbsp;an hour</span></p>
+        <p class="summary-real">or <b data-out="daily">$372</b> a day · <b data-out="netHour">$33</b> of it reaches you</p>
+        <div class="summary-grid">
+          <div><span class="k">Per week</span><span class="v" data-out="weekly">$1,486</span></div>
+          <div><span class="k">Per month</span><span class="v" data-out="monthly">$5,697</span></div>
+          <div><span class="k">Billable hours</span><span class="v"><span data-out="billableHours">1,472</span> <small>a year</small></span></div>
+        </div>
+        <p class="summary-note" id="ltNote">To keep $48,000 at 25% tax and $250 a month in costs, you have to invoice about $68,367 a year: 1,472 billable hours at $46 an hour.</p>
+      </section>
+      <section class="panel figure-card">
+        <h2>Where the money goes</h2>
+        <ul class="kv-list">
+          <li><span class="k">Revenue you invoice</span><span class="v" data-out="revenue">$68,367</span></li>
+          <li><span class="k">Fixed and percentage costs</span><span class="v">$4,367</span></li>
+          <li><span class="k">Tax on profit</span><span class="v">$16,000</span></li>
+          <li class="is-total"><span class="k">What you keep</span><span class="v" data-out="takeHome">$48,000</span></li>
+          <li><span class="k">That is, per month</span><span class="v">$4,000</span></li>
+        </ul>
+        <p class="figure-basis">Includes $3,000 of fixed costs a year and 2% of revenue in fees. No pension or health insurance is added unless you put it in the monthly costs.</p>
+      </section>
+      <section class="panel figure-card">
+        <h2>Your working year</h2>
+        <ul class="kv-list">
+          <li><span class="k">Weekdays in a year</span><span class="v">260</span></li>
+          <li><span class="k">Days off</span><span class="v">30 <small>vacation, holidays, sick</small></span></li>
+          <li><span class="k">Working days</span><span class="v">230</span></li>
+          <li><span class="k">Hours at the desk</span><span class="v">1,840</span></li>
+          <li class="is-total"><span class="k">Hours you can bill</span><span class="v"><span data-out="billableHours2">1,472</span> <small>= <span data-out="billableWeek">32.0</span> a week</small></span></li>
+        </ul>
+        <p class="figure-basis">230 working days; 80% of the desk hours are billable, which is high but achievable when clients buy blocks.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Hourly rate</span><span class="v">$46</span></div>
+      <div><span class="k">Day rate</span><span class="v">$372</span></div>
+      <div><span class="k">Billable hours</span><span class="v">1,472 a year</span></div>
+      <div><span class="k">Revenue needed</span><span class="v">$68,367</span></div>
+      <div><span class="k">You keep</span><span class="v">$48,000</span></div>
+      <div><span class="k">Per billable hour</span><span class="v">$33</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="hours">
+      <h2 id="hours">The constraint is sellable hours, not the rate</h2>
+      <p>A virtual assistant’s costs are low and the rate is set by the market within a range. The number that decides the year is how many hours can be sold — 1,472 here, 32.0 a week. At $46 an hour the business invoices about $68,367 and leaves $48,000 to keep after the 25% tax.</p>
+      <p>That is why packages beat hourly billing in this trade. A retainer of twenty hours a month per client at a slightly lower rate gives a predictable base, and the hours arrive without a new sale each time. Three such clients is a business; thirty one-hour errands is a scramble.</p>
+    </section>
+    <section aria-labelledby="numbers">
+      <h2 id="numbers">The numbers this page carries</h2>
+      <p>With $250 a month in costs and 25% going to tax, the rate that funds $48,000 of take-home is $46 an hour, $372 for a day at the desk and $5,697 a month. Of each hour, $33 reaches you.</p>
+      <p>If the market rate in your niche is below that figure, the answer is not to work more cheaply — it is to sell a narrower service at a higher rate, or to add a second client type. The calculator shows the gap; the strategy is how it closes.</p>
+    </section>
+    <section aria-labelledby="boundaries">
+      <h2 id="boundaries">Availability is the hidden cost</h2>
+      <p>Clients buy access as much as tasks. Being on call for a client between 9 and 6 makes the other hours harder to sell, even when they are not billed. A block of hours sold as “within the day, Monday to Thursday” is worth more than the same block sold as “anytime”, because the second one quietly reserves the week.</p>
+      <p>Written boundaries protect the rate: response times, working hours, the channel to use, and what happens when a request falls outside the block. None of that is unfriendly; it is what makes the hourly figure achievable.</p>
+    </section>
+    <section aria-labelledby="tools">
+      <h2 id="tools">Small costs that still matter</h2>
+      <p>Scheduling, project management, cloud storage, a business phone number and an accountant are the whole cost base for most assistants, and they are small. The one that grows is the payment processor: 3% of revenue is a real line when the revenue is $68,367, and it belongs in the fixed or percentage costs rather than in the client’s invoice.</p>
+      <p>Insurance is worth a look once a client shares credentials or handles their customers’ data. A basic professional liability policy is inexpensive and turns a difficult conversation into a document.</p>
+      <div class="callout"><b>Scope is the leak.</b> A task that takes four minutes but was not in the agreement is still four minutes, forty times a month. Say what is included and quote the rest.</div>
+    </section>
+    <section aria-labelledby="growth">
+      <h2 id="growth">Raising the rate as the calendar fills</h2>
+      <p>The move from $46 to a higher figure is easiest with new clients, and easiest of all when the service is specific: inbox management, bookkeeping support, executive assistance, a particular industry. A generalist competes with everyone; a specialist competes with a handful.</p>
+      <p>Raise the rate for new clients first, keep existing ones for a stated period, and let the older clients decide. The ones who stay are the ones who valued the work rather than the price.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>What is a fair hourly rate for a virtual assistant?</summary>
+          <div class="answer"><p>It depends on the service and the market, but the useful starting point is the figure this page produces from your income target. If the market will not pay it, the answer is a narrower service, not a longer week.</p></div>
+        </details>
+        <details>
+          <summary>Should I sell hours or packages?</summary>
+          <div class="answer"><p>Packages with a monthly block, priced at the hourly rate or slightly below it, give a predictable base. Hourly work fills the gaps. Most assistants use both, with the block as the default.</p></div>
+        </details>
+        <details>
+          <summary>How many hours a week can I really bill?</summary>
+          <div class="answer"><p>Twenty-five to thirty billable hours is realistic for a full-time assistant with several clients; the rest goes to onboarding, admin and the gaps between blocks. The preset assumes 32.0 a week.</p></div>
+        </details>
+        <details>
+          <summary>Do I need insurance?</summary>
+          <div class="answer"><p>It is rarely required, but it is cheap and it answers the question a client asks when they hand over access to their accounts. Professional liability and cyber cover are the two worth pricing.</p></div>
+        </details>
+        <details>
+          <summary>How do I stop scope creep?</summary>
+          <div class="answer"><p>Put the included tasks in writing, name the response times, and quote anything outside the agreement before doing it. The conversation is easier before the work than after the invoice.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A 260-weekday year, less 30 days off.</li>
+        <li>A 20% non-billable share, which assumes clients buy blocks rather than single errands.</li>
+        <li>Tax is one flat rate on profit.</li>
+        <li>Fixed costs are level through the year.</li>
+        <li>Percentage costs apply to revenue.</li>
+        <li>Subcontracting and team costs are not modelled.</li>
+      </ul>
+      <p class="source-note">US self-employment tax of 15.3% on net earnings (Internal Revenue Service Schedule SE); the non-billable share and cost figures are planning assumptions to be replaced with your own. Read 13 December 2026.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other trades</h2>
+      <p class="lt-more-lede">The same calculation with the costs and billable share a different trade carries.</p>
+      <ul class="lt-links">
+        <li><a href="../web-developer/">Web developer<small>Project work, retainers, non-billable build time</small></a></li>
+        <li><a href="../graphic-designer/">Graphic designer<small>Revisions, software, file handover</small></a></li>
+        <li><a href="../copywriter/">Copywriter<small>Research, revisions, per-word pricing</small></a></li>
+        <li><a href="../photographer/">Photographer<small>Shoot days, edit days, gear and licensing</small></a></li>
+        <li><a href="../video-editor/">Video editor<small>Footage ratios, revisions, storage</small></a></li>
+        <li><a href="../virtual-assistant/" aria-current="page">Virtual assistant<small>Hour blocks, availability, small costs</small></a></li>
+        <li><a href="../consultant/">Consultant<small>Day rates, proposals, travel</small></a></li>
+        <li><a href="../tutor/">Tutor<small>Evening sessions, seasonal demand, packages</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../freelance-rate/">The full freelance rate calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what your own pricing requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Virtual assistant rate calculator</span>
+      <div class="foot-links">
+        <a href="../">Freelance rate</a>
+        <a href="../../time-card/">Time card</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "rate",
+  "target": "48,000",
+  "taxPct": "25",
+  "nonBillPct": "20",
+  "fixedMonthly": "250",
+  "hoursPerDay": "8",
+  "vacationDays": 15,
+  "holidayDays": 10,
+  "sickDays": 5,
+  "variablePct": 2
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

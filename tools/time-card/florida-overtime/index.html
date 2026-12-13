@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Florida Overtime Calculator — 40-Hour Week and Tipped Wages</title>
+<meta name="description" content="Free Florida overtime calculator: the federal 40-hour week at 1.5×, with the state minimum wage and tip credit explained. Enter clock times for hours and pay.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/time-card/florida-overtime/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Florida Overtime Calculator">
+<meta property="og:description" content="Florida has no overtime statute: the federal 40-hour week and 1.5× apply. Work out hours and gross pay, tipped rates included.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/time-card/florida-overtime/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Florida Overtime Calculator",
+      "url": "https://tlschs10038.github.io/tools/time-card/florida-overtime/",
+      "applicationCategory": "BusinessApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "description": "Free Florida overtime calculator: the federal 40-hour week at 1.5×, with the state minimum wage and tip credit explained. Enter clock times for hours and pay.",
+      "featureList": [
+        "Federal 40-hour week at 1.5×, the only overtime test in Florida",
+        "Shifts that run past midnight counted correctly",
+        "Tipped direct wage preset at $11.98, editable",
+        "Unpaid break per shift, six shifts in a week shown day by day",
+        "Tip credit and the $15.00 minimum explained",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does Florida require overtime after eight hours in a day?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No. Florida has no overtime statute. The federal test is the workweek, so a ten-hour day is straight time while the week stays at or under forty hours."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the Florida minimum wage in 2026?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "It rose to $15.00 an hour on 30 September 2026. Tipped employees may be paid $11.98 in direct wages when the employer takes the $3.02 federal tip credit, provided tips make up the difference to $15.00."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Are tips included when overtime is calculated?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Not when a tip credit is taken: the regular rate is the cash wage plus the credit, and overtime is 1.5× that rate minus the credit. Tips above the credit are not part of the regular rate. Where no credit is taken, tips are the employee’s and stay outside the calculation."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Do I get paid for side work after the restaurant closes?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Yes. Work the employer requires is hours worked, tipped or not. Closing duties extend the shift, and the card should show the real clock-out time rather than the time the last table left."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Can my employer make me take a break I do not want?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "An employer can set schedules and require breaks, and Florida does not mandate meal breaks for adults. What it cannot do is deduct an unpaid break that was not actually given."
+          }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        {
+          "@type": "ListItem",
+          "position": 1,
+          "name": "Free browser tools",
+          "item": "https://tlschs10038.github.io/tools/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 2,
+          "name": "Time card calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/"
+        },
+        {
+          "@type": "ListItem",
+          "position": 3,
+          "name": "Florida overtime calculator",
+          "item": "https://tlschs10038.github.io/tools/time-card/florida-overtime/"
+        }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">Time card</a>
+      <a href="../../freelance-rate/" class="hide-sm">Freelance rate</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Time cards · Florida</p>
+      <h1>Florida overtime: federal rules, state wages</h1>
+      <p class="lede">Florida has no overtime statute of its own, so the federal forty-hour week decides the premium. What the state does set is the minimum wage, which reached $15.00 on 30 September 2026, and the terms on which tips may be counted toward it.</p>
+      <p class="lt-preset"><b>Preset</b> 1.5× after 40 h a week, on a 43½-hour week of dinner shifts at the tipped direct wage. <span>The rate is the $11.98 direct wage a tipped employee must be paid from 30 September 2026, before tips.</span></p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your week</h2>
+        <button type="button" class="link" id="ltClear">Clear times</button>
+      </div>
+      <div class="lt-rate-row">
+        <div class="field" style="margin:0">
+          <label for="ltRate">Hourly rate, before tax</label>
+          <div class="input-group">
+            <span class="affix" data-cur>$</span>
+            <input id="ltRate" name="ltRate" type="text" inputmode="decimal" autocomplete="off" value="11.98">
+          </div>
+        </div>
+        <p class="hint">The rate this page was worked out with. Change it and every figure moves with it.</p>
+      </div>
+      <div class="lt-week">
+        <div class="lt-week-head" aria-hidden="true"><span>Day</span><span>Clock in</span><span>Clock out</span><span>Break</span><span>Hours</span></div>
+        <div id="ltDays"></div>
+      </div>
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+      </div>
+      <p class="hint tc-save">Nothing is stored: reload and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label">Gross pay for the week</p>
+        <p class="summary-big"><span data-out="gross">$542.10</span></p>
+        <p class="summary-real" id="ltReal">43h 30m worked · 3h 30m overtime</p>
+        <div class="summary-grid">
+          <div><span class="k">Total hours</span><span class="v" data-out="totalHours">43h 30m</span></div>
+          <div><span class="k">Regular</span><span class="v" data-out="regularHours">40h 00m</span></div>
+          <div><span class="k">Overtime</span><span class="v" data-out="otHours">3h 30m</span></div>
+          <div><span class="k">Double time</span><span class="v" data-out="doubleHours">0m</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">Overtime after 40 h a week at 1.5×. 43.50 h at $11.98 an hour comes to $542.10 before tax, of which $20.97 is the overtime premium.</p>
+      </section>
+      <p class="warn" id="ltWarn" hidden><strong>Hours only so far.</strong> Put an hourly rate in and the card turns these hours into pay.</p>
+      <section class="panel figure-card">
+        <h2>Where the pay comes from</h2>
+        <ul class="kv-list lt-kv">
+          <li><span class="k">Regular pay <small>40h 00m × $11.98</small></span><span class="v">$479.20</span></li>
+          <li><span class="k">Overtime <small>3h 30m × $17.97</small></span><span class="v">$62.89</span></li>
+          <li class="is-total"><span class="k">Gross pay, before tax</span><span class="v" data-out="grossTotal">$542.10</span></li>
+          <li><span class="k">The same hours at straight time <small>43.50 h × $11.98</small></span><span class="v">$521.13</span></li>
+          <li><span class="k">What the premium adds <small></small></span><span class="v">$20.97</span></li>
+        </ul>
+        <p class="figure-basis">A shift ending after midnight is read as the next day, so Friday’s close at 00:30 counts as eight hours.</p>
+      </section>
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Example week</span><span class="v">43h 30m</span></div>
+      <div><span class="k">Straight time</span><span class="v">40h 00m</span></div>
+      <div><span class="k">At 1.5×</span><span class="v">3h 30m</span></div>
+      <div><span class="k">Gross pay, before tips</span><span class="v">$542.10</span></div>
+      <div><span class="k">Premium</span><span class="v">$20.97</span></div>
+      <div><span class="k">State minimum wage</span><span class="v">$15.00 from 30 Sep 2026</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="two-laws">
+      <h2 id="two-laws">Two laws, one of which is federal</h2>
+      <p>Florida sets a minimum wage in its constitution but has no overtime statute; the Fair Labor Standards Act supplies the premium at one and a half times the regular rate for hours over forty in a workweek. The state adopted the federal definitions of employer, employee and wage, so there is no Florida-specific daily threshold and no state rule that changes the multiplier.</p>
+      <p>The minimum wage did move. A constitutional amendment passed in 2020 raised it in steps and reached $15.00 an hour on 30 September 2026, after which it is adjusted for inflation each year. That number matters to the card only when the rate you enter is close to it.</p>
+    </section>
+    <section aria-labelledby="example">
+      <h2 id="example">The example week</h2>
+      <p>Four evening shifts of seven hours, a longer Friday of eight and a seven-and-a-half-hour Saturday come to 43h 30m: 40h 00m straight and 3h 30m at 1.5×. At the $11.98 direct wage that is $542.10 in wages before tips and before tax. Tips are not in this figure — they are not wages for hours worked in the same sense, and they are not part of the overtime calculation when the employer takes a tip credit.</p>
+      <p>If Friday’s close looks wrong on the card, check the end time: a shift entered as 16:00 to 00:30 is read as eight hours on the day it started, not as minus fifteen and a half hours.</p>
+    </section>
+    <section aria-labelledby="tips">
+      <h2 id="tips">The tip credit and the overtime rate</h2>
+      <p>An employer that qualifies under the federal act may count up to $3.02 an hour of tips toward the minimum wage, which is why a tipped employee’s direct wage is $11.98 rather than $15.00. The employer must tell the employee it is using the credit, must let them keep all tips, and must top up whenever tips plus the direct wage fall short of the minimum for the hours worked.</p>
+      <p>Overtime is calculated on the full regular rate before the credit is taken, then the credit is subtracted. A server whose direct wage is $11.98 and whose tips bring the regular rate to $18 has overtime at 1.5 × $18, not 1.5 × $11.98. The card asks for the rate you are actually paid, so put the direct wage in it and treat the extra as the separate figure it is.</p>
+      <div class="callout"><b>Pools and shares.</b> A tip pool that includes people who are not customarily tipped, or a manager taking a share, can invalidate the credit for the whole period. That is a question for the Wage and Hour Division, not for this page.</div>
+    </section>
+    <section aria-labelledby="hours">
+      <h2 id="hours">What counts as hours in a restaurant week</h2>
+      <p>Side work, rolling cutlery, restocking and the closing clean-down are hours worked if the employer requires them, whether or not they are tipped work. Waiting to be assigned a table is usually working time; being genuinely free to leave is not. A break of twenty minutes or more during which the employee is relieved of all duty can be unpaid, but a short break must be paid.</p>
+      <p>Florida has no state meal-break requirement for adults. That means the break column on the card is a record of what actually happened, not a legal minimum, and an unpaid break that was never taken should not be deducted.</p>
+    </section>
+    <section aria-labelledby="season">
+      <h2 id="season">Seasonal swings and the forty-hour line</h2>
+      <p>A Florida hospitality week can run from thirty hours in August to fifty-five in February. The card tests each week separately, which is the only correct way to do it: a quiet week cannot cancel the overtime in a busy one, however neatly the fortnight averages out.</p>
+      <p>For salaried managers the same warning applies as anywhere else — a salary is not an exemption. Assistant managers in restaurants are a common source of claims because the duties test, not the title, decides.</p>
+    </section>
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does Florida require overtime after eight hours in a day?</summary>
+          <div class="answer"><p>No. Florida has no overtime statute. The federal test is the workweek, so a ten-hour day is straight time while the week stays at or under forty hours.</p></div>
+        </details>
+        <details>
+          <summary>What is the Florida minimum wage in 2026?</summary>
+          <div class="answer"><p>It rose to $15.00 an hour on 30 September 2026. Tipped employees may be paid $11.98 in direct wages when the employer takes the $3.02 federal tip credit, provided tips make up the difference to $15.00.</p></div>
+        </details>
+        <details>
+          <summary>Are tips included when overtime is calculated?</summary>
+          <div class="answer"><p>Not when a tip credit is taken: the regular rate is the cash wage plus the credit, and overtime is 1.5× that rate minus the credit. Tips above the credit are not part of the regular rate. Where no credit is taken, tips are the employee’s and stay outside the calculation.</p></div>
+        </details>
+        <details>
+          <summary>Do I get paid for side work after the restaurant closes?</summary>
+          <div class="answer"><p>Yes. Work the employer requires is hours worked, tipped or not. Closing duties extend the shift, and the card should show the real clock-out time rather than the time the last table left.</p></div>
+        </details>
+        <details>
+          <summary>Can my employer make me take a break I do not want?</summary>
+          <div class="answer"><p>An employer can set schedules and require breaks, and Florida does not mandate meal breaks for adults. What it cannot do is deduct an unpaid break that was not actually given.</p></div>
+        </details>
+      </div>
+    </section>
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The federal 40-hour week at 1.5× is applied; Florida has no daily threshold.</li>
+        <li>The example rate is the $11.98 direct wage for a tipped employee from 30 September 2026, before tips.</li>
+        <li>A shift ending after midnight is credited to the day it started.</li>
+        <li>The unpaid break is deducted per shift in whole minutes and is assumed to have been taken.</li>
+        <li>Tips and tip pools are not added to the pay figure; only the rate you type is multiplied.</li>
+        <li>The result is gross wages before tax and deductions.</li>
+      </ul>
+      <p class="source-note">Fair Labor Standards Act, 29 U.S.C. § 207 and the tip-credit provisions of 29 U.S.C. § 203(m); Florida Constitution article X, section 24 and the Florida Department of Commerce minimum wage notice effective 30 September 2026 ($15.00, $11.98 for tipped employees). Read 13 December 2026.</p>
+    </section>
+  </article>
+
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other states and jobs</h2>
+      <p class="lt-more-lede">The same card with the rule set that applies somewhere else.</p>
+      <ul class="lt-links">
+        <li><a href="../california-overtime/">California<small>Daily 8 h and 12 h, double time, seventh day</small></a></li>
+        <li><a href="../new-york-overtime/">New York<small>Weekly 40 h, spread of hours, call-in pay</small></a></li>
+        <li><a href="../texas-overtime/">Texas<small>Federal 40-hour week only, twice-monthly pay</small></a></li>
+        <li><a href="../florida-overtime/" aria-current="page">Florida<small>Federal 40 h, tipped wages, $15 minimum</small></a></li>
+        <li><a href="../washington-overtime/">Washington<small>Weekly 40 h, no daily tier, paid rest breaks</small></a></li>
+        <li><a href="../colorado-overtime/">Colorado<small>40 a week or 12 a day, whichever pays more</small></a></li>
+        <li><a href="../illinois-overtime/">Illinois<small>Weekly 40 h, a day of rest, 20-minute meals</small></a></li>
+        <li><a href="../nevada-overtime/">Nevada<small>Daily 8 h below $18 an hour, 4×10 allowed</small></a></li>
+        <li><a href="../alaska-overtime/">Alaska<small>Eight a day and forty a week, without double counting</small></a></li>
+        <li><a href="../oregon-overtime/">Oregon<small>Weekly 40 h, ten a day in manufacturing</small></a></li>
+        <li><a href="../minnesota-overtime/">Minnesota<small>48 hours by state law, 40 by federal</small></a></li>
+        <li><a href="../pennsylvania-overtime/">Pennsylvania<small>Weekly 40 h, no daily tier, salaried at 40</small></a></li>
+        <li><a href="../nurse-shift-pay/">Nurse shifts<small>Twelve-hour shifts, nights, four in a week</small></a></li>
+        <li><a href="../warehouse-overtime/">Warehouse<small>Ten-hour shifts, peak season, five or six days</small></a></li>
+        <li><a href="../restaurant-server-pay/">Restaurant server<small>Tipped wage, split shifts, side work</small></a></li>
+        <li><a href="../truck-driver-pay/">Local truck driver<small>Hourly local runs, DOT hour limits</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../time-card/">The full time card calculator</a> · <a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a></p>
+    </section>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any government agency, tax, labour or customs authority, bank, payroll provider or other company.</p><p>This page adds up hours and multiplies them by a rate. It is not a statement of what Florida or federal law requires of your employer, and it is not legal, payroll or tax advice. Rules, thresholds and multipliers change, and exemptions turn on details of your job that a calculator cannot see.</p><p>All figures are estimates built only from the times and the rate you enter. Check anything that matters against your contract, your employer's written policy and the labour authority named in the sources above before you rely on it or raise a query about your pay.</p><p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Florida overtime calculator</span>
+      <div class="foot-links">
+        <a href="../">Time card</a>
+        <a href="../../freelance-rate/">Freelance rate</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Estimates for checking a figure, not legal, payroll or tax advice. Calculated in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/money.js" defer></script>
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/longtail.js" defer></script>
+<script>
+window.LONGTAIL = {
+  "mode": "timecard",
+  "currency": "USD",
+  "rate": "11.98",
+  "days": [
+    [
+      "16:00",
+      "23:30",
+      "30"
+    ],
+    [
+      "16:00",
+      "23:30",
+      "30"
+    ],
+    [
+      "16:00",
+      "23:30",
+      "30"
+    ],
+    [
+      "16:00",
+      "23:30",
+      "30"
+    ],
+    [
+      "16:00",
+      "00:30",
+      "30"
+    ],
+    [
+      "11:00",
+      "19:00",
+      "30"
+    ],
+    [
+      "",
+      "",
+      ""
+    ]
+  ],
+  "rule": {
+    "otRule": "weekly",
+    "dailyThreshold": 8,
+    "weeklyThreshold": 40,
+    "overtimeMultiplier": 1.5,
+    "doubleThreshold": 0,
+    "doubleMultiplier": 2
+  }
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

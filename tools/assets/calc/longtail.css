@@ -1,0 +1,141 @@
+/* ==========================================================================
+   Long-tail pages — state and occupation versions of the time card and the
+   freelance rate calculator. Loaded after site.css, which carries the type,
+   the header, the article and the ad slots; only what is new lives here.
+   ========================================================================== */
+
+/* the line under the lede that names the rule the page arrives preset with */
+.lt-preset {
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px;
+  margin-top: 16px; padding: 10px 14px;
+  border: 1px solid var(--line); border-left: 3px solid var(--accent);
+  border-radius: 0 9px 9px 0; background: var(--panel);
+  font-size: 13px; color: var(--ink-2); max-width: 760px;
+}
+.lt-preset b { font-weight: 600; color: var(--ink); }
+.lt-preset span { color: var(--muted); font-size: 12.5px; }
+
+/* ------------------------------------------------------------------ layout */
+
+.lt-calc {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(330px, 0.88fr);
+  gap: 22px;
+  align-items: start;
+  margin-top: 26px;
+}
+@media (max-width: 980px) {
+  .lt-calc { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+}
+
+.lt-form { padding: 20px 22px 18px; }
+.lt-form .panel-head { margin-bottom: 14px; }
+
+/* rate row above the week */
+.lt-rate-row {
+  display: grid; grid-template-columns: minmax(0, 190px) minmax(0, 1fr);
+  gap: 10px 16px; align-items: end; margin-bottom: 16px;
+}
+.lt-rate-row .hint { margin: 0 0 4px; }
+@media (max-width: 560px) { .lt-rate-row { grid-template-columns: 1fr; } }
+
+/* the week: a time card in one table-like grid */
+.lt-week { border-top: 1px solid var(--line); }
+.lt-week-head, .lt-row {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1fr) 86px minmax(132px, auto);
+  gap: 8px;
+  align-items: center;
+}
+.lt-week-head {
+  padding: 8px 0 6px;
+  font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.lt-week-head span:nth-child(4) { text-align: center; }
+.lt-row { padding: 7px 0; border-top: 1px solid var(--line); }
+.lt-row:first-of-type { border-top: 0; }
+.lt-row .lt-day-name { font-size: 12.5px; font-weight: 500; }
+.lt-row.is-empty .lt-time { color: var(--muted); }
+
+.lt-input {
+  width: 100%; height: 38px; min-width: 0;
+  border: 1px solid var(--line-2); border-radius: 8px; background: var(--input-bg);
+  padding: 0 8px; font-size: 13px; font-variant-numeric: tabular-nums; color: var(--ink);
+}
+.lt-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.lt-input.lt-break { text-align: right; padding-right: 6px; }
+
+.lt-cell-break { display: flex; align-items: center; gap: 5px; }
+.lt-cell-break .lt-input { width: 46px; text-align: center; padding: 0 4px; }
+.lt-unit { font-size: 11px; color: var(--muted); }
+
+.lt-row .lt-hours {
+  text-align: right; font-size: 12px; color: var(--ink-2);
+  font-variant-numeric: tabular-nums; line-height: 1.3;
+}
+.lt-row .lt-hours b { display: block; font-weight: 500; white-space: nowrap; }
+.lt-row .lt-hours .lt-ot {
+  display: block; font-size: 10px; color: var(--accent-ink); font-weight: 600;
+  line-height: 1.25; white-space: normal;
+}
+.lt-row .lt-hours .lt-ot span { display: block; }
+.lt-row .lt-hours .lt-ot:empty { display: none; }
+.lt-row.has-ot .lt-hours b { color: var(--accent-ink); }
+
+@media (max-width: 620px) {
+  .lt-week-head { display: none; }
+  .lt-row {
+    grid-template-columns: 44px minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "day in out" "day brk hours";
+    gap: 6px 8px; padding: 10px 0;
+  }
+  .lt-row .lt-day-name { grid-area: day; align-self: start; padding-top: 9px; }
+  .lt-row .lt-cell-in { grid-area: in; }
+  .lt-row .lt-cell-out { grid-area: out; }
+  .lt-row .lt-cell-break { grid-area: brk; }
+  .lt-row .lt-cell-break::before { content: "break"; font-size: 10.5px; color: var(--muted); margin-right: 5px; }
+  .lt-row .lt-hours { grid-area: hours; text-align: right; }
+}
+
+.lt-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+
+/* ----------------------------------------------------------------- results */
+
+.lt-results .summary { margin-top: 0; }
+.lt-results > .panel, .lt-results > .warn { margin-top: 16px; }
+.lt-double { color: var(--accent-ink); font-weight: 600; }
+.lt-kv li .v.lt-double { color: var(--accent-ink); }
+.lt-results .figure-basis { margin-top: 8px; }
+
+/* the "other pages" strip */
+.lt-more { margin: 44px 0 0; padding-top: 22px; border-top: 1px solid var(--line); }
+.lt-more h2 { font-size: 15px; letter-spacing: -0.01em; }
+.lt-more p.lt-more-lede { margin-top: 6px; font-size: 13px; color: var(--muted); max-width: 62ch; }
+.lt-links {
+  list-style: none; margin: 14px 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 6px 18px;
+}
+.lt-links li { margin: 0; }
+.lt-links a {
+  display: block; padding: 7px 10px; border: 1px solid transparent; border-radius: 8px;
+  font-size: 13.5px; color: var(--ink-2); text-decoration: none;
+}
+.lt-links a:hover { border-color: var(--line); background: var(--panel); color: var(--ink); }
+.lt-links a small { display: block; margin-top: 2px; font-size: 11.5px; color: var(--muted); }
+.lt-links a[aria-current="page"] { color: var(--accent-ink); font-weight: 500; }
+
+/* fact list above the article */
+.lt-facts {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 14px 18px; margin: 26px 0 0; padding: 16px 20px;
+  border: 1px solid var(--line); border-radius: var(--r); background: var(--panel);
+}
+.lt-facts div { min-width: 0; }
+.lt-facts .k { display: block; font-size: 10.5px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.lt-facts .v { display: block; margin-top: 3px; font-size: 13.5px; color: var(--ink); font-variant-numeric: tabular-nums; }
+
+@media (max-width: 640px) {
+  .lt-links { grid-template-columns: 1fr; }
+  .lt-facts { grid-template-columns: 1fr 1fr; padding: 14px 16px; margin-top: 20px; }
+  .lt-form { padding: 16px; }
+}
