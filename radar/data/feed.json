@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "site": "https://tlschs10038.github.io/radar/",
-  "last_verified": "2026-12-12",
+  "last_verified": "2026-12-13",
   "last_verified_at": "2026-12-12T16:05:00+09:00",
   "next_check": "2026-12-13",
   "categories": [
@@ -111,7 +111,7 @@
       "id": "kosaf-work-2027-1",
       "category": "research",
       "status": "open",
-      "title": "2027학년도 1학기 국가근로장학금 1차 신청",
+      "title": "2027년 1학기 1차 국가근로장학금 신청",
       "summary": "교내·외 근로로 학비를 마련하는 국가근로. 1학기와 하계방학 집중근로를 원하면 이번 1차 기간에 신청해야 한다.",
       "eligibility": "2027년 사업 참여 대학의 학부 재학생과 신(편)입생. 소속 대학이 정해지지 않은 신입생은 2차 기간을 쓴다.",
       "amount": "근로 시간에 따라 지급(기관별 시급·근로 시간이 다르다)",
@@ -126,7 +126,7 @@
         "학부",
         "등록금"
       ],
-      "verified_at": "2026-12-12"
+      "verified_at": "2026-12-13"
     },
     {
       "id": "msra-2027-joint-research",
