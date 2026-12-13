@@ -119,9 +119,9 @@ try {
     {
       const resp = await page.goto(base + 'index.html', { waitUntil: 'load' });
       check(`${label} hub status 200`, resp && resp.status() === 200, String(resp && resp.status()));
-      check(`${label} hub lists twelve tools`, (await page.locator('.cards .card').count()) === 12,
+      check(`${label} hub lists thirteen tools`, (await page.locator('.cards .card').count()) === 13,
         String(await page.locator('.cards .card').count()));
-      for (const href of ['time-card/', 'freelance-rate/', 'mortgage-payoff/', 'json-csv-studio/', 'qr-wifi-card/']) {
+      for (const href of ['time-card/', 'freelance-rate/', 'mortgage-payoff/', 'json-csv-studio/', 'qr-wifi-card/', 'invoice-generator/']) {
         check(`${label} hub links to ${href}`, (await page.locator(`.cards a[href="${href}"]`).count()) === 1);
       }
       const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);

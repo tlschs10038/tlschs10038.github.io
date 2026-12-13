@@ -1,0 +1,345 @@
+/* ==========================================================================
+   Invoice generator — page-specific styles.
+   Loaded after site.css, which carries the type, the header, the panels,
+   the buttons and the ad slot. Only what is new lives here: the builder
+   layout, the line-item editor and the paper preview.
+   ========================================================================== */
+
+.inv-app {
+  grid-template-columns: minmax(0, 1fr) 470px;
+  gap: 22px;
+  margin-top: 24px;
+  align-items: start;
+}
+@media (max-width: 1120px) { .inv-app { grid-template-columns: minmax(0, 1fr) 420px; } }
+@media (max-width: 960px) { .inv-app { grid-template-columns: minmax(0, 1fr); gap: 16px; } }
+
+.inv-panel { padding: 20px 22px 20px; margin-bottom: 16px; }
+.inv-panel:last-of-type { margin-bottom: 0; }
+.inv-panel .panel-head { margin-bottom: 14px; }
+.inv-panel .panel-head h2 { font-size: 15px; }
+@media (max-width: 640px) { .inv-panel { padding: 16px 15px; } }
+
+/* a small note that sits under a field group */
+.inv-note { margin-top: 10px; font-size: 12px; color: var(--muted); line-height: 1.5; }
+
+.hero h1 { max-width: 30ch; }
+@media (max-width: 640px) { .hero h1 { max-width: none; } }
+
+/* one placeholder colour for fields and text areas */
+.inv-in::placeholder, textarea.inv-area::placeholder, .input-group input::placeholder { color: var(--muted); opacity: .8; }
+
+/* the three-line promise under the lede */
+.meta-line {
+  display: flex; flex-wrap: wrap; gap: 6px 14px;
+  margin: 16px 0 0; font-size: 12.5px; color: var(--muted);
+}
+.meta-line span { display: inline-flex; align-items: center; }
+.meta-line span + span::before {
+  content: "\00b7"; margin: 0 9px 0 2px; color: var(--line-2);
+}
+
+/* the two "who" blocks sit side by side on a wide form */
+.inv-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
+@media (max-width: 720px) { .inv-pair { grid-template-columns: 1fr; row-gap: 18px; } }
+
+textarea.inv-area {
+  width: 100%; min-height: 84px; resize: vertical;
+  border: 1px solid var(--line-2); border-radius: var(--r);
+  background: var(--input-bg); color: var(--ink);
+  padding: 11px 12px; font-size: 14px; line-height: 1.5;
+}
+textarea.inv-area:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+
+/* ------------------------------------------------------------------ line items */
+
+.inv-items-head,
+.inv-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 62px 98px 96px 30px;
+  gap: 8px;
+  align-items: center;
+}
+.inv-items-head {
+  padding: 0 0 7px;
+  font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted);
+}
+.inv-items-head span:nth-child(2),
+.inv-items-head span:nth-child(3) { text-align: right; }
+.inv-items-head span:nth-child(4) { text-align: right; }
+
+.inv-item { padding: 6px 0; border-top: 1px solid var(--line); }
+.inv-item:first-child { border-top: 0; }
+
+.inv-in {
+  width: 100%; min-width: 0; height: 40px;
+  border: 1px solid var(--line-2); border-radius: 9px;
+  background: var(--input-bg); color: var(--ink);
+  padding: 0 10px; font-size: 14px;
+}
+.inv-in:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--ring); }
+.inv-in.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.inv-amt {
+  text-align: right; font-size: 13.5px; font-variant-numeric: tabular-nums;
+  color: var(--ink-2); white-space: nowrap;
+}
+.inv-item.is-empty .inv-amt { color: var(--muted); }
+
+.inv-x {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border: 1px solid transparent; border-radius: 8px; background: none;
+  color: var(--muted); font-size: 17px; line-height: 1; cursor: pointer;
+}
+.inv-x:hover { color: var(--danger); border-color: var(--line); background: var(--paper-2); }
+.inv-x:disabled { opacity: .35; cursor: not-allowed; }
+
+.inv-add {
+  width: 100%; margin-top: 10px; height: 42px;
+  border: 1px dashed var(--line-2); border-radius: 10px; background: none;
+  color: var(--accent-ink); font-size: 13.5px; font-weight: 500; cursor: pointer;
+}
+.inv-add:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+@media (max-width: 700px) {
+  .inv-items-head { display: none; }
+  .inv-item {
+    grid-template-columns: 1fr 1fr 1fr 30px;
+    grid-template-areas: "desc desc desc x" "qty price amt amt";
+    gap: 6px 8px; padding: 10px 0;
+    border-top: 1px solid var(--line);
+  }
+  .inv-item .cell-desc { grid-area: desc; }
+  .inv-item .cell-qty { grid-area: qty; }
+  .inv-item .cell-price { grid-area: price; }
+  .inv-item .inv-amt { grid-area: amt; }
+  .inv-item .inv-x { grid-area: x; }
+  .inv-item .inv-in { height: 38px; font-size: 13.5px; }
+  .inv-amt { align-self: center; }
+  .inv-item .cell-qty::before,
+  .inv-item .cell-price::before {
+    content: attr(data-label); display: block;
+    margin: 0 0 3px 3px; font-size: 10px; letter-spacing: .04em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .cell-qty .inv-in::placeholder, .cell-price .inv-in::placeholder { font-size: 12px; }
+}
+
+/* ------------------------------------------------------------------ totals card */
+
+.inv-side { min-width: 0; }
+.inv-sum { padding: 18px 20px 16px; }
+.inv-sum-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  margin-bottom: 8px;
+}
+.inv-sum-head h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.inv-sum-head span { font-size: 12px; color: var(--muted); }
+
+.inv-sum-row {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  padding: 6px 0; font-size: 14px; color: var(--ink-2);
+}
+.inv-sum-row .v { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-sum-row.is-discount .v { color: var(--accent-ink); }
+.inv-sum-total {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+  margin-top: 4px; padding-top: 12px; border-top: 1px solid var(--line);
+  font-size: 22px; font-weight: 600; letter-spacing: -0.02em;
+}
+.inv-sum-total span:last-child { font-variant-numeric: tabular-nums; }
+.inv-sum-note { margin-top: 6px; font-size: 11.5px; color: var(--muted); line-height: 1.45; }
+
+.inv-actions { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.inv-actions .btn { width: 100%; justify-content: center; height: 46px; }
+.inv-actions .btn-ghost { height: 42px; }
+.btn.is-busy { opacity: .7; cursor: progress; }
+
+.inv-status {
+  margin-top: 10px; font-size: 12px; line-height: 1.5; color: var(--muted);
+  min-height: 18px;
+}
+.inv-status.is-warn { color: var(--danger); }
+
+/* ------------------------------------------------------------------ preview */
+
+.inv-preview { padding: 12px 12px 14px; margin-top: 16px; }
+.inv-preview-head {
+  display: flex; align-items: baseline; justify-content: space-between; gap: 10px;
+  padding: 2px 4px 10px;
+}
+.inv-preview-head h2 { font-size: 13px; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.inv-preview-head span { font-size: 11.5px; color: var(--muted); }
+
+.paper-frame {
+  container-type: inline-size;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 14px;
+}
+@media (max-width: 640px) { .paper-frame { padding: 8px; } }
+
+/* The paper is a fluid preview of the A4 page: type is sized against the
+   frame, with a floor so a phone can still read it. */
+.paper {
+  --p-ink: #141815;
+  --p-ink-2: #3e453f;
+  --p-mut: #6b726b;
+  --p-line: #e6e3da;
+  --p-line-2: #d5d1c6;
+  --p-band: #f5f3ec;
+  font-size: clamp(10.5px, 1.75cqw, 12.5px);
+  width: 100%;
+  background: #fff;
+  color: var(--p-ink);
+  border-radius: 3px;
+  box-shadow: 0 1px 2px rgba(20, 24, 21, .08), 0 14px 30px -22px rgba(20, 24, 21, .5);
+  padding: 2.7em 2.9em 2.2em;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  min-height: 34em;
+  min-height: calc(100cqw * 1.4142);
+  display: flex;
+  flex-direction: column;
+}
+@media (max-width: 420px) { .paper { padding: 2em 1.8em 1.7em; } }
+
+.p-top { display: flex; justify-content: space-between; gap: 2em; align-items: flex-start; }
+.p-sender { min-width: 0; }
+.p-sender-name { font-size: 1.5em; font-weight: 600; letter-spacing: -0.015em; line-height: 1.2; }
+.p-sender-co { font-size: 1em; font-weight: 500; margin-top: .15em; }
+.p-sender-lines { margin-top: .55em; font-size: .9em; color: var(--p-ink-2); white-space: pre-line; line-height: 1.45; }
+.p-sender-meta { margin-top: .4em; font-size: .85em; color: var(--p-mut); white-space: pre-line; }
+
+.p-title { text-align: right; flex: none; }
+.p-invoice {
+  font-size: 1.45em; font-weight: 600; letter-spacing: .16em;
+  text-transform: uppercase; line-height: 1;
+}
+.p-number { margin-top: .5em; font-size: .92em; color: var(--p-ink-2); font-variant-numeric: tabular-nums; }
+.p-meta { margin: .8em 0 0; }
+.p-meta div { display: flex; justify-content: flex-end; gap: .7em; font-size: .82em; padding: .12em 0; }
+.p-meta dt { color: var(--p-mut); }
+.p-meta dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+.p-rule { height: 1px; background: var(--p-line-2); margin: 1.4em 0 1.3em; }
+
+.p-billto { max-width: 62%; }
+.p-label {
+  font-size: .74em; letter-spacing: .09em; text-transform: uppercase;
+  color: var(--p-mut); font-weight: 600; margin-bottom: .4em;
+}
+.p-client-name { font-size: 1.02em; font-weight: 600; }
+.p-client-co { font-size: .95em; }
+.p-client-lines { font-size: .9em; color: var(--p-ink-2); white-space: pre-line; margin-top: .1em; }
+.p-client-meta { font-size: .86em; color: var(--p-mut); }
+
+.p-items { width: 100%; border-collapse: collapse; margin-top: 1.7em; table-layout: fixed; }
+.p-items th:nth-child(1) { width: 50%; }
+.p-items th:nth-child(2) { width: 9%; }
+.p-items th:nth-child(3) { width: 20.5%; }
+.p-items th:nth-child(4) { width: 20.5%; }
+.p-items th {
+  font-size: .74em; letter-spacing: .07em; text-transform: uppercase;
+  color: var(--p-mut); font-weight: 600; text-align: left;
+  padding: .5em .5em .55em; border-bottom: 1px solid var(--p-line-2);
+  background: var(--p-band); white-space: nowrap;
+}
+.p-items th:first-child { padding-left: .7em; }
+.p-items th.num { text-align: right; }
+.p-items td { padding: .68em .5em; border-bottom: 1px solid var(--p-line); vertical-align: top; font-size: .93em; }
+.p-items td:first-child { padding-left: .7em; }
+.p-items td.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-items .p-desc { white-space: pre-line; }
+.p-items tr.p-empty td { color: var(--p-mut); font-style: italic; }
+
+.p-bottom { display: flex; gap: 2em; align-items: flex-start; margin-top: 1.6em; flex-wrap: wrap; }
+.p-notes { flex: 1 1 12em; min-width: 0; }
+.p-notes .p-label { margin-top: .9em; }
+.p-notes .p-label:first-child { margin-top: 0; }
+.p-notes p { font-size: .88em; color: var(--p-ink-2); white-space: pre-line; line-height: 1.5; }
+.p-totals { flex: none; width: 13.5em; margin-left: auto; }
+.p-trow { display: flex; justify-content: space-between; gap: 1em; font-size: .9em; padding: .24em 0; color: var(--p-ink-2); }
+.p-trow span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-total {
+  display: flex; justify-content: space-between; gap: 1em;
+  margin-top: .55em; padding-top: .55em; border-top: 1.5px solid var(--p-ink);
+  font-size: 1.05em; font-weight: 600; color: var(--p-ink);
+}
+.p-total span:last-child { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.p-cur { margin-top: .45em; font-size: .76em; color: var(--p-mut); text-align: right; }
+
+/* The shared stylesheet colours every table cell for the data tables; the
+   paper is a document with its own ink, so it says so again here — this is
+   what keeps the preview readable in dark mode, where --ink turns light. */
+.paper .p-items th { color: var(--p-mut); }
+.paper .p-items td { color: var(--p-ink); }
+.paper .p-items td.num { color: var(--p-ink-2); }
+.paper .p-items tbody tr:hover td { background: transparent; }
+
+.p-ph { color: var(--p-mut); font-style: italic; }
+
+.p-foot {
+  margin-top: auto; padding-top: 1.6em;
+  display: flex; justify-content: space-between; gap: 1em;
+  font-size: .76em; color: var(--p-mut);
+}
+
+/* A phone shows the page at about half its width, where four columns of
+   money collide. Below 380px the table keeps two columns — what the work
+   was and what it came to — and the quantity and unit price move under the
+   description as one line. The PDF keeps all four. */
+.p-line-meta { display: none; margin-top: .28em; font-size: .9em; color: var(--p-mut); }
+
+@container (max-width: 380px) {
+  .paper .p-items th:nth-child(2),
+  .paper .p-items th:nth-child(3),
+  .paper .p-items td:nth-child(2),
+  .paper .p-items td:nth-child(3) { display: none; }
+  .paper .p-items th:nth-child(1) { width: 72%; }
+  .paper .p-items th:nth-child(4) { width: 28%; }
+  .paper .p-items th, .paper .p-items td { padding-left: .4em; padding-right: .4em; }
+  .paper .p-items th:first-child, .paper .p-items td:first-child { padding-left: .55em; }
+  .paper .p-items th:last-child, .paper .p-items td:last-child { padding-right: .55em; }
+  .paper .p-line-meta { display: block; }
+}
+
+/* ------------------------------------------------------------------ mobile bar */
+
+.inv-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+  display: none; align-items: center; gap: 12px;
+  padding: 10px 16px calc(10px + env(safe-area-inset-bottom, 0px));
+  background: var(--panel); border-top: 1px solid var(--line);
+  box-shadow: 0 -10px 24px -20px rgba(0, 0, 0, .4);
+}
+.inv-bar .inv-bar-sum { min-width: 0; }
+.inv-bar .k { display: block; font-size: 10px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.inv-bar .v { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.inv-bar .btn { margin-left: auto; flex: none; height: 44px; padding: 0 16px; }
+@media (max-width: 960px) {
+  .inv-bar { display: flex; }
+  body { padding-bottom: 78px; }
+  .toast { bottom: 84px; }
+}
+
+/* ------------------------------------------------------------------ print */
+
+@media print {
+  .hubbar, .site-head, .hero, .inv-form, .inv-sum, .inv-preview-head,
+  .steps, .article, .lt-more, .ad, .legal, .site-foot, .toast, .inv-bar,
+  .skip { display: none !important; }
+  html, body { background: #fff !important; padding: 0 !important; }
+  @page { size: A4; margin: 14mm; }
+  .inv-app { display: block; margin: 0; }
+  .inv-side, .inv-preview { margin: 0; padding: 0; }
+  .inv-preview { border: 0; box-shadow: none; }
+  .paper-frame { padding: 0; border: 0; background: none; border-radius: 0; }
+  .paper {
+    font-size: 10.5pt; box-shadow: none; border-radius: 0;
+    padding: 0; min-height: 0; width: 100%;
+  }
+  .p-items tr, .p-totals { break-inside: avoid; }
+  .p-bottom { break-inside: avoid; }
+}
