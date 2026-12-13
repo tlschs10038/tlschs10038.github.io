@@ -459,9 +459,8 @@
           tr.appendChild(brk);
 
           var hrs = el('td', 'num');
-          hrs.textContent = Core.decimal(day.minutes);
-          var small = el('small', null, Core.hm(day.minutes));
-          hrs.appendChild(small);
+          hrs.appendChild(el('span', 'tc-cell-v', Core.decimal(day.minutes)));
+          hrs.appendChild(el('small', null, Core.hm(day.minutes)));
           hrs.setAttribute('data-label', 'Hours');
           tr.appendChild(hrs);
 

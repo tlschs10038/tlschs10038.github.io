@@ -1107,6 +1107,7 @@ select.mini:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 
   .tc-results .data-table td.name { display: block; padding: 0 0 6px; text-align: left; font-weight: 500; }
   .tc-results .data-table td.name::before { content: none; }
   .tc-results .data-table td small { display: inline; margin-left: 6px; }
+  .tc-results .data-table td .tc-cell-v { margin-left: auto; }
   .tc-results .data-table tfoot td { border: 0; }
   .tc-results .data-table tfoot td::before { content: attr(data-label); }
 }
