@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>College GPA Calculator — Credit Hours and Quality Points</title>
+<meta name="description" content="Free college GPA calculator: credit hours × grade points, semester and cumulative figures, repeats and withdrawn courses explained, and the quality points behind every course. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/college-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="College GPA Calculator">
+<meta property="og:description" content="Fifteen credit hours, five courses, and the quality points that decide the term. What counts, what does not, and what a repeat does.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/college-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "College GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/college-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A college GPA calculator that multiplies each grade point value by the course's credit hours, sums the quality points, divides by graded hours, and shows a semester or a cumulative figure.",
+      "featureList": [
+        "Credit hours per course, from 1 to 5",
+        "Quality points printed course by course",
+        "Semester GPA, and cumulative when a prior GPA is entered",
+        "An example 15-credit term at 3.53",
+        "What a 4-credit course does that a 1-credit lab does not",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How is a college GPA calculated?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Multiply each course's grade point value by its credit hours to get quality points, add the quality points, and divide by the graded credit hours. A 4-credit B+ at 3.30 gives 13.20 quality points; fifteen such credits would give a GPA of 3.30." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do withdrawn and incomplete courses count?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually not. A W, an I, a pass or a credit-by-exam notation carries credit or a note but no grade points, so it stays out of the average. It still appears on the transcript and can matter for financial aid or full-time status." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a repeated course replace the first grade?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It depends on the college. Some replace the earlier grade in the GPA, some average both attempts, and some count both fully. The University of Texas at Austin states that all grades and all semester hours are used, so a repeat never removes the first attempt from the average." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do transfer credits count toward my GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually toward the degree, not the GPA. Most colleges record transfer work with credit and no grade points, so it raises the hours on a degree audit and leaves the GPA alone. A few programmes compute a separate transfer GPA." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is 3.5 a good college GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It is a strong one. Many colleges set 2.00 as the floor for good standing, 3.00 for graduate admission, and dean's-list or departmental honours thresholds between 3.50 and 3.90. What matters most is the requirement in front of you: a scholarship, a major, a graduate programme." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "College GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/college-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../cumulative-gpa-calculator/" class="hide-sm">Cumulative</a>
+      <a href="../ut-gpa-calculator/" class="hide-sm">UT Austin</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · College</p>
+      <h1>Fifteen credit hours, five courses, one average</h1>
+      <p class="lede">In college the credit hour is the weight, and a four-credit lecture with a lab counts twice what a two-credit seminar does. Enter the hours each course carries, and the quality points behind the term are laid out course by course.</p>
+      <p class="gpa-preset"><b>Example</b> Organic Chemistry I (4 cr, B+), Calculus II (4 cr, A−), Technical Writing (3 cr, A), a physics lab (1 cr, A), Spanish Conversation (3 cr, B). <b>3.53</b> over 15 credits, from 53.00 quality points.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>This term</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt" aria-hidden="true"><span>Course</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">Unweighted · 4.0 scale</p>
+        <p class="summary-big"><span data-out="gpa">3.53</span></p>
+        <p class="summary-real" id="ltReal">5 of 5 courses counted · 15 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Grade points</span><span class="v" data-out="points">53.00</span></div>
+          <div><span class="k">Credits</span><span class="v" data-out="credits">15</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">53.00 grade points over 15 credits. The four-credit courses carry far more of the average than the one-credit lab.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">Grade points × credit hours = quality points. The registrar's own terms for the same two columns are grade points and GPA hours.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Term GPA</span><span class="v">3.53</span></div>
+      <div><span class="k">Quality points</span><span class="v">53.00</span></div>
+      <div><span class="k">Graded credits</span><span class="v">15</span></div>
+      <div><span class="k">4-credit B+</span><span class="v">13.20</span></div>
+      <div><span class="k">1-credit A</span><span class="v">4.00</span></div>
+      <div><span class="k">B+ → A, 4 credits</span><span class="v">+0.19</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="quality">
+      <h2 id="quality">Credit hours and quality points</h2>
+      <p>Every US college publishes the same two-step rule. Each letter grade has a point value on the institution's table — 4.00 for an A at most of them, 3.70 for an A−, 3.30 for a B+ — and multiplying that value by the course's credit hours gives <em>quality points</em> (some catalogs call them honour points or grade points). Divide the total quality points by the graded hours and you have the GPA.</p>
+      <div class="formula" role="img" aria-label="Quality points equals grade points times credit hours; GPA equals total quality points divided by graded credit hours">
+        quality&nbsp;points = grade&nbsp;points × credit&nbsp;hours<br>
+        GPA = Σ quality&nbsp;points ÷ Σ graded&nbsp;hours
+      </div>
+      <p>The example term: Organic Chemistry I (4 credits, B+) is 13.20; Calculus II (4, A−) 14.80; Technical Writing (3, A) 12.00; the physics lab (1, A) 4.00; Spanish Conversation (3, B) 9.00. The total is <strong>53.00 quality points over 15 hours</strong>, a <strong>3.53</strong>.</p>
+      <p>Note what the one-credit lab can and cannot do. An A there contributes 4.00 of the 53.00, about 7.5% of the term, because it carries 1 of the 15 hours. Ten labs would weigh as much as two lectures; one lab barely moves the average at all.</p>
+    </section>
+
+    <section aria-labelledby="three">
+      <h2 id="three">Three GPAs from one record</h2>
+      <p>A college student has several GPAs at once, and they are not interchangeable.</p>
+      <ul>
+        <li><strong>Term (semester) GPA.</strong> Only the courses in that term. Half of a 12-credit term is repeated or withdrawn, and the term GPA is computed on what is left.</li>
+        <li><strong>Cumulative GPA.</strong> Everything graded at that institution, term by term, as total quality points over total hours. This is the figure on the transcript and the one academic standing uses.</li>
+        <li><strong>Major or programme GPA.</strong> Only the courses that count toward the major or a programme of work. A student can hold a 3.40 cumulative and a 3.80 major GPA, and graduate programmes in the field usually look at the second.</li>
+      </ul>
+      <p>UT Austin's registrar publishes a calculator that reports exactly these three, and notes that it does not apply to the law school's own GPA calculation. Arizona State reports semester and cumulative GPA from graded units. Neither is unusual; the labels differ, the arithmetic does not.</p>
+    </section>
+
+    <section aria-labelledby="inout">
+      <h2 id="inout">What is in the average, and what is not</h2>
+      <p>Coursework without a letter grade carries no quality points and stays out of the GPA, however much credit it earns.</p>
+      <ul>
+        <li><strong>Withdrawal (W).</strong> No grade points. It stays on the transcript and can affect full-time status, financial aid and satisfactory-progress rules.</li>
+        <li><strong>Incomplete (I).</strong> No grade points until it is resolved into a letter grade; then it counts in the term it was earned, not the term it was finished.</li>
+        <li><strong>Pass/fail and credit by exam.</strong> Credit without grade points. At UT Austin, since 15 September 2006 credit earned by examination is recorded only as CR and does not enter the cumulative GPA.</li>
+        <li><strong>Transfer credit.</strong> Usually credit without grade points at the receiving college. The grades exist at the sending college and stay there.</li>
+        <li><strong>Repeats.</strong> The one place colleges genuinely differ. Some replace, some average, some count both. UT Austin counts both attempts in full.</li>
+        <li><strong>Academic forgiveness.</strong> Some institutions exclude a student's first term or first year from the GPA under a formal fresh-start policy. It has to be applied for, and it is not available everywhere.</li>
+      </ul>
+      <div class="callout"><b>Check the repeat rule before you repeat.</b> At a college that counts both attempts, a repeat can only dilute a good grade and can raise a bad one; at a college that replaces, a repeat is a direct swap. The same action has two very different effects, and the catalog states which applies.</div>
+    </section>
+
+    <section aria-labelledby="sensitivity">
+      <h2 id="sensitivity">What one grade is worth, by credit hours</h2>
+      <p>On a 15-hour term, a letter step in a four-credit course is worth about two and a half times the same step in a one-credit course.</p>
+      <ul>
+        <li>Organic Chemistry I from B+ to A: 4 × 0.70 = +2.80 quality points, which is <strong>3.72</strong> for the term, up 0.19.</li>
+        <li>The physics lab from A to B: 1 × −1.00 = −1.00 point, <strong>3.47</strong>, down 0.07.</li>
+        <li>Both together: 55.80−1.00 = 54.80 over 15, <strong>3.65</strong>.</li>
+      </ul>
+      <p>This is why course planning is a GPA strategy as much as a study strategy: heavy courses in subjects you are strong in lift the average more than the same effort spread across light courses. It is also why a lab section should never be skipped — it is cheap to hurt and cheap to protect.</p>
+    </section>
+
+    <section aria-labelledby="lines">
+      <h2 id="lines">The lines that matter</h2>
+      <p>Most US colleges publish a small set of thresholds, and they are the ones worth knowing rather than a general sense of “good”.</p>
+      <ul>
+        <li><strong>2.00</strong> is the usual floor for good academic standing as an undergraduate; below it comes probation, then dismissal. At UT Austin the catalog states 2.00 for undergraduates and 3.00 for graduate students.</li>
+        <li><strong>3.00</strong> is a common minimum for graduate admission and for many internships and scholarships.</li>
+        <li><strong>3.50 to 3.90</strong> is the usual band for dean's list and departmental honours, and it varies by college and by credit load.</li>
+        <li><strong>Major requirements</strong> can be higher than any of these: a 3.00 overall with a 3.25 in the major is a common shape for teacher preparation, nursing and engineering programmes.</li>
+      </ul>
+      <p>Read your own catalog rather than a general guide. The numbers above are typical, not universal, and a scholarship's renewal condition is often stricter than the college's standing rule.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>How is a college GPA calculated?</summary>
+          <div class="answer"><p>Multiply each course's grade point value by its credit hours to get quality points, add the quality points, and divide by the graded credit hours. A 4-credit B+ at 3.30 gives 13.20 quality points; fifteen such credits would give a GPA of 3.30.</p></div>
+        </details>
+        <details>
+          <summary>Do withdrawn and incomplete courses count?</summary>
+          <div class="answer"><p>Usually not. A W, an I, a pass or a credit-by-exam notation carries credit or a note but no grade points, so it stays out of the average. It still appears on the transcript and can matter for financial aid or full-time status.</p></div>
+        </details>
+        <details>
+          <summary>Does a repeated course replace the first grade?</summary>
+          <div class="answer"><p>It depends on the college. Some replace the earlier grade in the GPA, some average both attempts, and some count both fully. The University of Texas at Austin states that all grades and all semester hours are used, so a repeat never removes the first attempt from the average.</p></div>
+        </details>
+        <details>
+          <summary>Do transfer credits count toward my GPA?</summary>
+          <div class="answer"><p>Usually toward the degree, not the GPA. Most colleges record transfer work with credit and no grade points, so it raises the hours on a degree audit and leaves the GPA alone. A few programmes compute a separate transfer GPA.</p></div>
+        </details>
+        <details>
+          <summary>Is 3.5 a good college GPA?</summary>
+          <div class="answer"><p>It is a strong one. Many colleges set 2.00 as the floor for good standing, 3.00 for graduate admission, and dean's-list or departmental honours thresholds between 3.50 and 3.90. What matters most is the requirement in front of you: a scholarship, a major, a graduate programme.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>Each course earns grade points × credit hours. Nothing is rounded per course; the total is rounded for display only.</li>
+        <li>The 4.0 table with A+ at 4.00 is the default. Institutions that publish A+ at 4.33 or omit C−, D+ and D− have their own tables in the full calculator.</li>
+        <li>Withdrawn, incomplete, pass/fail and transfer courses must be left out or entered with no grade; a course without a letter grade earns no quality points here.</li>
+        <li>Repeat and academic-forgiveness rules are not applied: both attempts are counted if both are entered.</li>
+        <li>Only the 4.0-family tables are offered, so a college using a percentage average or a 5.0 scale needs conversion first.</li>
+      </ul>
+      <p class="source-note">Terminology and rules: The University of Texas at Austin catalog, “Grade Point Average (GPA) Computation” (excluded symbols I, Q, W, X, S, U, CR; credit by exam since 15 September 2006 recorded as CR; all grades on a repeat counted; 2.00 undergraduate and 3.00 graduate standing) and its registrar GPA calculator (cumulative, semester, major). Arizona State University, University Registrar Services, “Grades and grading policies” (graded units, honor points, net hours). Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps, all repeats counted</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of the University of Texas at Austin, Arizona State University, or any college, university or registrar.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record and not academic or legal advice. Grade values, repeat policies, forgiveness rules and standing thresholds differ between institutions and change without notice; an official GPA is calculated only by the institution that issues it.</p>
+<p>All figures are built solely from the grades and credits you enter. Check anything that matters against your transcript and the catalog of the institution you are dealing with before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · College GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../cumulative-gpa-calculator/">Cumulative</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. A calculator for checking a record, not an official transcript. Computed in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "4.0",
+  "weighted": false,
+  "levels": false,
+  "plain": true,
+  "label": "This term",
+  "noteTail": "The four-credit courses carry far more of the average than the one-credit lab.",
+  "courses": [
+    { "name": "CHEM 2311 Organic Chemistry I", "credits": "4", "grade": "B+", "level": "regular" },
+    { "name": "MATH 2312 Calculus II", "credits": "4", "grade": "A-", "level": "regular" },
+    { "name": "ENGL 2311 Technical Writing", "credits": "3", "grade": "A", "level": "regular" },
+    { "name": "PHYS 2125 Physics lab", "credits": "1", "grade": "A", "level": "regular" },
+    { "name": "SPAN 2311 Spanish Conversation", "credits": "3", "grade": "B", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

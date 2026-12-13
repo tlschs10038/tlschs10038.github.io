@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>UT Austin GPA Calculator — The Longhorn Table, No A+</title>
+<meta name="description" content="Free UT Austin GPA calculator using the university's own table: A− 3.67, B+ 3.33, no A+, .67 steps. Credit hours, quality points, and what UT leaves out of the GPA. Not affiliated with UT.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/ut-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="UT Austin GPA Calculator">
+<meta property="og:description" content="The University of Texas at Austin grade values applied to your own courses: no A+, .67 steps, and a repeat counted in full.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/ut-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "UT Austin GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/ut-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A GPA calculator that applies the University of Texas at Austin's published grade values — A 4.00, A− 3.67, B+ 3.33, no A+ — to a term's courses and shows the quality points behind the result.",
+      "featureList": [
+        "UT Austin grade values, including .67 and .33 steps",
+        "No A+ anywhere in the table",
+        "Credit hours per course and quality points per row",
+        "An example 15-hour term at 3.51",
+        "What UT excludes: I, Q, W, X, S, U and CR",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does UT Austin give an A+?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The university's grade table runs from A at 4.00 down to F at 0.00, with A−, B+, B−, C+, C−, D+ and D− in between at .67 and .33 steps. There is no A+ grade, and therefore nothing above 4.00." }
+        },
+        {
+          "@type": "Question",
+          "name": "When did UT start using plus and minus grades?",
+          "acceptedAnswer": { "@type": "Answer", "text": "With the fall 2009 semester. Before that, courses were graded A, B, C, D or F, which is why a transcript spanning 2008 and 2010 can show both kinds of grade and why an older record is not directly comparable course for course." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does AP credit affect a UT GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Credit earned by examination is recorded as CR, which carries credit without grade points. Since 15 September 2006 UT has awarded only CR for credit by exam, so those hours count toward a degree and not toward the GPA." }
+        },
+        {
+          "@type": "Question",
+          "name": "What happens to my GPA if I repeat a course at UT?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Every grade counts. The catalog states that if a student repeats a course and has two or more grades, all grades and all semester hours are used to calculate the University grade point average, so a repeat improves the average only in the sense that the new grade is also in it." }
+        },
+        {
+          "@type": "Question",
+          "name": "Which courses are left out of the UT GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Undergraduate courses recorded with the symbols I, Q, W, X, S, U or CR are excluded, and so is work taken at other institutions. The graduate GPA has its own list, which also excludes undergraduate courses taken before enrolling in Graduate and Postdoctoral Studies." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "UT Austin GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/ut-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../college-gpa-calculator/" class="hide-sm">College</a>
+      <a href="../asu-gpa-calculator/" class="hide-sm">ASU</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · UT Austin</p>
+      <h1>The University of Texas grade table, applied</h1>
+      <p class="lede">A 4.00 top, an A− at 3.67, a B+ at 3.33, and no A+ anywhere — plus the exclusions that decide which courses count at all. Enter a term and see the quality points behind the registrar's figure.</p>
+      <p class="gpa-preset"><b>Example</b> A 15-hour term: CH 301 A−, M 408C B+, GOV 310L A, RHE 306 B, BIO 311C A−. <b>3.51</b> — 52.67 grade points over 15 hours.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>This term</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt" aria-hidden="true"><span>Course</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">This term · UT Austin</p>
+        <p class="summary-big"><span data-out="gpa">3.51</span></p>
+        <p class="summary-real" id="ltReal">5 of 5 courses counted · 15 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Grade points</span><span class="v" data-out="points">52.67</span></div>
+          <div><span class="k">Credits</span><span class="v" data-out="credits">15</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">52.67 grade points over 15 credits.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">The value of each grade is UT's own: A− 3.67, B+ 3.33, B 3.00. Nothing is rounded per course.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>UT grade values</h2>
+        <div class="grade-key">
+          <div><b>A</b><span>4.00</span></div>
+          <div><b>A−</b><span>3.67</span></div>
+          <div><b>B+</b><span>3.33</span></div>
+          <div><b>B</b><span>3.00</span></div>
+          <div><b>B−</b><span>2.67</span></div>
+          <div><b>C+</b><span>2.33</span></div>
+          <div><b>C</b><span>2.00</span></div>
+          <div><b>C−</b><span>1.67</span></div>
+          <div><b>D+</b><span>1.33</span></div>
+          <div><b>D</b><span>1.00</span></div>
+          <div><b>D−</b><span>0.67</span></div>
+          <div><b>F</b><span>0.00</span></div>
+        </div>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Term GPA</span><span class="v">3.51</span></div>
+      <div><span class="k">Grade points</span><span class="v">52.67</span></div>
+      <div><span class="k">Hours</span><span class="v">15</span></div>
+      <div><span class="k">A−</span><span class="v">3.67</span></div>
+      <div><span class="k">B+</span><span class="v">3.33</span></div>
+      <div><span class="k">A+</span><span class="v">none</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="table">
+      <h2 id="table">No A+, and steps of .67 and .33</h2>
+      <p>UT Austin's table is the ordinary American plus/minus arrangement with one omission: there is no A+. An A is 4.00 and that is the top. Below it the grades step down by .33 at the plus and .34 at the minus: A− 3.67, B+ 3.33, B 3.00, B− 2.67, C+ 2.33, C 2.00, C− 1.67, D+ 1.33, D 1.00, D− 0.67, F 0.00.</p>
+      <p>Plus and minus grading began with the fall 2009 semester. A transcript that spans that year can therefore show a mix of whole-letter grades from before and plus/minus grades from after, and the older courses are not directly comparable with the newer ones course for course — the same performance that now records a B+ once recorded a B.</p>
+      <p>The example term comes to 52.67 points over 15 hours: 11.01 for CH 301 (3 hours at 3.67), 13.32 for M 408C (4 at 3.33), 12.00 for GOV 310L (3 at 4.00), 9.00 for RHE 306 (3 at 3.00) and 7.34 for BIO 311C (2 at 3.67). The average is <strong>3.51</strong>.</p>
+      <div class="callout"><b>A B+ is not almost an A.</b> The step from A to B+ is 0.67 — two thirds of a point — which is the largest single step on the table. On a 15-hour term it is worth about 0.04 to 0.18 depending on the course's hours.</div>
+    </section>
+
+    <section aria-labelledby="counts">
+      <h2 id="counts">What counts in the University GPA</h2>
+      <p>The undergraduate cumulative University grade point average includes all work undertaken at UT Austin for which a letter grade is recorded — including credit by examination and correspondence work that has letter grades, and including courses later repeated. The catalog's exclusions are specific:</p>
+      <ul>
+        <li><strong>I, Q, W, X, S, U, CR.</strong> A course recorded with any of these symbols has no grade points and stays out of the average.</li>
+        <li><strong>Credit by examination since 15 September 2006.</strong> Recorded only as CR, so those hours carry credit and no grade points. Before that date a student could choose a letter grade, and those older graded exams do count.</li>
+        <li><strong>Work at other institutions.</strong> Transfer credit is not part of the UT grade point average.</li>
+        <li><strong>Graduate students.</strong> The graduate GPA has its own definition: upper-division and graduate courses taken while enrolled in Graduate and Postdoctoral Studies, excluding undergraduate courses taken through the University's extended campus, courses recorded Q, W, X, I, CR or NC, work taken before enrolling, credit by exam and courses at other institutions.</li>
+      </ul>
+      <p>Each of these is a reason a course can sit on a transcript without moving the number — and each is a reason a hand calculation can disagree with the registrar if the exclusions are ignored.</p>
+    </section>
+
+    <section aria-labelledby="repeat">
+      <h2 id="repeat">A repeat counts twice</h2>
+      <p>This is the rule that surprises people most. At UT Austin, if a student repeats a course and holds two or more grades, <em>all</em> grades and <em>all</em> semester hours enter the University GPA. There is no automatic replacement of the first attempt.</p>
+      <p>So a D followed by an A in the same three-hour course contributes 3.00 and 12.00 grade points across six hours — an average of 2.50 for those six hours, not 4.00. A repeat is still worth doing, because it adds a good grade to the record and the credit, but it does not erase the first attempt. Students sometimes plan a repeat expecting a swap and find the cumulative unchanged in the way they hoped.</p>
+      <p>Where a department or programme allows a different treatment for its own purposes, that is a programme rule rather than the University GPA, and it should be read in the catalog before it is relied on.</p>
+    </section>
+
+    <section aria-labelledby="standing">
+      <h2 id="standing">Standing, the major GPA, and the law school</h2>
+      <p>UT states two standing thresholds: undergraduates need a cumulative University GPA of at least 2.00 to maintain satisfactory progress toward a degree, and graduate students need at least 3.00. Below those lines come academic warning and dismissal procedures rather than a warning letter alone.</p>
+      <p>The registrar's own GPA calculator reports three figures — cumulative, semester, and major or programme of work — and notes that it covers undergraduate and graduate students but not the law school, which calculates its own GPA. A student's major GPA can be well above or below the cumulative, since it uses only the courses a programme counts.</p>
+      <p>None of these replaces the official record. If a figure matters — for a scholarship renewal, a graduate application, a transfer — the registrar's statement is the one that counts, and this page is a way to see the arithmetic before it arrives.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does UT Austin give an A+?</summary>
+          <div class="answer"><p>No. The university's grade table runs from A at 4.00 down to F at 0.00, with A−, B+, B−, C+, C−, D+ and D− in between at .67 and .33 steps. There is no A+ grade, and therefore nothing above 4.00.</p></div>
+        </details>
+        <details>
+          <summary>When did UT start using plus and minus grades?</summary>
+          <div class="answer"><p>With the fall 2009 semester. Before that, courses were graded A, B, C, D or F, which is why a transcript spanning 2008 and 2010 can show both kinds of grade and why an older record is not directly comparable course for course.</p></div>
+        </details>
+        <details>
+          <summary>Does AP credit affect a UT GPA?</summary>
+          <div class="answer"><p>No. Credit earned by examination is recorded as CR, which carries credit without grade points. Since 15 September 2006 UT has awarded only CR for credit by exam, so those hours count toward a degree and not toward the GPA.</p></div>
+        </details>
+        <details>
+          <summary>What happens to my GPA if I repeat a course at UT?</summary>
+          <div class="answer"><p>Every grade counts. The catalog states that if a student repeats a course and has two or more grades, all grades and all semester hours are used to calculate the University grade point average, so a repeat improves the average only in the sense that the new grade is also in it.</p></div>
+        </details>
+        <details>
+          <summary>Which courses are left out of the UT GPA?</summary>
+          <div class="answer"><p>Undergraduate courses recorded with the symbols I, Q, W, X, S, U or CR are excluded, and so is work taken at other institutions. The graduate GPA has its own list, which also excludes undergraduate courses taken before enrolling in Graduate and Postdoctoral Studies.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>UT's published values are used exactly. Courses recorded with a symbol rather than a letter grade have no value here, which matches the catalog.</li>
+        <li>Repeats are counted in full — both attempts, all hours — because that is what the University GPA does.</li>
+        <li>Only a term is computed. To continue an existing record, use the full calculator and enter the cumulative GPA and hours.</li>
+        <li>Law school grading is not modelled.</li>
+        <li>This page is not affiliated with UT Austin and is not an official record.</li>
+      </ul>
+      <p class="source-note">The University of Texas at Austin catalog, “Grade Point Average (GPA) Computation” (grade values, exclusions, repeats, credit by exam since 15 September 2006), “Grading (Evaluation)” (2.00 undergraduate and 3.00 graduate standing), the registrar's GPA calculator page (cumulative, semester, major; undergraduate and graduate only, not law), and the Office of Graduate and Postdoctoral Studies plus/minus table. Plus/minus grading from fall 2009 as stated in the university's own explainer. Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of The University of Texas at Austin. The name is used only to identify the grading table applied.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record and not academic or legal advice. Grade values, transfer rules and repeat policies are set by the university and can change; the official GPA is the one the registrar calculates.</p>
+<p>All figures are built solely from the grades and credit hours you enter. Check anything that matters against your transcript and the current UT Austin catalog before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · UT Austin GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../asu-gpa-calculator/">ASU</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Not affiliated with UT Austin. A calculator for checking a record, not an official transcript.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "ut",
+  "weighted": false,
+  "levels": false,
+  "plain": true,
+  "label": "This term",
+  "noteTail": "Values are UT's own: A− 3.67, B+ 3.33, and no A+ on the table.",
+  "courses": [
+    { "name": "CH 301 Principles of Chemistry I", "credits": "3", "grade": "A-", "level": "regular" },
+    { "name": "M 408C Calculus I", "credits": "4", "grade": "B+", "level": "regular" },
+    { "name": "GOV 310L American Government", "credits": "3", "grade": "A", "level": "regular" },
+    { "name": "RHE 306 Rhetoric and Writing", "credits": "3", "grade": "B", "level": "regular" },
+    { "name": "BIO 311C Introductory Biology I", "credits": "2", "grade": "A-", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

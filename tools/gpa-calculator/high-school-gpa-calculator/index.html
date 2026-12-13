@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>High School GPA Calculator — Year and Semester Credits, Weighted</title>
+<meta name="description" content="Free high school GPA calculator: year-long courses at 1 credit and semesters at 0.5, honors and AP weighting, unweighted and weighted side by side, and what a grade is worth in the average. No sign-up.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/high-school-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="High School GPA Calculator">
+<meta property="og:description" content="A full year of courses with the credits they carry, weighted and unweighted together, and the arithmetic behind the figure on your transcript.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/high-school-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "High School GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/high-school-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A high school GPA calculator that respects the credit a course carries — 1 for a year, 0.5 for a semester — adds honors and AP weighting when the school does, and shows the unweighted figure from the same year.",
+      "featureList": [
+        "Year courses at 1 credit, semesters at 0.5, quarters at 0.25",
+        "Honors +0.50 and AP/IB +1.00 per credit",
+        "Unweighted and weighted averages from the same year",
+        "What one grade change does to the average",
+        "An example sophomore year at 3.64 unweighted, 3.73 weighted",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many credits is a high school course?",
+          "acceptedAnswer": { "@type": "Answer", "text": "A course that runs the whole year is usually 1 credit, a one-semester course 0.5 and a quarter course 0.25. That is the Carnegie unit: about 120 hours of class over a year. A school that runs six year-long courses a year awards 6 credits a year, so four years is 24 — the figure most US diplomas require." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do middle school courses count toward a high school GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually not, even when the course earns high school credit. Algebra I taken in eighth grade often appears on the transcript as credit earned but is left out of the GPA. Districts differ, so check the policy; a course that appears on the transcript without grade points is not in the average." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is the GPA on my transcript weighted?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Many districts print both, and the one at the top of the page is not always the one a form wants. Ask which is which, then compare: if the figure is above 4.00 or above the top of the school's unweighted scale, it is weighted." }
+        },
+        {
+          "@type": "Question",
+          "name": "How much can senior year change the GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Less than families hope. A year of six credits against 18 credits earned by the end of junior year is a quarter of the record, so a 4.00 year where a student averaged 3.40 lifts the cumulative by about 0.15 — real, but not transformative. The earlier years carry more weight simply because there are more of them." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does freshman year count?",
+          "acceptedAnswer": { "@type": "Answer", "text": "For your school's own cumulative GPA, yes — everything graded counts. For some admissions calculations, no: the University of California uses only A–G courses from grades 10 and 11. Check which record the form is asking about." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "High school GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/high-school-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../weighted-gpa-calculator/" class="hide-sm">Weighted</a>
+      <a href="./" aria-current="page">High school</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · High school</p>
+      <h1>A year of high school, added up properly</h1>
+      <p class="lede">Six courses, 5.5 credits, one of them a half-credit health class and one an honors course — because that is what a real schedule looks like, and because a half-credit course counts half as much. Weighted and unweighted figures come out of the same year.</p>
+      <p class="gpa-preset"><b>Example</b> English 10 B+, Geometry A, Biology A−, World History B, Honors Spanish II A, Health A (half a credit). <b>3.64</b> unweighted over 5.5 credits; <b>3.73</b> with honors weighting.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your year</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="seg lt-modes" role="group" aria-label="Weighting">
+        <button type="button" class="seg-btn is-on" data-mode="unweighted" aria-pressed="true">Unweighted</button>
+        <button type="button" class="seg-btn" data-mode="weighted" aria-pressed="false">Weighted</button>
+      </div>
+      <p class="hint" id="ltModeNote">Unweighted: every course counts the same, whatever its level.</p>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt gpa-head--lt5" aria-hidden="true"><span>Course</span><span>Level</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">Unweighted · 4.0 scale</p>
+        <p class="summary-big"><span data-out="gpa">3.64</span></p>
+        <p class="summary-real" id="ltReal">6 of 6 courses counted · 5.5 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Grade points</span><span class="v" data-out="points">20.00</span></div>
+          <div><span class="k">Credits</span><span class="v" data-out="credits">5.5</span></div>
+          <div><span class="k">Unweighted</span><span class="v" data-out="unweighted">3.64</span></div>
+          <div><span class="k">Weighted</span><span class="v" data-out="weighted">3.73</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">20.00 grade points over 5.5 credits. With the usual honors and AP bonuses this schedule would read 3.73.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">The half-credit health class can earn at most 2.00 grade points, against 4.00 for a full-credit course: that is how a semester course carries half the weight.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Unweighted</span><span class="v">3.64</span></div>
+      <div><span class="k">Weighted</span><span class="v">3.73</span></div>
+      <div><span class="k">Grade points</span><span class="v">20.00</span></div>
+      <div><span class="k">Credits</span><span class="v">5.5</span></div>
+      <div><span class="k">Half-credit course</span><span class="v">2.00 max</span></div>
+      <div><span class="k">Honors bonus</span><span class="v">+0.50</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="credits">
+      <h2 id="credits">Credits: the unit a school GPA is built on</h2>
+      <p>A US high school course carries a credit value, usually the Carnegie unit: a course that meets all year is 1 credit, one that lasts a semester is 0.5, and a quarter course is 0.25. Six year-long courses a year earns 6 credits, four years earns 24, and 24 is the number most state diplomas ask for.</p>
+      <p>The credit is what makes the GPA an average of a schedule rather than of a list. Health for a semester is worth half of what English is worth for a year, and the health grade therefore moves the average by half as much. A student who takes seven courses can have a slightly different weighting from one who takes six, even with the same grades.</p>
+      <div class="callout"><b>Middle school and credit by exam.</b> A high school course taken in eighth grade may earn credit without entering the GPA, and credit earned by examination usually carries no grade at all. Both appear on a transcript; neither necessarily moves the average.</div>
+    </section>
+
+    <section aria-labelledby="example">
+      <h2 id="example">The example year, line by line</h2>
+      <p>English 10 B+ is 3.30 × 1 = 3.30. Geometry A is 4.00. Biology A− is 3.70. World History B is 3.00. Honors Spanish II A is 4.00 unweighted. Health A, at half a credit, is 4.00 × 0.5 = <strong>2.00</strong>. Total: 20.00 grade points over 5.5 credits, which is <strong>3.64</strong>.</p>
+      <p>Turn weighting on and the honors A becomes 4.50, so the year earns 20.50 points: <strong>3.73</strong>. The half point of bonus is worth 0.09 on the average here — which is what one weighted course among six does.</p>
+      <p>This is why a student's weighted and unweighted GPAs can sit close together or far apart. One honors course in a six-course year is a small lift. Four AP courses in the same year, with the same grades, would add four points and about 0.73 to the average.</p>
+    </section>
+
+    <section aria-labelledby="recalc">
+      <h2 id="recalc">What colleges do with a high school GPA</h2>
+      <p>Almost nothing takes the printed figure at face value. A few of the published approaches:</p>
+      <ul>
+        <li><strong>University of California.</strong> Uses A–G college-preparatory courses from grades 10 and 11 only, ignores plus and minus, and adds up to eight honors semester points (no more than four from 10th grade). The result tops out at 4.40 and is never rounded up.</li>
+        <li><strong>State scholarship formulas.</strong> Florida's Bright Futures uses a defined set of 16 high school courses rather than the whole record, so a student's scholarship GPA can differ from the transcript GPA.</li>
+        <li><strong>Athletic eligibility.</strong> The NCAA counts a defined list of core courses on a 4.0 scale and pairs the GPA with test scores on a sliding scale.</li>
+        <li><strong>Most private colleges.</strong> Recalculate or simply read the transcript, weighting rigour in the context of what the school offered.</li>
+      </ul>
+      <p>The pattern is consistent: the courses matter, and the number is a summary of them. A calculator can tell you the summary; only the transcript tells the story.</p>
+    </section>
+
+    <section aria-labelledby="move">
+      <h2 id="move">How much a grade actually moves a year</h2>
+      <p>On this 5.5-credit year, one more full-credit A — a seventh course, or a year of a language added to the schedule — takes the record to 24.00 over 6.5 credits, a <strong>3.69</strong>: up 0.05. A C instead of a B in World History takes 1.00 point off and drops the year to <strong>3.45</strong>, down 0.18.</p>
+      <p>Two lessons follow. First, a single bad grade in a credit-bearing course is expensive relative to the good grades around it, because the ceiling is 4.00 and most grades already sit near it. Second, adding courses dilutes: an extra A raises the average less than the same A replacing a B, because a new course adds credits as well as points.</p>
+      <p>Across four years the arithmetic softens. By senior year the record holds 18 credits or more and a single year is a quarter of it, which is why the first two years do most of the work of setting a GPA and the last two mostly confirm it.</p>
+    </section>
+
+    <section aria-labelledby="rank">
+      <h2 id="rank">Class rank, and why it is not the GPA</h2>
+      <p>Rank is a position in a cohort, not a number on a scale. A 3.64 may be top 10% in one school and middle of the class in another, and many schools now report deciles or nothing at all because a rank built from a weighted GPA rewards course selection as much as achievement. If a form asks for rank and the school does not publish one, the counsellor's answer is the one to send.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>How many credits is a high school course?</summary>
+          <div class="answer"><p>A course that runs the whole year is usually 1 credit, a one-semester course 0.5 and a quarter course 0.25. That is the Carnegie unit: about 120 hours of class over a year. A school that runs six year-long courses a year awards 6 credits a year, so four years is 24 — the figure most US diplomas require.</p></div>
+        </details>
+        <details>
+          <summary>Do middle school courses count toward a high school GPA?</summary>
+          <div class="answer"><p>Usually not, even when the course earns high school credit. Algebra I taken in eighth grade often appears on the transcript as credit earned but is left out of the GPA. Districts differ, so check the policy; a course that appears on the transcript without grade points is not in the average.</p></div>
+        </details>
+        <details>
+          <summary>Is the GPA on my transcript weighted?</summary>
+          <div class="answer"><p>Many districts print both, and the one at the top of the page is not always the one a form wants. Ask which is which, then compare: if the figure is above 4.00 or above the top of the school's unweighted scale, it is weighted.</p></div>
+        </details>
+        <details>
+          <summary>How much can senior year change the GPA?</summary>
+          <div class="answer"><p>Less than families hope. A year of six credits against 18 credits earned by the end of junior year is a quarter of the record, so a 4.00 year where a student averaged 3.40 lifts the cumulative by about 0.15 — real, but not transformative. The earlier years carry more weight simply because there are more of them.</p></div>
+        </details>
+        <details>
+          <summary>Does freshman year count?</summary>
+          <div class="answer"><p>For your school's own cumulative GPA, yes — everything graded counts. For some admissions calculations, no: the University of California uses only A–G courses from grades 10 and 11. Check which record the form is asking about.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A year-long course is 1 credit and a semester course 0.5 by default; change the credit field for anything else.</li>
+        <li>A+ is 4.00 on the 4.0 table. Choose 4.3 or 4.5 if the school puts an A+ above the four-point top.</li>
+        <li>Honors adds 0.50 per credit and AP, IB or dual enrolment 1.00, applied only to grades that earned credit.</li>
+        <li>Middle school credits, credit by examination and pass/fail courses are modelled only as you enter them; a course with no letter grade earns no points here.</li>
+        <li>No core-course filter, class rank or admissions formula is applied.</li>
+      </ul>
+      <p class="source-note">Credit units: the Carnegie unit as described in US high school transcripts and diploma requirements. Recalculation examples: University of California admissions, “GPA requirement” (A–G, grades 10–11, eight honors semester points, no rounding); Florida Bright Futures' 16-course GPA as described by St. Johns County School District; NCAA core-course eligibility. Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses, both averages</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any school, district, university, admissions service, the College Board or the NCAA.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record, not an admissions or eligibility prediction, and not academic or legal advice. Credit rules, weighting policies and recalculation formulas differ between schools and change without notice; an official GPA is calculated only by the school that issues it.</p>
+<p>All figures are built solely from the grades and credits you enter. Check anything that matters against your transcript and your school's policy before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · High school GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../weighted-gpa-calculator/">Weighted</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. A calculator for checking a record, not an official transcript. Computed in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "4.0",
+  "weighted": false,
+  "levels": true,
+  "courses": [
+    { "name": "English 10", "credits": "1", "grade": "B+", "level": "regular" },
+    { "name": "Geometry", "credits": "1", "grade": "A", "level": "regular" },
+    { "name": "Biology", "credits": "1", "grade": "A-", "level": "regular" },
+    { "name": "World History", "credits": "1", "grade": "B", "level": "regular" },
+    { "name": "Honors Spanish II", "credits": "1", "grade": "A", "level": "honors" },
+    { "name": "Health", "credits": "0.5", "grade": "A", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

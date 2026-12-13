@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Cumulative GPA Calculator — Add a Term to the Record You Have</title>
+<meta name="description" content="Free cumulative GPA calculator: enter the GPA and credits you already hold, add this term, and see the new average, the size of the change, and what a target still needs. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/cumulative-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Cumulative GPA Calculator">
+<meta property="og:description" content="A record is grade points over credits, so adding a term means adding both. See the new cumulative, the move it makes, and the gap to a target.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/cumulative-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Cumulative GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/cumulative-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A cumulative GPA calculator that converts the existing record into grade points, adds the term's points and credits, and divides again — the only correct way to continue a GPA.",
+      "featureList": [
+        "Existing GPA and the credits behind it, as a starting point",
+        "The term's courses added on top as points, not as an average",
+        "The change the term makes, and the share of the record it represents",
+        "Cumulative figures for a 96-credit record plus a 15-credit term",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can I just average my old GPA and my new GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Only if both terms carried the same number of credits. Otherwise weight them: (old GPA × old credits + new GPA × new credits) ÷ total credits. The calculator does the same thing with whole grade points, because that also lets it answer what a future term needs." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why did my cumulative GPA barely move?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Because a term is a small share of a long record. Fifteen new credits against ninety-six old ones is about 13.5% of the new total, so a term well above the average lifts it only a little. The same term added to a 30-credit record would move it about twice as far." }
+        },
+        {
+          "@type": "Question",
+          "name": "What if the target needs more than a 4.0 term?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Then one term cannot reach it, whatever the grades. The honest options are more terms, a lower target, or an institutional repeat and forgiveness rule that removes old grade points. The calculator says which of these is arithmetically left instead of printing an impossible term average." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does a transfer GPA count in my cumulative?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Rarely. Most colleges record transfer credit without grade points, so it counts toward the degree and not the GPA. A few programmes keep a separate transfer or overall GPA for internal purposes; the transcript states which figures exist." }
+        },
+        {
+          "@type": "Question",
+          "name": "How is a cumulative GPA printed?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually to two decimals, from the exact total points and credits. Some institutions print three. Rounding rules vary but the underlying arithmetic is the same, so two students with the same points and credits get the same figure." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "Cumulative GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/cumulative-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../college-gpa-calculator/" class="hide-sm">College</a>
+      <a href="../ut-gpa-calculator/" class="hide-sm">UT Austin</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · Cumulative</p>
+      <h1>Adding a term to a record that already exists</h1>
+      <p class="lede">A cumulative GPA is not the average of two GPAs. It is every grade point you have earned divided by every credit you have attempted — so the term in front of you is added as points and credits, not as a number to be averaged.</p>
+      <p class="gpa-preset"><b>Example</b> A 3.18 over 96 credits, then a 15-credit term averaging 3.54. The new cumulative is <b>3.23</b> — grade points 305.28 → 358.38, credits 96 → 111, a move of +0.05.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>This term</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt" aria-hidden="true"><span>Course</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="field-grid" style="margin-top:16px">
+        <div class="field">
+          <label for="ltPriorGpa">Cumulative GPA before this term</label>
+          <div class="input-group"><input id="ltPriorGpa" type="text" inputmode="decimal" autocomplete="off" value="3.18"></div>
+        </div>
+        <div class="field">
+          <label for="ltPriorCredits">Credits behind it</label>
+          <div class="input-group"><input id="ltPriorCredits" type="text" inputmode="decimal" autocomplete="off" value="96"><span class="suffix">cr</span></div>
+        </div>
+      </div>
+      <p class="hint">Both are needed: a GPA without its credits cannot be added to anything. The pair is on your transcript or degree audit.</p>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">This term · 4.0 scale</p>
+        <p class="summary-big"><span data-out="gpa">3.54</span></p>
+        <p class="summary-real" id="ltReal">5 of 5 courses counted · 15 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Term grade points</span><span class="v" data-out="points">53.10</span></div>
+          <div><span class="k">Term credits</span><span class="v" data-out="credits">15</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">53.10 grade points over 15 credits.</p>
+      </section>
+
+      <section class="panel figure-card" id="ltCumCard">
+        <h2>On the whole record</h2>
+        <p class="lt-cum" id="ltCum">3.23</p>
+        <p class="figure-basis" id="ltCumNote">Carried forward from 3.18 over 96 credits.</p>
+        <div class="gpa-capped" id="ltCumCap" hidden></div>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">Grade points × credits for each course, then added to the 305.28 points already behind you and divided by 111 credits.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Cumulative</span><span class="v">3.23</span></div>
+      <div><span class="k">Term</span><span class="v">3.54</span></div>
+      <div><span class="k">Points before</span><span class="v">305.28</span></div>
+      <div><span class="k">Points after</span><span class="v">358.38</span></div>
+      <div><span class="k">Credits after</span><span class="v">111</span></div>
+      <div><span class="k">Move</span><span class="v">+0.05</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="two-ways">
+      <h2 id="two-ways">Two ways to add a term, one answer</h2>
+      <p>Turn the old GPA into grade points by multiplying it by the credits behind it. For a 3.18 over 96 credits that is 305.28. Add this term's 53.10 points and 15 credits, and divide: 358.38 ÷ 111 = <strong>3.23</strong>, from a term that averaged 3.54.</p>
+      <div class="formula" role="img" aria-label="New cumulative equals old GPA times old credits plus the term's grade points, divided by old credits plus term credits">
+        new&nbsp;cumulative = (old&nbsp;GPA × old&nbsp;credits + term&nbsp;points) ÷ (old&nbsp;credits + term&nbsp;credits)
+      </div>
+      <p>The other method weights the two averages by their credits — (3.18 × 96 + 3.54 × 15) ÷ 111 — and gives the same 3.23. It is the same arithmetic arranged differently. What is <em>not</em> the same is the plain average of 3.18 and 3.54, which is 3.36: thirteen hundredths too high, because it pretends fifteen credits count as much as ninety-six.</p>
+      <p>That error is common enough to be worth recognising on sight. If a calculated cumulative is noticeably better than the trends suggest, check whether two GPAs were averaged without their credits.</p>
+    </section>
+
+    <section aria-labelledby="small">
+      <h2 id="small">Why fifteen credits barely move a long record</h2>
+      <p>The term is 15 of the 111 credits that make up the new total — about 13.5%. A term 0.36 above the old average therefore lifts the cumulative by roughly 0.36 × 0.135 = 0.05, which is exactly what happened. The same term added to a 30-credit record would lift it by about 0.12.</p>
+      <p>This is not a flaw in the arithmetic; it is what a credit-weighted average means. The record is mostly the past, and each new term is a thin slice of it. It cuts both ways: a bad term late in a degree is hard to avoid but also hard to let ruin a good record, and a strong term late in a degree cannot rescue a weak one.</p>
+      <div class="callout"><b>The share is the number to watch.</b> Compare the credits in the term with the credits behind you. Above 25%, a term can move the record meaningfully; below 10%, only a long run of terms will.</div>
+    </section>
+
+    <section aria-labelledby="target">
+      <h2 id="target">The target question, answered honestly</h2>
+      <p>Take the goal, multiply by the credits you will have afterwards, subtract the points you hold, and divide by the credits of the next term. For this record and a 3.40 goal after 15 more credits: (3.40 × 126 − 358.38) ÷ 15 = <strong>4.67</strong>. No term can average 4.67 on a four-point scale, so the goal is out of reach in one term — even a perfect 4.00 leaves 3.32.</p>
+      <p>The arithmetic still says what would work. At a perfect 4.00 every term, reaching 3.40 from here takes about 32 more credits rather than 15. Lower the goal to 3.30 and the next term needs 3.83, which is hard but real. Written as a formula:</p>
+      <div class="formula" role="img" aria-label="Credits needed at perfect grades equals the goal times credits held minus points held, divided by the top of the scale minus the goal">
+        credits&nbsp;needed (at a perfect&nbsp;term) = (goal × credits&nbsp;held − points&nbsp;held) ÷ (top&nbsp;of&nbsp;scale − goal)
+      </div>
+      <p>That is the honest form of “is it still possible”. A calculator that silently prints 4.67 as the required average has told a student to do something that cannot be done; the useful answer is what would have to change.</p>
+    </section>
+
+    <section aria-labelledby="which">
+      <h2 id="which">Which cumulative, and what goes into it</h2>
+      <p>“Cumulative GPA” almost always means the institutional GPA: every graded course taken at that college, with rules that vary.</p>
+      <ul>
+        <li><strong>Repeats.</strong> Some colleges replace a grade, some average both attempts, some count both. This single rule can move a cumulative by tenths and is stated in the catalog.</li>
+        <li><strong>Transfer credit.</strong> Usually credit without grade points, so it raises hours toward the degree and not the GPA.</li>
+        <li><strong>Pass/fail and credit by exam.</strong> No grade points; excluded.</li>
+        <li><strong>Academic forgiveness.</strong> A formal policy that drops a first term or year from the GPA. Available at some institutions, on application, and never retroactive by accident.</li>
+        <li><strong>Graduate and professional records.</strong> Often computed from a subset — graduate courses only, or the programme of work — so a graduate cumulative is not comparable with the undergraduate one.</li>
+      </ul>
+      <p>When a number on a transcript surprises you, these five rules explain most cases, and the registrar's office can tell you which applies.</p>
+    </section>
+
+    <section aria-labelledby="plan">
+      <h2 id="plan">Planning backwards from a graduation minimum</h2>
+      <p>A student who needs 2.00 to graduate and holds a 1.94 over 100 credits has a different problem from one who needs 3.50 for a scholarship at 3.40. In both cases the useful step is the same: convert the requirement into grade points and see how many the remaining credits can supply.</p>
+      <p>Take the first case. To finish at 2.00 with 30 credits left: the record must hold 2.00 × 130 = 260 points, and it holds 194. That is 66 points from 30 credits, an average of 2.20 — achievable. Take the second: to reach 3.50 after 30 more credits at 3.40 over 90 credits, the necessary term average is (3.50 × 120 − 306) ÷ 30 = 3.80, which is a different conversation.</p>
+      <p>Both are the same formula, and both are better known a year early than a term late.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Can I just average my old GPA and my new GPA?</summary>
+          <div class="answer"><p>Only if both terms carried the same number of credits. Otherwise weight them: (old GPA × old credits + new GPA × new credits) ÷ total credits. The calculator does the same thing with whole grade points, because that also lets it answer what a future term needs.</p></div>
+        </details>
+        <details>
+          <summary>Why did my cumulative GPA barely move?</summary>
+          <div class="answer"><p>Because a term is a small share of a long record. Fifteen new credits against ninety-six old ones is about 13.5% of the new total, so a term well above the average lifts it only a little. The same term added to a 30-credit record would move it about twice as far.</p></div>
+        </details>
+        <details>
+          <summary>What if the target needs more than a 4.0 term?</summary>
+          <div class="answer"><p>Then one term cannot reach it, whatever the grades. The honest options are more terms, a lower target, or an institutional repeat and forgiveness rule that removes old grade points. The calculator says which of these is arithmetically left instead of printing an impossible term average.</p></div>
+        </details>
+        <details>
+          <summary>Does a transfer GPA count in my cumulative?</summary>
+          <div class="answer"><p>Rarely. Most colleges record transfer credit without grade points, so it counts toward the degree and not the GPA. A few programmes keep a separate transfer or overall GPA for internal purposes; the transcript states which figures exist.</p></div>
+        </details>
+        <details>
+          <summary>How is a cumulative GPA printed?</summary>
+          <div class="answer"><p>Usually to two decimals, from the exact total points and credits. Some institutions print three. Rounding rules vary but the underlying arithmetic is the same, so two students with the same points and credits get the same figure.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>The prior record is taken as two numbers: a GPA and the credits behind it. That is exact when the record is even and an approximation when it is not — one very bad term inside a good average is invisible here.</li>
+        <li>The term's courses are graded work. A withdrawn or pass/fail course reduces the credits the term contributes.</li>
+        <li>Repeat and forgiveness rules are not applied. Enter the grades as they appear on the transcript.</li>
+        <li>The 4.0 table with A+ at 4.00 is used; other tables are in the full calculator.</li>
+        <li>No prediction is made about admission, scholarships or standing.</li>
+      </ul>
+      <p class="source-note">Arithmetic and institutional rules: The University of Texas at Austin catalog, “Grade Point Average (GPA) Computation”; Arizona State University, University Registrar Services, “Grades and grading policies”. The credit-weighted form and the no-rounding convention are described the same way in University of California admissions guidance. Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps, all repeats counted</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any college, university, registrar or scholarship programme.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record and not academic or legal advice. Repeat policies, forgiveness rules and standing thresholds differ between institutions and change without notice; an official cumulative GPA is calculated only by the institution that issues it.</p>
+<p>All figures are built solely from the grades, credits and prior GPA you enter. Check anything that matters against your transcript and the catalog of the institution you are dealing with.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Cumulative GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../college-gpa-calculator/">College</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. A calculator for checking a record, not an official transcript. Computed in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "4.0",
+  "weighted": false,
+  "levels": false,
+  "plain": true,
+  "label": "This term",
+  "noteTail": "Added to the 305.28 points already behind you, the record comes to 358.38 over 111 credits.",
+  "prior": { "gpa": "3.18", "credits": "96" },
+  "courses": [
+    { "name": "Corporate Finance", "credits": "3", "grade": "A-", "level": "regular" },
+    { "name": "Statistics for Business", "credits": "3", "grade": "A", "level": "regular" },
+    { "name": "Marketing Principles", "credits": "3", "grade": "B+", "level": "regular" },
+    { "name": "Operations Management", "credits": "3", "grade": "B", "level": "regular" },
+    { "name": "Business Ethics", "credits": "3", "grade": "A-", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

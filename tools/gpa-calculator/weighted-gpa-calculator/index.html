@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Weighted GPA Calculator — AP and Honors Bonuses, Both Averages</title>
+<meta name="description" content="Free weighted GPA calculator: honors courses at +0.50 a credit, AP and IB at +1.00, with the unweighted average beside it and every course's quality points shown. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/weighted-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Weighted GPA Calculator">
+<meta property="og:description" content="The bonus is added per credit and only to grades that earned credit. Weighted and unweighted results, side by side.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/weighted-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Weighted GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/weighted-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A weighted GPA calculator that adds half a point per credit for honors courses and a full point for AP, IB and dual enrolment, shows the unweighted average from the same grades, and prints the quality points behind every course.",
+      "featureList": [
+        "Honors +0.50 and AP/IB/dual enrolment +1.00 per credit, editable per course",
+        "Weighted and unweighted GPA from the same schedule",
+        "A 4.0, 4.3 or 4.5 base table",
+        "Quality points and the bonus shown course by course",
+        "An example junior year: 4.09 weighted against 3.64 unweighted",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Can a weighted GPA be higher than 4.0?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Weighting adds points on top of the four-point table, so a schedule of AP and honors courses can reach 4.5, 5.0 or whatever ceiling the school sets. An unweighted GPA cannot exceed the top of its own table." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do all schools weight the same way?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. The common arrangement is +0.5 for honors and +1.0 for AP, IB and dual enrolment, which is what DC Public Schools and Salt Lake City publish, but districts differ: some weight only AP and IB, some give honors the full point, some apply a percentage boost instead of points, and some cap the weighted GPA at 4.5, 5.0 or 6.0." }
+        },
+        {
+          "@type": "Question",
+          "name": "Is a weighted GPA better for college applications?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not in itself. Selective colleges usually recalculate an applicant's GPA on their own scale or strip the weighting off, and many ask for the unweighted figure on the application. A weighted GPA above 4.0 is a local measure; the transcript behind it is what gets compared." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does an F in an AP course get weighted?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. Bonus points are added to grades that earned credit, so an F stays at zero points however advanced the course. Some districts also leave D grades unweighted, so a D in an AP class may be worth the same as a D in a regular class." }
+        },
+        {
+          "@type": "Question",
+          "name": "How do I turn a weighted GPA into an unweighted one?",
+          "acceptedAnswer": { "@type": "Answer", "text": "You cannot do it from the weighted figure alone; you need the courses and grades. Put the same schedule in with every course marked Regular, and the unweighted average falls out. That is why both numbers are printed here from one set of courses." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "Weighted GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/weighted-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="./" aria-current="page">Weighted</a>
+      <a href="../high-school-gpa-calculator/" class="hide-sm">High school</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · Weighted</p>
+      <h1>Weighted GPA, with the bonus written down</h1>
+      <p class="lede">The half point for honors and the full point for AP, IB and dual enrolment, added per credit — and the unweighted average from the same grades beside it, because the two numbers answer different questions and both end up on a form somewhere.</p>
+      <p class="gpa-preset"><b>Example</b> A junior year of five year-long courses and a half-credit PE class: two AP, one honors, three regular. Weighted <b>4.09</b>, unweighted <b>3.64</b> — the same grades, 2.50 extra grade points.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your schedule</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="seg lt-modes" role="group" aria-label="Weighting">
+        <button type="button" class="seg-btn is-on" data-mode="weighted" aria-pressed="true">Weighted</button>
+        <button type="button" class="seg-btn" data-mode="unweighted" aria-pressed="false">Unweighted</button>
+      </div>
+      <p class="hint" id="ltModeNote">Weighted: honors +0.50 a credit, AP, IB and dual enrolment +1.00.</p>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt gpa-head--lt5" aria-hidden="true"><span>Course</span><span>Level</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">Weighted · 4.0 scale</p>
+        <p class="summary-big"><span data-out="gpa">4.09</span></p>
+        <p class="summary-real" id="ltReal">6 of 6 courses counted · 5.5 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Grade points</span><span class="v" data-out="points">22.50</span></div>
+          <div><span class="k">Credits</span><span class="v" data-out="credits">5.5</span></div>
+          <div><span class="k">Unweighted</span><span class="v" data-out="unweighted">3.64</span></div>
+          <div><span class="k">Weighted</span><span class="v" data-out="weighted">4.09</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">22.50 grade points over 5.5 credits, 2.50 of them from weighting. Unweighted, the same grades read 3.64.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">Quality points are grade points × credits. The bonus is inside the 5.00 and 4.30 figures, not added after the total.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Weighted</span><span class="v">4.09</span></div>
+      <div><span class="k">Unweighted</span><span class="v">3.64</span></div>
+      <div><span class="k">Grade points</span><span class="v">22.50</span></div>
+      <div><span class="k">From weighting</span><span class="v">+2.50</span></div>
+      <div><span class="k">Credits</span><span class="v">5.5</span></div>
+      <div><span class="k">Bonus per credit</span><span class="v">+0.45</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="what">
+      <h2 id="what">What the weighting actually adds</h2>
+      <p>Weighting is a per-credit bonus on a letter grade. In the arrangement most US districts publish — DC Public Schools and Salt Lake City are two that print their tables — an honors course adds half a point per credit and AP, IB, dual enrolment or a college course adds a full point. An A in a one-credit honors class is then worth 4.50, and an A in a one-credit AP class 5.00, where a regular course pays 4.00.</p>
+      <p>The example schedule is six courses and 5.5 credits: AP Biology A, AP US History B+, Honors Pre-Calculus A−, Spanish III A, English 11 B, PE A (half a credit). Weighted, that is 5.00 + 4.30 + 4.20 + 4.00 + 3.00 + 2.00 = <strong>22.50 grade points</strong> over 5.5 credits, a <strong>4.09</strong>. Take the levels away and the same grades are 20.00 points, a <strong>3.64</strong>. The two-and-a-half-point difference is the whole effect of the weighting, and it moves the average by 0.45.</p>
+      <div class="formula" role="img" aria-label="Quality points equals base grade points plus level bonus, times credits">
+        quality&nbsp;points = (grade&nbsp;points + bonus) × credits<br>
+        weighted GPA = Σ quality&nbsp;points ÷ Σ credits
+      </div>
+      <p>Because the bonus is per credit, its effect on the average depends on how much of the schedule is advanced. A student with two AP courses in six gets less lift than a student with four in six who earns the same grades — which is the intended incentive, and also why a 4.09 from one schedule says little about a 4.09 from another.</p>
+    </section>
+
+    <section aria-labelledby="variants">
+      <h2 id="variants">There is no national weighted scale</h2>
+      <p>Any page claiming to print “the” weighted GPA is printing one of at least a dozen local conventions. The ones worth knowing before you compare a number with a friend's:</p>
+      <ul>
+        <li><strong>Which courses earn the bonus.</strong> AP and IB usually; honors sometimes; dual enrolment and college courses usually, but only when the district has approved the course. A high school that counts college courses for credit may not count them for weighting.</li>
+        <li><strong>How much.</strong> +0.5/+1.0 is the common pair. Some districts give every advanced course a full point; some give honors 0.3; some multiply the whole average by 1.05 instead of adding anything.</li>
+        <li><strong>What the ceiling is.</strong> A weighted GPA can be capped at 4.5, 5.0 or 6.0, or left open. A 4.5 scale in White Plains, New York puts an A+ in an unweighted course at 4.5 and multiplies weighted courses by 1.3, which reaches 5.85 — a different animal from a 5.0 cap.</li>
+        <li><strong>Whether the bonus follows the grade down.</strong> Most tables weight A through D and leave F at zero. A few leave D unweighted too, so an AP course failed or barely passed does nothing for the average.</li>
+      </ul>
+      <p>The calculator lets each course carry its own level precisely so a local table can be reproduced: set the ones your school weights, leave the rest Regular, and check the answer against your transcript.</p>
+      <div class="callout"><b>Two ways to be wrong.</b> Marking a course Honors that the school does not weight inflates the figure; leaving a weighted course Regular deflates it. Both look like a plausible GPA, which is why a calculator cannot fix a wrong assumption — only make it visible.</div>
+    </section>
+
+    <section aria-labelledby="colleges">
+      <h2 id="colleges">How colleges read it</h2>
+      <p>Almost every selective college recalculates. Some use the unweighted 4.0 scale and consider course rigour separately — which is the reason the Common App and many scholarship forms ask for an unweighted GPA — and some apply their own weighting. The University of California is the clearest published example: it counts A–G courses from grades 10 and 11 only, ignores plus and minus, and adds at most eight honors semester points, four of them from 10th grade.</p>
+      <p>The practical rule: report what each form asks for, exactly. If a form says unweighted, send the 3.64 and do not “help” by sending 4.09. If a school profile lists a weighted GPA, the weighting is in the profile and an admissions office can read it in context.</p>
+      <p>A weighted figure is also not a percentage. A 4.09 on a five-point-cap scale, a 4.09 on a four-point scale with A+ at 4.3, and a 4.09 built from a 1.05 multiplier are three different records with the same digits.</p>
+    </section>
+
+    <section aria-labelledby="check">
+      <h2 id="check">Three questions that settle your own school's rule</h2>
+      <p>If the number on your transcript does not match, one of these is almost always the answer.</p>
+      <ol>
+        <li><strong>Which courses are on the weighted list?</strong> Ask for the school's course catalogue or programme of studies; the weighted courses are usually marked. Being in an honors section does not automatically mean the course is weighted.</li>
+        <li><strong>How many points, and on which grades?</strong> Half or full, A through D or A through C, and what happens to a D.</li>
+        <li><strong>What is the ceiling, and is the printed GPA weighted or unweighted?</strong> Many transcripts print both, and the one at the top of the page is not always the one a form wants.</li>
+      </ol>
+      <p>A counsellor can answer all three in a minute, and the answer rarely changes during a student's time at the school. Once you have it, the schedule here reproduces the figure to the hundredth.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Can a weighted GPA be higher than 4.0?</summary>
+          <div class="answer"><p>Yes. Weighting adds points on top of the four-point table, so a schedule of AP and honors courses can reach 4.5, 5.0 or whatever ceiling the school sets. An unweighted GPA cannot exceed the top of its own table.</p></div>
+        </details>
+        <details>
+          <summary>Do all schools weight the same way?</summary>
+          <div class="answer"><p>No. The common arrangement is +0.5 for honors and +1.0 for AP, IB and dual enrolment, which is what DC Public Schools and Salt Lake City publish, but districts differ: some weight only AP and IB, some give honors the full point, some apply a percentage boost instead of points, and some cap the weighted GPA at 4.5, 5.0 or 6.0.</p></div>
+        </details>
+        <details>
+          <summary>Is a weighted GPA better for college applications?</summary>
+          <div class="answer"><p>Not in itself. Selective colleges usually recalculate an applicant's GPA on their own scale or strip the weighting off, and many ask for the unweighted figure on the application. A weighted GPA above 4.0 is a local measure; the transcript behind it is what gets compared.</p></div>
+        </details>
+        <details>
+          <summary>Does an F in an AP course get weighted?</summary>
+          <div class="answer"><p>No. Bonus points are added to grades that earned credit, so an F stays at zero points however advanced the course. Some districts also leave D grades unweighted, so a D in an AP class may be worth the same as a D in a regular class.</p></div>
+        </details>
+        <details>
+          <summary>How do I turn a weighted GPA into an unweighted one?</summary>
+          <div class="answer"><p>You cannot do it from the weighted figure alone; you need the courses and grades. Put the same schedule in with every course marked Regular, and the unweighted average falls out. That is why both numbers are printed here from one set of courses.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>Honors adds 0.50 per credit; AP, IB, dual enrolment and college courses add 1.00. A district that uses other values can be reproduced only by picking the nearest level, so check the total against an official figure.</li>
+        <li>The bonus is added to any grade that earned credit, F excepted. A district that leaves D unweighted will differ on a D.</li>
+        <li>No cap is applied to the weighted average. If your school caps the weighted GPA, the figure here may be higher.</li>
+        <li>Credits are whatever you type: 1 for a year-long course, 0.5 for a semester, or the credit hours a college course carries.</li>
+        <li>The result is not an official record and no admissions formula is modelled.</li>
+      </ul>
+      <p class="source-note">Weighting values: DC Public Schools, “Calculating High School Grade Point Averages” (Honors/Pre-AP +0.5, AP/IB/DE +1.0, F unweighted) and Salt Lake City School District's weighted GPA page (IB, AP, CE +1.0; Honors, Pre-AP +0.5). Five-point and 4.5-scale variants: White Plains High School's published scale (A+ at 4.5, weighted courses ×1.3). Recalculation example: University of California admissions, “GPA requirement”. Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any school, district, university, admissions service or the College Board. Institution names describe grading policies only.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record, not an admissions prediction, and not academic or legal advice. Weighting rules differ between districts and change without notice; an official GPA is calculated only by the school that issues it.</p>
+<p>All figures are built solely from the grades and credits you enter. Check anything that matters against your transcript and your school's grading policy before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Weighted GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../high-school-gpa-calculator/">High school</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. A calculator for checking a record, not an official transcript. Computed in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "4.0",
+  "weighted": true,
+  "levels": true,
+  "courses": [
+    { "name": "AP Biology", "credits": "1", "grade": "A", "level": "ap" },
+    { "name": "AP US History", "credits": "1", "grade": "B+", "level": "ap" },
+    { "name": "Honors Pre-Calculus", "credits": "1", "grade": "A-", "level": "honors" },
+    { "name": "Spanish III", "credits": "1", "grade": "A", "level": "regular" },
+    { "name": "English 11", "credits": "1", "grade": "B", "level": "regular" },
+    { "name": "PE", "credits": "0.5", "grade": "A", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

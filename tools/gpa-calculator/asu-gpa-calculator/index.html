@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>ASU GPA Calculator — A+ at 4.33, Cumulative Capped at 4.00</title>
+<meta name="description" content="Free Arizona State GPA calculator: A+ 4.33, A− 3.67, no C−, D+ or D−, E for failure, and the cumulative GPA capped at 4.00. Credit hours and honor points shown. Not affiliated with ASU.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/asu-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Arizona State GPA Calculator">
+<meta property="og:description" content="ASU's published grade values: A+ at 4.33 but a cumulative GPA capped at 4.00, no C−, D+ or D−, and E for a failure.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/asu-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Arizona State University GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/asu-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "A GPA calculator that applies Arizona State University's published grade values — A+ 4.33, A 4.00, no C−, D+ or D−, E for failure, cumulative GPA capped at 4.00 — to a term's courses.",
+      "featureList": [
+        "ASU grade values including A+ at 4.33",
+        "The cumulative GPA cap at 4.00, stated rather than silently applied",
+        "No C−, D+ or D− in the grade list",
+        "Honor points and graded units per course",
+        "An example 15-unit term at 3.93",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Does an A+ raise an ASU GPA above 4.00?",
+          "acceptedAnswer": { "@type": "Answer", "text": "It adds 4.33 honor points per graded unit, but the cumulative ASU GPA is capped at 4.00. A term of A+ grades can therefore show a figure above four while the cumulative record stops at four. ASU says so explicitly in its grading policy." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why is there no C minus at ASU?",
+          "acceptedAnswer": { "@type": "Answer", "text": "ASU's published table runs A+, A, A−, B+, B, B−, C+, C, D and E. There is no C−, no D+ and no D−: the grade below a C is a D at 1.00, and anything lower is an E at 0.00." }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the difference between graded units and credit hours?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Graded units are the credit hours of courses that received one of the letter grades in the GPA table. A course taken pass/fail, audited or withdrawn carries credit hours but no graded units, so it stays out of the average." }
+        },
+        {
+          "@type": "Question",
+          "name": "How does ASU round a GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "To the nearest hundredth. ASU's published instruction is that GPAs are rounded to the nearest 100th of a decimal point, so the figure on the record is the honor points divided by net hours, then rounded to two decimals." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do E grades count the same as an F elsewhere?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes for GPA purposes: E is worth 0.00, like an F. ASU also records EN (never participated), EU (did not complete) and XE (academic dishonesty) at 0.00, and treats E1 through E8 as an E." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "Arizona State GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/asu-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../college-gpa-calculator/" class="hide-sm">College</a>
+      <a href="../ut-gpa-calculator/" class="hide-sm">UT Austin</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · Arizona State</p>
+      <h1>Arizona State's table: an A+ that the record caps</h1>
+      <p class="lede">ASU publishes an A+ at 4.33 and then caps the cumulative GPA at 4.00 — a detail that explains a great many “why is my GPA not 4.1” conversations. No C−, no D+, no D−, and an E instead of an F.</p>
+      <p class="gpa-preset"><b>Example</b> A 15-unit term: BIO 181 A+, MAT 265 A, ENG 101 A−, PSY 101 B+, CSE 180 A+. <b>3.93</b> — 58.98 honor points, of which the two A+ grades contribute 1.98 above a plain A.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>This term</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt" aria-hidden="true"><span>Course</span><span>Units</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">This term · Arizona State</p>
+        <p class="summary-big"><span data-out="gpa">3.93</span></p>
+        <p class="summary-real" id="ltReal">5 of 5 courses counted · 15 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Honor points</span><span class="v" data-out="points">58.98</span></div>
+          <div><span class="k">Graded units</span><span class="v" data-out="credits">15</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">58.98 honor points over 15 graded units.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">ASU calls the product of grade value and units <em>honor points</em>, and the hours that earned a letter grade <em>graded units</em>. Same arithmetic, ASU's vocabulary.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>ASU grade values</h2>
+        <div class="grade-key">
+          <div><b>A+</b><span>4.33</span></div>
+          <div><b>A</b><span>4.00</span></div>
+          <div><b>A−</b><span>3.67</span></div>
+          <div><b>B+</b><span>3.33</span></div>
+          <div><b>B</b><span>3.00</span></div>
+          <div><b>B−</b><span>2.67</span></div>
+          <div><b>C+</b><span>2.33</span></div>
+          <div><b>C</b><span>2.00</span></div>
+          <div><b>D</b><span>1.00</span></div>
+          <div><b>E</b><span>0.00</span></div>
+        </div>
+        <p class="figure-basis">There is no C−, D+ or D− on the ASU table, and the cumulative GPA is capped at 4.00 despite the A+ value of 4.33.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Term GPA</span><span class="v">3.93</span></div>
+      <div><span class="k">Honor points</span><span class="v">58.98</span></div>
+      <div><span class="k">Graded units</span><span class="v">15</span></div>
+      <div><span class="k">A+</span><span class="v">4.33</span></div>
+      <div><span class="k">Cumulative cap</span><span class="v">4.00</span></div>
+      <div><span class="k">Failure</span><span class="v">E 0.00</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="cap">
+      <h2 id="cap">An A+ worth 4.33, and a ceiling at 4.00</h2>
+      <p>Arizona State's published table gives an A+ a value of 4.33 — above the four-point top. It then states, in both the grading policy and the GPA calculator page, that <em>although the plus/minus scale includes a grade of A+ with a value of 4.33, the cumulative GPA is capped at 4.00</em>.</p>
+      <p>The two rules produce a result that looks contradictory until you see the mechanics. The A+ adds honor points, so a term of A+ grades computes to something above 4.00; the cumulative record that appears on the transcript stops at 4.00. The grade distinguishes a student in the term; the cap keeps the cumulative within the scale.</p>
+      <div class="callout"><b>What the cap does not do.</b> It does not throw away the extra honor points. They sit in the total, which is why a student with A+ grades has more room to absorb a weak course than a student with all A grades at 4.00 — the average falls from a higher raw figure before it reaches the cap.</div>
+    </section>
+
+    <section aria-labelledby="gaps">
+      <h2 id="gaps">A table with gaps where other schools have grades</h2>
+      <p>ASU records A+, A, A−, B+, B, B−, C+, C, D and E. That is the whole list for GPA purposes. In particular:</p>
+      <ul>
+        <li><strong>No C−.</strong> A grade below a C is a D at 1.00. There is no 1.67 rung.</li>
+        <li><strong>No D+ or D−.</strong> D is a single value at 1.00.</li>
+        <li><strong>E, not F.</strong> A failure is recorded as E and worth 0.00, and ASU adds EN (never participated), EU (did not complete) and XE (academic dishonesty) at the same value. E1 through E8 are treated as an E.</li>
+        <li><strong>No honour points for the other symbols.</strong> I, P, W, X, Y and Z carry no grade points and stay out of the average.</li>
+      </ul>
+      <p>If a student transfers in with a C− from a college that gives them, ASU's own table has no rung to put it on; the course appears as transfer credit, which usually means credit and no grade points. That is one more reason a transfer GPA and an ASU GPA are different animals.</p>
+    </section>
+
+    <section aria-labelledby="how">
+      <h2 id="how">How ASU computes it, in ASU's words</h2>
+      <p>The registrar's instruction is a four-step recipe: multiply the grade point value by the semester hours to get honor points, add the honor points, add the semester hours that received one of the table's grades to get net hours, and divide. The example ASU publishes is a good check on the method:</p>
+      <div class="formula" role="img" aria-label="ENG 101 A over 3 units is 12.00 honor points, MAT 117 B minus is 8.01, ECN 111 E is 0.00, total 20.01 over 9 units, GPA 2.22">
+        ENG 101 &nbsp;3.0 cr × A (4.00) = 12.00<br>
+        MAT 117 &nbsp;3.0 cr × B− (2.67) = 8.01<br>
+        ECN 111 &nbsp;3.0 cr × E (0.00) = 0.00<br>
+        20.01 ÷ 9.0 = 2.22
+      </div>
+      <p>Two details in that example matter. The B− produces 8.01 rather than 8.00, because 2.67 × 3 is 8.01; the fractions are not cleaned up before the total. And a single E in a three-course term costs a third of the average, which is what a zero does to any small denominator.</p>
+      <p>This page's example term reaches 58.98 honor points over 15 units: 17.32 for BIO 181 (4 units at 4.33), 12.00 for MAT 265 (3 at 4.00), 11.01 for ENG 101 (3 at 3.67), 9.99 for PSY 101 (3 at 3.33) and 8.66 for CSE 180 (2 at 4.33). The average is <strong>3.93</strong>.</p>
+    </section>
+
+    <section aria-labelledby="semester">
+      <h2 id="semester">Semester and cumulative are two different figures</h2>
+      <p>ASU's GPA calculator asks for total grade points, graded units and the coming term's courses, and reports a semester GPA and a cumulative GPA from them. The cap applies to the cumulative one; the semester figure is simply the term's honor points over its graded units.</p>
+      <p>That distinction is worth keeping straight when a term goes well. A 4.10 term is possible in the arithmetic and visible in the term figure; a 4.10 cumulative is not recorded. The term also carries its full weight in the next cumulative calculation through the honor points it added, so nothing is lost — it just cannot push the printed cumulative past four.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Does an A+ raise an ASU GPA above 4.00?</summary>
+          <div class="answer"><p>It adds 4.33 honor points per graded unit, but the cumulative ASU GPA is capped at 4.00. A term of A+ grades can therefore show a figure above four while the cumulative record stops at four. ASU says so explicitly in its grading policy.</p></div>
+        </details>
+        <details>
+          <summary>Why is there no C minus at ASU?</summary>
+          <div class="answer"><p>ASU's published table runs A+, A, A−, B+, B, B−, C+, C, D and E. There is no C−, no D+ and no D−: the grade below a C is a D at 1.00, and anything lower is an E at 0.00.</p></div>
+        </details>
+        <details>
+          <summary>What is the difference between graded units and credit hours?</summary>
+          <div class="answer"><p>Graded units are the credit hours of courses that received one of the letter grades in the GPA table. A course taken pass/fail, audited or withdrawn carries credit hours but no graded units, so it stays out of the average.</p></div>
+        </details>
+        <details>
+          <summary>How does ASU round a GPA?</summary>
+          <div class="answer"><p>To the nearest hundredth. ASU's published instruction is that GPAs are rounded to the nearest 100th of a decimal point, so the figure on the record is the honor points divided by net hours, then rounded to two decimals.</p></div>
+        </details>
+        <details>
+          <summary>Do E grades count the same as an F elsewhere?</summary>
+          <div class="answer"><p>Yes for GPA purposes: E is worth 0.00, like an F. ASU also records EN (never participated), EU (did not complete) and XE (academic dishonesty) at 0.00, and treats E1 through E8 as an E.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>ASU's published values are used exactly, including A+ at 4.33 and the absence of C−, D+ and D−.</li>
+        <li>The cumulative cap of 4.00 is applied only when a prior record is entered in the full calculator; a single term is reported as computed.</li>
+        <li>Only graded courses count. Withdrawn, audited and pass/fail courses should be left out or entered without a grade.</li>
+        <li>Law school grading is not modelled.</li>
+        <li>This page is not affiliated with Arizona State University and is not an official record.</li>
+      </ul>
+      <p class="source-note">Arizona State University, University Registrar Services: “Grades and grading policies” (grade values, no C−/D+/D−, E and its equivalents, graded units, honor points, net hours, rounding to the nearest 0.01, the A+ note and the cumulative cap) and “GPA calculator” (the worked example, the cap note, and the semester/cumulative distinction). Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps, all repeats counted</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../unweighted-gpa-calculator/">Unweighted GPA<small>Every course equal, A+ at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of Arizona State University. The name is used only to identify the grading table applied.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record and not academic or legal advice. Grade values, caps and standing rules are set by the university and can change; the official GPA is the one the registrar calculates.</p>
+<p>All figures are built solely from the grades and credit hours you enter. Check anything that matters against your transcript and the current ASU catalog before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Arizona State GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../ut-gpa-calculator/">UT Austin</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. Not affiliated with Arizona State University. A calculator for checking a record, not an official transcript.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "asu",
+  "weighted": false,
+  "levels": false,
+  "plain": true,
+  "label": "This term",
+  "noteTail": "Values are ASU's own: A+ 4.33, no C−, D+ or D−, E for a failure, and a cumulative GPA capped at 4.00.",
+  "courses": [
+    { "name": "BIO 181 General Biology I", "credits": "4", "grade": "A+", "level": "regular" },
+    { "name": "MAT 265 Calculus for Engineers I", "credits": "3", "grade": "A", "level": "regular" },
+    { "name": "ENG 101 First-Year Composition", "credits": "3", "grade": "A-", "level": "regular" },
+    { "name": "PSY 101 Introduction to Psychology", "credits": "3", "grade": "B+", "level": "regular" },
+    { "name": "CSE 180 Computer Science", "credits": "2", "grade": "A+", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>Unweighted GPA Calculator — 4.0 Scale, Every Course Equal</title>
+<meta name="description" content="Free unweighted GPA calculator: every course counts the same, A+ at 4.00, credit hours included, and the weighted figure from the same grades shown beside it. No sign-up, nothing uploaded.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/gpa-calculator/unweighted-gpa-calculator/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="en">
+<meta property="og:title" content="Unweighted GPA Calculator">
+<meta property="og:description" content="An A in an AP course is an A: 4.00. Grade points per credit, with the weighted figure beside it for comparison.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/gpa-calculator/unweighted-gpa-calculator/">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="../../assets/calc/img/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="../../assets/calc/fonts/inter-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/calc/site.css">
+<link rel="stylesheet" href="../../assets/calc/longtail.css">
+<link rel="stylesheet" href="../gpa.css">
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Unweighted GPA Calculator",
+      "url": "https://tlschs10038.github.io/tools/gpa-calculator/unweighted-gpa-calculator/",
+      "applicationCategory": "EducationalApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "en",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "description": "An unweighted GPA calculator on the 4.0 scale: every course earns its grade points with no bonus for honors or AP, multiplied by its credit value, with the weighted figure from the same grades shown beside it.",
+      "featureList": [
+        "Unweighted 4.0 table with A+ at 4.00",
+        "Credit-weighted: 1 for a year course, 0.5 for a semester, credit hours at college",
+        "The weighted figure from the same grades, for comparison",
+        "Quality points printed course by course",
+        "An example year at 3.67 unweighted and 4.08 weighted",
+        "Calculated in the browser, nothing stored"
+      ]
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "Is an A+ worth 4.0 or 4.3 unweighted?",
+          "acceptedAnswer": { "@type": "Answer", "text": "In most US schools an A+ is an A and is worth 4.00, which is why an unweighted GPA tops out at 4.00. A minority of schools put A+ at 4.30 or 4.50 and print a higher top of scale; that is a local rule, and the table has to match the transcript." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does an AP course raise an unweighted GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "No. An A in an AP course is 4.00, the same as an A in a regular course. What the AP course does for an unweighted GPA is nothing; what it does for an admissions file is show rigour, which is a separate judgement made from the transcript." }
+        },
+        {
+          "@type": "Question",
+          "name": "Why do colleges ask for the unweighted GPA?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Because it is comparable. Weighted scales vary from district to district, so a 4.3 from one school and a 4.3 from another are not the same record. The unweighted figure puts every applicant's courses on one table, and colleges then read the rigour of the schedule from the transcript." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I convert my weighted GPA to unweighted?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Not from the number alone. You need each course, its grade and its credits: put them in with every course marked Regular and the unweighted average appears. Any service that offers a one-number conversion is guessing." }
+        },
+        {
+          "@type": "Question",
+          "name": "Do colleges round a GPA up?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Usually not. The University of California states plainly that it does not round (3.875 is 3.87), and most registrars print two decimals of the exact figure. This page does the same: the arithmetic is exact and only the display is rounded." }
+        }
+      ]
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/" },
+        { "@type": "ListItem", "position": 3, "name": "Unweighted GPA calculator", "item": "https://tlschs10038.github.io/tools/gpa-calculator/unweighted-gpa-calculator/" }
+      ]
+    }
+  ]
+}
+</script>
+<style>/* 사이트 전체 허브로 돌아가는 바 */.hubbar{background:var(--paper,#f3f0e6);border-bottom:1px solid var(--line,#e2dccd);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;font-size:13px;line-height:1.2;letter-spacing:-.01em;-webkit-text-size-adjust:100%}.hubbar a{display:flex;align-items:center;gap:7px;width:100%;max-width:var(--wrap,1060px);margin:0 auto;min-height:36px;padding:8px 18px;color:var(--muted,#5f5a4c);font-weight:600;text-decoration:none}.hubbar a:hover,.hubbar a:focus-visible{color:var(--ink,#191813);text-decoration:underline;text-underline-offset:3px}.hubbar .hubbar-arrow{font-size:.95em;opacity:.8}@media (min-width:620px){.hubbar a{padding-left:24px;padding-right:24px}}@media print{.hubbar{display:none}}</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the calculator</a>
+<nav class="hubbar" aria-label="Site navigation"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> All tlschs10038 tools</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="Tools">
+      <a href="../">GPA</a>
+      <a href="../weighted-gpa-calculator/" class="hide-sm">Weighted</a>
+      <a href="../high-school-gpa-calculator/" class="hide-sm">High school</a>
+      <a href="../../" class="hide-sm">All tools</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">GPA · Unweighted</p>
+      <h1>Unweighted GPA: an A is an A</h1>
+      <p class="lede">Every course worth the same, whatever its label, on the four-point table most schools print — with credit values respected and the weighted figure from the same grades shown beside it, so you can see exactly what the weighting would add.</p>
+      <p class="gpa-preset"><b>Example</b> Six year-long courses: two AP, one honors, three regular. <b>3.67</b> unweighted, 22.00 grade points over 6 credits. The same grades weighted would read 4.08 — a difference of 0.42 on the average for the same work.</p>
+    </div>
+  </section>
+
+  <div class="wrap lt-calc">
+    <form class="panel lt-form" id="ltForm" novalidate>
+      <div class="panel-head">
+        <h2>Your courses</h2>
+        <button type="button" class="link" id="ltClear">Clear grades</button>
+      </div>
+
+      <div class="seg lt-modes" role="group" aria-label="Weighting">
+        <button type="button" class="seg-btn is-on" data-mode="unweighted" aria-pressed="true">Unweighted</button>
+        <button type="button" class="seg-btn" data-mode="weighted" aria-pressed="false">Weighted</button>
+      </div>
+      <p class="hint" id="ltModeNote">Unweighted: every course counts the same, whatever its level.</p>
+
+      <div class="lt-week">
+        <div class="lt-week-head gpa-head gpa-head--lt" aria-hidden="true"><span>Course</span><span>Credits</span><span>Grade</span><span class="gpa-points">Points</span></div>
+        <div id="ltCourses"></div>
+      </div>
+
+      <div class="lt-actions">
+        <button type="button" class="btn btn-ghost btn-sm" id="ltReset">Load the example</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="ltAdd">+ Add a course</button>
+      </div>
+      <p class="hint">Nothing is stored: reload the page and the example comes back, and no figure you type leaves this browser.</p>
+    </form>
+
+    <div class="results tc-results lt-results">
+      <section class="summary">
+        <p class="summary-label" id="ltSummaryLabel">Unweighted · 4.0 scale</p>
+        <p class="summary-big"><span data-out="gpa">3.67</span></p>
+        <p class="summary-real" id="ltReal">6 of 6 courses counted · 6 credits</p>
+        <div class="summary-grid">
+          <div><span class="k">Grade points</span><span class="v" data-out="points">22.00</span></div>
+          <div><span class="k">Credits</span><span class="v" data-out="credits">6</span></div>
+          <div><span class="k">Unweighted</span><span class="v" data-out="unweighted">3.67</span></div>
+          <div><span class="k">Weighted</span><span class="v" data-out="weighted">4.08</span></div>
+        </div>
+        <p class="summary-note" id="ltNote">22.00 grade points over 6 credits. With the usual honors and AP bonuses this schedule would read 4.08.</p>
+      </section>
+
+      <section class="panel figure-card">
+        <h2>Where the number comes from</h2>
+        <ul class="kv-list" id="ltBreakdown"></ul>
+        <p class="figure-basis">No course here earns a bonus: each grade is worth its four-point value and nothing more.</p>
+      </section>
+
+      <p class="sr-only" id="ltLive" role="status" aria-live="polite"></p>
+
+      <div class="share-row">
+        <a class="btn btn-ghost" href="../">The full GPA calculator</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <div class="lt-facts">
+      <div><span class="k">Unweighted</span><span class="v">3.67</span></div>
+      <div><span class="k">Weighted instead</span><span class="v">4.08</span></div>
+      <div><span class="k">Grade points</span><span class="v">22.00</span></div>
+      <div><span class="k">Credits</span><span class="v">6</span></div>
+      <div><span class="k">A in an AP course</span><span class="v">4.00</span></div>
+      <div><span class="k">Top of scale</span><span class="v">4.00</span></div>
+    </div>
+  </div>
+
+  <article class="article wrap">
+    <section aria-labelledby="what">
+      <h2 id="what">An A in AP Chemistry is an A in chemistry</h2>
+      <p>The unweighted GPA ignores course difficulty entirely. Every letter grade is worth its four-point value — A 4.00, A− 3.70, B+ 3.30, B 3.00, and down to F 0.00 — multiplied by the credits of the course, summed and divided. An A in AP Chemistry earns 4.00, exactly what an A in a regular chemistry class earns.</p>
+      <p>The example schedule is deliberately advanced: AP Chemistry A, AP English Language A−, Honors Algebra II B+, US History A, French III B, Art A, all one credit. That is 4.00 + 3.70 + 3.30 + 4.00 + 3.00 + 4.00 = <strong>22.00 grade points</strong> over 6 credits, a <strong>3.67</strong>. Weighted with the usual bonuses it would be 24.50 points, a <strong>4.08</strong> — the AP A would be 5.00, the AP A− 4.70 and the honors B+ 3.80.</p>
+      <div class="callout"><b>Same grades, two numbers.</b> Neither is more honest. The unweighted figure travels; the weighted one reflects the schedule. A transcript usually carries both, and a form will say which it wants.</div>
+    </section>
+
+    <section aria-labelledby="why">
+      <h2 id="why">Why this is the number forms ask for</h2>
+      <p>Weighted scales are local. A district can weight honors at 0.5, at 1.0, at nothing, or apply a 1.05 multiplier to the whole average; it can cap the weighted GPA at 4.5, 5.0 or 6.0. Two students with a weighted 4.30 from different high schools may have quite different records. The unweighted number is the one that means the same thing everywhere, which is why application forms, scholarship criteria and the Common App's GPA field tend to ask for it.</p>
+      <p>Colleges then handle rigour separately. Many recalculate: the University of California counts only A–G courses from grades 10 and 11, ignores plus and minus entirely, and gives at most eight honors semester points. Others simply read the transcript course by course and count how many AP or IB courses a student took and how they did in them.</p>
+      <p>So an unweighted 3.67 built from two AP courses and an honors course is a stronger file than an unweighted 3.67 built from six regular courses — but the number on the form is the same, and the transcript carries the difference.</p>
+    </section>
+
+    <section aria-labelledby="cost">
+      <h2 id="cost">What a single grade costs, in this record</h2>
+      <p>Because the average is credit-weighted, the same letter change moves different records by different amounts. On the example six-credit schedule:</p>
+      <ul>
+        <li>AP Chemistry from A to B+ gives up 0.70 grade points at one credit, which is <strong>0.12</strong> on the average: 3.67 falls to 3.55.</li>
+        <li>French III from B to A gains 1.00 grade point and lifts the average to <strong>3.83</strong>.</li>
+        <li>The Art A and the US History A are worth 4.00 each; there is no way to earn more than 4.00 in a course, so the only direction left is down.</li>
+      </ul>
+      <p>That last point is the quiet arithmetic of an unweighted record: at 3.67, a student has 0.33 of headroom to the top, and every B costs more than an A gains.</p>
+    </section>
+
+    <section aria-labelledby="variants">
+      <h2 id="variants">Unweighted scales that are not 4.0</h2>
+      <p>A few schools print an unweighted scale with a different top. Some put an A+ at 4.30; a handful use 4.50, as White Plains High School in New York does for an A+ in an unweighted course. A few use a 100-point average instead of a four-point scale, and some convert percentages to grade points with a table of their own.</p>
+      <p>If your transcript's top is 4.30 or 4.50, choose that table here rather than 4.0; the arithmetic is identical and only the value of an A+ changes. If your school prints a percentage average, divide by 25 for a quick equivalent: a 92% average is roughly a 3.68 on a four-point table, though the exact conversion depends on the school's cut-offs.</p>
+    </section>
+
+    <section aria-labelledby="convert">
+      <h2 id="convert">Turning a weighted GPA back into an unweighted one</h2>
+      <p>There is no formula. Weighting is a per-course operation, and information is lost the moment the courses are summed: a 4.20 could be six AP courses with B+ grades, or twelve regular courses with A grades and two honors, or anything in between. Any converter that promises a number from a weighted GPA alone is fitting a guess to a curve.</p>
+      <p>What does work is putting the courses back in. Mark every course Regular, keep the credits, and the unweighted average falls out. That is the reason this page asks for the schedule rather than for the GPA.</p>
+    </section>
+
+    <section aria-labelledby="faq-title">
+      <h2 id="faq-title">Questions</h2>
+      <div class="faq">
+        <details>
+          <summary>Is an A+ worth 4.0 or 4.3 unweighted?</summary>
+          <div class="answer"><p>In most US schools an A+ is an A and is worth 4.00, which is why an unweighted GPA tops out at 4.00. A minority of schools put A+ at 4.30 or 4.50 and print a higher top of scale; that is a local rule, and the table has to match the transcript.</p></div>
+        </details>
+        <details>
+          <summary>Does an AP course raise an unweighted GPA?</summary>
+          <div class="answer"><p>No. An A in an AP course is 4.00, the same as an A in a regular course. What the AP course does for an unweighted GPA is nothing; what it does for an admissions file is show rigour, which is a separate judgement made from the transcript.</p></div>
+        </details>
+        <details>
+          <summary>Why do colleges ask for the unweighted GPA?</summary>
+          <div class="answer"><p>Because it is comparable. Weighted scales vary from district to district, so a 4.3 from one school and a 4.3 from another are not the same record. The unweighted figure puts every applicant's courses on one table, and colleges then read the rigour of the schedule from the transcript.</p></div>
+        </details>
+        <details>
+          <summary>Can I convert my weighted GPA to unweighted?</summary>
+          <div class="answer"><p>Not from the number alone. You need each course, its grade and its credits: put them in with every course marked Regular and the unweighted average appears. Any service that offers a one-number conversion is guessing.</p></div>
+        </details>
+        <details>
+          <summary>Do colleges round a GPA up?</summary>
+          <div class="answer"><p>Usually not. The University of California states plainly that it does not round (3.875 is 3.87), and most registrars print two decimals of the exact figure. This page does the same: the arithmetic is exact and only the display is rounded.</p></div>
+        </details>
+      </div>
+    </section>
+
+    <section aria-labelledby="assump-title">
+      <h2 id="assump-title">Assumptions and limits</h2>
+      <ul>
+        <li>A+ is 4.00 on the default table. Choose 4.3 or 4.5 if your school puts an A+ above the four-point top.</li>
+        <li>No weighting is applied while the unweighted button is on. The weighted column is computed from the same courses and every course marked Regular shows no difference.</li>
+        <li>Credits are whatever you type. A course with zero credits, or no grade, is displayed but not counted.</li>
+        <li>Grades are assumed to be final letter grades. Plus and minus must exist on the table; if your school records only whole letters, use A, B, C, D and F.</li>
+        <li>No admission formula, core-course filter or repeat rule is modelled.</li>
+      </ul>
+      <p class="source-note">Four-point values and the A+ question: BigFuture (College Board), “How to Calculate Your GPA on a 4.0 Scale”; White Plains High School's published 4.5 unweighted scale. Recalculation example and the no-rounding rule: University of California admissions, “GPA requirement” and the Quick Reference Guide to UC Admissions. Read 14 December 2026.</p>
+    </section>
+  </article>
+
+  <div class="wrap">
+    <section class="lt-more" aria-labelledby="more-title">
+      <h2 id="more-title">Other GPA pages</h2>
+      <p class="lt-more-lede">The same arithmetic with the scale that applies to it.</p>
+      <ul class="lt-links">
+        <li><a href="../">The full GPA calculator<small>Every scale, prior GPA, and the target you need</small></a></li>
+        <li><a href="../weighted-gpa-calculator/">Weighted GPA<small>AP and honors bonuses, both averages</small></a></li>
+        <li><a href="../high-school-gpa-calculator/">High school GPA<small>Year courses at 1 credit, semesters at 0.5</small></a></li>
+        <li><a href="../college-gpa-calculator/">College GPA<small>Credit hours, quality points, repeats</small></a></li>
+        <li><a href="../cumulative-gpa-calculator/">Cumulative GPA<small>An existing record plus the term in front of you</small></a></li>
+        <li><a href="../ut-gpa-calculator/">UT Austin GPA<small>No A+, .67 steps</small></a></li>
+        <li><a href="../asu-gpa-calculator/">Arizona State GPA<small>A+ at 4.33, capped at 4.00</small></a></li>
+      </ul>
+      <p class="lt-more-lede" style="margin-top:14px"><a href="../../">All tools</a> · <a href="../../privacy.html">Privacy</a> · <a href="../../contact.html">Contact</a></p>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+<!-- legal-note:start -->
+<section class="legal" aria-labelledby="legal-h">
+  <h2 id="legal-h">Disclaimer</h2>
+<p><strong>This site is an independent free tool.</strong> It is not affiliated with, endorsed by, or acting on behalf of any school, district, university, admissions service or the College Board.</p>
+<p>This calculator is provided for <strong>general informational and educational purposes only</strong>. It is not an official academic record, not an admissions prediction, and not academic or legal advice. Grading scales and weighting policies differ between schools and change without notice; an official GPA is calculated only by the school that issues it.</p>
+<p>All figures are built solely from the grades and credits you enter. Check anything that matters against your transcript and your school's policy before you rely on it.</p>
+<p>The service is provided <strong>“as is” and “as available”</strong>, without warranties of any kind, express or implied. To the fullest extent permitted by law, the operator disclaims all liability for any direct, indirect, incidental, special or consequential loss arising from the use of, or reliance on, this page or its output. You are solely responsible for the figures you enter and for the use you make of the result.</p>
+<p>Every calculation runs locally in your browser. This page keeps no copy of what you type and sends nothing to a server. Third-party advertising scripts such as Google AdSense may set cookies — see the <a href="../../privacy.html">privacy policy</a>.</p>
+</section>
+<!-- legal-note:end -->
+  </div>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · Unweighted GPA calculator</span>
+      <div class="foot-links">
+        <a href="../">GPA</a>
+        <a href="../weighted-gpa-calculator/">Weighted</a>
+        <a href="../../">All tools</a>
+        <a href="../../privacy.html">Privacy</a>
+        <a href="../../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. A calculator for checking a record, not an official transcript. Computed in your browser; no account, no upload.</p>
+  </div>
+</footer>
+
+<script src="../../assets/calc/ads.js" defer></script>
+<script src="../core.js" defer></script>
+<script src="../../assets/calc/gpa-longtail.js" defer></script>
+<script>
+window.GPA_LT = {
+  "scale": "4.0",
+  "weighted": false,
+  "levels": false,
+  "courses": [
+    { "name": "AP Chemistry", "credits": "1", "grade": "A", "level": "ap" },
+    { "name": "AP English Language", "credits": "1", "grade": "A-", "level": "ap" },
+    { "name": "Honors Algebra II", "credits": "1", "grade": "B+", "level": "honors" },
+    { "name": "US History", "credits": "1", "grade": "A", "level": "regular" },
+    { "name": "French III", "credits": "1", "grade": "B", "level": "regular" },
+    { "name": "Art", "credits": "1", "grade": "A", "level": "regular" }
+  ]
+};
+</script>
+<script>document.querySelectorAll('[data-year]').forEach(function(n){n.textContent=new Date().getFullYear();});</script>
+</body>
+</html>
