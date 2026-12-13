@@ -1076,6 +1076,41 @@ select.mini:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 
 .data-table tbody tr.is-empty td { color: var(--muted); }
 .data-table td.tc-ot { color: var(--accent-ink); font-weight: 600; }
 
+/* The day table carries seven columns and will not fit between a phone and a
+   laptop; below 780px it becomes stacked rows, above it scrolls sideways
+   rather than being clipped by the rounded frame. */
+.tc-results .data-table { overflow-x: auto; }
+.tc-results .data-table tbody td:nth-child(2) { white-space: normal; min-width: 112px; }
+.tc-results .data-table td, .tc-results .data-table th { padding-left: 10px; padding-right: 10px; }
+
+@media (max-width: 780px) {
+  .tc-results .data-table table,
+  .tc-results .data-table thead,
+  .tc-results .data-table tbody,
+  .tc-results .data-table tfoot,
+  .tc-results .data-table tr,
+  .tc-results .data-table td,
+  .tc-results .data-table th { display: block; }
+  .tc-results .data-table thead { display: none; }
+  .tc-results .data-table tbody tr,
+  .tc-results .data-table tfoot tr { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+  .tc-results .data-table tbody tr:last-child { border-bottom: 0; }
+  .tc-results .data-table tfoot tr { background: var(--paper-2); }
+  .tc-results .data-table td {
+    display: flex; align-items: baseline; justify-content: space-between; gap: 14px;
+    padding: 3px 0; border: 0; text-align: right; white-space: normal;
+  }
+  .tc-results .data-table td::before {
+    content: attr(data-label); color: var(--muted); font-size: 12px;
+    text-align: left; flex: none;
+  }
+  .tc-results .data-table td.name { display: block; padding: 0 0 6px; text-align: left; font-weight: 500; }
+  .tc-results .data-table td.name::before { content: none; }
+  .tc-results .data-table td small { display: inline; margin-left: 6px; }
+  .tc-results .data-table tfoot td { border: 0; }
+  .tc-results .data-table tfoot td::before { content: attr(data-label); }
+}
+
 @media (max-width: 640px) {
   .tc-results .summary-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 12px; }
   .tc-results .summary-grid .k { display: block; }
