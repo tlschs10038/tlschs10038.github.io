@@ -2352,6 +2352,7 @@
           state.day.photos = (state.day.photos || 0) + 1;
           checkMissions();
           saveNow();
+          if (C.lastShare === 'copy') showToast(I.t('ui.cardShareCopied'));
         } else {
           showToast(I.t('ui.cardShareFail'));
         }

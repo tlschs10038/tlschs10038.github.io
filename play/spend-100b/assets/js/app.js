@@ -696,7 +696,7 @@ el.saveBtn.addEventListener('click', async () => {
 el.shareBtn.addEventListener('click', async () => {
   if (!G.result) return;
   const r = G.result;
-  const text = `나는 ${formatWon(r.spent)}을 썼습니다 · ${r.grade.title} · ${r.titles.join(' · ')}\n“${r.verdict}”`;
+  const text = `나는 ${formatWon(r.spent)}을 썼습니다 · ${r.grade.title} · ${r.titles.join(' · ')}\n“${r.verdict}”\nhttps://tlschs10038.github.io/play/spend-100b/`;
   try {
     if (navigator.share) {
       const how = await shareCanvas(resultCanvas(), { title: '100억을 5분 안에 써라', text });

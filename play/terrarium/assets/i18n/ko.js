@@ -353,6 +353,7 @@ window.TERR_I18N.ko = {
     cardShare: '공유',
     cardSaved: '카드를 저장했습니다',
     cardShareFail: '공유를 지원하지 않는 브라우저입니다. 저장해 주세요.',
+    cardShareCopied: '공유 문구와 링크를 복사했습니다. 붙여넣기 해 보세요.',
     cardCollection: '도감',
     cardSpecies: '함께한 손님',
     cardToday: '오늘',

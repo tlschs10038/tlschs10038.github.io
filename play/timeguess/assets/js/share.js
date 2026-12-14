@@ -193,7 +193,7 @@
       rounds: run.rounds,
       total: run.total,
       max: run.max,
-      url: 'tlschs10038.github.io/play/timeguess/'
+      url: 'https://tlschs10038.github.io/play/timeguess/'
     });
   }
 

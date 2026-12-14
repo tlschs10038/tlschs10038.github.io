@@ -211,26 +211,69 @@
     });
   }
 
-  async function share(cv, st) {
-    var blob = await new Promise(function (res) { cv.toBlob(res, 'image/png'); });
-    if (!blob) return false;
-    var file = new File([blob], fileName(), { type: 'image/png' });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      var col = root.TEngine.collection(st);
-      try {
-        await navigator.share({
-          files: [file],
-          title: I.t('share.title'),
-          text: I.t('share.text', { got: col.got, total: col.total, weather: I.weather(st.weather) })
-        });
-        return true;
-      } catch (e) {
-        if (e && e.name === 'AbortError') return true;
-        return false;
-      }
-    }
-    return false;
+  /* 공유 문구 끝에 붙는 접속 주소 */
+  var SHARE_URL = 'https://tlschs10038.github.io/play/terrarium/';
+
+  function shareText(st) {
+    var col = root.TEngine.collection(st);
+    return I.t('share.text', { got: col.got, total: col.total, weather: I.weather(st.weather) }) + '\n' + SHARE_URL;
   }
 
-  root.TCard = { build: build, download: download, share: share, fileName: fileName };
+  /* 클립보드 API가 막힌 브라우저(구형·비보안 컨텍스트)용 대체 경로 */
+  function legacyCopy(text) {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand ? document.execCommand('copy') : false;
+      ta.remove();
+      return !!ok;
+    } catch (e) { return false; }
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }, function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  var lastShare = 'none';
+
+  /* 반환값은 기존과 같은 Promise<boolean>. 마지막으로 쓴 방법은 TCard.lastShare에 남깁니다. */
+  async function share(cv, st) {
+    var text = shareText(st);
+    var title = I.t('share.title');
+    var blob = await new Promise(function (res) { cv.toBlob(res, 'image/png'); });
+    var file = null;
+    if (blob) {
+      try {
+        file = new File([blob], fileName(), { type: 'image/png' });
+        if (!navigator.canShare || !navigator.canShare({ files: [file] })) file = null;
+      } catch (e) { file = null; }
+    }
+    if (navigator.share) {
+      try {
+        if (file) await navigator.share({ files: [file], title: title, text: text });
+        else await navigator.share({ title: title, text: text });
+        lastShare = file ? 'file' : 'text';
+        return true;
+      } catch (e) {
+        if (e && e.name === 'AbortError') { lastShare = 'cancelled'; return true; }
+        /* 공유 시트를 못 열면 문구·링크 복사로 넘어갑니다 */
+      }
+    }
+    var copied = await copyText(text);
+    lastShare = copied ? 'copy' : 'none';
+    return copied;
+  }
+
+  root.TCard = {
+    build: build, download: download, share: share, shareText: shareText, fileName: fileName,
+    get lastShare() { return lastShare; }
+  };
 }(typeof self !== 'undefined' ? self : this));
