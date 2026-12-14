@@ -2348,13 +2348,15 @@
     });
     shareB.addEventListener('click', function () {
       C.share(cv, state).then(function (ok) {
-        if (ok) {
-          state.day.photos = (state.day.photos || 0) + 1;
-          checkMissions();
-          saveNow();
-          if (C.lastShare === 'copy') showToast(I.t('ui.cardShareCopied'));
-        } else {
-          showToast(I.t('ui.cardShareFail'));
+        if (!ok) { showToast(I.t('ui.cardShareFail')); return; }
+        state.day.photos = (state.day.photos || 0) + 1;
+        checkMissions();
+        saveNow();
+        /* 파일 공유 없이 문구만 복사된 경우: 알림판이 다른 안내로 막혀 있을 수 있어
+           방금 누른 버튼에 바로 알려 줍니다. */
+        if (C.lastShare === 'copy') {
+          shareB.textContent = I.t('ui.cardShareCopied');
+          setTimeout(function () { shareB.textContent = I.t('ui.cardShare'); }, 2200);
         }
       });
     });

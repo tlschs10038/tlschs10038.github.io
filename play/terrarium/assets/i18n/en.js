@@ -352,7 +352,7 @@ window.TERR_I18N.en = {
     cardShare: 'Share',
     cardSaved: 'Card saved',
     cardShareFail: 'Sharing is not supported here. Please save the card.',
-    cardShareCopied: 'Copied the share text and link — paste it wherever you like.',
+    cardShareCopied: 'Copied',
     cardCollection: 'Guide',
     cardSpecies: 'Guests so far',
     cardToday: 'Today',
