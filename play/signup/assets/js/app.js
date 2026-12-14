@@ -1009,27 +1009,6 @@
     setTimeout(function () { wrap.remove(); }, 3200);
   }
 
-  /* ── 애드센스 (운영 도메인에서만) ──────────── */
-  (function ads() {
-    var h = location.hostname;
-    var local = !h || h === 'localhost' || h === '127.0.0.1' || /\.local$/.test(h) ||
-      location.protocol === 'file:';
-    if (local) return;
-    var s = document.createElement('script');
-    s.async = true;
-    s.crossOrigin = 'anonymous';
-    s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
-    document.head.appendChild(s);
-    /* 실제 광고 단위 ID를 넣으면 아래에서 광고가 채워집니다 */
-    s.addEventListener('load', function () {
-      document.body.classList.add('ads-on');
-      var unit = document.getElementById('adBottom');
-      if (unit && unit.dataset.adSlot !== '0000000000') {
-        try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-      }
-    });
-  })();
-
   /* ── 시작 ─────────────────────────────────── */
   var qs = new URLSearchParams(location.search);
   renderBest();

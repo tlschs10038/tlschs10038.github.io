@@ -1058,7 +1058,6 @@
   function openPanel() {
     panelOpen = true;
     document.getElementById('panel').classList.add('open');
-    setTimeout(maybePushAd, 350);
   }
   function closePanel() {
     panelOpen = false;
@@ -2677,34 +2676,7 @@
     }
   }
 
-  function initAds() {
-    if (!/github\.io$/i.test(location.hostname)) return;
-    try {
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
-      s.crossOrigin = 'anonymous';
-      document.head.appendChild(s);
-      document.getElementById('panelBody').addEventListener('scroll', maybePushAd, { passive: true });
-      window.addEventListener('resize', maybePushAd);
-      if ('IntersectionObserver' in window) {
-        new IntersectionObserver(function (es) {
-          es.forEach(function (en) { if (en.isIntersecting) maybePushAd(); });
-        }).observe(document.getElementById('adPanel'));
-      }
-    } catch (e) {}
-  }
-
-  /* 광고 슬롯은 패널이 열려 폭이 잡힌 뒤에만 요청한다.
-     숨은 상태에서 push하면 광고 스크립트가 TagError를 던진다. */
-  var adPushed = false;
-  function maybePushAd() {
-    if (adPushed) return;
-    var box = document.getElementById('adPanel');
-    if (!box || box.getBoundingClientRect().width < 120) return;
-    adPushed = true;
-    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
-  }
+  function initAds() { /* 2026-12-15: 얇은 페이지 광고 코드 정리로 비활성 */ }
 
   /* ── 공개(테스트) ─────────────────────────────────────── */
   window.TERR = {

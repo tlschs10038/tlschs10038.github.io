@@ -143,10 +143,6 @@
     <button class="donate-btn" id="railDonate" type="button">잔액 전액 기부<em id="railDonateAmt">₩10,000,000,000</em></button>
     <button class="end-link" id="endLink" type="button">여기서 그만 쓰고 영수증 받기</button>
 
-    <div class="ad-box">
-      <span class="ad-tag">광고</span>
-      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    </div>
   </aside>
 <!-- legal-note:start -->
 <section class="legal" aria-labelledby="legal-h">
@@ -237,24 +233,6 @@
   </div>
 </div>
 
-<script>
-  // 애드센스는 실제 배포 도메인에서만 불러옵니다. (로컬 확인 시 빈 슬롯)
-  (function () {
-    var h = location.hostname;
-    if (/github\.io$/.test(h) || h === 'tlschs10038.github.io') {
-      var s = document.createElement('script');
-      s.async = true;
-      s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
-      s.crossOrigin = 'anonymous';
-      document.head.appendChild(s);
-    }
-    // 광고 단위를 만든 뒤 아래 ins 에 data-ad-slot 값을 넣으면 그때 채워집니다.
-    var ins = document.querySelector('ins.adsbygoogle');
-    if (ins && ins.getAttribute('data-ad-slot')) {
-      (window.adsbygoogle = window.adsbygoogle || []).push({});
-    }
-  })();
-</script>
 <script type="module" src="assets/js/app.js"></script>
 </body>
 </html>
