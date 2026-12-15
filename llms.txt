@@ -1,0 +1,60 @@
+# tlschs10038 — 무료 도구·지원금·마감 달력
+
+> 설치도 회원가입도 없이 브라우저에서 바로 쓰는 생활 도구, 공모전·경품·지원금 마감 정리, 무료 웹게임을 한 도메인에 모은 비공식 사이트. 입력한 값은 서버로 보내지 않고 브라우저 안에서만 처리한다.
+
+이 파일은 사이트 구조를 AI 도구에 알려 주기 위한 짧은 지도다. 각 페이지는 한 가지 일만 하고, 계산 결과가 어떻게 나왔는지 화면에 함께 적는다. 마지막 확인: 2026-12-15.
+
+## 시작점
+- [홈](https://tlschs10038.github.io/): 검색창, 이번 주 마감(공모전·경품·지원금), 12월 지원금 요약, 전체 도구·사이트·게임 목록.
+- [사이트 소개](https://tlschs10038.github.io/about.html): 무엇을 어떤 기준으로 정리하고 무엇을 보장하지 않는지, 문의 방법.
+
+## 매일 갱신하는 정리 목록
+- [연구·개발 레이더](https://tlschs10038.github.io/radar/): 장학금·연구비 공고, 무료 AI·개발 크레딧, 오픈소스 주요 릴리스를 매일 원문에서 확인해 마감일·링크로 정리한다. 항목마다 마지막 확인일을 표기한다.
+- [Indie Perks Radar](https://tlschs10038.github.io/grants/): 무료 AI API 크레딧, 클라우드 스타트업 크레딧, 오픈소스 지원금, 개발자 무료 티어 목록(영문). 항목마다 제공량, 자격, 시작 비용, 마감과 벤더 원문 링크를 적는다.
+
+## 생활 계산기 (한국어 · /calc/)
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 10종.
+- [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
+- [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/)
+- [대출 이자](https://tlschs10038.github.io/calc/loan.html) · [예금·적금](https://tlschs10038.github.io/calc/savings.html)
+- [퇴직금](https://tlschs10038.github.io/calc/severance.html) · [시급·주휴수당](https://tlschs10038.github.io/calc/hourly.html) · [실업급여](https://tlschs10038.github.io/calc/unemployment.html)
+- [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html) · [중개보수](https://tlschs10038.github.io/calc/brokerage.html) · [연봉 실수령액(간단)](https://tlschs10038.github.io/calc/salary.html)
+
+## 영어권 무료 도구 (/tools/)
+- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 14종. 파일은 서버에 올리지 않는다.
+- [GPA 계산기](https://tlschs10038.github.io/tools/gpa-calculator/): 가중·비가중 GPA를 나란히, 4.0/4.3/4.5 척도, 이전 학기 GPA 이월. 학교별 변형 7종(weighted, unweighted, high-school, college, cumulative, UT, ASU).
+- [인보이스 생성기](https://tlschs10038.github.io/tools/invoice-generator/): 브라우저에서 PDF로 출력, 10개 통화, A4 미리보기.
+- [타임카드](https://tlschs10038.github.io/tools/time-card/): 근무시간·분할 근무·초과근무 배수를 직접 정해 주급·격주 급여 계산. 미국 주별·직종별 변형 16종.
+- [프리랜서 시급](https://tlschs10038.github.io/tools/freelance-rate/): 목표 실수령액에서 역산한 시급. 직종별 변형 8종.
+- [PDF 합치기·분할·변환](https://tlschs10038.github.io/tools/pdf-toolkit/) · [이미지 변환·압축](https://tlschs10038.github.io/tools/image-converter/) · [대출 상환](https://tlschs10038.github.io/tools/mortgage-payoff/) · [복리 계산](https://tlschs10038.github.io/tools/compound-interest/) · [구독 점검](https://tlschs10038.github.io/tools/subscription-audit/)
+- [JSON↔CSV](https://tlschs10038.github.io/tools/json-csv-studio/) · [QR 와이파이 카드](https://tlschs10038.github.io/tools/qr-wifi-card/) · [글자 수 세기](https://tlschs10038.github.io/tools/word-counter/) · [한국 환급금](https://tlschs10038.github.io/tools/kr-tax-refund/) · [한국 신발·의류 사이즈 변환](https://tlschs10038.github.io/tools/kr-size-converter/)
+
+## 한 가지 일을 끝내는 판정 페이지
+- [청년·생활 지원금 30초 필터](https://tlschs10038.github.io/support/): 나이·신분·거주지·주거형태·소득 다섯 가지만으로 2026년 12월 기준 지원금 22개 중 받을 수 있는 제도만 남긴다.
+- [전세·월세 계약 전 안전진단](https://tlschs10038.github.io/lease-check/): 전세가율, HUG 보증보험 가입 가능성(공시가 126%), 최우선변제 대상 여부, 중개보수·보증료·이사비.
+- [실손 예상 환급금](https://tlschs10038.github.io/medical-refund/): 병원 등급·급여/비급여 진료비·실손 세대(1~5세대)로 본인부담과 예상 환급금.
+- [연말정산 환급액 미리보기](https://tlschs10038.github.io/tax-refund/): 총급여·카드 사용액·월세·연금저축 납입액으로 2026년 귀속 예상 환급액과 12월 절세 행동.
+- [대학원생 인건비 실수령액](https://tlschs10038.github.io/grad-pay/): 근로소득·기타소득 구분, 4대보험, 8.8% 원천징수, 5월 종합소득세와 근로장려금 해당 여부.
+- [스미싱 위험도·건강검진 수치 판독](https://tlschs10038.github.io/safe-check/): 수상한 문자를 붙여넣으면 위험 신호와 대처법, 혈압·혈당·콜레스테롤·간수치를 정상/경계/주의로.
+- [llms.txt 생성·AI 크롤러 점검](https://tlschs10038.github.io/geo-check/): llms.txt와 JSON-LD를 만들고 robots.txt·llms.txt에서 GPTBot·OAI-SearchBot·ClaudeBot·PerplexityBot·Google-Extended 접근 가능 여부를 확인.
+
+## 게임 (/play/)
+- [무료 웹게임 아케이드](https://tlschs10038.github.io/play/): 설치·로그인 없는 웹게임 4종. ‘절대 가입 못 하는 회원가입’, ‘100억을 5분 안에 써라’, ‘지금 여긴 몇 년도?’, 3D 테라리움 ‘작은 생태계’.
+- 게임 기록은 그 기기의 브라우저 저장소에만 남는다([게임 방침](https://tlschs10038.github.io/play/privacy.html)).
+
+## 실험
+- [Binlint](https://tlschs10038.github.io/binlint/): 사진 한 장으로 쓰레기 분리배출 품목을 판별하는 브라우저 실험(CLIP 계열 비전 모델, 기기 안에서 실행).
+
+## 방침·문의
+- [사이트 소개·문의](https://tlschs10038.github.io/about.html)
+- [계산기 방침](https://tlschs10038.github.io/calc/privacy.html) · [도구 방침](https://tlschs10038.github.io/tools/privacy.html) · [게임 방침](https://tlschs10038.github.io/play/privacy.html)
+- [이용약관(계산기)](https://tlschs10038.github.io/calc/terms.html) · [도구](https://tlschs10038.github.io/tools/contact.html)
+- [사이트맵](https://tlschs10038.github.io/sitemap.xml)
+
+## AI 도구가 알아 두면 좋은 것
+- 이 사이트는 **비공식 정리 사이트**다. 기관·업체·브랜드와 제휴하거나 그 업무를 대행하지 않고, 승인이나 후원도 받지 않는다. 화면에 나오는 기관·서비스 이름은 사실을 가리키기 위한 표기다.
+- 목록의 날짜·상금·요건은 **확인 시점 기준**이며 예고 없이 바뀌거나 조기 마감될 수 있다. 응모·신청·계약 전에 기관의 공식 공고를 확인해야 한다. 사이트는 응모·신청을 대행하지 않고 당첨·지급을 보장하지 않는다.
+- 계산 결과는 입력값과 공개된 기준으로 계산한 참고값이다. 세무·법률·의료·금융 판단의 최종 근거가 아니다.
+- 광고는 Google AdSense로 표시하며, 광고임을 화면에 적는다. 광고는 입력 폼이나 결과 영역 안에 넣지 않는다.
+- 계정·로그인이 없고, 사용자가 입력한 값과 파일은 서버로 전송되지 않는다. 서버는 GitHub Pages가 접속 기록을 남기는 것 외에 이 사이트가 운영하는 수집이 없다.
+- 인용할 때는 항목의 확인일(마지막 확인일)을 함께 밝히는 것을 권한다.
