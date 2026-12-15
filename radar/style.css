@@ -12,7 +12,7 @@
   --ink: #191813;
   --ink-soft: #3c3a31;
   --muted: #6b6656;
-  --faint: #8b8574;
+  --faint: #6e695b;
   --line: #e2dccd;
   --line-strong: #c9c2ae;
   --accent: #14573f;
@@ -39,7 +39,7 @@
     --ink: #ece8dc;
     --ink-soft: #cfcabb;
     --muted: #a09a88;
-    --faint: #8d8776;
+    --faint: #6e695b;
     --line: #33322b;
     --line-strong: #4a483d;
     --accent: #8ed7b6;
@@ -59,6 +59,7 @@ html {
   scroll-behavior: smooth;
   scroll-padding-top: 80px;
 }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
 body {
   margin: 0;
@@ -323,7 +324,7 @@ p { margin: 0 0 1em; }
 .chip {
   font: inherit;
   font-size: 0.82rem;
-  min-height: 36px;
+  min-height: 44px;
   padding: 7px 11px;
   color: var(--ink-soft);
   background: transparent;

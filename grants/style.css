@@ -13,7 +13,7 @@
   --ink: #17171a;
   --ink-2: #35332d;
   --muted: #6c675b;
-  --faint: #8d8778;
+  --faint: #6e695b;
   --line: #e2dccd;
   --line-2: #cfc8b6;
 
@@ -47,7 +47,7 @@
     --ink: #eee9dd;
     --ink-2: #d6d0c1;
     --muted: #a29b89;
-    --faint: #8b8473;
+    --faint: #a8a28f;
     --line: #33322a;
     --line-2: #48463a;
     --accent: #8ed7b6;
@@ -516,7 +516,7 @@ button { font: inherit; color: inherit; }
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  height: 36px;
+  min-height: 44px;
   padding: 0 13px;
   border: 1px solid var(--line-2);
   border-radius: 999px;
@@ -1115,7 +1115,7 @@ button { font: inherit; color: inherit; }
   .sort select { width: 100%; }
   .card-sum { font-size: 0.88rem; }
   .chips { gap: 6px; }
-  .chip { height: 36px; font-size: 0.8rem; padding: 0 11px; }
+  .chip { min-height: 44px; font-size: 0.8rem; padding: 0 11px; }
   .toggles { width: 100%; }
   .list-actions { gap: 12px; }
   .foot-inner { flex-direction: column-reverse; gap: 16px; }

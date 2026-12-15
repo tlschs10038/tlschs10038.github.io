@@ -492,9 +492,30 @@
       try { calc(form); } catch (e) { /* 입력 도중에는 조용히 넘어간다 */ }
     };
 
+    /* Enter로 폼이 제출돼 입력이 날아가지 않게 막는다 (계산은 입력 즉시 반영) */
+    form.addEventListener('submit', function (e) { e.preventDefault(); run(); });
+
+    /* 빈 입력 안내 상자: 없는 페이지에는 결과 위에 만들어 둔다 */
+    var warnBox = qs('[data-warn]', form);
+    if (!warnBox) {
+      warnBox = document.createElement('p');
+      warnBox.className = 'warn-box';
+      warnBox.setAttribute('data-warn', '');
+      warnBox.setAttribute('role', 'status');
+      warnBox.hidden = true;
+      var resultBox = qs('.result', form);
+      if (resultBox) form.insertBefore(warnBox, resultBox);
+    } else if (!warnBox.getAttribute('role')) {
+      warnBox.setAttribute('role', 'status');
+    }
+
     /* 숫자 입력은 숫자와 소수점만 남긴다 */
     qsa('input[data-num]', form).forEach(function (input) {
       var decimal = input.getAttribute('data-num') === 'decimal';
+      if (!input.getAttribute('placeholder')) input.setAttribute('placeholder', '숫자 입력');
+      input.setAttribute('enterkeyhint', 'done');
+      /* 예시 값을 바로 덮어쓸 수 있게 포커스 시 전체 선택 */
+      input.addEventListener('focus', function () { input.select(); });
       input.addEventListener('input', function () {
         var cleaned = input.value.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, '');
         if (decimal) {
@@ -502,11 +523,17 @@
           cleaned = parts.shift() + (parts.length ? '.' + parts.join('') : '');
         }
         if (cleaned !== input.value) input.value = cleaned;
+        if (cleaned !== '') input.removeAttribute('aria-invalid');
         run();
       });
       input.addEventListener('blur', function () {
-        if (input.value === '') input.value = input.getAttribute('data-default') || '0';
         run();
+        if (input.value === '') {
+          input.setAttribute('aria-invalid', 'true');
+          warn(warnBox, '빈 칸은 0으로 계산했어요. 값을 입력하면 결과가 바로 바뀝니다.');
+        } else {
+          input.removeAttribute('aria-invalid');
+        }
       });
     });
 

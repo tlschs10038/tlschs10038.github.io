@@ -39,7 +39,7 @@
   :root {
     color-scheme: light;
     --paper: #fbf9f4; --paper-sunk: #f4f1e8; --surface: #ffffff;
-    --ink: #191813; --ink-soft: #3c3a31; --muted: #6b6656; --faint: #8d8776;
+    --ink: #191813; --ink-soft: #3c3a31; --muted: #6b6656; --faint: #6e695b;
     --line: #e2dccd; --line-strong: #c9c2ae;
     --accent: #14573f; --accent-soft: #e6efe8;
     --warn: #8a4a12; --warn-soft: #f6ecdd;
@@ -53,7 +53,7 @@
     :root {
       color-scheme: dark;
       --paper: #151512; --paper-sunk: #1a1a16; --surface: #1e1e19;
-      --ink: #ece8dc; --ink-soft: #cfcabb; --muted: #a09a88; --faint: #837e6e;
+      --ink: #ece8dc; --ink-soft: #cfcabb; --muted: #a09a88; --faint: #a8a28f;
       --line: #33322b; --line-strong: #4a483d;
       --accent: #8ed7b6; --accent-soft: #1d2a23;
       --warn: #e2b07a; --warn-soft: #2a2118;
@@ -90,14 +90,14 @@
 
   .page-head { padding-top: 30px; }
   .eyebrow {
-    display: block; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.13em;
+    display: block; font-size: 0.78rem; font-weight: 700; letter-spacing: 0.13em;
     text-transform: uppercase; color: var(--faint); margin: 0 0 8px;
   }
   .lede { font-size: 1rem; color: var(--ink-soft); max-width: 60ch; }
 
   .quick { display: flex; flex-wrap: wrap; gap: 7px; margin: 18px 0 0; }
   .quick a {
-    display: inline-flex; align-items: center; height: 36px; padding: 0 13px;
+    display: inline-flex; align-items: center; min-height: 44px; padding: 0 15px;
     border: 1px solid var(--line-strong); border-radius: 999px;
     font-size: 0.82rem; font-weight: 650; color: var(--ink-soft); text-decoration: none;
     background: var(--surface);
@@ -142,7 +142,7 @@
   .find-clear {
     position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
     display: none; align-items: center; justify-content: center;
-    width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%;
+    width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%;
     background: var(--paper-sunk); color: var(--ink-soft); font-size: 1rem; line-height: 1;
     cursor: pointer;
   }
@@ -155,7 +155,7 @@
   .chips::-webkit-scrollbar { display: none; }
   .chip {
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px;
-    min-height: 36px; padding: 0 13px;
+    min-height: 44px; padding: 0 15px;
     border: 1px solid var(--line-strong); border-radius: 999px;
     background: var(--surface); color: var(--ink-soft);
     font: inherit; font-size: 0.83rem; font-weight: 650; cursor: pointer;
@@ -183,7 +183,7 @@
   .no-result .nr-help { font-size: 0.86rem; color: var(--muted); margin: 0 0 12px; }
   .nr-tags { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
   .nr-tags button {
-    min-height: 34px; padding: 0 12px; border: 1px solid var(--line-strong);
+    min-height: 44px; padding: 0 14px; border: 1px solid var(--line-strong);
     border-radius: 999px; background: var(--surface); color: var(--ink-soft);
     font: inherit; font-size: 0.82rem; cursor: pointer;
   }
@@ -280,8 +280,8 @@
     font-size: 0.64rem; font-weight: 700; letter-spacing: 0.06em;
     color: var(--accent); background: var(--accent-soft); padding: 1px 6px; border-radius: 999px;
   }
-  .card .desc { display: block; color: var(--muted); font-size: 0.85rem; margin-top: 3px; line-height: 1.6; overflow-wrap: anywhere; }
-  .card .url { display: block; color: var(--faint); font-size: 0.76rem; margin-top: 5px; font-family: var(--mono); overflow-wrap: anywhere; }
+  .card .desc { display: block; color: var(--muted); font-size: 0.9rem; margin-top: 3px; line-height: 1.6; overflow-wrap: anywhere; }
+  .card .url { display: block; color: var(--faint); font-size: 0.8rem; margin-top: 5px; font-family: var(--mono); overflow-wrap: anywhere; }
   .card a.game-card {
     display: grid; grid-template-columns: 84px minmax(0, 1fr); column-gap: 12px; align-items: start;
   }
@@ -323,8 +323,15 @@
     .summary { grid-template-columns: repeat(3, 1fr); }
     .findbar { padding: 12px 0 10px; }
   }
+  .skip-link {
+    position: absolute; left: -9999px; top: 0; z-index: 100;
+    padding: 12px 16px; background: var(--ink); color: var(--paper); font-weight: 700;
+  }
+  .skip-link:focus { left: 8px; top: 8px; }
+  html { scroll-behavior: smooth; scroll-padding-top: 150px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
   @media print {
-    .site-header, .ad-slot, footer.site-footer, .findbar { display: none; }
+    .site-header, .ad-slot, footer.site-footer, .findbar, .skip-link { display: none; }
   }
 
   /* 면책 및 이용 안내 */
@@ -357,6 +364,7 @@
 </script>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header">
   <div class="head-inner">
     <a class="brand" href="/">tlschs10038</a>
@@ -364,16 +372,17 @@
   </div>
 </header>
 
-<main class="wrap page-head">
+<main class="wrap page-head" id="main">
   <p class="eyebrow">무료 도구 · 지원금 · 마감 달력</p>
-  <h1>필요할 때 바로 쓰는 것들</h1>
+  <h1>무료 계산기·지원금·마감 달력</h1>
   <p class="lede">돈이 오가는 계산, 받을 수 있는 지원금, 이번 주에 끝나는 공모전, 심심할 때 할 게임까지 한 화면에 모았습니다. 로그인도 앱 설치도 없이 브라우저에서 바로 열립니다.</p>
 
   <nav class="quick" aria-label="바로 가기">
-    <a href="#games">무료 게임</a>
-    <a href="#tools">계산·진단 도구</a>
+    <a href="/calc/">생활 계산기</a>
+    <a href="/support/">지원금 30초 필터</a>
     <a href="#deadlines">이번 주 마감</a>
-    <a href="#support">12월 지원금</a>
+    <a href="#tools">전체 도구</a>
+    <a href="#games">무료 게임</a>
   </nav>
 
   <div class="findbar" id="findbar">
@@ -853,7 +862,7 @@
     <a href="/sitemap.xml">사이트맵</a>
     <span class="copy">© 2026 tlschs10038 · 계산 결과는 참고용입니다</span>
     <span class="copy">Listed on <a href="https://tinystartups.com" rel="noopener">Tiny Startups</a> · <a href="https://www.producthunt.com" rel="noopener">Product Hunt</a></span>
-    <a href="https://tools.cafe/p/life-tools-deadlines" target="_blank" rel="noopener"><img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" /></a>
+    <a href="https://tools.cafe/p/life-tools-deadlines" target="_blank" rel="noopener"><img src="https://tools.cafe/b/light.svg" alt="Listed on tools.cafe" width="180" height="54" loading="lazy" decoding="async" /></a>
   </div>
 </footer>
 

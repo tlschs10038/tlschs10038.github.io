@@ -43,7 +43,10 @@
 <header class="site-header"><div class="head-inner">
 <a class="brand" href="index.html" aria-label="생활 계산기 홈"><span>생활 <b>계산기</b></span></a>
 <nav class="site-nav" aria-label="계산기 목록">
-<a href="index.html">홈</a><a href="salary.html">실수령액</a><a href="year-end-tax/">연말정산</a><a href="income-tax.html" aria-current="page">종합소득세</a><a href="loan.html">대출</a><a href="severance.html">퇴직금</a><a href="hourly.html">시급·주휴</a><a href="unemployment.html">실업급여</a><a href="jeonse.html">전월세</a>
+<a href="/">전체 도구</a>
+      <a href="index.html">계산기 홈</a><a href="salary.html">실수령액</a>
+      <a href="year-end-tax/">연말정산</a>
+      <a href="income-tax.html">종합소득세</a><a href="year-end-tax/">연말정산</a><a href="income-tax.html" aria-current="page">종합소득세</a><a href="loan.html">대출</a><a href="severance.html">퇴직금</a><a href="hourly.html">시급·주휴</a><a href="unemployment.html">실업급여</a><a href="jeonse.html">전월세</a>
 </nav></div></header>
 <main id="main">
 <div class="wrap page-head">
@@ -163,7 +166,8 @@ function calc(){
  });
  document.getElementById('bracket-body').innerHTML=rows;
 }
-['base','credit','prepaid'].forEach(function(id){document.getElementById(id).addEventListener('input',calc);});
+document.getElementById('tax-form').addEventListener('submit',function(e){e.preventDefault();calc();});
+['base','credit','prepaid'].forEach(function(id){var el=document.getElementById(id);el.setAttribute('placeholder','숫자 입력');el.setAttribute('enterkeyhint','done');el.addEventListener('focus',function(){el.select();});el.addEventListener('input',function(){el.removeAttribute('aria-invalid');calc();});el.addEventListener('blur',function(){if(el.value==='')el.setAttribute('aria-invalid','true');});});
 calc();
 })();
 </script>
