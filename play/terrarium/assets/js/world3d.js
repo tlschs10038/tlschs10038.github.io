@@ -3955,9 +3955,17 @@
   }
 
   function addGift(gift, nx, ny) { /* 3D 기념품은 버블로 대신합니다 */ }
-  function snapshot() {
+  /* preserveDrawingBuffer가 꺼져 있어 합성 후에는 드로잉 버퍼가 비워집니다.
+     캔버스를 복사(drawImage/toDataURL)하기 직전에 같은 작업 안에서 다시 그려야
+     빈 화면이 저장되지 않습니다. 사진첩 캡처가 이 함수를 먼저 부릅니다. */
+  function renderOnce() {
+    if (!renderer || !scene3 || !camera) return false;
     renderer.render(scene3, camera);
     drewOnce = true;
+    return true;
+  }
+  function snapshot() {
+    if (!renderOnce()) return null;
     try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
   }
   function clear() {
@@ -4193,7 +4201,7 @@
       for (var i = foods.length - 1; i >= 0; i--) if (foods[i].id === id) { dropFood(foods[i]); return true; }
       return false;
     },
-    snapshot: snapshot, clear: clear, setLayer: setLayer, fitAll: fitAll, layerOf: layerOf,
+    snapshot: snapshot, renderOnce: renderOnce, clear: clear, setLayer: setLayer, fitAll: fitAll, layerOf: layerOf,
     buildMode: function () { return true; },
     camera: cameraInfo, eventState: eventStateOf, triggerEvent: triggerEvent,
     timePhase: timePhase, isNightLook: isNightLook,

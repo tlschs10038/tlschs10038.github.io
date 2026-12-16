@@ -478,18 +478,30 @@
   function captureSnapshot(c, moment, silent) {
     if (!c) return null;
     var src = document.getElementById('scene');
-    var sc = S.screenOf(c) || { x: src.clientWidth / 2, y: src.clientHeight / 2 };
-    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    if (!src || !src.clientWidth || !src.clientHeight) return null;
+    /* screenOf는 뷰포트 좌표(rect.left/top 포함)를 돌려주므로 캔버스 안쪽
+       좌표로 바꿔야 크롭이 생물 위치와 맞습니다. */
+    var rect = src.getBoundingClientRect();
+    var sc = S.screenOf(c);
+    var lx = sc ? sc.x - rect.left : src.clientWidth / 2;
+    var ly = sc ? sc.y - rect.top : src.clientHeight / 2;
+    /* 실제 백킹 스토어 배율 — 렌더러가 DPR을 1.6 등으로 캡하므로
+       devicePixelRatio를 그대로 쓰면 크롭이 어긋나고 빈 띠가 생깁니다. */
+    var scaleX = src.width / src.clientWidth;
+    var scaleY = src.height / src.clientHeight;
     var W2 = 300, H2 = 375;
     var out = document.createElement('canvas');
     out.width = W2; out.height = H2;
     var g = out.getContext('2d');
     var cropW = Math.min(src.clientWidth, src.clientHeight * (W2 / H2)) / 1.35;
     var cropH = cropW * H2 / W2;
-    var sx = Math.max(0, Math.min(src.clientWidth - cropW, sc.x - cropW / 2));
-    var sy = Math.max(0, Math.min(src.clientHeight - cropH, sc.y - cropH * 0.58));
+    var sx = Math.max(0, Math.min(src.clientWidth - cropW, lx - cropW / 2));
+    var sy = Math.max(0, Math.min(src.clientHeight - cropH, ly - cropH * 0.58));
     g.fillStyle = '#e9eedd'; g.fillRect(0, 0, W2, H2);
-    try { g.drawImage(src, sx * dpr, sy * dpr, cropW * dpr, cropH * dpr, 0, 0, W2, H2); } catch (e) {}
+    /* WebGL 버퍼는 합성 후 비워지므로 복사 직전에 다시 그립니다.
+       이걸 빼면 배경색+글자만 있는 빈 사진이 사진첩에 저장됩니다. */
+    if (S.renderOnce) S.renderOnce();
+    try { g.drawImage(src, sx * scaleX, sy * scaleY, cropW * scaleX, cropH * scaleY, 0, 0, W2, H2); } catch (e) {}
     // 아래쪽 글자 띠
     var grad = g.createLinearGradient(0, H2 * 0.58, 0, H2);
     grad.addColorStop(0, 'rgba(18,26,18,0)');
@@ -2299,7 +2311,7 @@
   }
 
   /* 카메라 — 포토카드와 찰나 사진첩을 한 창에서 */
-  function openCamera(cv) {
+  function openCamera(cv, tab) {
     var html = '<h2>' + I.t('ui.cardTitle') + '</h2>';
     html += '<div class="cam-tabs" role="tablist">';
     html += '<button data-cam="card" aria-selected="true">' + I.t('ui.card') + '</button>';
@@ -2310,7 +2322,7 @@
       body.querySelectorAll('[data-cam]').forEach(function (b) {
         b.addEventListener('click', function () { renderCamTab(b.getAttribute('data-cam'), cv); });
       });
-      renderCamTab('card', cv);
+      renderCamTab(tab === 'album' ? 'album' : 'card', cv);
     }, 'camera');
   }
 
@@ -2401,13 +2413,13 @@
     html += '<button class="btn btn-ghost" id="albumDel">' + I.t('ui.albumDelete') + '</button></div>';
     openModal(html, function () {
       var back = document.getElementById('albumBack');
-      if (back) back.addEventListener('click', function () { openCamera(C.build(state, S.snapshot(), I.lang())); });
+      if (back) back.addEventListener('click', function () { openCamera(C.build(state, S.snapshot(), I.lang()), 'album'); });
       var del = document.getElementById('albumDel');
       if (del) del.addEventListener('click', function () {
         state.album.splice(idx, 1);
         persist();
         showToast(I.t('ui.albumDelete'));
-        openCamera(C.build(state, S.snapshot(), I.lang()));
+        openCamera(C.build(state, S.snapshot(), I.lang()), 'album');
       });
     }, 'camera');
   }
