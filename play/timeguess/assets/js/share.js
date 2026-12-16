@@ -154,7 +154,7 @@
         ctx.fillText(grade, x, y);
         ctx.fillStyle = C.inkSoft;
         ctx.font = '400 26px ' + SANS;
-        ctx.fillText('만점의 ' + pct + '%', x + 230, y - 4);
+        ctx.fillText('만점의 ' + pct + '%', x + ctx.measureText(grade).width + 24, y - 4);
 
         // 하단
         ctx.fillStyle = C.mute;

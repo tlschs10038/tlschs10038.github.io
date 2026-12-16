@@ -3966,7 +3966,14 @@
   }
   function snapshot() {
     if (!renderOnce()) return null;
-    try { return canvas.toDataURL('image/jpeg', 0.9); } catch (e) { return null; }
+    /* WebGL 버퍼는 합성 후 비워지므로, 같은 태스크 안에서 2D 캔버스로
+       복사해 둡니다. 살아있는 캔버스나 dataURL을 넘기면 포토카드가 빕니다. */
+    try {
+      var copy = document.createElement('canvas');
+      copy.width = canvas.width; copy.height = canvas.height;
+      copy.getContext('2d').drawImage(canvas, 0, 0);
+      return { canvas: copy, x: 0, y: 0, w: copy.width, h: copy.height, dpr: 1 };
+    } catch (e) { return null; }
   }
   function clear() {
     W.creatures.slice().forEach(function (c) { SIM.remove(W, c); });

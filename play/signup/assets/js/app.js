@@ -26,8 +26,9 @@
     hints: 0, t0: 0, tick: null, started: false,
     ended: false, result: null, seconds: 0, steps: 0,
     revealTimer: null, giveArm: 0, dodge: 0,
-    lastPassed: 1, denyAt: 0, stampAt: 0, lastStamped: -1
+    lastPassed: 1, denyAt: 0, stampAt: 0, lastStamped: -1, hintSeen: {}
   };
+  var resetAgree = null;
 
   var T = H.kst();
 
@@ -94,6 +95,7 @@
     state.pw = '';
     state.retired = {};
     state.hints = 0;
+    state.hintSeen = {};
     state.t0 = 0;
     state.started = false;
     state.ended = false;
@@ -119,6 +121,10 @@
     el.submit.style.transform = '';
     el.agree.classList.remove('spot');
     el.allCb.checked = false;
+    $$('.chk.sub input', el.agree).forEach(function (cb) { cb.checked = false; });
+    delete el.dup.dataset.done;
+    if (resetAgree) resetAgree();
+    $$('.ov-stamp').forEach(function (n) { n.remove(); });
     el.allChk.classList.remove('set');
     el.allChk.style.transform = '';
     el.say.textContent = '';
@@ -253,7 +259,7 @@
       renderCard(active);
     }
     updateLive();
-    updateHistory(active);
+    updateHistory(active, fails);
     updateHud(fails);
   }
 
@@ -277,8 +283,9 @@
     }
   }
 
-  function updateHistory(active) {
-    var key = state.revealed + '|' + active + '|' + Object.keys(state.retired).join(',');
+  function updateHistory(active, fails) {
+    fails = fails || [];
+    var key = state.revealed + '|' + active + '|' + fails.join(',') + '|' + Object.keys(state.retired).join(',');
     if (key === state.historyKey) return;
     state.historyKey = key;
 
@@ -287,8 +294,9 @@
       if (i === active) continue;
       var id = state.seq[i], r = R[id];
       var retired = !!state.retired[id];
-      html += '<li class="' + (retired ? 'retired' : '') + '">' +
-        '<span class="tick">' + (retired ? '–' : '✓') + '</span>' +
+      var failing = fails.indexOf(i) >= 0;
+      html += '<li class="' + (retired ? 'retired' : (failing ? 'failing' : '')) + '">' +
+        '<span class="tick">' + (retired ? '–' : (failing ? '✕' : '✓')) + '</span>' +
         '<span class="num">' + (i + 1) + '</span>' +
         '<span class="t">' + H.esc(r.title) + '</span>' +
         (retired ? '<span class="flag">폐지</span>' : '') +
@@ -314,7 +322,7 @@
       '<p class="rc-body">' + body + '</p>' +
       '<div class="widget" id="rcWidget"></div>' +
       '<div class="rc-foot">' +
-        '<button class="hint-btn" type="button" id="hintBtn">힌트 보기</button>' +
+        '<button class="hint-btn" type="button" id="hintBtn" aria-expanded="false">힌트 보기</button>' +
         '<span class="rc-status" id="rcStatus"></span>' +
       '</div>' +
       '<div id="rcHint"></div>';
@@ -390,18 +398,26 @@
   }
 
   function showHint(idx) {
+    var box = $('#rcHint', el.card);
+    var btn = $('#hintBtn', el.card);
+    if (box.dataset.open === '1') {
+      box.innerHTML = ''; box.dataset.open = '0';
+      if (btn) { btn.setAttribute('aria-expanded', 'false'); btn.textContent = '힌트 보기'; }
+      return;
+    }
+    var id = state.seq[idx];
     var lim = M[state.mode].hints;
-    if (lim && state.hints >= lim) {
+    var seen = !!state.hintSeen[id];
+    if (!seen && lim && state.hints >= lim) {
       toast('이 모드에서는 힌트를 ' + lim + '번까지만 쓸 수 있습니다.');
       return;
     }
-    var box = $('#rcHint', el.card);
-    if (box.dataset.open === '1') { box.innerHTML = ''; box.dataset.open = '0'; return; }
-    var r = R[state.seq[idx]];
+    var r = R[id];
     var text = typeof r.hint === 'function' ? r.hint(ctx()) : r.hint;
     box.dataset.open = '1';
     box.innerHTML = '<div class="hint">' + H.esc(text) + '</div>';
-    state.hints++;
+    if (btn) { btn.setAttribute('aria-expanded', 'true'); btn.textContent = '힌트 닫기'; }
+    if (!seen) { state.hintSeen[id] = true; state.hints++; }
     A.pop(true);
     if (lim) toast('힌트 ' + state.hints + ' / ' + lim);
   }
@@ -655,7 +671,9 @@
       if (!tired && tries >= MAX) { /* 통과 */ return; }
       if (!tired) e.preventDefault();
     });
+    resetAgree = function () { tries = 0; last = 0; tired = false; };
     el.allCb.addEventListener('change', function () {
+      $$('.chk.sub input', el.agree).forEach(function (cb, i) { if (i < 3) cb.checked = el.allCb.checked; });
       if (el.allCb.checked) {
         state.w.agree = true;
         el.allChk.classList.add('set');
@@ -712,7 +730,7 @@
         return;
       }
 
-      var left = state.revealed - failsList().length;
+      var left = failsList().length;
       if (left > 0) {
         toast('아직 ' + left + '단계를 통과하지 못했습니다.');
         A.buzz();
@@ -796,6 +814,7 @@
     if (state.ended) return;
     state.ended = true;
     state.result = kind;
+    if (state.cleanup) { try { state.cleanup(); } catch (e) {} state.cleanup = null; }
     clearTimeout(state.revealTimer);
     clearInterval(state.tick);
 
@@ -875,6 +894,7 @@
   function stampResult() {
     var host = $('.ov-canvas');
     if (!host) return;
+    $$('.ov-stamp', host).forEach(function (n) { n.remove(); });
     var s = document.createElement('div');
     s.className = 'stamp-hit ok ov-stamp';
     s.innerHTML = '<b>합격</b><i>가입 승인 · APPROVED</i>';
@@ -903,7 +923,7 @@
 
   var cardBlob = null, cardBlobFor = null;
   function currentBlob() {
-    var key = state.result + '|' + state.seconds + '|' + state.steps;
+    var key = [state.result, state.seconds, state.steps, state.mode, state.hints, state.pw].join('|');
     if (cardBlob && cardBlobFor === key) return Promise.resolve(cardBlob);
     return G1.Card.blob(el.ovCanvas).then(function (b) {
       cardBlob = b; cardBlobFor = key; return b;

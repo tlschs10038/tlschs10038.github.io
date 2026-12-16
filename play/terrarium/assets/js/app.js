@@ -500,8 +500,8 @@
     g.fillStyle = '#e9eedd'; g.fillRect(0, 0, W2, H2);
     /* WebGL 버퍼는 합성 후 비워지므로 복사 직전에 다시 그립니다.
        이걸 빼면 배경색+글자만 있는 빈 사진이 사진첩에 저장됩니다. */
-    if (S.renderOnce) S.renderOnce();
-    try { g.drawImage(src, sx * scaleX, sy * scaleY, cropW * scaleX, cropH * scaleY, 0, 0, W2, H2); } catch (e) {}
+    if (S.renderOnce && !S.renderOnce()) return null;
+    try { g.drawImage(src, sx * scaleX, sy * scaleY, cropW * scaleX, cropH * scaleY, 0, 0, W2, H2); } catch (e) { return null; }
     // 아래쪽 글자 띠
     var grad = g.createLinearGradient(0, H2 * 0.58, 0, H2);
     grad.addColorStop(0, 'rgba(18,26,18,0)');
@@ -511,7 +511,7 @@
     var nm = state.names[c.sp.id] || I.sp(c.sp.id).name;
     g.textAlign = 'left';
     g.fillStyle = '#f8f4e6';
-    g.font = '600 17px "Nanum Myeongjo", Georgia, serif';
+    g.font = '600 17px "T Serif", Georgia, serif';
     g.fillText(nm, 14, H2 - 44);
     g.font = '12px system-ui, -apple-system, sans-serif';
     g.fillStyle = 'rgba(238,240,224,.86)';
@@ -532,7 +532,12 @@
     g.fillStyle = 'rgba(238,240,224,.6)';
     g.font = '10px system-ui, sans-serif';
     g.fillText(I.clock(Date.now()), W2 - 14, H2 - 24);
-    var thumb = out.toDataURL('image/jpeg', 0.72);
+    var thumb;
+    try {
+      thumb = out.toDataURL('image/jpeg', 0.72);
+      if (thumb.length > 88000) thumb = out.toDataURL('image/jpeg', 0.55);
+      if (thumb.length > 88000) thumb = out.toDataURL('image/jpeg', 0.4);
+    } catch (e) { return null; }
     var before = (state.album || []).length;
     E.addPhoto(state, { t: Date.now(), id: c.sp.id, moment: moment, variant: c.variant || '', thumb: thumb });
     lastSnapAt = Date.now();
@@ -549,7 +554,11 @@
   }
 
   function captureNow() {
-    var list = S.creatures();
+    var list = (S.creatures() || []).filter(function (c) {
+      if (!c || c.hidden || c.ambient || !c.sp) return false;
+      var sc = S.screenOf(c);
+      return sc && sc.x >= 0 && sc.x <= window.innerWidth && sc.y >= 0 && sc.y <= window.innerHeight;
+    });
     if (!list.length) { showToast(I.t('ui.albumEmpty')); return null; }
     var best = list[0], bd = 1e9;
     list.forEach(function (c) {
@@ -2377,7 +2386,7 @@
     var list = state.album || [];
     var html = '<p class="sub" style="margin-top:0">' + I.t('ui.albumSub') + '</p>';
     html += '<div class="album-tools"><button class="btn btn-sm" data-album="now">📷 ' + I.t('ui.albumCapture') + '</button>';
-    html += '<span class="tiny muted">' + I.t('ui.albumCount', { n: list.length }) + '</span></div>';
+    html += '<span class="tiny muted">' + I.t('ui.albumCount', { n: list.length }) + ' / 12</span></div>';
     if (!list.length) {
       html += '<p class="muted" style="font-size:13px;line-height:1.6">' + I.t('ui.albumEmpty') + '</p>';
       box.innerHTML = html;
@@ -2389,7 +2398,7 @@
     list.slice().reverse().forEach(function (ph, i) {
       var idx = list.length - 1 - i;
       var nm = state.names[ph.id] || I.sp(ph.id).name;
-      html += '<figure class="album-cell" data-album-open="' + idx + '"><img src="' + ph.thumb + '" alt="' + nm + '">';
+      html += '<figure class="album-cell" tabindex="0" role="button" aria-label="' + nm + '" data-album-open="' + idx + '"><img src="' + ph.thumb + '" alt="' + nm + '">';
       html += '<figcaption><b>' + nm + '</b><em>' + I.t('ui.' + momentKey(ph.moment)) + '</em>';
       if (ph.variant) html += '<span class="vb v-' + ph.variant + '">' + variantName(ph.variant) + '</span>';
       html += '</figcaption></figure>';
@@ -2400,6 +2409,9 @@
     if (bw2) bw2.addEventListener('click', function () { captureNow(); });
     box.querySelectorAll('[data-album-open]').forEach(function (el) {
       el.addEventListener('click', function () { openAlbumShot(Number(el.getAttribute('data-album-open'))); });
+      el.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openAlbumShot(Number(el.getAttribute('data-album-open'))); }
+      });
     });
   }
 

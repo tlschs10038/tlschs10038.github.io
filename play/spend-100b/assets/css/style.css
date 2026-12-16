@@ -178,7 +178,7 @@ h1, h2, h3 { margin: 0; }
 }
 .bulk-label { font-size: 10px; color: var(--dim); letter-spacing: .16em; padding: 0 3px 0 4px; }
 .step-btn {
-  width: 24px; height: 24px; display: grid; place-items: center;
+  width: 36px; height: 36px; display: grid; place-items: center;
   border: 1px solid rgba(245, 240, 230, .16); border-radius: 50%; background: transparent;
   font-size: 14px; line-height: 1; cursor: pointer; color: var(--ink-2);
   transition: border-color .18s, color .18s;
@@ -765,7 +765,7 @@ h1, h2, h3 { margin: 0; }
 
 @media (max-width: 900px) {
   .board { display: block; padding: 14px 14px 108px; }
-  .grid { grid-template-columns: repeat(auto-fill, minmax(164px, 1fr)); gap: 9px; }
+  .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
   .rail {
     position: fixed; left: 0; right: 0; bottom: 0; top: auto;
     z-index: 72; max-height: 88dvh; overflow-y: auto;
@@ -830,7 +830,7 @@ h1, h2, h3 { margin: 0; }
   .toolbar { top: var(--hdr); padding: 8px 14px; gap: 7px; flex-wrap: wrap; }
   .tabs { flex: 1 1 100%; order: 1; -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 18px), transparent); }
   .bulk { order: 2; flex: 1 1 auto; justify-content: flex-start; padding: 2px 7px; }
-  .step-btn { width: 22px; height: 22px; font-size: 13px; }
+  .step-btn { width: 36px; height: 36px; font-size: 16px; }
   .tab { font-size: 11px; padding: 6px 11px; }
   .tab b { font-size: 9px; }
   .bulk-label { font-size: 9px; }
@@ -877,3 +877,5 @@ h1, h2, h3 { margin: 0; }
 
 /* 면책 블록이 그리드 안에서도 전체 폭을 쓰도록 */
 .legal { grid-column: 1 / -1; }
+
+.card-price b.is-taxed{color:#e08a7a}

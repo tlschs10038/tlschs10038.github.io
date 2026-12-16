@@ -2232,3 +2232,6 @@ body.is-craft .w3-actmain { display: none !important; }
 @media (min-width: 900px) {
   .w3-underpad { left: 18px; bottom: auto; top: 152px; flex-direction: row; }
 }
+
+.album-cell{cursor:pointer}
+.album-cell:focus-visible{outline:3px solid #7a9a5b;outline-offset:2px}

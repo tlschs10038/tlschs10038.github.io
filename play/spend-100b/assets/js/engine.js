@@ -61,6 +61,7 @@ export function maxBuyable(state, item, now = Date.now()) {
 
 export function buy(state, item, qty = 1, now = Date.now()) {
   if (state.ended) return { ok: false, reason: 'ended' };
+  if (state.endsAt && now >= state.endsAt) { finish(state, 'time', now); return { ok: false, reason: 'ended' }; }
   qty = Math.floor(Number(qty) || 0);
   if (!item || qty < 1) return { ok: false, reason: 'invalid' };
 
@@ -119,6 +120,10 @@ export function applyEvent(state, ev, now = Date.now()) {
   if (ev.kind === 'money') {
     const delta = ev.delta < 0 ? -Math.min(-ev.delta, state.balance) : ev.delta;
     state.balance += delta;
+    /* 소진율 분모는 실제 가용액: 수입은 총액을 늘리고, 추징은 쓴 돈으로 셉니다.
+       그래야 잔고 0 = 소진율 100% 가 항상 성립합니다. */
+    if (delta > 0) state.total += delta;
+    else if (delta < 0) state.spent += -delta;
     rec.amount = delta;
     if (delta < 0 && state.balance === 0) finish(state, 'zero', now);
   } else {
@@ -140,6 +145,7 @@ export function pickEvent(state, rng = Math.random) {
 /* 시간이 됐으면 이벤트를 하나 터뜨리고 다음 시각을 잡습니다. */
 export function dueEvent(state, now = Date.now(), rng = Math.random) {
   if (state.ended || !state.nextEventAt || now < state.nextEventAt) return null;
+  if (state.endsAt && now >= state.endsAt) return null;
   const m = modeOf(state);
   const ev = pickEvent(state, rng);
   const rec = applyEvent(state, ev, now);
@@ -231,7 +237,9 @@ export function result(state, now = Date.now()) {
     share: cat => (spent ? state.catSpent[cat] / spent : 0),
     qty: id => state.qty[id] || 0
   };
-  const titles = TITLES.filter(t => t.test(stats)).map(t => t.label);
+  const wonTitles = TITLES.filter(t => t.test(stats));
+  const titles = wonTitles.map(t => t.label);
+  const titleIds = wonTitles.map(t => t.id);
 
   const topByAmount = items.filter(i => i.itemId !== DONATE_ID).sort((a, b) => b.amount - a.amount)[0] || null;
   const topByQty = items.filter(i => i.itemId !== DONATE_ID).sort((a, b) => b.qty - a.qty)[0] || null;
@@ -245,7 +253,7 @@ export function result(state, now = Date.now()) {
 
   return {
     mode: state.mode, ended: state.ended, endReason: state.endReason || 'manual',
-    left, spent, ratio, total: state.total, grade, titles,
+    left, spent, ratio, total: state.total, grade, titles, titleIds,
     tendency: tend, dominant: key, buys: state.buys,
     items, events: state.events.slice(), eventsNet,
     topByAmount, topByQty, verdict, elapsed,

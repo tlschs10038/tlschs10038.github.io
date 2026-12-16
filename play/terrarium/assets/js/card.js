@@ -78,7 +78,7 @@
       c.save();
       roundRect(c, box.x, box.y, box.w, box.h, 14); c.clip();
       var sx = snap.x * snap.dpr, sy = snap.y * snap.dpr, sw = snap.w * snap.dpr, sh = snap.h * snap.dpr;
-      var scale = Math.min(box.w / sw, box.h / sh);
+      var scale = Math.max(box.w / sw, box.h / sh);
       var dw = sw * scale, dh = sh * scale;
       var dx = box.x + (box.w - dw) / 2, dy = box.y + (box.h - dh) / 2;
       // 빈 여백은 병 뒤 벽처럼 부드럽게
@@ -263,7 +263,7 @@
         lastShare = file ? 'file' : 'text';
         return true;
       } catch (e) {
-        if (e && e.name === 'AbortError') { lastShare = 'cancelled'; return true; }
+        if (e && e.name === 'AbortError') { lastShare = 'cancelled'; return false; }
         /* 공유 시트를 못 열면 문구·링크 복사로 넘어갑니다 */
       }
     }

@@ -614,7 +614,7 @@
   /* ── 이름 · 성장 · 사진첩 ────────────────────────────────── */
   function setName(st, id, name) {
     if (!BY_ID[id]) return { ok: false };
-    var nm = String(name || '').replace(/[\u0000-\u001f]/g, '').trim().slice(0, 12);
+    var nm = String(name || '').replace(/[\u0000-\u001f<>"']/g, '').trim().slice(0, 12);
     if (!nm) { delete st.names[id]; return { ok: true, name: '' }; }
     st.names[id] = nm;
     return { ok: true, name: nm };
@@ -786,7 +786,7 @@
     if (raw.names && typeof raw.names === 'object') {
       Object.keys(raw.names).slice(0, 200).forEach(function (id) {
         if (!BY_ID[id]) return;
-        var nm = String(raw.names[id] || '').trim().slice(0, 12);
+        var nm = String(raw.names[id] || '').replace(/[<>"']/g, '').trim().slice(0, 12);
         if (nm) st.names[id] = nm;
       });
     }
@@ -829,19 +829,24 @@
     // 찰나 사진첩 (작은 미리보기만 저장합니다)
     st.album = [];
     if (Array.isArray(raw.album)) {
-      raw.album.slice(-12).forEach(function (ph) {
+      raw.album.forEach(function (ph) {
         if (!ph || typeof ph !== 'object') return;
         if (!BY_ID[ph.id]) return;
         if (typeof ph.thumb !== 'string' || ph.thumb.length < 64 || ph.thumb.length > 90000) return;
+        if (ph.thumb.indexOf('data:image/jpeg;base64,') !== 0) return;
+        var variant = ['golden', 'albino', 'autumn', 'frost'].indexOf(ph.variant) >= 0 ? ph.variant : '';
         st.album.push({
           t: toInt(ph.t, now), id: ph.id,
-          moment: String(ph.moment || 'pet').slice(0, 16),
-          variant: String(ph.variant || '').slice(0, 10),
+          moment: String(ph.moment || 'pet').replace(/[^a-z]/g, '').slice(0, 16) || 'pet',
+          variant: variant,
           thumb: ph.thumb
         });
       });
+      st.album = st.album.slice(-12);
     }
     st.tut = { step: clamp(toInt(raw.tut && raw.tut.step, 0), 0, 3), welcomed: !!(raw.tut && raw.tut.welcomed) };
+    st.layerIntro = !!raw.layerIntro;
+    st.nameTip = !!raw.nameTip;
     st.stats = {
       totalVisits: clamp(toInt(raw.stats && raw.stats.totalVisits, 0), 0, 1e7),
       totalDew: clamp(toInt(raw.stats && raw.stats.totalDew, 0), 0, 1e9)

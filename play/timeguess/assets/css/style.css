@@ -243,6 +243,7 @@ h1,h2,h3,p,ol,ul,figure{margin:0;}
 
 /* ───────── 게임 셸 (모바일 기본) ───────── */
 body.in-game .foot{display:none;}
+body.in-game .legal-wrap{display:none;}
 body.in-game .top{display:none;}
 
 .game-top{display:flex;align-items:center;gap:11px;padding:8px 0 12px;flex:0 0 auto;}
@@ -293,7 +294,7 @@ body.in-game .top{display:none;}
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* 현상(develop) 연출 */
-.scene.enter img{animation:develop 1.5s cubic-bezier(.3,.1,.2,1) both;}
+.scene.enter img{animation:develop 1.5s cubic-bezier(.3,.1,.2,1) backwards;}
 .scene.enter .scene-img-wrap::after{animation:leak 1.5s ease-out both;}
 @keyframes develop{
   0%{opacity:.12;filter:grayscale(1) sepia(.55) contrast(.6) brightness(1.5) blur(7px);transform:scale(1.05);}
@@ -781,3 +782,11 @@ input[type=range]::-moz-range-thumb{
 
 /* 면책 블록이 그리드 안에서도 전체 폭을 쓰도록 */
 .legal { grid-column: 1 / -1; }
+
+@media (max-height:500px) and (orientation:landscape){
+  .scene{max-height:52dvh}
+  .scene-img-wrap{height:100%}
+  .scene img{object-fit:cover}
+}
+.hint-chip{min-height:40px}
+.year-nudge button{min-width:40px;min-height:40px}

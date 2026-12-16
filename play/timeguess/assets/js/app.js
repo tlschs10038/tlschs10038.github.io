@@ -93,9 +93,12 @@
       var raw = localStorage.getItem(STORE_KEY);
       if (!raw) return empty;
       var parsed = JSON.parse(raw);
-      parsed.daily = parsed.daily || {};
-      parsed.history = parsed.history || [];
-      parsed.stats = parsed.stats || { plays: 0, best: 0 };
+      if (!parsed || typeof parsed !== 'object') return empty;
+      if (!parsed.daily || typeof parsed.daily !== 'object' || Array.isArray(parsed.daily)) parsed.daily = {};
+      if (!Array.isArray(parsed.history)) parsed.history = [];
+      parsed.history = parsed.history.filter(function (h) { return h && typeof h === 'object' && typeof h.total === 'number'; });
+      if (!parsed.stats || typeof parsed.stats !== 'object') parsed.stats = { plays: 0, best: 0 };
+      if (!parsed.progress || typeof parsed.progress !== 'object') parsed.progress = null;
       return parsed;
     } catch (e) { return empty; }
   }
@@ -116,6 +119,7 @@
 
   function streakNow() {
     var key = todayKey();
+    if (!store.daily[key]) key = prevDayKey(key);
     var n = 0;
     while (store.daily[key]) { n++; key = prevDayKey(key); }
     return n;
@@ -349,8 +353,10 @@
 
   /* ───────── 라운드 ───────── */
   function startRun(mode) {
+    state.dateKey = todayKey();
+    state.dateLabel = todayLabel();
     if (mode === 'daily') {
-      var key = todayKey();
+      var key = state.dateKey;
       if (store.daily[key]) { showSavedDaily(store.daily[key]); return; }
       state.scenes = S.pickDaily(SCENES, key, 5);
       state.mode = 'daily';
@@ -361,8 +367,24 @@
     state.index = 0;
     state.results = [];
     state.total = 0;
+    /* 데일리 진행 복원: 제출한 라운드는 나가거나 새로고침해도 고정됩니다. */
+    if (mode === 'daily' && store.progress && store.progress.dateKey === state.dateKey &&
+        Array.isArray(store.progress.rounds)) {
+      var restored = store.progress.rounds.map(function (r) {
+        var scene = SCENES.filter(function (x) { return x.id === r.sceneId; })[0];
+        return scene ? Object.assign({}, r, { scene: scene }) : null;
+      }).filter(Boolean);
+      /* 장면 순서가 오늘 선정과 일치할 때만 복원 */
+      var orderOk = restored.every(function (r, i) { return state.scenes[i] && state.scenes[i].id === r.sceneId; });
+      if (orderOk && restored.length) {
+        state.results = restored;
+        state.total = restored.reduce(function (a, r) { return a + r.total; }, 0);
+        state.index = restored.length;
+      }
+    }
     state.viewingSaved = false;
     show(el.game);
+    if (state.index >= state.scenes.length) { finishRun(); return; }
     renderRound();
     window.scrollTo(0, 0);
   }
@@ -462,7 +484,9 @@
   function showHint(which) {
     var scene = state.scenes[state.index];
     var h = scene.hints[which];
-    if (!h) return;
+    if (!h || state.hints.indexOf(which) >= 0) return;
+    el.sceneFrame.classList.remove('enter');
+    if (window.TGAudio && window.TGAudio.hint) window.TGAudio.hint();
     state.hints.push(which);
     el.sceneImg.style.transformOrigin = h.x + '% ' + h.y + '%';
     el.sceneImg.style.transform = 'scale(' + h.z + ')';
@@ -505,6 +529,10 @@
     };
     state.results.push(result);
     state.total += result.total;
+    if (state.mode === 'daily') {
+      store.progress = { dateKey: state.dateKey, rounds: runPayload(state.results).rounds };
+      saveStore(store);
+    }
     el.submit.disabled = true;
     countUp(el.liveScore, state.total);
     openSheet(result);
@@ -601,6 +629,7 @@
   }
 
   function nextRound() {
+    if (el.sheet.hidden) return;
     closeSheet();
     state.index += 1;
     if (state.index >= state.scenes.length) { finishRun(); return; }
@@ -611,8 +640,8 @@
   /* ───────── 결과 ───────── */
   function runPayload(rounds) {
     return {
-      dateKey: todayKey(),
-      dateLabel: todayLabel(),
+      dateKey: state.dateKey || todayKey(),
+      dateLabel: state.dateLabel || todayLabel(),
       mode: state.mode,
       rounds: rounds.map(function (r) {
         return {
@@ -652,11 +681,13 @@
   }
 
   function finishRun() {
+    if (state.results.length < state.scenes.length) return;
     var payload = runPayload(state.results);
     var g = S.grade(payload.total, payload.max);
 
-    var key = todayKey();
+    var key = payload.dateKey;
     if (state.mode === 'daily' && !store.daily[key]) store.daily[key] = payload;
+    if (state.mode === 'daily') store.progress = null;
     store.history.push({
       date: key, mode: state.mode, total: payload.total, max: payload.max
     });
@@ -675,6 +706,7 @@
     var g = S.grade(payload.total, payload.max);
     el.endKicker.textContent = payload.mode === 'archive' ? '무작위 5장면 기록' : '오늘의 기록 · ' + payload.dateLabel;
     el.endTotal.textContent = S.fmt(payload.total);
+    var em = document.getElementById('endMax'); if (em) em.textContent = '/ ' + S.fmt(payload.max);
     el.endGrade.textContent = g.title;
     el.endLine.textContent = g.line;
     el.endAgain.textContent = payload.mode === 'daily' ? '한 번 더 (무작위)' : '한 번 더';
@@ -725,7 +757,9 @@
   async function doShare() {
     var payload = payloadForActions();
     if (!payload) return;
-    var res = await window.TGShare.share(payload);
+    var res;
+    try { res = await window.TGShare.share(payload); }
+    catch (e) { toast('공유 카드를 만들지 못했습니다. 카드 저장을 이용해 주세요.'); return; }
     if (res === 'copied') toast('결과를 복사했습니다. 붙여넣기 해 보세요.');
     else if (res === 'failed') toast('공유를 지원하지 않는 브라우저입니다. 카드 저장을 이용해 주세요.');
   }
@@ -812,11 +846,14 @@
 
     document.addEventListener('keydown', function (e) {
       // 시트는 '닫기'가 아니라 '다음'입니다. Esc는 다음 장면으로 넘깁니다.
-      if (e.key === 'Escape' && !el.sheet.hidden) { nextRound(); }
+      if (e.key === 'Escape' && !e.repeat && !el.sheet.hidden) { nextRound(); }
     });
   }
 
   /* ───────── 시작 ───────── */
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && !el.home.hidden) renderHome();
+  });
   buildMap();
   buildRegionButtons();
   bind();

@@ -45,8 +45,9 @@
     (regions || []).forEach(function (r) { byId[r.id] = r; });
     var answerRegion = byId[scene.region];
     var guess = byId[guessRegion];
-    var yearError = Math.abs(Number(guessYear) - scene.year);
-    var km = answerRegion && guess ? haversineKm(answerRegion, guess) : 0;
+    var gy = Number(guessYear);
+    var yearError = isFinite(gy) && isFinite(scene.year) ? Math.abs(gy - scene.year) : 999;
+    var km = answerRegion && guess ? haversineKm(answerRegion, guess) : 9999;
     var yearPts = yearPoints(yearError);
     var placePts = placePoints(km);
     return {

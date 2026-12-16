@@ -2,7 +2,7 @@
 import {
   START_BALANCE, createGame, buy, donateRest, dueEvent, tick, finish, result,
   tendency, formatWon, koMoney, mmss, pctText, timeLeft, unitPrice, modeOf, itemById, applyEvent
-} from './engine.js';
+} from './engine.js?v=20261216b';
 import { CATS, ITEMS, MODES, EVENTS, TITLES } from './data.js';
 import { Sfx } from './audio.js';
 import { receiptCanvas, saveCanvas, shareCanvas } from './receipt.js';
@@ -33,7 +33,7 @@ const sfx = new Sfx();
 const G = {
   game: null, qty: 1, cat: CATS[0].id, shown: START_BALANCE,
   raf: 0, loop: 0, lastSecond: -1, ended: false,
-  result: null, mode: 'classic', lastSale: -1, pendingDonate: 0, cardNodes: new Map()
+  result: null, mode: 'classic', lastSale: -1, lastPriceKey: '', pendingDonate: 0, donateTimer: 0, cardNodes: new Map()
 };
 
 /* ── 시작 화면 ─────────────────────────────────────── */
@@ -66,6 +66,7 @@ function startGame(mode) {
   G.cat = CATS[0].id;
   G.shown = START_BALANCE;
   G.lastSale = -1;
+  G.lastPriceKey = '';
   G.lastSecond = -1;
   G.result = null;
   G.pendingDonate = 0;
@@ -104,9 +105,10 @@ function loop() {
   }
 
   const sale = activeSale(now);
-  if (sale !== G.lastSale) {
-    if (G.lastSale > 0 && sale === 0) paintCardPrices();
+  const priceKey = sale + '|' + activeTax(now);
+  if (priceKey !== G.lastPriceKey) {
     G.lastSale = sale;
+    G.lastPriceKey = priceKey;
     paintCardPrices();
   }
 
@@ -124,6 +126,11 @@ function loop() {
 function activeSale(now) {
   let pct = 0;
   for (const e of G.game.effects) if (e.kind === 'sale' && e.until > now) pct = Math.max(pct, e.pct);
+  return pct;
+}
+function activeTax(now) {
+  let pct = 0;
+  for (const e of G.game.effects) if (e.kind === 'tax' && e.until > now) pct = Math.max(pct, e.pct);
   return pct;
 }
 
@@ -195,8 +202,8 @@ function paintCardPrices() {
     const cost = unit * G.qty;
     const price = node.querySelector('.card-price');
     const base = it.price;
-    price.innerHTML = sale
-      ? `<s>${formatWon(base)}</s><b>${formatWon(unit)}</b>`
+    price.innerHTML = unit !== base
+      ? `<s>${formatWon(base)}</s><b class="${unit > base ? 'is-taxed' : ''}">${formatWon(unit)}</b>`
       : `<b>${formatWon(unit)}</b>`;
     const poor = cost > g.balance;
     node.classList.toggle('is-poor', poor);
@@ -241,14 +248,15 @@ function doBuy(it, node) {
 function setQty(q) {
   G.qty = Math.max(1, Math.min(9999, q));
   el.qtyView.textContent = G.qty.toLocaleString('ko-KR');
-  el.qtyTen.classList.toggle('is-on', G.qty === 10);
+  el.qtyTen.classList.toggle('is-on', G.qty >= 10);
+  el.qtyTen.textContent = G.qty >= 1000 ? '×1' : '×10';
   el.bulkHint.textContent = G.qty === 1 ? '한 번에 1개' : `한 번에 ${G.qty.toLocaleString('ko-KR')}개`;
   paintCardPrices();
 }
 
-el.qtyMinus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty > 10 ? G.qty - 10 : G.qty - 1); });
-el.qtyPlus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty >= 10 ? G.qty + 10 : G.qty + 1); });
-el.qtyTen.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty === 10 ? 1 : 10); });
+el.qtyMinus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty - 1); });
+el.qtyPlus.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty + 1); });
+el.qtyTen.addEventListener('click', () => { sfx.init(); sfx.tap(); setQty(G.qty >= 1000 ? 1 : Math.max(10, G.qty * 10)); });
 
 /* ── 잔고 · 성향 · 영수증 패널 ─────────────────────── */
 
@@ -470,6 +478,13 @@ function donate(btn) {
   const now = Date.now();
   if (now > G.pendingDonate) {
     G.pendingDonate = now + 3200;
+    clearTimeout(G.donateTimer);
+    G.donateTimer = setTimeout(() => {
+      G.pendingDonate = 0;
+      el.railDonate.classList.remove('is-armed');
+      el.dockDonate.classList.remove('is-armed');
+      paintSpent();
+    }, 3200);
     paintSpent();
     el.railDonate.classList.add('is-armed');
     el.dockDonate.classList.add('is-armed');
@@ -478,6 +493,7 @@ function donate(btn) {
     return;
   }
   G.pendingDonate = 0;
+  clearTimeout(G.donateTimer);
   const r = donateRest(g, now);
   el.railDonate.classList.remove('is-armed');
   el.dockDonate.classList.remove('is-armed');
@@ -504,7 +520,7 @@ function readRec() {
     return {
       plays: Number(r.plays) || 0,
       best: r.best && typeof r.best.ratio === 'number' ? r.best : null,
-      titles: Array.isArray(r.titles) ? r.titles.filter(t => TITLES.some(x => x.id === t)) : []
+      titles: Array.isArray(r.titles) ? [...new Set(r.titles.map(t => { const hit = TITLES.find(x => x.id === t || x.label === t); return hit ? hit.id : null; }).filter(Boolean))] : []
     };
   } catch (e) {
     return { plays: 0, best: null, titles: [] };
@@ -544,9 +560,9 @@ function endGame(reason) {
   /* 이번 판을 기록에 얹고, 아직 못 모은 칭호를 다음 목표로 보여 준다. */
   const rec = readRec();
   const before = new Set(rec.titles);
-  const added = r.titles.filter(t => !before.has(t));
+  const added = (r.titleIds || []).filter(t => !before.has(t));
   rec.plays += 1;
-  r.titles.forEach(id => { if (!rec.titles.includes(id)) rec.titles.push(id); });
+  (r.titleIds || []).forEach(id => { if (!rec.titles.includes(id)) rec.titles.push(id); });
   if (added.length && el.resTitles.style.display !== 'none') {
     el.resTitles.textContent += ` · 새 칭호 ${added.length}`;
   } else if (added.length) {
@@ -589,7 +605,7 @@ function renderGoal(rec, r) {
   const box = $('resGoal');
   if (!box) return;
   const got = rec.titles.length;
-  const left = TITLES.filter(t => !rec.titles.includes(t));
+  const left = TITLES.filter(t => !rec.titles.includes(t.id));
   const bestLine = r.isBest
     ? (rec.plays > 1 ? '이번 판이 최고 기록입니다.' : '첫 기록입니다.')
     : `최고 ${fmtPct(rec.best.ratio)}% · ${esc(rec.best.grade)}`;
@@ -656,7 +672,7 @@ function paperHTML(r) {
     <ul class="p-items">${items || '<li class="p-empty">아무것도 사지 않았습니다.</li>'}</ul>
     ${events}
     <div class="p-total">
-      <div class="p-row"><span>처음 잔고</span><b>${won(r.total ?? 10000000000)}</b></div>
+      <div class="p-row"><span>총 가용액</span><b>${won(r.total ?? 10000000000)}</b></div>
       <div class="p-row big"><span>합계</span><b>${won(total)}</b></div>
       ${moneyEvents.length ? `<div class="p-row"><span>돌발 이벤트</span><b class="${r.eventsNet >= 0 ? 'up' : 'down'}">${r.eventsNet > 0 ? '+' : ''}${won(r.eventsNet)}</b></div>` : ''}
       <div class="p-row big"><span>남은 잔고</span><b class="${r.left === 0 ? 'down' : ''}">${won(r.left)}</b></div>
@@ -731,6 +747,12 @@ el.endLink.addEventListener('click', () => {
   const now = Date.now();
   if (now > endArmed) {
     endArmed = now + 3200;
+    setTimeout(() => {
+      if (Date.now() >= endArmed && !G.ended) {
+        el.endLink.classList.remove('is-armed');
+        el.endLink.textContent = '여기서 그만 쓰고 영수증 받기';
+      }
+    }, 3250);
     el.endLink.classList.add('is-armed');
     el.endLink.textContent = '정말 끝낼까요? 영수증이 바로 나옵니다';
     sfx.init(); sfx.tap();

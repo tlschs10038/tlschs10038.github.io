@@ -137,7 +137,7 @@ window.G1 = window.G1 || {};
     hint: function () { return '토마토, 기러기, 오디오. 뒤집어도 글자가 그대로인 단어입니다.'; },
     live: function (c) {
       var p = findPalindrome(c.pw);
-      return p ? "'" + esc(p) + "' 발견" : '아직 없음';
+      return p ? "'" + p + "' 발견" : '아직 없음';
     },
     check: function (c) { return !!findPalindrome(c.pw); }
   };
