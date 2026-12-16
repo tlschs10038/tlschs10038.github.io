@@ -68,8 +68,8 @@
     display: flex; align-items: center; gap: 12px;
     max-width: var(--wrap); margin: 0 auto; padding: 14px 18px;
   }
-  .brand { font-weight: 800; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; }
-  .nav-back { margin-left: auto; font-size: 0.85rem; color: var(--muted); text-decoration: none; }
+  .brand { font-weight: 800; letter-spacing: -0.03em; color: var(--ink); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+  .nav-back { margin-left: auto; font-size: 0.85rem; color: var(--muted); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
   .nav-back:hover { color: var(--ink); }
   .page-head { padding: 28px 0 18px; }
   .eyebrow {
@@ -160,6 +160,22 @@
           <span class="title">지금 여긴 몇 년도?</span>
           <span class="desc">1980~2024년 한국의 거리·시장·터미널 장면 다섯을 보고 연도와 지역을 맞히는 추리 게임.</span>
           <span class="url">/play/timeguess/ →</span>
+        </a>
+      </div>
+      <div class="card">
+        <a class="game-card" href="/Game/">
+          <img class="thumb" src="/thumbs/arcade.webp" alt="데일리 아케이드" width="320" height="200" loading="lazy" decoding="async">
+          <span class="title">데일리 아케이드</span>
+          <span class="desc">매일 자정 새 판이 열리는 미니게임 4종 — 숫자 퍼즐, 반응속도, 패턴 기억력, 숫자야구. 한 판 1~5분.</span>
+          <span class="url">/Game/ →</span>
+        </a>
+      </div>
+      <div class="card">
+        <a class="game-card" href="/Game/possession/">
+          <img class="thumb" src="/thumbs/possession.webp" alt="살아본 적 없는 오늘" width="320" height="200" loading="lazy" decoding="async">
+          <span class="title">살아본 적 없는 오늘</span>
+          <span class="desc">매일 바뀌는 시대와 신분으로 10턴을 사는 인터랙티브 스토리. 선택이 다음 장면을 바꿉니다.</span>
+          <span class="url">/Game/possession/ →</span>
         </a>
       </div>
     </div>
