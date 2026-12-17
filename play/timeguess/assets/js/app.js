@@ -20,7 +20,7 @@
     startArchive: $('#startArchive'), lastArchive: $('#lastArchive'),
     statsStrip: $('#statsStrip'),
     statPlays: $('#statPlays'), statBest: $('#statBest'), statStreak: $('#statStreak'), statAvg: $('#statAvg'),
-    quitGame: $('#quitGame'), roundTrack: $('#roundTrack'), liveScore: $('#liveScore'),
+    quitGame: $('#quitGame'), roundTrack: $('#roundTrack'), liveScore: $('#liveScore'), comboChip: $('#comboChip'),
     sceneImg: $('#sceneImg'), sceneFrame: $('#sceneFrame'), sceneLoading: $('#sceneLoading'),
     hintA: $('#hintA'), hintB: $('#hintB'), zoomReset: $('#zoomReset'), hintCaption: $('#hintCaption'),
     sheetStamp: $('#sheetStamp'),
@@ -31,7 +31,7 @@
     sheet: $('#roundSheet'), sheetKicker: $('#sheetKicker'), sheetTitle: $('#sheetTitle'),
     answerYear: $('#answerYear'), answerPlace: $('#answerPlace'), sheetGuess: $('#sheetGuess'),
     yearDiff: $('#yearDiff'), placeDiff: $('#placeDiff'), yearBar: $('#yearBar'), placeBar: $('#placeBar'),
-    yearPts: $('#yearPts'), placePts: $('#placePts'), sheetNote: $('#sheetNote'), sheetHints: $('#sheetHints'),
+    yearPts: $('#yearPts'), placePts: $('#placePts'), sheetNote: $('#sheetNote'), sheetHints: $('#sheetHints'), sheetVerdict: $('#sheetVerdict'),
     nextRound: $('#nextRound'),
     endKicker: $('#endKicker'), endTotal: $('#endTotal'), endGrade: $('#endGrade'), endLine: $('#endLine'),
     endRounds: $('#endRounds'), shareBtn: $('#shareBtn'), saveBtn: $('#saveBtn'),
@@ -56,6 +56,10 @@
   var mapEls = { paths: {}, pins: {}, pinTexts: {} };
   var toastTimer = null;
   var lens = null;
+  var regionBtns = [];
+  var jejuInset = null;
+  var imgToken = 0;
+  var reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* ───────── 돋보기 렌즈 (PC) ───────── */
   function setupLens() {
@@ -68,21 +72,29 @@
     wrap.appendChild(lens);
 
     var Z = 2.35;
-    function move(e) {
-      if (el.sceneImg.classList.contains('zoomed')) { lens.classList.remove('on'); return; }
+    var size = 132; // .lens 고정 크기 — pointermove마다 offsetWidth(레이아웃 읽기) 방지
+    var bgSrc = '';
+    var pending = null;
+    function draw() {
+      var e = pending; pending = null;
+      if (!e || el.sceneImg.classList.contains('zoomed')) { lens.classList.remove('on'); return; }
       var r = wrap.getBoundingClientRect();
       var x = e.clientX - r.left;
       var y = e.clientY - r.top;
       if (x < 0 || y < 0 || x > r.width || y > r.height) { lens.classList.remove('on'); return; }
-      var size = lens.offsetWidth || 132;
-      lens.style.left = (x - size / 2) + 'px';
-      lens.style.top = (y - size / 2) + 'px';
-      lens.style.backgroundImage = 'url("' + el.sceneImg.currentSrc + '")';
+      if (bgSrc !== el.sceneImg.currentSrc) {
+        bgSrc = el.sceneImg.currentSrc;
+        lens.style.backgroundImage = 'url("' + bgSrc + '")';
+      }
+      lens.style.transform = 'translate(' + (x - size / 2) + 'px,' + (y - size / 2) + 'px)';
       lens.style.backgroundSize = (r.width * Z) + 'px ' + (r.height * Z) + 'px';
       lens.style.backgroundPosition = (size / 2 - x * Z) + 'px ' + (size / 2 - y * Z) + 'px';
       lens.classList.add('on');
     }
-    wrap.addEventListener('pointermove', move);
+    wrap.addEventListener('pointermove', function (e) {
+      if (!pending) requestAnimationFrame(draw);
+      pending = e;
+    });
     wrap.addEventListener('pointerleave', function () { lens.classList.remove('on'); });
   }
 
@@ -212,6 +224,7 @@
     wrap.appendChild(svg);
     wrap.addEventListener('click', function () { selectRegion('jeju', true); });
     el.koreaMap.parentNode.appendChild(wrap);
+    jejuInset = wrap;
     mapEls.paths.jeju = p;
   }
 
@@ -241,6 +254,7 @@
   }
 
   function buildRegionButtons() {    el.regionGrid.innerHTML = '';
+    regionBtns = [];
     REGIONS.forEach(function (r) {
       var b = document.createElement('button');
       b.type = 'button';
@@ -252,6 +266,7 @@
       b.title = r.name;
       b.addEventListener('click', function () { selectRegion(r.id, true); });
       el.regionGrid.appendChild(b);
+      regionBtns.push(b);
     });
   }
 
@@ -263,16 +278,10 @@
       mapEls.pins[k].classList.toggle('on', k === id);
     });
     if (mapEls.paths.jeju) mapEls.paths.jeju.classList.toggle('on', id === 'jeju');
-    if (id === 'jeju') {
-      var inset = document.querySelector('.jeju-inset');
-      if (inset) inset.classList.add('on');
-    } else {
-      var ins = document.querySelector('.jeju-inset');
-      if (ins) ins.classList.remove('on');
-    }
+    if (jejuInset) jejuInset.classList.toggle('on', id === 'jeju');
     if (id) placeSelection(id); else mapEls.sel.g.setAttribute('hidden', '');
     if (fromUser && id) ripplePin(id);
-    $$('.region-btn', el.regionGrid).forEach(function (b) {
+    regionBtns.forEach(function (b) {
       var on = b.dataset.region === id;
       b.classList.toggle('on', on);
       b.setAttribute('aria-pressed', on ? 'true' : 'false');
@@ -398,20 +407,26 @@
 
     el.sceneImg.classList.add('loading');
     el.sceneLoading.hidden = false;
-    el.sceneImg.src = scene.img;
     el.sceneImg.alt = '한국 어딘가의 옛 거리 장면. 연도와 지역을 맞혀 보세요.';
     el.sceneImg.style.transform = 'scale(1)';
     el.sceneImg.classList.remove('zoomed');
-    el.sceneImg.onload = function () {
+    // 핸들러를 src보다 먼저 걸고, 캐시됐거나 같은 src라 load가 안 오는 경우도 직접 처리합니다.
+    // (이전 코드는 src 뒤에 핸들러를 걸고 complete 검사가 loading 클래스 때문에 항상 거짓이라
+    //  같은 이미지가 다시 나오면 스피너에 갇힐 수 있었습니다.)
+    var token = ++imgToken;
+    var settled = false;
+    function settle() {
+      if (settled || token !== imgToken) return;
+      settled = true;
       el.sceneImg.classList.remove('loading');
       el.sceneLoading.hidden = true;
       startDevelop();
-    };
-    el.sceneImg.onerror = function () {
-      el.sceneImg.classList.remove('loading');
-      el.sceneLoading.hidden = true;
-      startDevelop();
-    };
+      preloadNext();
+    }
+    el.sceneImg.onload = settle;
+    el.sceneImg.onerror = settle;
+    if (el.sceneImg.getAttribute('src') !== scene.img) el.sceneImg.src = scene.img;
+    if (el.sceneImg.complete) settle(); // 캐시 완료·깨진 캐시 모두 스피너 해제
 
     // 단서 초기화
     [el.hintA, el.hintB].forEach(function (b) { b.disabled = false; });
@@ -443,16 +458,21 @@
     el.liveScore.textContent = S.fmt(state.total);
     el.submit.disabled = true;
 
-    // 장면 전환 연출 — 인화지가 현상되듯
+    // 장면 전환 연출 — 인화지가 현상되듯 (이미지 로드 완료 시 settle이 시작)
     el.sceneFrame.classList.remove('enter');
     el.sceneFrame.dataset.frame = 'TG 35mm · ' + (state.index + 1) + ' / ' + state.scenes.length;
-    void el.sceneFrame.offsetWidth;
-    if (el.sceneImg.complete && !el.sceneImg.classList.contains('loading')) startDevelop();
+    renderComboChip();
     window.TGAudio && window.TGAudio.start();
+  }
 
-    // 다음 장면 이미지 미리 받기
+  // 다음 장면은 현재 이미지가 다 뜬 뒤에 미리 받아 대역폭 경합을 피합니다.
+  function preloadNext() {
     var next = state.scenes[state.index + 1];
-    if (next) { var im = new Image(); im.src = next.img; }
+    if (!next) return;
+    var im = new Image();
+    im.decoding = 'async';
+    im.fetchPriority = 'low';
+    im.src = next.img;
   }
 
   function startDevelop() {
@@ -467,16 +487,19 @@
 
   function setYear(v) {
     var y = Math.max(D.YEAR_MIN, Math.min(D.YEAR_MAX, Math.round(v)));
-    el.yearRange.value = String(y);
+    // 슬라이더 드래그 중 같은 값·DOM 재작성·강제 리플로우(void offsetWidth)를 피합니다.
+    if (state.yearTouched && state.guessYear === y) return y;
+    if (el.yearRange.value !== String(y)) el.yearRange.value = String(y);
     state.guessYear = y;
     state.yearTouched = true;
-    el.yearOut.innerHTML = y + '<span>년</span>';
+    var first = el.yearOut.firstChild;
+    if (first && first.nodeType === 3) first.nodeValue = String(y);
+    else el.yearOut.innerHTML = y + '<span>년</span>';
     el.yearOut.classList.remove('untouched');
-    el.yearOut.classList.remove('tick');
-    void el.yearOut.offsetWidth;
-    el.yearOut.classList.add('tick');
-    el.yearState.textContent = '1년 단위로 조정할 수 있어요';
-    el.yearState.classList.add('on');
+    if (!el.yearState.classList.contains('on')) {
+      el.yearState.textContent = '1년 단위로 조정할 수 있어요';
+      el.yearState.classList.add('on');
+    }
     updateSubmit();
     return y;
   }
@@ -539,6 +562,7 @@
   }
 
   function countUp(node, to) {
+    if (reducedMotion) { node.textContent = S.fmt(to); return; }
     var from = Number(String(node.textContent).replace(/[^0-9]/g, '')) || 0;
     if (from === to) { node.textContent = S.fmt(to); return; }
     var start = performance.now();
@@ -557,6 +581,7 @@
        눈에는 그 위를 굴러가는 숫자를 보여 준 뒤 도장을 찍습니다. */
     node.textContent = target + '년';
     node.classList.remove('rolling', 'revealed');
+    if (reducedMotion) { node.classList.add('revealed'); return; }
     var start = from || 1980;
     if (Math.abs(target - start) < 2) start = target - 6;
     var roll = document.createElement('span');
@@ -590,6 +615,43 @@
     return r ? r.name : '';
   }
 
+  /* ───────── 근접 판정·콤보 (표시 전용 — 점수 규칙은 바꾸지 않음) ───────── */
+  var COMBO_MIN = 8000; // 한 라운드 10,000점 중 8,000점 이상이면 '고득점'
+  function goodStreak(upto) {
+    var n = 0;
+    for (var i = Math.min(upto, state.results.length - 1); i >= 0; i--) {
+      if (state.results[i].total >= COMBO_MIN) n++; else break;
+    }
+    return n;
+  }
+  function renderComboChip() {
+    var n = goodStreak(state.index - 1);
+    if (n >= 2) {
+      el.comboChip.textContent = '콤보 ' + n + '연속';
+      el.comboChip.hidden = false;
+    } else {
+      el.comboChip.hidden = true;
+    }
+  }
+  function verdictFor(result) {
+    var ratio = result.total / S.ROUND_MAX;
+    if (result.yearError === 0 && result.km === 0)
+      return { cls: 'perfect', stamp: '정답', stampCls: '', text: '완벽 추리! 연도도 지역도 정확히 맞혔어요' };
+    if (ratio >= 0.9)
+      return { cls: 'perfect', stamp: '정답', stampCls: '', text: '거의 완벽해요 — 단서를 정확히 읽었네요' };
+    if (ratio >= 0.8)
+      return { cls: 'near', stamp: '근접', stampCls: 'near', text: '근접! 조금만 더 좁히면 정답이었어요' };
+    if (result.yearError <= 2)
+      return { cls: 'near', stamp: '근접', stampCls: 'near', text: '연도는 거의 맞혔어요 — 지역이 아쉬웠네요' };
+    if (result.km === 0)
+      return { cls: 'near', stamp: '근접', stampCls: 'near', text: '지역은 정확해요 — 연도를 더 좁혀 보세요' };
+    if (ratio >= 0.55)
+      return { cls: '', stamp: '아쉬움', stampCls: 'miss', text: '방향은 맞았어요. 간판·기기 단서를 더 보세요' };
+    if (ratio >= 0.3)
+      return { cls: '', stamp: '아쉬움', stampCls: 'miss', text: '아쉬워요 — 다음 장면에서 만회해 보세요' };
+    return { cls: '', stamp: '빗나감', stampCls: 'miss', text: '많이 빗나갔어요. 단서 확대부터 써 보세요' };
+  }
+
   function openSheet(result) {
     var scene = result.scene;
     el.sheetKicker.textContent = (state.index + 1) + '번째 장면 · ' + (state.mode === 'archive' ? '무작위' : '오늘의 장면');
@@ -597,7 +659,9 @@
     el.answerPlace.textContent = scene.place;
     el.sheetGuess.textContent = '내 답 · ' + result.guessYear + '년 · ' + regionName(result.guessRegion);
 
-    el.yearDiff.textContent = result.yearError === 0 ? '정확히 맞혔습니다' : '오차 ' + result.yearError + '년';
+    el.yearDiff.textContent = result.yearError === 0 ? '정확히 맞혔습니다'
+      : '오차 ' + result.yearError + '년 · 정답은 내 답보다 ' + result.yearError + '년 ' +
+        (scene.year > result.guessYear ? '뒤' : '앞');
     el.placeDiff.textContent = result.km === 0 ? '같은 권역 · 0km' : '약 ' + S.fmt(result.km) + 'km 떨어짐';
     el.yearPts.textContent = '+' + S.fmt(result.yearPts);
     el.placePts.textContent = '+' + S.fmt(result.placePts);
@@ -608,6 +672,20 @@
       ? '단서 ' + result.hints + '개를 사용했습니다. (점수에 영향 없음)'
       : '단서 없이 맞혔습니다.';
 
+    var verdict = verdictFor(result);
+    var streak = goodStreak(state.index);
+    var verdictText = verdict.text;
+    if (streak >= 2) verdictText += ' · 연속 ' + streak + '라운드 고득점 콤보!';
+    else if (streak === 1 && state.index + 1 < state.scenes.length)
+      verdictText += ' · 다음도 8,000점 이상이면 콤보 시작';
+    el.sheetVerdict.textContent = verdictText;
+    el.sheetVerdict.className = 'sheet-verdict' + (verdict.cls ? ' ' + verdict.cls : '');
+    el.sheetVerdict.hidden = false;
+    var stampText = el.sheetStamp.querySelector('b');
+    if (stampText) stampText.textContent = verdict.stamp;
+    el.sheetStamp.classList.remove('near', 'miss');
+    if (verdict.stampCls) el.sheetStamp.classList.add(verdict.stampCls);
+
     el.nextRound.innerHTML = (state.index + 1 >= state.scenes.length ? '결과 보기' : '다음 장면') +
       ' <svg aria-hidden="true"><use href="#i-arrow"/></svg>';
 
@@ -616,6 +694,13 @@
     if (window.TGAudio) {
       var ratio = result.total / S.ROUND_MAX;
       window.TGAudio.reveal(ratio);
+      if (streak >= 2 && window.TGAudio.combo) window.TGAudio.combo(streak);
+    }
+    if (navigator.vibrate && !(window.TGAudio && window.TGAudio.isMuted())) {
+      try {
+        if (verdict.cls === 'perfect' || streak >= 2) navigator.vibrate([25, 40, 25]);
+        else if (verdict.cls === 'near') navigator.vibrate(20);
+      } catch (e) { /* 진동 미지원 */ }
     }
     requestAnimationFrame(function () {
       el.yearBar.style.width = (result.yearPts / S.PLACE_MAX_POINTS * 100) + '%';
@@ -718,7 +803,7 @@
       var li = document.createElement('li');
       var cls = function (v) { return v >= .8 ? 'green' : v >= .55 ? 'yellow' : v >= .3 ? 'orange' : 'red'; };
       li.innerHTML =
-        '<img src="' + scene.img + '" alt="" width="64" height="43" loading="lazy">' +
+        '<img src="' + scene.img + '" alt="" width="64" height="43" loading="lazy" decoding="async">' +
         '<div class="er-main"><div class="er-place">' + scene.place + '</div>' +
         '<div class="er-sub">정답 ' + scene.year + '년 · 내 답 ' + r.guessYear + '년 · ' +
         (r.km ? S.fmt(r.km) + 'km' : '같은 권역') + '</div></div>' +

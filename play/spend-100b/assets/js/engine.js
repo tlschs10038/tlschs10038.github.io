@@ -1,7 +1,7 @@
 /* 100억을 5분 안에 써라 — 게임 엔진
  * DOM 을 모르는 순수 로직만 둡니다. Node 테스트에서 그대로 import 합니다.
  */
-import { ITEMS, ITEM_BY_ID, EVENTS, MODES, GRADES, TITLES, TENDENCY, VERDICTS } from './data.js';
+import { ITEMS, ITEM_BY_ID, EVENTS, MODES, GRADES, TITLES, TENDENCY, VERDICTS } from './data.js?v=20261217';
 
 export const START_BALANCE = 10000000000;
 export const DONATE_ID = '__donate';
@@ -93,6 +93,7 @@ export function buy(state, item, qty = 1, now = Date.now()) {
 
 export function donateRest(state, now = Date.now()) {
   if (state.ended) return { ok: false, reason: 'ended' };
+  if (state.endsAt && now >= state.endsAt) { finish(state, 'time', now); return { ok: false, reason: 'ended' }; }
   const rest = state.balance;
   if (rest <= 0) return { ok: false, reason: 'empty' };
 
@@ -218,6 +219,17 @@ export function receiptItems(state) {
     .sort((a, b) => b.amount - a.amount);
 }
 
+/* 지금 조건을 만족하는 칭호 — 플레이 중 획득 알림과 결과 판정이 같은 기준을 씁니다. */
+export function wonTitles(state) {
+  const spent = state.spent;
+  const stats = {
+    left: state.balance, spent, ratio: state.total ? spent / state.total : 0, buys: state.buys,
+    share: cat => (spent ? state.catSpent[cat] / spent : 0),
+    qty: id => state.qty[id] || 0
+  };
+  return TITLES.filter(t => t.test(stats));
+}
+
 function dominantKey(tend) {
   const top = [...tend].sort((a, b) => b.pct - a.pct);
   if (!top[0] || top[0].pct < 40) return 'mixed';
@@ -232,14 +244,9 @@ export function result(state, now = Date.now()) {
   const tend = tendency(state);
   const items = receiptItems(state);
 
-  const stats = {
-    left, spent, ratio, buys: state.buys,
-    share: cat => (spent ? state.catSpent[cat] / spent : 0),
-    qty: id => state.qty[id] || 0
-  };
-  const wonTitles = TITLES.filter(t => t.test(stats));
-  const titles = wonTitles.map(t => t.label);
-  const titleIds = wonTitles.map(t => t.id);
+  const won = wonTitles(state);
+  const titles = won.map(t => t.label);
+  const titleIds = won.map(t => t.id);
 
   const topByAmount = items.filter(i => i.itemId !== DONATE_ID).sort((a, b) => b.amount - a.amount)[0] || null;
   const topByQty = items.filter(i => i.itemId !== DONATE_ID).sort((a, b) => b.qty - a.qty)[0] || null;

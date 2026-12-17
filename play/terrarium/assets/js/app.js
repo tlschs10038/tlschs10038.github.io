@@ -18,6 +18,8 @@
   var noteQ = [], noteCur = null, noteSeq = 0, noteTimer = null, notePin = null, notePinSig = '';
   var noteWrap = null, notePill = null;
   var counters = { meet: 0, win: 0, event: 0, move: 0, biome: 0, rare: 0 };
+  /* 교감 콤보 — 20초 안에 서로 다른 손님 셋을 쓰다듬으면 작은 보너스 (세션 한정) */
+  var petCombo = { ids: {}, n: 0, until: 0, coolUntil: 0 };
   var panelOpen = false, modalOpen = false, modalKind = null;
   var currentLayer = 'ground';
   var lastSnapAt = 0;
@@ -703,6 +705,21 @@
     notePush({ html: html, sub: sub, kind: 'card', ms: 3600, icon: '✦' });
   }
 
+  /* 도감 마일스톤 — 새 종을 처음 기록한 순간에만, 정확히 그 수에 닿았을 때 한 번.
+     기존 저장분이 이미 지나친 수는 소급해 울리지 않습니다. */
+  var DEX_MILESTONES = { 10: 20, 25: 40, 50: 80, 75: 120 };
+  function checkDexMilestone() {
+    var col = E.collection(state);
+    var reward = DEX_MILESTONES[col.got] || (col.got === col.total ? 200 : 0);
+    if (!reward) return;
+    E.gain(state, reward);
+    showBanner(I.t('ui.dexMilestone', { n: col.got, total: col.total }),
+      I.t('ui.dexMilestoneSub', { n: reward }));
+    Au.level();
+    updateHUD();
+    persist();
+  }
+
   /* 일정 주기로 드문·전설 손님이 깜짝 방문합니다 */
   function maybeRareGuest() {
     var now = Date.now();
@@ -789,6 +806,7 @@
         Au.chime();
         showDiscovery(sp.id);
         showToast(I.t('ui.newTitle') + ' · <b>' + I.sp(sp.id).name + '</b>');
+        checkDexMilestone();
         checkGoal(sp.id);
         checkMissions();
         updateHUD();
@@ -840,6 +858,7 @@
       Au.chime();
       showDiscovery(sp.id);
       showToast(I.t('ui.newTitle') + ' · <b>' + I.sp(sp.id).name + '</b>');
+      checkDexMilestone();
       if (!state.nameTip) {
         state.nameTip = true;
         setTimeout(function () { showToast(I.t('ui.nameTip')); }, 2600);
@@ -886,6 +905,24 @@
       checkMissions();
       updateHUD();
       persist();
+    }
+    /* 서로 다른 손님 셋과 연달아 인사하면 교감 콤보 — 한 마리만 반복해
+       쓰다듬는 것으로는 채워지지 않고, 달성 후 1분은 쉽니다. */
+    if (now > petCombo.coolUntil) {
+      if (now > petCombo.until) { petCombo.ids = {}; petCombo.n = 0; petCombo.until = now + 20000; }
+      if (!petCombo.ids[sp.id]) {
+        petCombo.ids[sp.id] = 1;
+        petCombo.n += 1;
+        if (petCombo.n >= 3) {
+          petCombo.ids = {}; petCombo.n = 0; petCombo.until = 0;
+          petCombo.coolUntil = now + 60000;
+          E.gain(state, 6);
+          showToast(I.t('ui.petCombo', { n: 6 }), 'new');
+          Au.softChime();
+          updateHUD();
+          persist();
+        }
+      }
     }
   }
 
@@ -1802,6 +1839,7 @@
     if (res.isNew) {
       showDiscovery(sp.id);
       showToast(I.t('ui.hatchNew') + ' — <b>' + info.name + '</b>', 'new');
+      checkDexMilestone();
       Au.chime();
     } else {
       showToast(I.t('ui.hatch') + ' — <b>' + info.name + '</b>');

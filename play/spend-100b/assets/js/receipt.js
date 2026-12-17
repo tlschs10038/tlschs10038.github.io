@@ -1,5 +1,5 @@
 /* 결과 영수증을 PNG 로 그립니다. (canvas) */
-import { koMoney, pctText } from './engine.js';
+import { koMoney, pctText } from './engine.js?v=20261217';
 
 const INK = '#1b1712';
 const DIM = '#6f6657';

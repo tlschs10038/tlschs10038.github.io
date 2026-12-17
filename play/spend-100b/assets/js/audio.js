@@ -47,10 +47,16 @@ export class Sfx {
     const ctx = this.ctx;
     if (!ctx || this.muted) return;
     const t0 = ctx.currentTime + delay;
-    const n = Math.floor(ctx.sampleRate * dur);
-    const buf = ctx.createBuffer(1, n, ctx.sampleRate);
-    const d = buf.getChannelData(0);
-    for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+    /* 같은 길이의 노이즈 버퍼는 재사용합니다 (영수증 인쇄음이 12번 연속 호출). */
+    if (!this._noiseBufs) this._noiseBufs = new Map();
+    let buf = this._noiseBufs.get(dur);
+    if (!buf) {
+      const n = Math.floor(ctx.sampleRate * dur);
+      buf = ctx.createBuffer(1, n, ctx.sampleRate);
+      const d = buf.getChannelData(0);
+      for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
+      this._noiseBufs.set(dur, buf);
+    }
     const src = ctx.createBufferSource();
     src.buffer = buf;
     const hpf = ctx.createBiquadFilter();
@@ -98,6 +104,20 @@ export class Sfx {
     } else {
       [392, 311, 233].forEach((f, i) => this.tone({ freq: f, dur: 0.2, type: 'triangle', gain: 0.08, delay: i * 0.1 }));
     }
+  }
+
+  /* 지출 마일스톤 — 단계가 높을수록 음이 더 높이, 더 길게 올라갑니다. */
+  milestone(level = 1) {
+    const base = 523 * Math.pow(1.059, Math.min(6, level));
+    [1, 1.25, 1.5, 2].forEach((m, i) =>
+      this.tone({ freq: base * m, dur: 0.22, type: 'triangle', gain: 0.09, delay: i * 0.08 }));
+    this.noise({ dur: 0.18, gain: 0.025, hp: 3500, lp: 9500, delay: 0.05 });
+  }
+
+  /* 칭호 획득 — 짧은 종소리 두 음. */
+  title() {
+    this.tone({ freq: 1318, dur: 0.34, type: 'sine', gain: 0.09 });
+    this.tone({ freq: 1760, dur: 0.42, type: 'sine', gain: 0.07, delay: 0.13 });
   }
 
   tick() {

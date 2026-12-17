@@ -59,8 +59,11 @@ window.G1 = window.G1 || {};
   }
 
   var A = {
-    /* 타자 */
+    /* 타자 (IME 조합 등 연속 입력 시 40ms 스로틀) */
     key: function (i) {
+      var now = Date.now();
+      if (now - (A._keyAt || 0) < 40) return;
+      A._keyAt = now;
       tone({ f: 1180 + ((i || 0) % 5) * 46, t: 0.035, type: 'square', g: 0.028, slide: -220 });
       noise({ t: 0.02, g: 0.022, f: 2400 });
     },
@@ -73,6 +76,13 @@ window.G1 = window.G1 || {};
     ding: function () {
       tone({ f: 880, t: 0.1, type: 'sine', g: 0.13 });
       tone({ f: 1318.5, t: 0.16, type: 'sine', g: 0.1, delay: 0.085 });
+    },
+    /* 연속 통과 콤보 — 스트릭이 길수록 음이 올라갑니다 */
+    combo: function (n) {
+      var base = 659.25 * Math.pow(2, Math.min(Math.max(n - 3, 0), 8) / 12);
+      [1, 1.25, 1.5].forEach(function (r, i) {
+        tone({ f: base * r, t: 0.11, type: 'triangle', g: 0.1, delay: i * 0.06 });
+      });
     },
     /* 틀림 */
     buzz: function () {

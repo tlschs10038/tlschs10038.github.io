@@ -151,10 +151,22 @@ export const TITLES = [
   { id: 'home',     label: '동네 어른',     hint: '내 이름 딴 마을회관을 세운다',    test: s => s.qty('hall') >= 1 },
   { id: 'bungeo',   label: '붕어빵 공화국', hint: '붕어빵을 1,000마리 산다',         test: s => s.qty('bungeoppang') >= 1000 },
   { id: 'gold',     label: '골드바지기',    hint: '골드바를 10개 산다',              test: s => s.qty('goldbar') >= 10 },
-  { id: 'flex50',   label: '플렉스 황제',   hint: '쓴 돈의 절반을 플렉스에 쏟는다',  test: s => s.share('flex') >= 0.5 },
-  { id: 'give50',   label: '조용한 기부왕', hint: '쓴 돈의 절반을 기부에 쓴다',      test: s => s.share('give') >= 0.5 },
-  { id: 'estate50', label: '건물주',        hint: '쓴 돈의 절반을 부동산에 쓴다',    test: s => s.share('estate') >= 0.5 },
-  { id: 'small50',  label: '동네 큰손',     hint: '쓴 돈의 절반을 소소한 사치에 쓴다', test: s => s.share('small') >= 0.5 }
+  /* 성향 칭호는 전체의 절반 이상 쓴 뒤에야 인정합니다.
+     첫 구매 하나로 "절반을 썼다"가 되면 칭호가 가벼워집니다. */
+  { id: 'flex50',   label: '플렉스 황제',   hint: '전체의 절반 이상 쓰고, 그 절반을 플렉스에 쏟는다',  test: s => s.ratio >= 0.5 && s.share('flex') >= 0.5 },
+  { id: 'give50',   label: '조용한 기부왕', hint: '전체의 절반 이상 쓰고, 그 절반을 기부에 쓴다',      test: s => s.ratio >= 0.5 && s.share('give') >= 0.5 },
+  { id: 'estate50', label: '건물주',        hint: '전체의 절반 이상 쓰고, 그 절반을 부동산에 쓴다',    test: s => s.ratio >= 0.5 && s.share('estate') >= 0.5 },
+  { id: 'small50',  label: '동네 큰손',     hint: '전체의 절반 이상 쓰고, 그 절반을 소소한 사치에 쓴다', test: s => s.ratio >= 0.5 && s.share('small') >= 0.5 }
+];
+
+/* 지출 마일스톤 — 소진율이 선을 넘을 때 한 번씩 축하합니다. */
+export const MILESTONES = [
+  { at: 0.1,  title: '소진 10% 돌파', body: '10억이 나갔습니다. 이제 시작입니다.' },
+  { at: 0.25, title: '소진 25% 돌파', body: '4분의 1을 썼습니다. 손이 풀렸네요.' },
+  { at: 0.5,  title: '절반 돌파 — 50% 소진', body: '50억이 사라졌습니다. 돌아갈 수 없습니다.' },
+  { at: 0.75, title: '소진 75% 돌파', body: '남은 건 4분의 1. 슬슬 자투리가 보입니다.' },
+  { at: 0.9,  title: '소진 90% 돌파', body: '90억 소진. 마지막 구간입니다.' },
+  { at: 0.99, title: '소진 99% 돌파', body: '마지막 1억. 정확히 맞혀 보세요.' }
 ];
 
 /* 완주 후 한 줄 평 — 대표 성향별 */

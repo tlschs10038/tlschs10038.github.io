@@ -65,6 +65,14 @@
       if (ratio >= 0.8) tone(c, { freq: base * 1.5, dur: .34, gain: .05, delay: .14 });
       if (ratio < 0.3) tone(c, { freq: base * 0.75, dur: .4, gain: .045, delay: .05, type: 'sine' });
     },
+    // 연속 고득점 콤보 — 연속 횟수만큼 음이 올라갑니다. (표시용 연출, 점수 무관)
+    combo: function (n) {
+      var c = ac(); if (!c) return;
+      var steps = Math.min(Math.max(n || 2, 2), 5);
+      for (var i = 0; i < steps; i++) {
+        tone(c, { freq: 659.25 * Math.pow(1.122, i), dur: .22, gain: .05, delay: .28 + i * .09, type: 'triangle' });
+      }
+    },
     // 마지막 결과
     finish: function (ratio) {
       var c = ac(); if (!c) return;

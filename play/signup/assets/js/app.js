@@ -17,7 +17,7 @@
     ovClose: $('#ovClose'), sheet: $('#sheet'), sheetClose: $('#sheetClose'), modeList: $('#modeList'),
     toast: $('#toast'), dots: $('#dots'), progLine: $('#progLine'), dateLine: $('#dateLine'), sideDate: $('#sideDate'),
     bestLine: $('#bestLine'), modeLine: $('#modeLine'), modeOpen: $('#modeOpen'), modeOpen2: $('#modeOpen2'),
-    flash: $('#flash'), gateBar: $('#gateBar')
+    flash: $('#flash'), gateBar: $('#gateBar'), streak: $('#streak'), ovGrade: $('#ovGrade')
   };
 
   var state = {
@@ -26,7 +26,9 @@
     hints: 0, t0: 0, tick: null, started: false,
     ended: false, result: null, seconds: 0, steps: 0,
     revealTimer: null, giveArm: 0, dodge: 0,
-    lastPassed: 1, denyAt: 0, stampAt: 0, lastStamped: -1, hintSeen: {}
+    lastPassed: 1, denyAt: 0, stampAt: 0, lastStamped: -1, hintSeen: {},
+    streak: 0, maxStreak: 0, streakClean: true, gen: 0, newBest: false,
+    liveEl: null, statusEl: null, dotNodes: [], gateNodes: [], hudPassed: -1, clockShown: ''
   };
   var resetAgree = null;
 
@@ -71,13 +73,16 @@
   function tickClock() {
     if (state.ended) return;
     var lim = M[state.mode].timeLimit;
+    var text;
     if (lim) {
       var left = lim - elapsed();
-      el.clock.textContent = clockText(left);
+      text = clockText(left);
       el.clock.classList.toggle('hot', left <= 60);
+      if (text !== state.clockShown) { state.clockShown = text; el.clock.textContent = text; }
       if (left <= 0) { endGame('timeout'); }
     } else {
-      el.clock.textContent = clockText(elapsed());
+      text = clockText(elapsed());
+      if (text !== state.clockShown) { state.clockShown = text; el.clock.textContent = text; }
     }
   }
 
@@ -108,6 +113,14 @@
     state.denyAt = 0;
     state.stampAt = 0;
     state.lastStamped = -1;
+    state.streak = 0;
+    state.maxStreak = 0;
+    state.streakClean = true;
+    state.newBest = false;
+    state.hudPassed = -1;
+    state.clockShown = '';
+    state.gen++; /* 이전 판의 지연 타이머(중복확인 등) 무효화 */
+    paintStreak();
 
     el.pw.value = '';
     el.pw2.value = '';
@@ -143,13 +156,35 @@
   }
 
   function buildDots(n) {
-    if (el.dots) {
-      el.dots.innerHTML = '';
-      for (var i = 0; i < n; i++) el.dots.appendChild(document.createElement('i'));
-    }
-    if (el.gateBar) {
-      el.gateBar.innerHTML = '';
-      for (var j = 0; j < n; j++) el.gateBar.appendChild(document.createElement('i'));
+    var fill = function (wrap) {
+      if (!wrap) return [];
+      wrap.innerHTML = '';
+      var nodes = [];
+      for (var i = 0; i < n; i++) { var d = document.createElement('i'); wrap.appendChild(d); nodes.push(d); }
+      return nodes;
+    };
+    state.dotNodes = fill(el.dots);
+    state.gateNodes = fill(el.gateBar);
+  }
+
+  /* ── 연속 통과 스트릭 ─────────────────────── */
+  function paintStreak() {
+    if (!el.streak) return;
+    if (state.streak < 2) { el.streak.hidden = true; return; }
+    el.streak.hidden = false;
+    el.streak.textContent = '🔥 ' + state.streak + '연속 통과';
+    el.streak.classList.remove('pop');
+    void el.streak.offsetWidth;
+    el.streak.classList.add('pop');
+  }
+  function bumpStreak() {
+    state.streak = state.streakClean ? state.streak + 1 : 1;
+    state.streakClean = true;
+    if (state.streak > state.maxStreak) state.maxStreak = state.streak;
+    paintStreak();
+    if (state.streak === 3 || state.streak === 5 || state.streak === 8 || state.streak === 12) {
+      A.combo(state.streak);
+      toast(state.streak + '연속 통과! 심사관이 고개를 끄덕입니다.', 1600);
     }
   }
 
@@ -219,6 +254,7 @@
         if (idx > state.lastStamped) {
           state.lastStamped = idx;
           stampPass(idx);
+          bumpStreak();
         }
         scheduleReveal();
         paint(fails);
@@ -266,19 +302,24 @@
   function updateHud(fails) {
     var total = state.seq.length;
     var passed = Math.max(0, state.revealed - fails.length);
+    if (passed === state.hudPassed) return; /* 키 입력마다 HUD 전체를 다시 칠하지 않음 */
+    state.hudPassed = passed;
     el.stepPill.textContent = passed + ' / ' + total;
     if (el.progLine) el.progLine.textContent = passed + ' / ' + total + '단계';
-    var paintBar = function (wrap) {
-      if (!wrap) return;
-      $$('i', wrap).forEach(function (d, i) {
-        d.className = i < passed ? 'on' : (i === passed ? 'cur' : '');
-      });
+    var paintBar = function (nodes) {
+      for (var i = 0; i < nodes.length; i++) {
+        nodes[i].className = i < passed ? 'on' : (i === passed ? 'cur' : '');
+      }
     };
-    paintBar(el.dots);
-    paintBar(el.gateBar);
+    paintBar(state.dotNodes);
+    paintBar(state.gateNodes);
 
     if (state.lastPassed !== passed) {
-      if (passed < state.lastPassed && state.started) denyFlash(true);
+      if (passed < state.lastPassed && state.started) {
+        denyFlash(true);
+        if (state.streak > 0) { state.streak = 0; paintStreak(); }
+        state.streakClean = false; /* 이미 통과한 규칙을 깨면 연속 기록이 끊김 */
+      }
       state.lastPassed = passed;
     }
   }
@@ -335,6 +376,8 @@
     }
     state.painted = true;
 
+    state.liveEl = $('#rcLive', el.card);
+    state.statusEl = $('#rcStatus', el.card);
     var wEl = $('#rcWidget', el.card);
     if (r.sms) wEl.appendChild(smsBox(r));
     if (r.kind === 'widget' && WIDGETS[id]) {
@@ -379,20 +422,21 @@
   }
 
   function updateLive() {
-    var liveEl = $('#rcLive', el.card);
-    var statusEl = $('#rcStatus', el.card);
+    var liveEl = state.liveEl, statusEl = state.statusEl;
     if (!liveEl) return;
     var idx = state.active;
     var r = R[state.seq[idx]];
     var live = null;
     try { live = r.live ? r.live(ctx()) : null; } catch (e) {}
-    liveEl.textContent = live || '';
+    live = live || '';
+    if (liveEl.textContent !== live) liveEl.textContent = live;
 
     var ok = false;
     try { ok = !!r.check(ctx()); } catch (e) {}
     liveEl.classList.toggle('hit', !!live && ok);
     if (statusEl) {
-      statusEl.textContent = ok ? '통과했습니다' : '아직 통과하지 못했습니다';
+      var st = ok ? '통과했습니다' : '아직 통과하지 못했습니다';
+      if (statusEl.textContent !== st) statusEl.textContent = st;
       statusEl.classList.toggle('good', ok);
     }
   }
@@ -428,8 +472,8 @@
       w: state.w,
       update: evaluate,
       toast: toast,
-      ok: function () { state.slowReveal = true; A.ding(); A.hv(24); evaluate(); },
-      no: function () { A.buzz(); A.hv([20, 40, 20]); denyFlash(false); }
+      ok: function () { startClock(); state.slowReveal = true; A.ding(); A.hv(24); evaluate(); },
+      no: function () { startClock(); A.buzz(); A.hv([20, 40, 20]); denyFlash(false); }
     };
   }
 
@@ -459,6 +503,7 @@
 
     $$('button', host).forEach(function (b) {
       b.addEventListener('click', function () {
+        if (api.w.rps === 'win') { say.textContent = '이미 통과했습니다. 로봇은 패배를 인정했습니다.'; A.pop(true); return; }
         var me = b.dataset.m;
         var robot = MOVE[Math.floor(Math.random() * 3)];
         robotHand.textContent = ICON[robot];
@@ -513,7 +558,7 @@
     if (done) { say.textContent = '22도로 고정되었습니다.'; read.classList.add('on'); }
 
     var iv = setInterval(function () {
-      if (done) return;
+      if (done || document.hidden) return;
       if (Date.now() - lastTouch < 1700) return;
       if (val > 16) { val--; draw(); }
     }, 2200);
@@ -567,14 +612,16 @@
         '<p class="light-say" data-say>초록불을 기다리세요.</p>' +
       '</div>';
     var lamp = $('[data-lamp]', host), say = $('[data-say]', host);
-    var cur = 'r', done = false;
+    var cur = 'r', done = !!api.w.traffic;
     function roll() {
+      if (document.hidden) return;
       var p = Math.random();
       cur = p < 0.38 ? 'g' : (p < 0.7 ? 'y' : 'r');
       lamp.className = 'lamp ' + cur;
     }
-    roll();
-    var iv = setInterval(roll, 950);
+    if (done) { cur = 'g'; lamp.className = 'lamp g'; say.textContent = '초록불에서 눌렀습니다. 통과.'; }
+    else roll();
+    var iv = done ? null : setInterval(roll, 950);
     $('[data-go]', host).addEventListener('click', function () {
       if (done) return;
       if (cur === 'g') {
@@ -594,7 +641,7 @@
     host.innerHTML = '<div class="wpad"><div class="tap" data-tap></div>' +
       '<p class="light-say" data-say>작은 수부터 누르세요.</p></div>';
     var box = $('[data-tap]', host), say = $('[data-say]', host);
-    var next = 0, done = false;
+    var next = 0, done = !!api.w.tap;
     var order = nums.slice().sort(function (a, b) { return a - b; });
     nums.sort(function () { return Math.random() - .5; }).forEach(function (n) {
       var b = document.createElement('button');
@@ -782,13 +829,16 @@
   /* 아이디 중복확인 (농담) */
   el.dup.addEventListener('click', function () {
     if (el.dup.dataset.done === '1') { toast('사용 가능한 아이디입니다.'); return; }
+    var gen = state.gen;
     el.dup.textContent = '확인 중…';
     A.tick();
     setTimeout(function () {
+      if (gen !== state.gen) return;
       el.dup.textContent = '이미 사용 중';
       A.buzz();
       toast('이미 사용 중인 아이디입니다.');
       setTimeout(function () {
+        if (gen !== state.gen) return;
         el.dup.textContent = '사용 가능';
         el.dup.classList.add('ok');
         el.dup.dataset.done = '1';
@@ -837,6 +887,7 @@
   function saveBest() {
     var cur = readBest();
     var better = !cur || state.steps > cur.steps || (state.steps === cur.steps && state.seconds < cur.seconds);
+    state.newBest = !!(better && cur && state.steps > 0);
     if (better && state.steps > 0) {
       try {
         localStorage.setItem(bestKey(), JSON.stringify({ steps: state.steps, sec: state.seconds, at: Date.now() }));
@@ -850,6 +901,26 @@
     el.bestLine.textContent = b.steps + '단계 · ' + fmt(b.sec);
   }
 
+  /* ── 심사 등급 (도전 과제) ─────────────────── */
+  function gradeText(win) {
+    if (!win) {
+      if (state.steps >= Math.ceil(state.seq.length * 0.75)) return '심사관 코멘트: 아깝습니다. 문턱에서 미끄러지셨네요.';
+      if (state.steps >= 3) return '심사관 코멘트: 절반은 오셨습니다. 힌트는 부끄러운 게 아닙니다.';
+      return '심사관 코멘트: 가입은 원래 어렵습니다. 다시 오세요.';
+    }
+    var score = 100 - state.hints * 12 - Math.max(0, Math.floor((state.seconds - 120) / 30)) * 4 +
+      Math.min(state.maxStreak, 10);
+    var g = score >= 100 ? 'S' : (score >= 85 ? 'A' : (score >= 65 ? 'B' : 'C'));
+    var line = '심사 등급 ' + g + ' · ' +
+      (state.hints === 0 ? '무힌트 통과' : '힌트 ' + state.hints + '회') + ' · ' + fmt(state.seconds);
+    if (g === 'S') line += ' — 심사관이 도장을 두 번 찍었습니다.';
+    else if (g === 'A') line += ' — 깔끔한 서류였습니다.';
+    else if (g === 'B') line += ' — 통과는 통과입니다.';
+    else line += ' — 우여곡절 끝에 승인됐습니다.';
+    if (state.newBest) line += ' 신기록입니다!';
+    return line;
+  }
+
   /* ── 결과 화면 ─────────────────────────────── */
   function showOverlay() {
     var win = state.result === 'win';
@@ -858,7 +929,12 @@
     el.ovKicker.textContent = win ? '가입 심사 결과 · 승인' : '가입 심사 결과';
     el.ovTitle.textContent = win ? '가입 성공' : (timeout ? '시간 초과' : '가입 포기');
     el.ovTitle.className = win ? 'win' : 'lose';
-    el.ovLine.textContent = '가입 시도 ' + fmt(state.seconds) + ' · ' + state.steps + '단계 돌파';
+    el.ovLine.textContent = '가입 시도 ' + fmt(state.seconds) + ' · ' + state.steps + '단계 돌파' +
+      (state.maxStreak >= 3 ? ' · 최고 ' + state.maxStreak + '연속 통과' : '');
+    if (el.ovGrade) {
+      el.ovGrade.textContent = gradeText(win);
+      el.ovGrade.hidden = false;
+    }
 
     drawCard();
     renderOvModes();

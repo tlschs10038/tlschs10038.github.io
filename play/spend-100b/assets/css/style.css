@@ -55,7 +55,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-button { font: inherit; color: inherit; }
+button { font: inherit; color: inherit; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.card, .tab, .mode, .dock-btn, .bulk { user-select: none; -webkit-user-select: none; }
 h1, h2, h3 { margin: 0; }
 .sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 ::selection { background: var(--gold); color: #12100c; }
@@ -110,14 +111,22 @@ h1, h2, h3 { margin: 0; }
 .od i {
   display: block; font-style: normal; height: 10em; line-height: 1;
   transition: transform .44s cubic-bezier(.22, .9, .2, 1);
-  will-change: transform;
 }
 .od i > b { display: block; height: 1em; line-height: 1; font-weight: 700; text-align: center; }
 .wallet.is-down .wallet-num { animation: numDown 1s ease-out; }
 .wallet.is-up .wallet-num { animation: numUp 1s ease-out; }
 @keyframes numDown { 0%, 45% { filter: brightness(.72) drop-shadow(0 0 10px rgba(208, 85, 60, .55)); } 100% { filter: none; } }
 @keyframes numUp { 0%, 45% { filter: brightness(1.5) drop-shadow(0 0 12px rgba(242, 221, 168, .6)); } 100% { filter: none; } }
-.wallet-bar { height: 2px; margin-top: 3px; background: rgba(245, 240, 230, .09); overflow: hidden; }
+/* 25·50·75% 눈금 — 마일스톤이 어디쯤인지 보이게 */
+.wallet-bar {
+  height: 2px; margin-top: 3px; overflow: hidden;
+  background-color: rgba(245, 240, 230, .09);
+  background-image: linear-gradient(90deg,
+    transparent 0 calc(25% - 1px), rgba(245, 240, 230, .4) calc(25% - 1px) 25%,
+    transparent 25% calc(50% - 1px), rgba(245, 240, 230, .4) calc(50% - 1px) 50%,
+    transparent 50% calc(75% - 1px), rgba(245, 240, 230, .4) calc(75% - 1px) 75%,
+    transparent 75%);
+}
 .wallet-bar i {
   display: block; height: 100%; width: 0;
   background: linear-gradient(90deg, var(--gold-3), var(--gold-2));
@@ -335,8 +344,8 @@ h1, h2, h3 { margin: 0; }
 .live-item {
   display: flex; align-items: baseline; justify-content: space-between; gap: 8px;
   padding: 7px 0; border-bottom: 1px solid rgba(245, 240, 230, .055);
-  animation: liveIn .35s cubic-bezier(.2, .9, .2, 1);
 }
+.live-item:first-child { animation: liveIn .35s cubic-bezier(.2, .9, .2, 1); }
 @keyframes liveIn { from { opacity: 0; transform: translateY(-6px); } }
 .l-name { font-size: 11.5px; color: var(--ink-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .l-name em { font-style: normal; font-family: var(--mono); font-size: 9.5px; color: var(--dim); margin-left: 4px; }
@@ -429,6 +438,10 @@ h1, h2, h3 { margin: 0; }
 .b-amt { margin-left: auto; flex: 0 0 auto; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--gold-2); }
 .b-amt.up { color: #9fe0b8; }
 .b-amt.down { color: #ff9a80; }
+/* 마일스톤·칭호 축하 배너 */
+.banner.is-celebrate { border-color: var(--gold-2); box-shadow: 0 24px 50px -28px #000, 0 0 40px -14px rgba(242, 221, 168, .85), inset 0 1px 0 rgba(255, 255, 255, .07); }
+.banner.is-celebrate .b-title { color: var(--gold-2); }
+.banner.is-celebrate .b-amt { font-size: 15px; color: var(--gold-2); }
 
 /* ── 떠오르는 금액 · 골드 버스트 ────────────────── */
 
@@ -850,6 +863,18 @@ h1, h2, h3 { margin: 0; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+}
+
+/* 터치 기기: 고정 배경은 스크롤마다 다시 그려져 버벅입니다. hover 잔상도 끕니다. */
+@media (max-width: 900px) {
+  body { background-attachment: scroll; }
+}
+@media (hover: none) {
+  .card:hover { transform: none; box-shadow: none; border-color: rgba(245, 240, 230, .09); }
+  .card:hover::before, .card:hover::after { opacity: 0; }
+  .card:hover .card-buy { background: transparent; border-color: rgba(245, 240, 230, .16); color: var(--muted); box-shadow: none; }
+  .card.is-poor:hover .card-buy { color: var(--red); border-color: rgba(208, 85, 60, .45); }
+  .mode:hover, .btn:hover, .start:hover { transform: none; }
 }
 
 /* 면책 및 이용 안내 */

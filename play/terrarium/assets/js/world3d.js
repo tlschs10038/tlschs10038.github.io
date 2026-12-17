@@ -85,6 +85,12 @@
   var touches = {};
   var pinchState = null;
   var lastFrame = 0, frames = 0, fpsT = 0, fps = 60, lowPerf = 0;
+  /* 프레임마다 확률로 돌리던 무거운 일을 시간·상태 기반으로 바꿉니다 */
+  var stageVisible = true;                 // 캔버스가 화면 밖에 있으면 렌더·시뮬레이션 쉼
+  var waterT = 0, glowT = 0, glowNight = null, glowCount = -1, saveT = 0;
+  var rainAcc = 0, snowAcc = 0;            // 비·눈 입자 생성 누적기(프레임률 무관)
+  var underSent = -1, underLookSent = -1;  // 땅속 상태가 그대로면 유니폼 재전송 생략
+  var UNDER_HEMI = null, UNDER_GROUND = null; // 매 프레임 Color 할당 방지(첫 사용 때 생성)
   var biomeId = 'forest';
   var biomeDef = null;
   var plantable = [];
@@ -193,6 +199,16 @@
     setLayer('ground');
     bindInput();
     setWeather(weather, false);
+    /* 설명·FAQ를 읽으러 스크롤해 병이 화면 밖으로 나가면 3D를 쉬게 합니다.
+       사진 캡처(renderOnce)는 이 상태와 무관하게 그 자리에서 다시 그립니다. */
+    if (window.IntersectionObserver && canvas) {
+      new IntersectionObserver(function (es) {
+        stageVisible = !!(es[0] && es[0].isIntersecting);
+      }, { threshold: 0.02 }).observe(canvas);
+    }
+    /* 주기 저장(12초) 사이 지형 편집이 탭 종료로 사라지지 않게 */
+    document.addEventListener('visibilitychange', function () { if (document.hidden) saveBiome(); });
+    window.addEventListener('pagehide', saveBiome);
     lastFrame = performance.now();
     requestAnimationFrame(loop);
     if (hooks.onReady) hooks.onReady();
@@ -455,6 +471,7 @@
     scene3.add(W.waterMesh);
   }
   function refreshWater() {
+    if (W && W.terrain) W.terrain.waterDirty = false;
     W.terrain.buildWaterMesh(waterMat, W.waterMesh);
   }
 
@@ -1502,8 +1519,9 @@
       sunLight.castShadow = t < 0.5;
       moonLight.intensity = lerp(lightBase.moon, 0, t);
       hemi.intensity = lerp(lightBase.hemi, 0.40, t);
-      hemi.color.setHex(0xffd9b4).lerp(new THREE.Color(0x9fb2cc), 1 - t);
-      hemi.groundColor.setHex(0x6b4a2c).lerp(new THREE.Color(0x3d2714), 1 - t);
+      if (!UNDER_HEMI) { UNDER_HEMI = new THREE.Color(0x9fb2cc); UNDER_GROUND = new THREE.Color(0x3d2714); }
+      hemi.color.setHex(0xffd9b4).lerp(UNDER_HEMI, 1 - t);
+      hemi.groundColor.setHex(0x6b4a2c).lerp(UNDER_GROUND, 1 - t);
       ambient.intensity = lerp(lightBase.ambient, 0.15, t);
       ambient.color.setHex(0xffe2c0);
     } else if (underFlip) {
@@ -3481,7 +3499,8 @@
   function syncProps() {
     var st = getState();
     if (!st || !st.slots) return;
-    var sig = JSON.stringify(st.slots);
+    var sig = '';
+    for (var sk in st.slots) sig += sk + '=' + st.slots[sk] + ';';
     if (sig !== propSig) {
       propSig = sig;
       Object.keys(propGroups).forEach(function (k) {
@@ -3777,7 +3796,9 @@
     var wv = W.terrain.uWet.value;
     if (Math.abs(wv - wetGoal) > 0.002) W.terrain.setWet(wv + (wetGoal - wv) * Math.min(1, dt * 0.35));
     if (weather === 'rain') {
-      for (var i = 0; i < 6; i++) {
+      /* 초당 360개 — 60Hz에서 기존 6개/프레임과 같고, 120Hz에서 두 배로 늘지 않습니다 */
+      rainAcc += dt * 360;
+      for (var i = 0; rainAcc >= 1; i++, rainAcc -= 1) {
         W.rain.spawn(cam.tx + rand(-12, 12), cam.ty + rand(2, 9), cam.tz + rand(-10, 10),
           rand(-0.2, 0.2), -8, rand(-0.2, 0.2), 0.8, 0xa8cfe0, -12);
       }
@@ -3787,7 +3808,8 @@
         W.terrain.pour(x, z, 0.01);
       }
     } else if (weather === 'snow') {
-      for (var j = 0; j < 3; j++) {
+      snowAcc += dt * 180;
+      for (var j = 0; snowAcc >= 1; j++, snowAcc -= 1) {
         W.rain.spawn(cam.tx + rand(-12, 12), cam.ty + rand(2, 9), cam.tz + rand(-10, 10),
           rand(-0.3, 0.3), -0.8, rand(-0.3, 0.3), 3.2, 0xffffff, -0.2);
       }
@@ -3802,7 +3824,7 @@
     requestAnimationFrame(loop);
     var dt = Math.min(0.05, (now - lastFrame) / 1000 || 0.016);
     lastFrame = now;
-    if (document.hidden) return;
+    if (document.hidden || !stageVisible) return;
     frames++; fpsT += dt;
     if (fpsT > 1) {
       fps = frames / fpsT; frames = 0; fpsT = 0;
@@ -3859,11 +3881,19 @@
     }
     underCut = 0.55;
     underCutB = 1.9;
-    W.terrain.setUnder(underMix > 0.002, underMix, camera.position, underCut, underCutB);
+    /* 지표에 머무는 동안은 같은 유니폼을 매 프레임 다시 보내지 않습니다
+       (땅속에서는 카메라 위치가 필요해 계속 보냅니다) */
+    if (underMix > 0.002 || underSent !== underMix) {
+      W.terrain.setUnder(underMix > 0.002, underMix, camera.position, underCut, underCutB);
+      underSent = underMix;
+    }
     /* 땅속에서는 지나가는 자리의 흙을 실제로 파냅니다 — 몸이 흙에 갇히지 않고,
        남은 굴벽은 진짜 지층 그대로 보입니다. (시간을 멈춰 두어도 몸 주변은 열어 둡니다) */
     if (fp.on && W.terrain) carveUnder(dt);
-    applyUnderLook(underMix);
+    if (underMix > 0.002 || underLookSent > 0.002 || underLookSent < 0) {
+      applyUnderLook(underMix);
+      underLookSent = underMix;
+    }
     if (sliceOn) syncSliceVisibility();
     updateWeatherFX(dt);
     keyPan(dt);
@@ -3884,8 +3914,17 @@
     /* 바람 — 풀잎·고사리가 같은 바람에 흔들립니다 */
     var windK = weather === 'rain' ? 1.85 : weather === 'snow' ? 0.55 : weather === 'fog' ? 0.4 : 1;
     W.terrain.setWind(time, windK * (0.85 + Math.sin(time * 0.23) * 0.35));
-    if (Math.random() < 0.02) applyNightGlow();
-    if (Math.random() < 0.08) refreshWater();
+    /* 밤 빛은 상태가 바뀔 때만(새 재질 대비 2초 안전 재적용),
+       물 메시는 바뀐 뒤 0.25초 안에 한 번만 다시 만듭니다(2초 안전망 포함).
+       예전 확률 방식은 60fps 기준 물 메시를 초당 ~5회 통째로 재구축했습니다. */
+    glowT += dt;
+    var nightGlow = isNightLook();
+    if (nightGlow !== glowNight || glowMats.length !== glowCount || glowT > 2) {
+      glowNight = nightGlow; glowCount = glowMats.length; glowT = 0;
+      applyNightGlow();
+    }
+    waterT += dt;
+    if ((W.terrain.waterDirty && waterT > 0.25) || waterT > 2) { waterT = 0; refreshWater(); }
     if (Math.random() < dt * 0.35 && isNightLook()) {
       /* 밤 반딧불이 */
       W.splash.spawn(cam.tx + rand(-6, 6), cam.ty + rand(-1, 2), cam.tz + rand(-6, 6), rand(-0.2, 0.2), rand(0.1, 0.4), rand(-0.2, 0.2), 3, 0xfff0a0, 0.05);
@@ -3894,7 +3933,10 @@
     drewOnce = true;
     /* 생물·식물 상태를 app 쪽에 알립니다 */
     if (hooks.onTick) hooks.onTick(dt, hudOf());
-    if (Math.random() < 0.01) saveBiome();
+    /* 지형 직렬화+localStorage는 프레임 히치의 원인이라 12초 주기로
+       (숨김·종료 시에는 위 리스너가 즉시 저장합니다) */
+    saveT += dt;
+    if (saveT > 12) { saveT = 0; saveBiome(); }
   }
 
   function hudOf() {

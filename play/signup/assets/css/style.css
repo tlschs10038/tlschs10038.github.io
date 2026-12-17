@@ -47,6 +47,7 @@ body{
   background-attachment:fixed;
 }
 button,input{font:inherit;color:inherit}
+button,.chk,input[type="range"]{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 a{color:inherit}
 h1,h2,h3,p,ul,ol,dl,dd,dt{margin:0;padding:0}
 ul,ol{list-style:none}
@@ -102,7 +103,7 @@ ul,ol{list-style:none}
 .clock.hot{color:#ff9d84}
 .mute{
   border:1px solid rgba(244,239,227,.28);background:rgba(244,239,227,.07);
-  border-radius:7px;width:32px;height:32px;line-height:1;cursor:pointer;font-size:14px;
+  border-radius:7px;width:44px;height:44px;line-height:1;cursor:pointer;font-size:15px;
   display:grid;place-items:center;padding:0;color:#f4efe3;
 }
 .mute:active{transform:scale(.94)}
@@ -113,7 +114,10 @@ ul,ol{list-style:none}
   font-variant-numeric:tabular-nums;
 }
 .datebar .dot{opacity:.5}
-.datebar .tip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.datebar .tip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.streak{margin-left:auto;flex:none;font-weight:800;color:var(--brass);white-space:nowrap}
+.streak.pop{animation:streakPop .3s cubic-bezier(.2,1.6,.4,1)}
+@keyframes streakPop{0%{transform:scale(1.35)}100%{transform:scale(1)}}
 .gatebar{display:flex;gap:3px;padding:0 0 9px}
 @media (min-width:900px){.gatebar{display:none}}
 .gatebar i{flex:1;height:5px;border-radius:1px;background:rgba(244,239,227,.2);transition:background .25s}
@@ -188,7 +192,7 @@ ul,ol{list-style:none}
 }
 .hint-btn{
   border:1px solid var(--line-2);background:var(--paper-2);border-radius:6px;
-  font-size:12px;color:var(--ink-2);padding:9px 14px;min-height:38px;cursor:pointer;
+  font-size:12px;color:var(--ink-2);padding:9px 16px;min-height:44px;cursor:pointer;
   letter-spacing:.01em;transition:background .15s,color .15s,transform .12s;
 }
 .hint-btn:hover{background:var(--brass-soft);border-color:var(--brass);color:var(--ink)}
@@ -412,7 +416,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 .inp-wrap{position:relative;display:flex;align-items:center}
 .inp-wrap input{
   width:100%;height:44px;border:1.5px solid var(--line-2);border-radius:6px;
-  background:var(--paper-2);padding:0 12px;font-size:14px;
+  background:var(--paper-2);padding:0 12px;font-size:16px;
   transition:border-color .15s, background .15s, box-shadow .15s;
   min-width:0;
 }
@@ -422,7 +426,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 }
 .inp-wrap input[readonly]{color:var(--ink-3);cursor:default;background:var(--paper-3)}
 .inp-wrap input::placeholder{color:var(--ink-3);opacity:.75}
-#pw{font-family:var(--m);letter-spacing:.04em;padding-right:56px;font-size:15px}
+#pw{font-family:var(--m);letter-spacing:.04em;padding-right:56px}
 .inp-wrap .len{
   position:absolute;right:10px;font-family:var(--m);font-size:10px;color:var(--ink-3);
   font-variant-numeric:tabular-nums;pointer-events:none;
@@ -430,7 +434,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 }
 .ghost{
   position:absolute;right:6px;border:1px solid var(--ink);background:var(--card);
-  border-radius:4px;font-size:10.5px;padding:5px 9px;cursor:pointer;color:var(--ink-2);
+  border-radius:4px;font-size:11px;padding:5px 12px;min-height:36px;cursor:pointer;color:var(--ink-2);
   font-weight:700;
 }
 .ghost.ok{color:var(--ok);border-color:var(--ok);background:var(--ok-soft)}
@@ -466,9 +470,9 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 .agree-all{position:relative;min-height:32px;display:flex;align-items:center;flex-wrap:wrap;gap:4px 8px}
 .chk{
   display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);
-  cursor:pointer;user-select:none;position:relative;padding:3px 2px;
-  will-change:transform;
+  cursor:pointer;user-select:none;position:relative;padding:3px 2px;min-height:44px;
 }
+.chk.sub{min-height:32px}
 .chk input{position:absolute;opacity:0;width:1px;height:1px;margin:0;pointer-events:none}
 .chk .box{
   width:18px;height:18px;border:1.5px solid var(--ink);border-radius:3px;background:var(--card);
@@ -525,7 +529,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 }
 .giveup{
   border:0;background:transparent;color:var(--ink-3);font-size:11.5px;
-  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 4px;flex:none;
+  text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:8px 6px;min-height:44px;flex:none;
 }
 .giveup:hover{color:var(--stamp)}
 
@@ -568,6 +572,8 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 .ov-card h2.win{color:var(--ok)}
 .ov-card h2.lose{color:var(--stamp)}
 .ov-line{font-family:var(--m);font-size:12.5px;color:var(--ink-2);font-variant-numeric:tabular-nums;margin-bottom:13px}
+.ov-grade{font-size:12.5px;font-weight:700;color:var(--ok);background:var(--ok-soft);
+  border:1px dashed var(--ok);border-radius:5px;padding:8px 11px;margin:-5px 0 13px;line-height:1.55}
 .ov-canvas{
   position:relative;
   border-radius:6px;overflow:hidden;border:1.5px solid var(--ink);background:var(--paper-2);
@@ -635,7 +641,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 }
 .ov-close{
   width:100%;margin-top:10px;border:0;background:transparent;color:var(--ink-3);
-  font-size:12px;cursor:pointer;padding:8px;
+  font-size:12px;cursor:pointer;padding:8px;min-height:44px;
 }
 
 /* 모드 시트 */
@@ -655,7 +661,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 .mode-list .mt i{font-style:normal;font-family:var(--m);font-size:9px;letter-spacing:.08em;color:#fff;background:var(--stamp);border-radius:2px;padding:1px 5px}
 .mode-list p{font-size:11px;color:var(--ink-3);margin-top:3px}
 .mode-list button{
-  width:100%;margin-top:9px;height:36px;border-radius:5px;border:1.5px solid var(--ink);
+  width:100%;margin-top:9px;height:44px;border-radius:5px;border:1.5px solid var(--ink);
   background:var(--card);font-size:12px;font-weight:800;cursor:pointer;
 }
 .mode-list button:disabled{opacity:.45;cursor:default}
@@ -777,6 +783,7 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 @media (max-width:899px){
   /* 모바일에서는 서류 모서리 도장이 들어갈 자리를 비워 둡니다 */
   .rulewrap{padding-top:16px}
+  body{background-attachment:scroll}
 }
 
 @media (max-width:420px){

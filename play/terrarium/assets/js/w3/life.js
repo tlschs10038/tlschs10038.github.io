@@ -1820,10 +1820,13 @@
     if (!q) { q = this.p[Math.floor(Math.random() * this.max)]; }
     q.x = x; q.y = y; q.z = z; q.vx = vx; q.vy = vy; q.vz = vz;
     q.life = life; q.age = 0; q.grav = grav == null ? -9.8 : grav;
+    this.dirty = true;
     var c = col ? new THREE.Color(col) : this.color;
     q.r = c.r; q.g = c.g; q.b = c.b;
   };
   ParticleField.prototype.update = function (dt) {
+    /* 살아 있는 입자가 없으면 전체 배열 순회와 버퍼 업로드를 건너뜁니다 */
+    if (!this.dirty && this.n === 0) return;
     var arr = this.geo.attributes.position.array;
     var carr = this.geo.attributes.color.array;
     var n = 0;
@@ -1843,6 +1846,7 @@
     this.geo.attributes.position.needsUpdate = true;
     this.geo.attributes.color.needsUpdate = true;
     this.n = n;
+    this.dirty = n > 0;
   };
 
   root.W3Life = {
