@@ -112,7 +112,10 @@ try {
   // 정렬
   await desktop.selectOption('#sort', 'recent');
   const recentFirst = await desktop.locator('.row').first().getAttribute('data-date');
-  check('최근 소식순 첫 항목 = 12/10 소식', recentFirst === '2026-12-10', recentFirst);
+  /* 기대값은 feed.json의 가장 최근 date에서 계산한다 (하드코딩하면 새 소식이 들어올 때마다 깨진다) */
+  const feed = JSON.parse(await readFile(path.join(SITE, 'radar/data/feed.json'), 'utf8'));
+  const newest = feed.items.map((i) => i.date).filter(Boolean).sort().pop();
+  check(`최근 소식순 첫 항목 = 최신 소식(${newest})`, recentFirst === newest, recentFirst);
   await desktop.selectOption('#sort', 'deadline');
 
   // 북마크
