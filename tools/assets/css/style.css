@@ -866,20 +866,6 @@ table.data td.strong { font-weight: 750; }
 .foot-links li { margin-bottom: 5px; }
 .foot-links a { color: var(--muted); text-decoration: none; font-size: 0.85rem; }
 .foot-links a:hover { color: var(--ink); text-decoration: underline; }
-.foot-badge {
-  margin-top: 22px;
-}
-.foot-badge a {
-  display: inline-block;
-  line-height: 0;
-  border-radius: 4px;
-}
-.foot-badge img {
-  display: block;
-  width: 220px;
-  max-width: 100%;
-  height: auto;
-}
 .foot-bottom {
   display: flex;
   flex-wrap: wrap;
