@@ -2,7 +2,7 @@
 
 > 설치도 회원가입도 없이 브라우저에서 바로 쓰는 생활 도구, 공모전·경품·지원금 마감 정리, 무료 웹게임을 한 도메인에 모은 비공식 사이트. 입력한 값은 서버로 보내지 않고 브라우저 안에서만 처리한다.
 
-이 파일은 사이트 구조를 AI 도구에 알려 주기 위한 짧은 지도다. 각 페이지는 한 가지 일만 하고, 계산 결과가 어떻게 나왔는지 화면에 함께 적는다. 마지막 확인: 2026-12-18.
+이 파일은 사이트 구조를 AI 도구에 알려 주기 위한 짧은 지도다. 각 페이지는 한 가지 일만 하고, 계산 결과가 어떻게 나왔는지 화면에 함께 적는다. 마지막 확인: 2026-12-19.
 
 ## 시작점
 - [홈](https://tlschs10038.github.io/): 검색창, 이번 주 마감(공모전·경품·지원금), 12월 지원금 요약, 전체 도구·사이트·게임 목록.
@@ -13,14 +13,17 @@
 - [Indie Perks Radar](https://tlschs10038.github.io/grants/): 무료 AI API 크레딧, 클라우드 스타트업 크레딧, 오픈소스 지원금, 개발자 무료 티어 목록(영문). 항목마다 제공량, 자격, 시작 비용, 마감과 벤더 원문 링크를 적는다.
 
 ## 생활 계산기 (한국어 · /calc/)
-- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 11종.
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 14종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
 - [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/)
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
 - [자동차세](https://tlschs10038.github.io/calc/car-tax.html): 배기량·차령·차종으로 연간 자동차세와 1월 연납 할인 계산.
+- [취득세](https://tlschs10038.github.io/calc/acquisition-tax.html): 주택·차량 취득세와 농어촌특별세·지방교육세 계산.
+- [재산세](https://tlschs10038.github.io/calc/property-tax.html): 2026년분 기준 주택·토지 재산세와 세부담 상한 계산.
+- [혼인세액공제](https://tlschs10038.github.io/calc/marriage-tax-credit.html): 혼인신고 연도·부부 세액·생애 1회 여부로 실제 공제액 계산(2026-12-31 신고분까지).
 - [대출 이자](https://tlschs10038.github.io/calc/loan.html) · [예금·적금](https://tlschs10038.github.io/calc/savings.html)
 - [퇴직금](https://tlschs10038.github.io/calc/severance.html) · [시급·주휴수당](https://tlschs10038.github.io/calc/hourly.html) · [실업급여](https://tlschs10038.github.io/calc/unemployment.html)
-- [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html) · [중개보수](https://tlschs10038.github.io/calc/brokerage.html) · [연봉 실수령액(간단)](https://tlschs10038.github.io/calc/salary.html)
+- [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html) · [중개보수](https://tlschs10038.github.io/calc/brokerage.html)
 
 ## 영어권 무료 도구 (/tools/)
 - [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 14종. 파일은 서버에 올리지 않는다.
@@ -44,7 +47,7 @@
 ## AI 에이전트용 MCP 서버 (Korea Tools)
 - 엔드포인트: https://korea-tools.tlschs10038.workers.dev/mcp (Streamable HTTP, 인증 없음, 무료)
 - MCP Registry: io.github.tlschs10038/korea-tools
-- 도구 3개:
+- 도구 5개:
   - `korea_deadlines`: 한국 공모전·지원금·개발자 혜택 마감 조회 (키워드·분류·기간 필터, 원문 링크 포함)
   - `korea_net_salary`: 2026년 4대보험·소득세 반영 월 실수령액 계산
   - `korea_income_tax`: 연말정산·종합소득세 간이 계산
