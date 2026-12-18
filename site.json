@@ -2,23 +2,58 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-17",
+  "updated": "2026-12-18",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
-    {"name": "grants", "url": "https://tlschs10038.github.io/grants/data/feed.json", "page": "https://tlschs10038.github.io/grants/"},
-    {"name": "radar", "url": "https://tlschs10038.github.io/radar/data/feed.json", "page": "https://tlschs10038.github.io/radar/"}
+    {
+      "name": "grants",
+      "url": "https://tlschs10038.github.io/grants/data/feed.json",
+      "page": "https://tlschs10038.github.io/grants/"
+    },
+    {
+      "name": "radar",
+      "url": "https://tlschs10038.github.io/radar/data/feed.json",
+      "page": "https://tlschs10038.github.io/radar/"
+    }
   ],
   "pages": [
-    {"name": "생활 계산기 모음", "url": "https://tlschs10038.github.io/calc/"},
-    {"name": "연봉 실수령액", "url": "https://tlschs10038.github.io/calc/salary-net/"},
-    {"name": "연말정산 환급액", "url": "https://tlschs10038.github.io/calc/year-end-tax/"},
-    {"name": "종합소득세", "url": "https://tlschs10038.github.io/calc/income-tax.html"},
-    {"name": "자동차세", "url": "https://tlschs10038.github.io/calc/car-tax.html"},
-    {"name": "지원금 30초 필터", "url": "https://tlschs10038.github.io/support/"},
-    {"name": "지원금·혜택 목록", "url": "https://tlschs10038.github.io/grants/"},
-    {"name": "마감 레이더", "url": "https://tlschs10038.github.io/radar/"},
-    {"name": "무료 도구 모음", "url": "https://tlschs10038.github.io/tools/"}
+    {
+      "name": "생활 계산기 모음",
+      "url": "https://tlschs10038.github.io/calc/"
+    },
+    {
+      "name": "연봉 실수령액",
+      "url": "https://tlschs10038.github.io/calc/salary-net/"
+    },
+    {
+      "name": "연말정산 환급액",
+      "url": "https://tlschs10038.github.io/calc/year-end-tax/"
+    },
+    {
+      "name": "종합소득세",
+      "url": "https://tlschs10038.github.io/calc/income-tax.html"
+    },
+    {
+      "name": "자동차세",
+      "url": "https://tlschs10038.github.io/calc/car-tax.html"
+    },
+    {
+      "name": "지원금 30초 필터",
+      "url": "https://tlschs10038.github.io/support/"
+    },
+    {
+      "name": "지원금·혜택 목록",
+      "url": "https://tlschs10038.github.io/grants/"
+    },
+    {
+      "name": "마감 레이더",
+      "url": "https://tlschs10038.github.io/radar/"
+    },
+    {
+      "name": "무료 도구 모음",
+      "url": "https://tlschs10038.github.io/tools/"
+    }
   ],
   "mcp": {
     "name": "io.github.tlschs10038/korea-tools",
@@ -27,10 +62,28 @@
     "transport": "streamable-http",
     "auth": "none",
     "tools": [
-      {"name": "korea_deadlines", "description": "Korean contest/grant/developer-benefit deadlines with source links"},
-      {"name": "korea_net_salary", "description": "2026 Korean net salary calculator (four insurances and income tax)"},
-      {"name": "korea_income_tax", "description": "Korean year-end settlement and comprehensive income tax simplified calculator"}
-    ]
+      {
+        "name": "korea_deadlines",
+        "description": "Korean contest/grant/developer-benefit deadlines with source links"
+      },
+      {
+        "name": "korea_net_salary",
+        "description": "2026 Korean net salary calculator (four insurances and income tax)"
+      },
+      {
+        "name": "korea_income_tax",
+        "description": "Korean year-end settlement and comprehensive income tax simplified calculator"
+      },
+      {
+        "name": "korea_benefit_match",
+        "description": "Match Korean contests/grants to a profile (graduate student, developer, founder), interests and age"
+      },
+      {
+        "name": "korea_car_tax",
+        "description": "Korean automobile tax calculator (displacement, vehicle-age reduction, annual-payment discount, EV flat rate)"
+      }
+    ],
+    "version": "0.2.1"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing."
 }
