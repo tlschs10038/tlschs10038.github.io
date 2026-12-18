@@ -211,8 +211,7 @@
       rateInput.addEventListener('change', render);
     }
 
-    var resetBtn = $('#ltReset');
-    if (resetBtn) {
+    $$('#ltReset').forEach(function (resetBtn) {
       resetBtn.addEventListener('click', function () {
         days = copyDays(CFG.days);
         while (days.length < 7) days.push({ start: '', end: '', breakMinutes: '' });
@@ -220,16 +219,15 @@
         buildRows();
         render();
       });
-    }
+    });
 
-    var clearBtn = $('#ltClear');
-    if (clearBtn) {
+    $$('#ltClear').forEach(function (clearBtn) {
       clearBtn.addEventListener('click', function () {
         days = days.map(function () { return { start: '', end: '', breakMinutes: '' }; });
         buildRows();
         render();
       });
-    }
+    });
 
     buildRows();
     render();
@@ -295,8 +293,7 @@
       node.addEventListener('change', render);
     });
 
-    var resetBtn = $('#ltReset');
-    if (resetBtn) {
+    $$('#ltReset').forEach(function (resetBtn) {
       resetBtn.addEventListener('click', function () {
         fields.forEach(function (key) {
           var node = document.getElementById(key);
@@ -304,7 +301,7 @@
         });
         render();
       });
-    }
+    });
 
     render();
   }

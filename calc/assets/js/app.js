@@ -387,16 +387,17 @@
         insuredYears: toNumber(val(form, 'years'))
       });
 
+      var hasWage = r.monthlyWage > 0;
       setOut('mainLabel', '1일 구직급여');
-      setOut('main', F.comma(r.dailyBenefit));
+      setOut('main', hasWage ? F.comma(r.dailyBenefit) : '—');
       setOut('days', r.benefitDays + '일');
-      setOut('total', F.won(r.total));
+      setOut('total', hasWage ? F.won(r.total) : '—');
       setOut('dailyAvg', F.won(r.dailyAvg));
       setOut('sixty', F.won(r.sixty));
       setOut('floor', F.won(r.floor));
       setOut('cap', F.won(r.cap));
-      setOut('basis', r.basis);
-      setOut('monthly30', F.won(r.monthly30));
+      setOut('basis', hasWage ? r.basis : '—');
+      setOut('monthly30', hasWage ? F.won(r.monthly30) : '—');
 
       var messages = [];
       if (!r.monthlyWage) messages.push('퇴직 전 월평균 임금을 입력하세요.');
