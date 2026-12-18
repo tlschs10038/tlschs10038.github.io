@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "site": "https://tlschs10038.github.io/radar/",
-  "last_verified": "2026-12-18",
-  "last_verified_at": "2026-12-18T04:55:00+09:00",
-  "next_check": "2026-12-19",
+  "last_verified": "2026-12-19",
+  "last_verified_at": "2026-12-19T04:55:00+09:00",
+  "next_check": "2026-12-20",
   "categories": [
     {
       "id": "research",
@@ -62,7 +62,7 @@
         "학생인증",
         "AI"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "rda-agri-2027-1",
@@ -84,7 +84,7 @@
         "IRIS",
         "AI"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "kosaf-national-2027-1",
@@ -105,7 +105,7 @@
         "국가장학금",
         "학부"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "kosaf-work-2027-1",
@@ -126,7 +126,7 @@
         "학부",
         "등록금"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "msra-2027-joint-research",
@@ -148,7 +148,7 @@
         "AI",
         "공동연구"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "github-student-pack",
@@ -170,7 +170,7 @@
         "개발도구",
         "크레딧"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "azure-for-students",
@@ -191,7 +191,7 @@
         "클라우드",
         "크레딧"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "rust-1-100",
@@ -212,7 +212,7 @@
         "언어",
         "릴리스"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "python-3-15-3",
@@ -233,7 +233,7 @@
         "유지보수",
         "릴리스"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "node-24-24-0-lts",
@@ -254,7 +254,7 @@
         "LTS",
         "보안"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     },
     {
       "id": "kubernetes-1-38-0",
@@ -275,7 +275,7 @@
         "RC",
         "인프라"
       ],
-      "verified_at": "2026-12-18"
+      "verified_at": "2026-12-19"
     }
   ]
 }
