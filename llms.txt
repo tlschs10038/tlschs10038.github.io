@@ -47,13 +47,14 @@
 ## AI 에이전트용 MCP 서버 (Korea Tools)
 - 엔드포인트: https://korea-tools.tlschs10038.workers.dev/mcp (Streamable HTTP, 인증 없음, 무료)
 - MCP Registry: io.github.tlschs10038/korea-tools
-- 도구 5개:
+- 도구 6개:
   - `korea_deadlines`: 한국 공모전·지원금·개발자 혜택 마감 조회 (키워드·분류·기간 필터, 원문 링크 포함)
   - `korea_net_salary`: 2026년 4대보험·소득세 반영 월 실수령액 계산
   - `korea_income_tax`: 연말정산·종합소득세 간이 계산
   - `korea_benefit_match`: 프로필(대학원생·개발자·창업자 등)·관심사·나이로 신청 가능한 공모전·지원금 매칭
   - `korea_car_tax`: 자동차세 계산 (배기량·차령 경감·교육세·연납 할인, 전기차 정액)
-- 버전: 0.2.1 (도구 5개)
+  - `korea_deadline_digest`: 이번 주·2주·30일 구간별 공모전·지원금 마감 요약 (남은 일수·다음 행동 포함)
+- 버전: 0.3.0 (도구 6개)
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
 
 ## 구조화 데이터 (JSON)
