@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-18",
+  "updated": "2026-12-19",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -81,9 +81,13 @@
       {
         "name": "korea_car_tax",
         "description": "Korean automobile tax calculator (displacement, vehicle-age reduction, annual-payment discount, EV flat rate)"
+      },
+      {
+        "name": "korea_deadline_digest",
+        "description": "Korean contest/grant deadline digest for next 7/14/30 days with days left and next action"
       }
     ],
-    "version": "0.2.1"
+    "version": "0.3.1"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing."
 }
