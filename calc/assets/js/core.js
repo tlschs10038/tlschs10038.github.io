@@ -22,7 +22,8 @@
     taxFreeMealMax: 200000,     /* 식대 비과세 한도 (월) */
     personalDeduction: 1500000, /* 인적공제 1인당 (연) */
     standardCredit: 130000,     /* 표준세액공제 (연) */
-    minimumWage: 10320,         /* 2026년 최저임금 (시급) */
+    minimumWage: 10320,         /* 2026년 최저임금 (시급) — 실업급여 하한액 기준 */
+    minimumWage2027: 10700,     /* 2027년 최저임금 (시급, 고용노동부고시 제2026-60호, 2027.1.1 적용) */
     weeksPerMonth: 365 / 7 / 12,
     /* 2026년 구직급여(실업급여) — 2026.1.1 이후 이직자 기준 */
     jobseekerCap: 68100,        /* 1일 상한액 (기초일액 상한 113,500원의 60%) */
@@ -406,8 +407,8 @@
       monthlyHours: monthlyHours,
       monthlyPay: monthlyPay,
       annualPay: monthlyPay * 12,
-      belowMinimum: wage > 0 && wage < RATES.minimumWage,
-      minimumWage: RATES.minimumWage
+      belowMinimum: wage > 0 && wage < RATES.minimumWage2027,
+      minimumWage: RATES.minimumWage2027
     };
   }
 

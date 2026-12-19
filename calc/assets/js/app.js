@@ -375,7 +375,7 @@
 
       var messages = [];
       if (!r.eligible) messages.push('주 소정근로시간이 15시간 미만이라 주휴수당이 없습니다.');
-      if (r.belowMinimum) messages.push('2026년 최저임금 ' + F.won(r.minimumWage) + '보다 낮습니다. 근로계약서를 확인해 보세요.');
+      if (r.belowMinimum) messages.push('2027년 최저임금 ' + F.won(r.minimumWage) + '보다 낮습니다. 근로계약서를 확인해 보세요.');
       warn(qs('[data-warn]'), messages.join(' '));
     },
 

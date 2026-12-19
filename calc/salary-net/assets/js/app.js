@@ -122,9 +122,9 @@
     var body = $('salaryBody');
     var frag = document.createDocumentFragment();
     frag.appendChild(row('세전 월급', r.mealExempt > 0 ? '식대 ' + man(r.mealExempt) + ' 비과세 제외' : '연봉 ÷ 12', r.monthlyGross, 'total'));
-    frag.appendChild(row('국민연금', '4.75% · 기준소득월액 상한 659만', r.pension, '', 'minus'));
+    frag.appendChild(row('국민연금', '5.0% · 기준소득월액 상한 659만', r.pension, '', 'minus'));
     frag.appendChild(row('건강보험', '3.595% (총 7.19%의 절반)', r.health, '', 'minus'));
-    frag.appendChild(row('장기요양보험', '건강보험료의 13.14%', r.ltc, '', 'minus'));
+    frag.appendChild(row('장기요양보험', '건강보험료의 13.90%', r.ltc, '', 'minus'));
     frag.appendChild(row('고용보험', '실업급여 0.9%', r.employment, '', 'minus'));
     frag.appendChild(row('소득세', '간이세액 기준 추정', r.incomeTax, '', 'minus'));
     frag.appendChild(row('지방소득세', '소득세의 10%', r.localTax, '', 'minus'));
@@ -136,7 +136,7 @@
 
     $('annualNote').textContent =
       '연간 실수령 ' + won(r.netAnnual) + ' · 연간 공제 ' + won(r.monthlyDeduction * 12) +
-      '. 계산은 2026년 요율 기준이며, 회사의 간이세액표 선택 비율에 따라 실제 원천징수와 1~3만 원 차이가 날 수 있습니다.';
+      '. 계산은 2027년 요율 기준이며, 회사의 간이세액표 선택 비율에 따라 실제 원천징수와 1~3만 원 차이가 날 수 있습니다.';
   }
 
   function renderCompare(c) {
