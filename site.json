@@ -117,9 +117,17 @@
       {
         "name": "korea_minimum_wage",
         "description": "Korean minimum wage 2026/2027 and weekly holiday pay"
+      },
+      {
+        "name": "korea_severance",
+        "description": "Korean severance pay and retirement income tax (after tax) simplified estimate"
+      },
+      {
+        "name": "korea_annual_leave",
+        "description": "Korean annual leave days (Labor Standards Act art. 60) and unused-leave pay simplified estimate"
       }
     ],
-    "version": "0.5.5"
+    "version": "0.6.0"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing."
 }
