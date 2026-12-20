@@ -121,9 +121,9 @@ function render(result) {
 
   els.insuranceRows.innerHTML = insurance.total > 0
     ? [
-      ['국민연금 (4.5%)', insurance.pension],
-      ['건강보험 (3.545%)', insurance.health],
-      ['장기요양 (0.4591%)', insurance.ltc],
+      ['국민연금 (4.75%)', insurance.pension],
+      ['건강보험 (3.595%)', insurance.health],
+      ['장기요양 (0.4724%)', insurance.ltc],
       ['고용보험 (0.9%)', insurance.employment]
     ].map(([k, v]) => `<div class="kv"><dt>${k}</dt><dd>${won(v)}</dd></div>`).join('')
     : '<p class="mini-note">근로소득이 없으면 4대보험이 붙지 않습니다. 기타소득은 8.8% 원천징수로 끝납니다.</p>';

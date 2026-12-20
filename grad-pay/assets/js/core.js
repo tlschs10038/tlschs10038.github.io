@@ -10,9 +10,9 @@ export const YEAR = 2026;
 
 /* 2026년 근로자 부담 요율(추정) -------------------------------------------- */
 export const RATES = {
-  pension: 0.045,      // 국민연금 9% 중 근로자 4.5%
-  health: 0.03545,     // 건강보험 7.09% 중 근로자 3.545%
-  ltc: 0.004591,       // 장기요양 0.9182% 중 근로자 0.4591%
+  pension: 0.0475,     // 국민연금 9.5% 중 근로자 4.75% (2026년)
+  health: 0.03595,     // 건강보험 7.19% 중 근로자 3.595% (2026년)
+  ltc: 0.004724,       // 장기요양 0.9448% 중 근로자 0.4724% (2026년, 건강보험료의 13.14%)
   employment: 0.009,   // 고용보험 1.8% 중 근로자 0.9%
   otherWithholding: 0.088, // 기타소득 8.8% (소득세 8% + 지방소득세 0.8%)
   localRate: 0.1
@@ -143,13 +143,15 @@ function round10(v) {
    otherIncomeAnnual: 기타소득금액(연, 필요경비 차감 후)
    dependents: 본인 외 부양가족 수
    반환값은 소득세·지방소득세를 포함한 결정세액. */
-export function annualTax({ workAnnual = 0, otherIncomeAnnual = 0, dependents = 0 } = {}) {
+export function annualTax({ workAnnual = 0, otherIncomeAnnual = 0, dependents = 0, employment = false } = {}) {
   const work = num(workAnnual);
   const other = num(otherIncomeAnnual);
   const dep = clamp(Math.round(num(dependents)), 0, 10);
   const wDed = workIncomeDeduction(work);
   const pensionDed = work * RATES.pension;
   const healthDed = work * (RATES.health + RATES.ltc);
+  /* 고용보험료 본인부담분도 건강·장기요양과 함께 특별소득공제(보험료) 전액 공제 대상이다. */
+  const employmentDed = employment ? work * RATES.employment : 0;
   const basic = BASIC_DEDUCTION * (1 + dep);
 
   const aggregateIncome = Math.max(0, work - wDed) + other;
@@ -157,10 +159,11 @@ export function annualTax({ workAnnual = 0, otherIncomeAnnual = 0, dependents = 
     work: wDed,
     pension: pensionDed,
     health: healthDed,
+    employment: employmentDed,
     basic
   };
-  const totalDeduction = wDed + pensionDed + healthDed + basic;
-  const taxBase = Math.max(0, Math.floor((aggregateIncome - (pensionDed + healthDed + basic)) / 1000) * 1000);
+  const totalDeduction = wDed + pensionDed + healthDed + employmentDed + basic;
+  const taxBase = Math.max(0, Math.floor((aggregateIncome - (pensionDed + healthDed + employmentDed + basic)) / 1000) * 1000);
   const { tax: calculated, rate } = progressiveTax(taxBase);
   const creditWork = workTaxCredit(work, calculated);
   const creditStandard = calculated > 0 ? Math.min(STANDARD_TAX_CREDIT, calculated) : 0;
@@ -301,7 +304,7 @@ export function calculate(input = {}) {
   const workAnnual = taxableWork * 12;
   const otherGrossAnnual = taxableOther * 12;
   const otherIncomeAnnual = otherGrossAnnual * 0.4; // 기타소득 필요경비 60% 가정
-  const workOnly = annualTax({ workAnnual, otherIncomeAnnual: 0, dependents });
+  const workOnly = annualTax({ workAnnual, otherIncomeAnnual: 0, dependents, employment });
   const monthlyWorkTax = workOnly.totalTax / 12;
   const monthlyOtherTax = taxableOther * RATES.otherWithholding;
 
@@ -309,7 +312,7 @@ export function calculate(input = {}) {
   const netMonthly = gross - insurance.total - withholdingMonthly;
   const netAnnual = netMonthly * 12;
 
-  const combined = annualTax({ workAnnual, otherIncomeAnnual, dependents });
+  const combined = annualTax({ workAnnual, otherIncomeAnnual, dependents, employment });
   const withheldAnnual = workOnly.totalTax + otherGrossAnnual * RATES.otherWithholding;
   /* settlement = 결정세액 − 원천징수. +면 5월에 더 내고, -면 돌려받는다. */
   const settlement = combined.totalTax - withheldAnnual;
@@ -331,7 +334,7 @@ export function calculate(input = {}) {
     if (type === 'work') {
       const ins = fourInsurance(compareBase, { employment });
       const annualWork = compareBase * 12;
-      const tax = annualTax({ workAnnual: annualWork, otherIncomeAnnual: 0, dependents });
+      const tax = annualTax({ workAnnual: annualWork, otherIncomeAnnual: 0, dependents, employment });
       const monthlyTax = tax.totalTax / 12;
       return { type, label: '근로소득', gross: compareBase, net: compareBase - ins.total - monthlyTax, deductions: ins.total + monthlyTax };
     }
