@@ -14,14 +14,25 @@
       "transport": "streamable-http",
       "auth": "none",
       "price": "free",
-      "tools": 14,
+      "tools": 24,
       "topics": [
         "korea tax",
         "net salary",
         "benefits",
         "contest deadlines",
-        "holidays"
-      ]
+        "holidays",
+        "loan",
+        "savings",
+        "rent conversion",
+        "brokerage fee",
+        "marriage tax credit",
+        "capital gains tax",
+        "social insurance",
+        "year-end settlement",
+        "jeonse safety",
+        "graduate student pay"
+      ],
+      "version": "0.7.0"
     },
     {
       "name": "global-format-tools",

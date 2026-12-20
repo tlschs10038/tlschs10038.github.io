@@ -125,9 +125,49 @@
       {
         "name": "korea_annual_leave",
         "description": "Korean annual leave days (Labor Standards Act art. 60) and unused-leave pay simplified estimate"
+      },
+      {
+        "name": "korea_loan",
+        "description": "Loan repayment (equal/principal/bullet) simplified calculation"
+      },
+      {
+        "name": "korea_savings",
+        "description": "Deposit/installment savings maturity after 15.4% interest tax"
+      },
+      {
+        "name": "korea_rent_conversion",
+        "description": "Jeonse-monthly rent conversion with legal cap check"
+      },
+      {
+        "name": "korea_brokerage",
+        "description": "Housing brokerage fee cap (sale/lease)"
+      },
+      {
+        "name": "korea_marriage_tax_credit",
+        "description": "Marriage tax credit (2024-2026, up to KRW 500k each)"
+      },
+      {
+        "name": "korea_capital_gains_tax",
+        "description": "Housing capital gains tax simplified estimate (not tax advice)"
+      },
+      {
+        "name": "korea_social_insurance",
+        "description": "Four major insurance premiums, worker + employer (excl. industrial accident)"
+      },
+      {
+        "name": "korea_year_end_settlement",
+        "description": "Year-end settlement detailed simplified estimate (card/pension/rent/child credits)"
+      },
+      {
+        "name": "korea_lease_safety",
+        "description": "Jeonse safety ratios and HUG numeric criteria incl. 126% rule (not a guarantee)"
+      },
+      {
+        "name": "korea_grad_pay",
+        "description": "Graduate student pay simplified estimate (work/other/exempt, May settlement, EITC estimate)"
       }
     ],
-    "version": "0.6.3"
+    "version": "0.7.0"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing.",
   "agent_manifest": "https://tlschs10038.github.io/agent-manifest.json"
