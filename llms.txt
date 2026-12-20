@@ -55,13 +55,13 @@
 - 엔드포인트: https://korea-tools.tlschs10038.workers.dev/mcp (Streamable HTTP, 인증 없음, 무료)
 - MCP Registry: io.github.tlschs10038/korea-tools
 - 도구 14개:
-  - `korea_deadlines`: 한국 공모전·지원금·개발자 혜택 마감 조회 (키워드·분류·기간 필터, 원문 링크 포함)
+  - `korea_deadlines`: 한국 공모전·지원금·개발자 혜택 마감 조회 (키워드·분류(ai-credits·cloud·credits·dev-tools·grants·research)·기간 필터, 원문 링크 포함)
   - `korea_net_salary`: 2026년 4대보험·소득세 반영 월 실수령액 계산
   - `korea_income_tax`: 연말정산·종합소득세 간이 계산
   - `korea_benefit_match`: 프로필·관심사·나이로 신청 가능한 공모전·지원금 매칭
   - `korea_car_tax`: 자동차세 계산
-  - `korea_deadline_digest`: 이번 주·2주·30일 구간별 마감 요약
-  - `korea_holidays`: 2026~2027 공휴일·대체공휴일·영업일 계산
+  - `korea_deadline_digest`: 이번 주·2주·30일·31~90일 구간별 마감 요약
+  - `korea_holidays`: 2026~2027 공휴일·대체공휴일·영업일 계산 (실제 날짜만, 영업일은 2026~2027 구간만)
   - `korea_vat`: 부가가치세 10% 계산·역산
   - `korea_property_tax`: 2026년분 주택 재산세 간이 계산
   - `korea_acquisition_tax`: 주택 취득세 간이 계산
@@ -69,7 +69,8 @@
   - `korea_minimum_wage`: 최저임금 2026/2027·주휴수당 월 환산
   - `korea_severance`: 퇴직금·퇴직소득세 세후 간이 계산 (입사일·마지막 근무일·월급여)
   - `korea_annual_leave`: 연차 개수(근로기준법 제60조)·미사용 연차수당 간이 계산
-- 버전: 0.6.0 (도구 14개)
+- 버전: 0.6.1 (도구 14개)
+- 입력 제약: 스키마에 최소·최대·기본값이 있고, 잘못된 값·없는 날짜(예: 2027-02-30)는 사용 예시를 안내하며 거절합니다.
 - 개인정보를 입력하지 마세요. 입력값은 결과 반환에만 처리하고 서버에 저장하지 않으며, 사용 통계는 도구명만 셉니다.
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
 
