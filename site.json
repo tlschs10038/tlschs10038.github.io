@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-19",
+  "updated": "2026-12-20",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -64,30 +64,54 @@
     "tools": [
       {
         "name": "korea_deadlines",
-        "description": "Korean contest/grant/developer-benefit deadlines with source links"
-      },
-      {
-        "name": "korea_net_salary",
-        "description": "2026 Korean net salary calculator (four insurances and income tax)"
-      },
-      {
-        "name": "korea_income_tax",
-        "description": "Korean year-end settlement and comprehensive income tax simplified calculator"
-      },
-      {
-        "name": "korea_benefit_match",
-        "description": "Match Korean contests/grants to a profile (graduate student, developer, founder), interests and age"
-      },
-      {
-        "name": "korea_car_tax",
-        "description": "Korean automobile tax calculator (displacement, vehicle-age reduction, annual-payment discount, EV flat rate)"
+        "description": "Upcoming Korean contest, grant, and developer-benefit deadlines with filters, days_left, next_action, and source links"
       },
       {
         "name": "korea_deadline_digest",
-        "description": "Korean contest/grant deadline digest for next 7/14/30 days with days left and next action"
+        "description": "Deadlines grouped by 7/14/30-day windows"
+      },
+      {
+        "name": "korea_benefit_match",
+        "description": "Match a profile, interests, and age to benefits worth checking"
+      },
+      {
+        "name": "korea_net_salary",
+        "description": "Monthly take-home pay in Korea (2026 social insurance + income tax)"
+      },
+      {
+        "name": "korea_income_tax",
+        "description": "Simplified year-end tax settlement / comprehensive income tax estimate"
+      },
+      {
+        "name": "korea_car_tax",
+        "description": "Korean car tax by displacement, vehicle age, and prepayment discount"
+      },
+      {
+        "name": "korea_holidays",
+        "description": "Korean public holidays 2026-2027 and business-day calculation"
+      },
+      {
+        "name": "korea_vat",
+        "description": "Korean VAT 10% calculation and reverse calculation"
+      },
+      {
+        "name": "korea_property_tax",
+        "description": "Korean housing property tax (2026) simplified estimate"
+      },
+      {
+        "name": "korea_acquisition_tax",
+        "description": "Korean housing acquisition tax simplified estimate"
+      },
+      {
+        "name": "korea_unemployment",
+        "description": "Korean unemployment benefit (2026) simplified estimate"
+      },
+      {
+        "name": "korea_minimum_wage",
+        "description": "Korean minimum wage 2026/2027 and weekly holiday pay"
       }
     ],
-    "version": "0.3.1"
+    "version": "0.5.0"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing."
 }
