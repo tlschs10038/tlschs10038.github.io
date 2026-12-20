@@ -1,0 +1,213 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//tlschs10038.github.io//deadlines//KO
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:한국 지원금·공모전 마감 (tlschs10038)
+X-WR-TIMEZONE:Asia/Seoul
+REFRESH-INTERVAL;VALUE=DURATION:P1D
+X-PUBLISHED-TTL:P1D
+BEGIN:VEVENT
+UID:woonhae-2027-2@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20261228
+DTEND;VALUE=DATE:20261229
+SUMMARY:[마감] 운해장학재단 2027년 제2기 학술연구지원사
+ 업
+DESCRIPTION:과제당 1억 원(제세공과금 8.8% 공제 후\, 선정 
+ 시 50%·완료 시 50%) / 국내 대학원에 재학 중인 대학원생
+ (전공 제한 없음)\n원문: http://woonhaefoundation.org/kor/informat
+ ion/scholarship_notice.html?bbsData=bm89MTY4MDQ%3D%7C%7C&code=sub04_01&mo
+ de=view&p=&page=1&subcode=\n비공식 정리입니다. 신청 전 원문
+ 에서 마감·자격을 반드시 확인하세요.\n전체 목록: https
+ ://tlschs10038.github.io/radar/?utm_source=ics&utm_medium=calendar&utm_ca
+ mpaign=deadlines
+URL:http://woonhaefoundation.org/kor/information/scholarship_notice.html?b
+ bsData=bm89MTY4MDQ%3D%7C%7C&code=sub04_01&mode=view&p=&page=1&subcode=
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: 운해장학재단 2027년 제2기 학술연구
+ 지원사업
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:google-ai-plus-student@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:[마감] Google AI Plus 학생 요금제 1년 무료
+DESCRIPTION:월 7\,500원 요금제 1년 무료(약 9만 원 상당) / 만
+  18세 이상 대학(원)생. 개인 Gmail 계정과 SheerID 학생 인
+ 증이 필요하다.\n원문: https://gemini.google/kr/students/?hl=ko\n
+ 비공식 정리입니다. 신청 전 원문에서 마감·자격을 반
+ 드시 확인하세요.\n전체 목록: https://tlschs10038.github.io/rad
+ ar/?utm_source=ics&utm_medium=calendar&utm_campaign=deadlines
+URL:https://gemini.google/kr/students/?hl=ko
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: Google AI Plus 학생 요금제 1년 무료
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:google-one-ai-student@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20261231
+DTEND;VALUE=DATE:20270101
+SUMMARY:[마감] Google One AI plan — 12 months free for students
+DESCRIPTION:12 months at no charge (the plan included depends on your coun
+ try) / 18 or over\, enrolled at a higher-education institution\, personal
+  Google account\, SheerID student verification and a Google Payments acco
+ unt with a qualifying payment method.\n원문: https://one.google.com/off
+ er/studentoffer8\n비공식 정리입니다. 신청 전 원문에서 마
+ 감·자격을 반드시 확인하세요.\n전체 목록: https://tlschs1
+ 0038.github.io/radar/?utm_source=ics&utm_medium=calendar&utm_campaign=dea
+ dlines
+URL:https://one.google.com/offer/studentoffer8
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: Google One AI plan — 12 months free for stude
+ nts
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:nlnet-open-call@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270103
+DTEND;VALUE=DATE:20270104
+SUMMARY:[마감] NLnet — €5\,000 to €50\,000 for open projects
+DESCRIPTION:€5\,000–€50\,000 for a first grant / Projects that relea
+ se their work under open licences and follow open standards. EU-supported
+  funds require a strong European dimension\, usually applicants from Hori
+ zon Europe-eligible countries.\n원문: https://nlnet.nl/propose/\n비공
+ 식 정리입니다. 신청 전 원문에서 마감·자격을 반드시 
+ 확인하세요.\n전체 목록: https://tlschs10038.github.io/radar/?utm
+ _source=ics&utm_medium=calendar&utm_campaign=deadlines
+URL:https://nlnet.nl/propose/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: NLnet — €5\,000 to €50\,000 for open proj
+ ects
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kaggle-agent-harness@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:[마감] Google Agent Harness — $400\,000 prize on Kaggle
+DESCRIPTION:$400\,000 total — $250\,000 / $100\,000 / $50\,000 / A Kaggl
+ e account. Age and country limits are set by the competition rules on the
+  page.\n원문: https://www.kaggle.com/competitions/physical-engineerings
+ -last-exam\n비공식 정리입니다. 신청 전 원문에서 마감·
+ 자격을 반드시 확인하세요.\n전체 목록: https://tlschs10038.
+ github.io/radar/?utm_source=ics&utm_medium=calendar&utm_campaign=deadline
+ s
+URL:https://www.kaggle.com/competitions/physical-engineerings-last-exam
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: Google Agent Harness — $400\,000 prize on Kag
+ gle
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:rda-agri-2027-1@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270105
+DTEND;VALUE=DATE:20270106
+SUMMARY:[마감] 2027년 농촌진흥청 농업과학기술 연구개발
+ 사업 신규과제 1차 공모
+DESCRIPTION:2027년 369억 원(총 2\,004억 원\, 78과제) / 국가연
+ 구개발혁신법상 연구개발기관(대학·연구소·기업). 주
+ 관기관 승인까지 완료해야 접수된다.\n원문: https://www.ir
+ is.go.kr/contents/retrieveBsnsAncmView.do?ancmId=025097\n비공식 정리
+ 입니다. 신청 전 원문에서 마감·자격을 반드시 확인하
+ 세요.\n전체 목록: https://tlschs10038.github.io/radar/?utm_source=i
+ cs&utm_medium=calendar&utm_campaign=deadlines
+URL:https://www.iris.go.kr/contents/retrieveBsnsAncmView.do?ancmId=025097
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: 2027년 농촌진흥청 농업과학기술 연
+ 구개발사업 신규과제 1차 공모
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kosaf-national-2027-1@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:[마감] 2027학년도 1학기 국가장학금 1차 신청
+DESCRIPTION:소득구간별 등록금 지원. 기초·차상위와 일부 
+ 다자녀는 전액 지원 대상이다. / 국내 대학 재학생·신
+ 입생(입학 예정자)·편입생·재입학생·복학생\n원문: htt
+ ps://www.kosaf.go.kr/ko/info.do?mode=view&naviParam=DN%2C08%2C02%2C00&pg=
+ press01_02&seqNo=21553\n비공식 정리입니다. 신청 전 원문에
+ 서 마감·자격을 반드시 확인하세요.\n전체 목록: https://
+ tlschs10038.github.io/radar/?utm_source=ics&utm_medium=calendar&utm_campa
+ ign=deadlines
+URL:https://www.kosaf.go.kr/ko/info.do?mode=view&naviParam=DN%2C08%2C02%2C
+ 00&pg=press01_02&seqNo=21553
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: 2027학년도 1학기 국가장학금 1차 신
+ 청
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:kosaf-work-2027-1@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270107
+DTEND;VALUE=DATE:20270108
+SUMMARY:[마감] 2027년 1학기 1차 국가근로장학금 신청
+DESCRIPTION:근로 시간에 따라 지급(기관별 시급·근로 시간
+ 이 다르다) / 2027년 사업 참여 대학의 학부 재학생과 신(
+ 편)입생. 소속 대학이 정해지지 않은 신입생은 2차 기간
+ 을 쓴다.\n원문: https://www.kosaf.go.kr/ko/notice.do?ctgrId1=0000000
+ 002&mode=view&seqNo=21507\n비공식 정리입니다. 신청 전 원문
+ 에서 마감·자격을 반드시 확인하세요.\n전체 목록: https
+ ://tlschs10038.github.io/radar/?utm_source=ics&utm_medium=calendar&utm_ca
+ mpaign=deadlines
+URL:https://www.kosaf.go.kr/ko/notice.do?ctgrId1=0000000002&mode=view&seqN
+ o=21507
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: 2027년 1학기 1차 국가근로장학금 신
+ 청
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:msra-2027-joint-research@tlschs10038.github.io
+DTSTAMP:20261220T150000Z
+DTSTART;VALUE=DATE:20270115
+DTEND;VALUE=DATE:20270116
+SUMMARY:[마감] 2027년 마이크로소프트연구소 공동연구 프
+ 로젝트 공모
+DESCRIPTION:총 30억 원\, 25~30개 과제(과제당 9천만~1억 8천만
+  원) / 국내 IT 관련 학과 대학원 전일제 석·박사과정생 
+ 2~5명과 지도교수로 팀 구성(한국 국적 내국인)\n원문: ht
+ tps://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7%88%E
+ C%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%AC%EC
+ %86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%A5%EC
+ %9D%84-%EC%9C%84%ED%95%9C/?lang=ko\n비공식 정리입니다. 신청 전
+  원문에서 마감·자격을 반드시 확인하세요.\n전체 목록
+ : https://tlschs10038.github.io/radar/?utm_source=ics&utm_medium=calendar
+ &utm_campaign=deadlines
+URL:https://news.microsoft.com/source/asia/2026/12/10/2027%EB%85%84-%EB%A7
+ %88%EC%9D%B4%ED%81%AC%EB%A1%9C%EC%86%8C%ED%94%84%ED%8A%B8%EC%97%B0%EA%B5%
+ AC%EC%86%8C%EC%99%80-%EA%B3%B5%EB%8F%99%EC%97%B0%EA%B5%AC%ED%98%91%EB%A0%
+ A5%EC%9D%84-%EC%9C%84%ED%95%9C/?lang=ko
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:내일 마감: 2027년 마이크로소프트연구소 공동
+ 연구 프로젝트 공모
+TRIGGER:-P1D
+END:VALARM
+END:VEVENT
+END:VCALENDAR

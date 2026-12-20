@@ -4,6 +4,14 @@ Small free tools, one page each, served straight from GitHub Pages. No build ste
 
 The point of the project is narrower than "a tools site": a page should finish one job and then get out of the way. No sign-up wall, no upload to someone's server, no watermark, and every number shows how it got there.
 
+[![오늘의 한국 마감](https://tlschs10038.github.io/today.svg)](https://tlschs10038.github.io/radar/?utm_source=readme-card&utm_medium=readme&utm_campaign=deadline-card)
+
+**Deadline calendar — subscribe once, get reminded the day before.** Korean grants, scholarships and contest deadlines from `/radar/` and `/grants/` as a subscribable calendar (updates daily, no account, nothing collected):
+
+- Subscribe: `webcal://tlschs10038.github.io/deadlines.ics` (or add the [https URL](https://tlschs10038.github.io/deadlines.ics) as a calendar subscription in Google/Apple Calendar)
+- Embed the card above in your own README: `[![오늘의 한국 마감](https://tlschs10038.github.io/today.svg)](https://tlschs10038.github.io/radar/?utm_source=readme-card&utm_medium=readme&utm_campaign=deadline-card)`
+- Unofficial summaries only — always confirm the deadline and eligibility at the original source linked in each event before applying.
+
 ## What is here
 
 **English tools — `/tools/`**
