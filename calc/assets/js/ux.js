@@ -181,3 +181,65 @@
   window.addEventListener('scroll', function () { top.hidden = window.scrollY < 800; }, { passive: true });
   top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); });
 })();
+/* 금액 단위 환산 힌트 (2026-12-21 loop2)
+   만원 단위 입력 60000이 6억원인지 눈으로 바로 확인하게 한다.
+   0 개수 실수(6000 vs 60000) 방지용. 값을 저장·전송하지 않는다. */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.textContent = '.unit-hint{display:block;margin-top:.25rem;font-size:.85rem;font-weight:600;color:var(--accent,#2563eb)}';
+  document.head.appendChild(st);
+
+  function commas(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+  // 원 금액 -> "5억 2,500만원" / "5,000만원" (만원 미만은 버림 표기 없이 원 단위)
+  function fmtWon(won) {
+    if (won < 10000) return commas(won) + '원';
+    var man = Math.floor(won / 10000), rest = won % 10000;
+    var eok = Math.floor(man / 10000), manRest = man % 10000;
+    var s = '';
+    if (eok) s += commas(eok) + '억';
+    if (manRest) s += (s ? ' ' : '') + commas(manRest) + '만원';
+    else if (eok) s += '원';
+    if (rest) s += ' ' + commas(rest) + '원';
+    return s;
+  }
+
+  var refreshers = [];
+  Array.prototype.forEach.call(document.querySelectorAll('input[inputmode="numeric"]'), function (input, idx) {
+    var field = input.closest('.field') || input.closest('label') || input.parentNode;
+    if (!field) return;
+    var unitEl = field.querySelector('.unit');
+    var unit = unitEl ? unitEl.textContent.trim() : '';
+    if (unit !== '만원' && unit !== '원') return;
+    if (field.querySelector('.unit-hint')) return;
+    var hint = document.createElement('span');
+    hint.className = 'unit-hint';
+    hint.hidden = true;
+    hint.id = 'unit-hint-' + (input.id || idx);
+    var fbox = input.closest('.fbox');
+    if (fbox && fbox.parentNode === field) field.insertBefore(hint, fbox.nextSibling);
+    else field.appendChild(hint);
+    var desc = input.getAttribute('aria-describedby');
+    input.setAttribute('aria-describedby', desc ? desc + ' ' + hint.id : hint.id);
+
+    function refresh() {
+      var raw = input.value.replace(/[^0-9.]/g, '');
+      var v = parseFloat(raw);
+      if (!raw || isNaN(v) || v <= 0) { hint.hidden = true; hint.textContent = ''; return; }
+      var won = unit === '만원' ? Math.round(v * 10000) : Math.round(v);
+      // 만원 입력은 억 단위부터만 보여준다 (5,000만원 -> "= 5,000만원"은 중복)
+      if (unit === '만원' && won < 100000000) { hint.hidden = true; hint.textContent = ''; return; }
+      if (unit === '원' && won < 10000) { hint.hidden = true; hint.textContent = ''; return; }
+      hint.textContent = '= ' + fmtWon(won);
+      hint.hidden = false;
+    }
+    input.addEventListener('input', refresh);
+    input.addEventListener('change', refresh);
+    refreshers.push(refresh);
+    refresh();
+  });
+  // 초기화·탭 전환 버튼이 값을 바꿔도 힌트가 따라가게
+  document.addEventListener('click', function () {
+    setTimeout(function () { refreshers.forEach(function (r) { r(); }); }, 0);
+  });
+})();

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공고문 붙여넣기 진단 — 마감일·서류·자격 한 번에 추출</title>
+<meta name="description" content="지원금·공모전 공고문을 붙여넣으면 마감일과 D-day, 금액, 자격 신호, 준비 서류를 브라우저 안에서만 추출해 체크리스트와 캘린더 파일로 만들어 드립니다. 입력 내용은 서버로 전송되지 않습니다.">
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1HFLSVLFFR');
+</script>
+<link rel="canonical" href="https://tlschs10038.github.io/tools/announcement-check/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="공고문 붙여넣기 진단 — 마감일·서류·자격 한 번에 추출">
+<meta property="og:description" content="공고문을 붙여넣으면 마감일·D-day·금액·자격 신호·준비 서류를 브라우저 안에서만 추출합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/announcement-check/">
+<style>
+  body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6;margin:0;color:#1a1a1a;background:#fff}
+  main{max-width:760px;margin:0 auto;padding:20px 16px 48px}
+  h1{font-size:1.5rem;line-height:1.35}
+  textarea{width:100%;min-height:180px;box-sizing:border-box;padding:12px;font-size:1rem;border:1px solid #999;border-radius:8px}
+  input[type=text]{width:100%;box-sizing:border-box;padding:10px;font-size:1rem;border:1px solid #999;border-radius:8px;margin-bottom:10px}
+  button{font-size:1rem;padding:10px 16px;border-radius:8px;border:1px solid #555;background:#f4f4f4;cursor:pointer;margin:4px 4px 4px 0}
+  button.primary{background:#14532d;color:#fff;border-color:#14532d;font-weight:700}
+  button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px solid #2563eb;outline-offset:2px}
+  .card{border:1px solid #ddd;border-radius:10px;padding:14px 16px;margin:14px 0}
+  .dday{font-size:1.6rem;font-weight:800}
+  .warn{background:#fff7e6;border:1px solid #e5a100;border-radius:8px;padding:10px 14px}
+  .privacy{background:#eef7ee;border:1px solid #9db89d;border-radius:8px;padding:10px 14px}
+  li{margin:4px 0}
+  @media (prefers-color-scheme:dark){body{background:#141414;color:#eee}.card{border-color:#444}button{background:#2a2a2a;color:#eee}.warn{background:#3a2f14}.privacy{background:#1d2b1d}}
+</style>
+</head>
+<body>
+<nav aria-label="사이트 이동" style="max-width:760px;margin:0 auto;padding:14px 16px 0"><a href="/">← 전체 도구</a> · <a href="../">도구 모음</a> · <a href="/calc/">계산기</a></nav>
+<main>
+  <h1>공고문 붙여넣기 진단</h1>
+  <p>지원금·공모전·장학금 공고문은 길고, 정작 중요한 <strong>마감일·금액·자격·준비 서류</strong>는 본문 곳곳에 흩어져 있습니다. 공고문 텍스트를 아래에 붙여넣으면 이 페이지가 마감일과 D-day, 금액, 자격 신호, 준비 서류를 뽑아 체크리스트로 정리하고, 마감 전날 알림이 울리는 캘린더 파일(.ics)까지 만들어 드립니다.</p>
+  <p class="privacy"><strong>개인정보 안내:</strong> 붙여넣은 내용은 이 브라우저 안에서만 처리되며 서버로 전송·저장되지 않습니다. 그래도 주민등록번호·계좌번호 같은 민감한 정보는 붙여넣지 마세요. 추출은 규칙 기반 자동 분석이라 틀릴 수 있으니, 최종 일정과 자격은 반드시 공고 원문에서 확인하세요.</p>
+
+  <label for="title">공고 이름 (선택, 캘린더 제목에 쓰입니다)</label>
+  <input type="text" id="title" placeholder="예: 청년 창업 지원 사업" maxlength="80">
+  <label for="src">공고문 붙여넣기</label>
+  <textarea id="src" placeholder="공고문 본문을 여기에 붙여넣으세요. 접수 기간, 지원 금액, 제출 서류가 포함된 부분이면 충분합니다."></textarea>
+  <div>
+    <button class="primary" id="run" type="button">진단하기</button>
+    <button id="sample" type="button">예시 공고로 체험</button>
+    <button id="clear" type="button">지우기</button>
+  </div>
+
+  <section id="result" aria-live="polite" hidden>
+    <div class="card">
+      <div class="dday" id="dday"></div>
+      <p id="deadline-line"></p>
+      <div id="warnings"></div>
+    </div>
+    <div class="card" id="amounts-card"><h2>금액</h2><ul id="amounts"></ul></div>
+    <div class="card" id="elig-card"><h2>자격 신호</h2><ul id="elig"></ul>
+      <p>위 항목은 공고문에 등장한 자격 관련 표현을 모은 것입니다. 본인이 해당하는지는 공고 원문의 세부 요건으로 판단하세요.</p></div>
+    <div class="card" id="docs-card"><h2>준비 서류 체크리스트</h2><ul id="docs"></ul></div>
+    <div>
+      <button class="primary" id="ics" type="button">캘린더 파일(.ics) 받기 — 마감 전날 알림</button>
+      <button id="copy" type="button">요약 복사하기</button>
+    </div>
+    <p id="copy-msg" role="status"></p>
+  </section>
+
+  <h2>어떻게 동작하나요?</h2>
+  <p>이 도구는 인공지능 서버가 아니라 브라우저 안의 규칙으로 동작합니다. 날짜 표현(2027년 1월 15일, 2027.1.15, 12월 29일 등)을 모두 찾은 뒤, 주변에 "마감·접수·제출·까지" 같은 말이 있는지, "발표·심사·면접" 같은 말이 있는지를 보고 마감일 후보를 고릅니다. 접수 기간이 "12월 21일 ~ 12월 29일"처럼 범위로 적혀 있으면 끝 날짜를 마감으로 봅니다. 금액은 만원·억원 단위를 원으로 환산해 큰 순서로 보여주고, 서류는 주민등록등본·재학증명서·통장사본처럼 자주 등장하는 서류 이름을 사전으로 대조합니다.</p>
+  <h2>캘린더 파일을 받으면 뭐가 좋나요?</h2>
+  <p>.ics 파일은 구글 캘린더·애플 캘린더·네이버 캘린더 등 대부분의 캘린더 앱에서 열 수 있는 표준 형식입니다. 파일을 열면 마감 일정과 "하루 전 알림"이 등록돼, 공고를 잊어버려 기회를 놓치는 일을 막아 줍니다. 일정 설명에는 이 페이지로 돌아오는 링크가 들어 있어, 마감 전에 서류 체크리스트를 다시 확인할 수 있습니다.</p>
+  <h2>자주 묻는 질문</h2>
+  <h3>공고문 전체를 붙여넣어야 하나요?</h3>
+  <p>아닙니다. 접수 기간·지원 금액·제출 서류가 적힌 부분만 붙여넣어도 됩니다. 다만 날짜가 여러 개면 발표일과 마감일을 구분하는 데 앞뒤 문맥이 도움이 되므로, 해당 문단 전체를 붙여넣는 편이 정확합니다.</p>
+  <h3>연도가 없는 날짜는 어떻게 처리하나요?</h3>
+  <p>"1월 10일 마감"처럼 연도가 없으면 올해 날짜로 보고, 이미 한참 지난 날짜면 내년으로 추정합니다. 추정이 틀릴 수 있으니 결과에 표시된 연도를 원문과 대조하세요.</p>
+  <h3>추출 결과가 원문과 다르면요?</h3>
+  <p>원문이 정답입니다. 이 도구는 놓치기 쉬운 항목을 빠르게 훑어보기 위한 보조 도구이며, 자격 판정이나 신청 대행을 하지 않습니다. 마감 시각이 "24:00"으로 적힌 공고는 자정 직전으로 처리하니, 실제 제출은 여유 있게 하세요.</p>
+  <h3>붙여넣은 내용이 저장되나요?</h3>
+  <p>아닙니다. 분석은 전부 이 기기의 브라우저에서 이뤄지고, 페이지를 닫으면 입력 내용은 사라집니다. 요약 복사와 캘린더 파일도 기기 안에서 만들어집니다.</p>
+  <footer style="margin-top:36px;border-top:1px solid #ddd;padding-top:14px;font-size:.92rem">
+    <p>입력 내용은 서버로 전송·저장되지 않습니다. 방문 통계에는 Google Analytics를 사용합니다. 자세한 내용은 <a href="/privacy.html">개인정보처리방침</a>을 참고하세요.</p>
+    <p>일부 글 초안은 AI 도구를 활용해 만들었으며, 게시 전에 내용을 검수했습니다. 추출 결과는 참고용이며 최종 판단은 공고 원문으로 하세요.</p>
+  </footer>
+</main>
+<script type="module">
+import { analyze, makeIcs, makeSummary } from './core.js';
+const $ = (id) => document.getElementById(id);
+let last = null;
+function track(name) { if (window.gtag) gtag('event', name, { tool: 'announcement_check' }); }
+function fillList(id, cardId, items, render) {
+  const ul = $(id); ul.innerHTML = '';
+  $(cardId).hidden = items.length === 0;
+  for (const it of items) { const li = document.createElement('li'); render(li, it); ul.appendChild(li); }
+}
+function run() {
+  const text = $('src').value.trim();
+  if (!text) { $('src').focus(); return; }
+  last = analyze(text);
+  track('announcement_analyze');
+  $('result').hidden = false;
+  if (last.deadline) {
+    const dd = last.deadline.dday;
+    $('dday').textContent = dd === 0 ? '오늘 마감' : dd > 0 ? 'D-' + dd : 'D+' + (-dd) + ' (지남)';
+    $('deadline-line').textContent = '추출된 마감일: ' + last.deadline.iso + (last.deadline.time ? ' ' + last.deadline.time : '') + ' (원문 표기: ' + last.deadline.raw + ')';
+  } else {
+    $('dday').textContent = '마감일을 찾지 못했습니다';
+    $('deadline-line').textContent = '접수·신청 기간이 적힌 문단을 포함해 다시 붙여넣어 보세요.';
+  }
+  $('warnings').innerHTML = '';
+  for (const w of last.warnings) {
+    const p = document.createElement('p'); p.className = 'warn'; p.textContent = '⚠ ' + w;
+    $('warnings').appendChild(p);
+  }
+  fillList('amounts', 'amounts-card', last.amounts, (li, a) =>
+    li.textContent = a.label + ': ' + a.value.toLocaleString('ko-KR') + '원 (원문: ' + a.raw + ')');
+  fillList('elig', 'elig-card', last.eligibility, (li, e) =>
+    li.textContent = e.label + ' — ' + e.text);
+  fillList('docs', 'docs-card', last.docs, (li, d) => {
+    const label = document.createElement('label');
+    const box = document.createElement('input'); box.type = 'checkbox';
+    label.append(box, ' ' + d); li.appendChild(label);
+  });
+  $('ics').disabled = !last.deadline;
+  $('result').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+$('run').addEventListener('click', run);
+$('clear').addEventListener('click', () => { $('src').value = ''; $('result').hidden = true; last = null; $('src').focus(); });
+$('sample').addEventListener('click', () => {
+  $('title').value = '예시: 청년 창업 지원 사업';
+  $('src').value = '청년 창업 지원 사업 참가자를 모집합니다. 접수 기간은 2026.12.21 ~ 12.29 18:00까지이며, 최대 500만원을 지원합니다. 신청서와 사업자등록증, 통장사본을 제출하세요. 만 19세 이상 만 39세 이하 청년이 대상입니다. 결과 발표는 2027년 1월 12일입니다.';
+  run();
+});
+$('ics').addEventListener('click', () => {
+  if (!last) return;
+  const backlink = location.href.split('?')[0] + '?utm_source=ics&utm_medium=calendar';
+  const ics = makeIcs(last, $('title').value.trim(), backlink);
+  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' }));
+  const a = document.createElement('a'); a.href = url; a.download = 'deadline.ics'; a.click();
+  URL.revokeObjectURL(url);
+  track('announcement_ics_download');
+});
+$('copy').addEventListener('click', async () => {
+  if (!last) return;
+  try {
+    await navigator.clipboard.writeText(makeSummary(last, $('title').value.trim()));
+    $('copy-msg').textContent = '요약이 복사됐습니다. 메모나 대화에 붙여넣어 보관하세요.';
+    track('announcement_summary_copy');
+  } catch { $('copy-msg').textContent = '복사에 실패했습니다. 브라우저 권한을 확인하세요.'; }
+});
+</script>
+</body>
+</html>

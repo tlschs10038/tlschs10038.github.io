@@ -33,7 +33,8 @@
 - [중개보수](https://tlschs10038.github.io/calc/brokerage.html): 전월세·매매 중개수수료 상한 계산.
 
 ## 영어권 무료 도구 (/tools/)
-- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 14종. 파일은 서버에 올리지 않는다.
+- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 15종. 파일은 서버에 올리지 않는다.
+- [공고문 붙여넣기 진단](https://tlschs10038.github.io/tools/announcement-check/): 공고문 텍스트에서 마감일·D-day·금액·자격 신호·준비 서류를 브라우저 안에서만 추출, 마감 전날 알림 .ics 생성. 입력 미전송·미저장.
 - [GPA 계산기](https://tlschs10038.github.io/tools/gpa-calculator/): 가중·비가중 GPA를 나란히, 4.0/4.3/4.5 척도, 이전 학기 GPA 이월. 학교별 변형 7종(weighted, unweighted, high-school, college, cumulative, UT, ASU).
 - [인보이스 생성기](https://tlschs10038.github.io/tools/invoice-generator/): 브라우저에서 PDF로 출력, 10개 통화, A4 미리보기.
 - [타임카드](https://tlschs10038.github.io/tools/time-card/): 근무시간·분할 근무·초과근무 배수를 직접 정해 주급·격주 급여 계산. 미국 주별·직종별 변형 16종.
