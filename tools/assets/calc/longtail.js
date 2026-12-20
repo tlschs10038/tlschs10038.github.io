@@ -211,7 +211,7 @@
       rateInput.addEventListener('change', render);
     }
 
-    $$('#ltReset').forEach(function (resetBtn) {
+    $$('#ltReset, .lt-reset').forEach(function (resetBtn) {
       resetBtn.addEventListener('click', function () {
         days = copyDays(CFG.days);
         while (days.length < 7) days.push({ start: '', end: '', breakMinutes: '' });
@@ -293,7 +293,7 @@
       node.addEventListener('change', render);
     });
 
-    $$('#ltReset').forEach(function (resetBtn) {
+    $$('#ltReset, .lt-reset').forEach(function (resetBtn) {
       resetBtn.addEventListener('click', function () {
         fields.forEach(function (key) {
           var node = document.getElementById(key);

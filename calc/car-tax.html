@@ -146,7 +146,8 @@ function won(n){return Math.round(n).toLocaleString('ko-KR')+'원';}
 function calc(){
  var kind=document.getElementById('kind').value;
  var cc=num('cc'),year=num('year');
- var age=Math.max(1,2026-Math.floor(year)+1);
+ var yearOk=year>=1980&&year<=2026;
+ var age=yearOk?Math.max(1,2026-Math.floor(year)+1):1;
  var rate=0,base=0,discountRate=0;
  if(kind==='ev'){base=100000;}
  else{
@@ -161,7 +162,7 @@ function calc(){
  document.getElementById('out-first').textContent=won(half);
  document.getElementById('out-prepay').textContent=won(annual-prepayDiscount);
  document.getElementById('out-rate').textContent=kind==='ev'?'정액 (연 100,000원)':rate+'원/cc';
- document.getElementById('out-age').textContent=kind==='ev'?'차령 경감 없음':'차령 '+age+'년 · '+(discountRate*100)+'% 경감';
+ document.getElementById('out-age').textContent=kind==='ev'?'차령 경감 없음':(yearOk?'차령 '+age+'년 · '+(discountRate*100)+'% 경감':'연식을 입력하면 차령 경감이 적용됩니다');
  document.getElementById('out-base').textContent=won(base);
  document.getElementById('out-edu').textContent=won(edu);
  document.getElementById('out-discount').textContent=won(prepayDiscount);
@@ -172,5 +173,6 @@ document.getElementById('kind').addEventListener('change',calc);
 calc();
 })();
 </script>
+<script src="assets/js/result-tools.js" defer></script>
 </body>
 </html>

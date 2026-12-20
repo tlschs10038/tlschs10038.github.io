@@ -145,6 +145,7 @@
 //CALC-BEGIN
 function floor10(x){return Math.floor((x+1e-6)/10)*10;}
 function calcInsurance(year,pay,sizeRate){
+ if(!(pay>0))return {base:0,pension:0,health:0,lt:0,emp:0,extra:0,worker:0,employer:0,total:0,labor:0};
  var pensionRate=(year===2026)?0.0475:0.05;
  var ltRate=(year===2026)?0.1314:0.1390;
  var base=Math.min(Math.max(pay,410000),6590000);
@@ -177,7 +178,7 @@ function calc(){
  document.getElementById('out-emp').textContent=pair(r.emp);
  document.getElementById('out-extra').textContent=won(r.extra);
  document.getElementById('out-sums').textContent=won(r.worker)+' / '+won(r.employer);
- var note=year+'년 요율 기준입니다. 국민연금 기준소득월액은 '+won(r.base)+'로 적용됐고, 산재보험료는 제외했습니다.';
+ var note=(pay>0?'':'월 보수를 입력하면 보험료가 계산됩니다. ')+year+'년 요율 기준입니다. 국민연금 기준소득월액은 '+won(r.base)+'로 적용됐고, 산재보험료는 제외했습니다.';
  if(year===2027){note+=' 고용보험 1.0% 인상안은 입법예고 단계라 현행 0.9%로 계산했습니다.';}
  document.getElementById('out-note').textContent=note;
 }
@@ -187,5 +188,6 @@ document.getElementById('si-form').addEventListener('submit',function(e){e.preve
 calc();
 })();
 </script>
+<script src="assets/js/result-tools.js" defer></script>
 </body>
 </html>

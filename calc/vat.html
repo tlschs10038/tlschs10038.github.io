@@ -156,15 +156,16 @@ function calc(){
  var salesTax, credit, exempt=false;
  if(type==='general'){salesTax=sales*0.10;credit=purchase*0.10;}
  else{salesTax=sales*rate*0.10;credit=purchase*0.005;exempt=sales<48000000;}
- var before=exempt?0:Math.max(0,salesTax-credit);
+ var before=exempt?0:(type==='general'?salesTax-credit:Math.max(0,salesTax-credit));
  var total=before-prepaid;
  var totalAmt=num('total-amount')*10000;
  var supply=totalAmt/1.1, vat=totalAmt-supply;
  document.getElementById('main-out').textContent=Math.round(total).toLocaleString('ko-KR');
+ document.querySelector('.result-label').textContent=total<0?'확정신고 환급세액':'확정신고 납부세액';
  document.getElementById('out-sales-tax').textContent=won(salesTax);
  document.getElementById('out-purchase-credit').textContent=won(credit);
  document.getElementById('out-exempt').textContent=type==='simple'?(exempt?'납부면제 (신고 필요)':'면제 아님'):'해당 없음';
- document.getElementById('out-before').textContent=won(before);
+ document.getElementById('out-before').textContent=(before<0?'환급 ':'')+won(Math.abs(before));
  document.getElementById('out-prepaid').textContent=won(prepaid);
  document.getElementById('out-supply').textContent=won(supply);
  document.getElementById('out-vat').textContent=won(vat);
@@ -177,5 +178,6 @@ document.getElementById('vat-form').addEventListener('submit',function(e){e.prev
 calc();
 })();
 </script>
+<script src="assets/js/result-tools.js" defer></script>
 </body>
 </html>
