@@ -51,13 +51,29 @@
     return Math.min(Number(d) * 10000, 100000000000);
   }
 
+  var negWarnEl = null;
+  function warnNegative(cleaned) {
+    if (!negWarnEl) {
+      negWarnEl = document.createElement('p');
+      negWarnEl.className = 'warn-box';
+      negWarnEl.setAttribute('role', 'status');
+      negWarnEl.style.cssText = 'margin:12px 0;padding:10px 12px;border:1px solid #c0392b;border-radius:8px;color:#c0392b;font-size:14px;line-height:1.5;';
+      var anchor = document.querySelector('.result, [data-result], main');
+      if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(negWarnEl, anchor);
+      else document.body.appendChild(negWarnEl);
+    }
+    negWarnEl.textContent = '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (cleaned || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.';
+    negWarnEl.hidden = false;
+  }
   function formatMoney(el) {
     var raw = el.value || '';
+    var hadMinus = /[-\u2212]/.test(raw);
     var caret = el.selectionStart == null ? raw.length : el.selectionStart;
     var digitsBefore = raw.slice(0, caret).replace(/[^\d]/g, '').length;
     var d = raw.replace(/[^\d]/g, '').replace(/^0+(?=\d)/, '').slice(0, 9);
     var next = d === '' ? '' : Number(d).toLocaleString('ko-KR');
     el.value = next;
+    if (hadMinus) warnNegative(next);
     if (document.activeElement === el) {
       var seen = 0;
       var pos = next.length;

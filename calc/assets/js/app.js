@@ -518,6 +518,8 @@
       /* 예시 값을 바로 덮어쓸 수 있게 포커스 시 전체 선택 */
       input.addEventListener('focus', function () { input.select(); });
       input.addEventListener('input', function () {
+        /* 음수 오해 방지: -5가 조용히 5로 계산되지 않게 명시 경고 */
+        var hadMinus = /[-\u2212]/.test(input.value);
         var cleaned = input.value.replace(decimal ? /[^0-9.]/g : /[^0-9]/g, '');
         if (decimal) {
           var parts = cleaned.split('.');
@@ -526,6 +528,9 @@
         if (cleaned !== input.value) input.value = cleaned;
         if (cleaned !== '') input.removeAttribute('aria-invalid');
         run();
+        if (hadMinus) {
+          warn(warnBox, '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (cleaned || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.');
+        }
       });
       input.addEventListener('blur', function () {
         run();

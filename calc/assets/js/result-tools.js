@@ -100,6 +100,23 @@
   tools.appendChild(reset);
   head.appendChild(tools);
 
+  /* 음수 오해 방지: -5가 조용히 5로 계산되지 않게 '-'를 지우고 명시 경고 */
+  var negWarn = document.createElement('p');
+  negWarn.className = 'warn-box';
+  negWarn.setAttribute('role', 'status');
+  negWarn.hidden = true;
+  if (box.parentNode) box.parentNode.insertBefore(negWarn, box);
+  Array.prototype.forEach.call(form.querySelectorAll('input[inputmode]'), function (el) {
+    el.addEventListener('input', function () {
+      if (/[-\u2212]/.test(el.value)) {
+        el.value = el.value.replace(/[-\u2212]/g, '');
+        negWarn.textContent = '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (el.value || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.';
+        negWarn.hidden = false;
+        el.dispatchEvent(new Event('input', { bubbles: true }));
+      }
+    });
+  });
+
   /* 빈 값 표시: 비운 채 벗어나면 경고 테두리, 다시 입력하면 해제 */
   Array.prototype.forEach.call(form.querySelectorAll('input[inputmode]'), function (el) {
     el.addEventListener('blur', function () {
