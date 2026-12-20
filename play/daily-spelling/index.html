@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments)}gtag('js',new Date());gtag('config','G-1HFLSVLFFR');</script>
+<meta charset="utf-8">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>오늘의 맞춤법 5 — 매일 다섯 문제 맞춤법 퀴즈</title>
+<meta name="description" content="매일 자정(KST) 새 문제로 바뀌는 무료 맞춤법 퀴즈. 오늘의 맞춤법 5문항을 풀고 즉시 채점과 해설을 확인하세요. 전원 같은 문제, 연속 출석 스트릭, 이모지 결과 복사까지 로그인 없이 바로.">
+<link rel="canonical" href="https://tlschs10038.github.io/play/daily-spelling/">
+<link rel="icon" href="/favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="tlschs10038">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="오늘의 맞춤법 5 — 매일 다섯 문제 맞춤법 퀴즈">
+<meta property="og:description" content="매일 자정(KST) 새 문제로 바뀌는 무료 맞춤법 퀴즈. 5문항 즉시 채점·해설, 연속 출석 스트릭, 이모지 결과 복사.">
+<meta property="og:url" content="https://tlschs10038.github.io/play/daily-spelling/">
+<meta property="og:image" content="https://tlschs10038.github.io/og-cover.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="오늘의 맞춤법 5 — 매일 다섯 문제 맞춤법 퀴즈">
+<meta name="twitter:description" content="매일 자정(KST) 새 문제로 바뀌는 무료 맞춤법 퀴즈. 5문항 즉시 채점·해설, 연속 출석 스트릭, 이모지 결과 복사.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/og-cover.png">
+<style>
+:root{color-scheme:light;--paper:#fbf9f4;--surface:#fff;--ink:#191813;--ink-soft:#3c3a31;--muted:#6b6656;--line:#e2dccd;--line-strong:#c9c2ae;--accent:#14573f;--accent-soft:#e6efe8;--good:#177245;--good-bg:#e3f2e7;--bad:#b3261e;--bad-bg:#fbe9e7}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#151512;--surface:#1e1e19;--ink:#ece8dc;--ink-soft:#cfcabb;--muted:#a09a88;--line:#33322b;--line-strong:#4a483d;--accent:#8ed7b6;--accent-soft:#1d2a23;--good:#7fd6a4;--good-bg:#1c2f24;--bad:#f2a49e;--bad-bg:#36211f}}
+*{box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Segoe UI","Malgun Gothic",Roboto,"Noto Sans KR",sans-serif;margin:0;background:var(--paper);color:var(--ink);line-height:1.72;word-break:keep-all;-webkit-text-size-adjust:100%}
+main{max-width:760px;margin:auto;padding:24px 20px 60px}
+h1{font-size:clamp(1.55rem,5vw,2rem);line-height:1.3;margin:.2em 0 .4em;letter-spacing:-.02em}
+h2{font-size:1.12rem;margin:1.8em 0 .5em}
+p{margin:0 0 1em}
+a{color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0}
+.meta{display:flex;flex-wrap:wrap;gap:8px 16px;color:var(--muted);font-size:.92rem;margin-bottom:6px}
+.progress{height:8px;background:var(--accent-soft);border-radius:999px;overflow:hidden;margin:14px 0}
+.progress>i{display:block;height:100%;width:0;background:var(--accent);transition:width .25s ease}
+.qnum{font-size:.85rem;font-weight:700;color:var(--muted);letter-spacing:.04em}
+.sentence{font-size:1.28rem;font-weight:650;line-height:1.65;margin:10px 0 18px}
+.blank{display:inline-block;min-width:3.2em;text-align:center;border-bottom:3px solid var(--accent);color:var(--accent);padding:0 .15em}
+.choices{display:grid;gap:12px}
+button{font:inherit;cursor:pointer;border-radius:14px}
+.choice{min-height:64px;padding:16px 18px;font-size:1.15rem;font-weight:700;text-align:left;background:var(--paper);color:var(--ink);border:2px solid var(--line-strong)}
+.choice:hover:not(:disabled){border-color:var(--accent)}
+.choice:disabled{cursor:default;opacity:.92}
+.choice.correct{background:var(--good-bg);border-color:var(--good);color:var(--good)}
+.choice.wrong{background:var(--bad-bg);border-color:var(--bad);color:var(--bad)}
+.feedback{margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--accent-soft)}
+.feedback strong{font-size:1.05rem}
+.feedback p{margin:.35em 0 0;color:var(--ink-soft)}
+.next,.copy{width:100%;min-height:58px;margin-top:16px;padding:14px;border:0;background:var(--accent);color:#fff;font-size:1.05rem;font-weight:750}
+@media(prefers-color-scheme:dark){.next,.copy{color:#0f1f17}}
+.grid{font-size:2rem;letter-spacing:.12em;text-align:center;margin:10px 0}
+.score{text-align:center;font-size:1.2rem;font-weight:800}
+.review{margin:14px 0;padding-left:1.3em;color:var(--ink-soft)}
+.review li{margin:.45em 0}
+.small{font-size:.88rem;color:var(--muted)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+<p class="small"><a href="/play/">← 게임 아케이드</a></p>
+<h1>오늘의 맞춤법 5</h1>
+<p>하루에 딱 다섯 문제, 문장 속 빈칸에 들어갈 바른 표기를 두 보기 중에서 고르는 맞춤법 퀴즈입니다. 문제는 한국 시간(KST) 날짜를 기준으로 매일 자정에 바뀌고, 같은 날 접속한 사람은 누구나 똑같은 다섯 문제를 같은 순서로 풉니다. 그래서 결과를 친구와 비교하기 좋습니다. 보기를 누르는 즉시 정답 여부와 해설이 나오니, 틀렸더라도 그 자리에서 왜 틀렸는지 확인하고 넘어갈 수 있습니다. 회원가입도 앱 설치도 필요 없고, 한 판은 보통 1분 안에 끝납니다.</p>
+
+<div class="card" id="quiz-card">
+  <div class="meta">
+    <span id="today-label">오늘 문제 불러오는 중…</span>
+    <span id="streak-label" aria-live="polite"></span>
+  </div>
+  <div class="progress" aria-hidden="true"><i id="progress-bar"></i></div>
+  <div id="quiz-body">
+    <p class="qnum" id="qnum"></p>
+    <p class="sentence" id="sentence"></p>
+    <div class="choices" id="choices"></div>
+    <div class="feedback" id="feedback" hidden aria-live="polite"></div>
+    <button type="button" class="next" id="next-btn" hidden>다음 문제</button>
+  </div>
+  <div id="result" hidden>
+    <p class="score" id="score-text"></p>
+    <p class="grid" id="grid" aria-label="문항별 정오 결과"></p>
+    <p id="result-msg" style="text-align:center"></p>
+    <ol class="review" id="review"></ol>
+    <button type="button" class="copy" id="copy-btn">결과 복사하기</button>
+    <p class="small" id="copy-msg" role="status" aria-live="polite" style="text-align:center"></p>
+    <p class="small" style="text-align:center">내일 자정(KST)에 새 다섯 문제가 열립니다. 오늘 문제를 다시 풀어 볼 수도 있지만, 연속 출석은 하루에 한 번만 셉니다.</p>
+  </div>
+</div>
+
+<p class="small">기록 저장 안내: 연속 출석 스트릭과 오늘 완료 여부는 이 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 답안과 점수는 서버로 전송되지 않으며, 계정도 만들지 않습니다. 브라우저 데이터를 지우거나 다른 기기로 접속하면 스트릭은 이어지지 않습니다. 자세한 내용은 <a href="/privacy.html">개인정보처리방침</a>을 확인하세요.</p>
+
+<h2>이렇게 풉니다</h2>
+<p>문장을 소리 내어 읽어 보고, 빈칸에 두 보기를 번갈아 넣어 보세요. 맞춤법 문제의 상당수는 발음만으로는 구분이 안 되기 때문에, 소리보다 단어의 뜻과 문장 속 역할을 따지는 편이 정확합니다. 예를 들어 「정답을 맞혔다」와 「시계를 맞췄다」는 발음이 비슷하지만, 적중했다는 뜻이면 「맞히다」, 어긋난 것을 바르게 조정한다는 뜻이면 「맞추다」를 씁니다. 보기를 고르면 곧바로 채점되고, 정답인 이유와 오답이 왜 틀렸는지를 한두 문장으로 설명합니다. 다섯 문제를 모두 풀면 맞힌 문제는 🟩, 틀린 문제는 🟥로 표시한 결과 격자가 나오고, 버튼 하나로 날짜·점수·격자·연속 출석 일수를 복사해 메신저나 SNS에 붙여넣을 수 있습니다. 정답 자체는 복사문에 들어가지 않으므로, 아직 풀지 않은 친구에게 스포일러 없이 도전장을 보낼 수 있습니다.</p>
+<p>연속 출석 스트릭은 하루에 한 번, 다섯 문제를 끝까지 풀면 1일씩 늘어납니다. 어제 풀고 오늘도 풀면 연속 기록이 이어지고, 하루라도 건너뛰면 1일부터 다시 시작합니다. 오늘 이미 완료한 뒤에 다시 풀면 연습은 되지만 스트릭이 중복으로 오르지는 않습니다. 스트릭은 이 기기의 브라우저에만 저장되므로, 휴대전화와 컴퓨터에서 각각 풀면 기록이 따로 쌓입니다. 자정을 넘겨 푸는 경우에는 한국 시간 날짜가 기준이라, 해외에서 접속해도 한국 날짜의 문제를 풉니다.</p>
+
+<h2>왜 맞춤법은 헷갈릴까요</h2>
+<p>한국어 맞춤법이 어려운 가장 큰 이유는 발음과 표기가 자주 어긋나기 때문입니다. 「역할」은 [여칼]로 읽히지만 「역활」로 쓰면 틀리고, 「며칠」은 어원이 「몇 일」처럼 보여도 「몇일」이라고 쓰지 않습니다. 한글 맞춤법은 소리 나는 대로 적는 표음주의와, 단어의 원래 형태를 밝혀 적는 표의주의를 함께 쓰는데, 어느 쪽이 적용되는지는 단어마다 정해져 있어 외우는 수밖에 없는 경우가 많습니다. 여기에 「되/돼」, 「안/않」처럼 문법 형태가 줄어서 생기는 혼동, 「왠지/웬」처럼 어원이 다른데 발음이 같은 경우, 사이시옷을 넣어야 하는 합성어와 넣으면 안 되는 한자어의 구분까지 겹치면, 평소 글을 많이 쓰는 사람도 자주 틀립니다.</p>
+<p>이 퀴즈의 문제 풀은 국립국어원의 한글 맞춤법 규정과 표준국어대사전 표기를 기준으로, 일상 글쓰기와 메신저, 보고서, 자기소개서에서 실제로 자주 틀리는 항목만 골라 만들었습니다. 발음이 같아 헷갈리는 쌍, 어미 선택이 갈리는 쌍, 사이시옷 유무가 갈리는 쌍을 중심으로 구성했고, 지역 방언이나 옛 표기처럼 정답이 하나로 정해지지 않는 항목은 넣지 않았습니다. 해설에는 정답만 적지 않고 구분하는 요령을 함께 적었으니, 틀린 문제는 해설의 요령을 자기 문장에 적용해 보는 것이 복습에 가장 좋습니다.</p>
+
+<h2>자주 틀리는 유형 네 가지</h2>
+<p><strong>첫째, 줄임말의 형태입니다.</strong> 「돼요」는 「되어요」가 준 말이라 「되요」라는 표기는 없습니다. 헷갈리면 「되어」를 넣어 말이 되면 「돼」, 안 되면 「되」를 쓰면 됩니다. 「안」과 「않」도 비슷합니다. 「안」은 「아니」의 준말로 뒤의 말을 부정하고, 「않」은 「아니하-」의 준말이라 「않았다, 않겠다」처럼 어미가 붙습니다. 「먹지 않았다」가 맞는 이유입니다.</p>
+<p><strong>둘째, 발음이 같은 다른 단어입니다.</strong> 「왠지」는 「왜인지」가 준 말이라 이유를 뜻할 때만 쓰고, 「웬」은 「어찌 된」이라는 뜻으로 「웬일, 웬만하면」처럼 씁니다. 「금세」는 「금시에」가 준 말이라 「금새」로 쓰지 않고, 「오랜만」과 「오랫동안」은 둘 다 맞지만 짝이 정해져 있어 「오랫만, 오랜동안」은 틀립니다. 이런 쌍은 어원을 한 번 알아 두면 오래 기억에 남습니다.</p>
+<p><strong>셋째, 어미 선택입니다.</strong> 직접 겪은 일을 회상할 때는 「-데」, 남에게 들은 말을 전할 때는 「-대」를 씁니다. 「가 보니 사람이 많데」와 「내일 비가 온대」의 차이입니다. 지나간 일을 가리키는 「-던」과, 어느 쪽이든 상관없다는 「-든」도 자주 섞입니다. 「살던 동네」는 과거의 동네이고, 「먹든 마시든」은 선택의 문제입니다. 자격을 뜻하면 「-으로서」, 수단이나 도구를 뜻하면 「-으로써」를 쓰는 것도 같은 부류입니다.</p>
+<p><strong>넷째, 사이시옷입니다.</strong> 「전셋집, 셋방, 찻잔, 나뭇잎, 뒷문, 윗사람」처럼 순우리말이 들어간 합성어에는 사이시옷이 들어가지만, 「개수, 초점, 대가, 인사말, 머리말」처럼 한자어끼리 결합했거나 예외로 정해진 말에는 넣지 않습니다. 반대로 「횟수, 등굣길」처럼 사이시옷이 들어가는 한자어도 있어, 결국 자주 쓰는 단어부터 통째로 익히는 것이 빠릅니다. 이 퀴즈에 사이시옷 문제가 자주 나오는 이유도 그 때문입니다.</p>
+
+<h2>틀린 문제를 내 것으로 만드는 법</h2>
+<p>맞춤법은 한 번 틀린 항목을 다시 틀리는 경우가 많습니다. 손에 익은 잘못된 표기가 먼저 떠오르기 때문입니다. 그래서 결과를 복사해 두기보다, 틀린 단어 쌍을 메모해 두고 자기 문장으로 한 번 써 보는 편이 효과적입니다. 예를 들어 「역활」로 틀렸다면 「맡은 역할을 다했다」처럼 평소 쓸 법한 문장을 만들어 두면, 다음에 같은 단어를 쓸 때 바른 형태가 먼저 떠오릅니다. 하루 다섯 문제씩이면 한 달에 150문항을 만나게 되고, 문제 풀이 60개를 넘으므로 같은 유형이 간격을 두고 반복 출제됩니다. 간격을 둔 반복은 암기에 유리해서, 매일 짧게 푸는 방식이 몰아서 외우는 방식보다 오래갑니다.</p>
+<p>점수가 낮게 나와도 낙담할 필요는 없습니다. 이 퀴즈는 일부러 헷갈리는 쌍만 모아 놓았기 때문에, 평소 글쓰기에서 틀리는 비율보다 훨씬 낮게 나오는 것이 정상입니다. 다섯 문제 중 세 개를 맞혔다면 평균 이상이고, 다섯 개를 모두 맞히는 날은 자랑해도 좋습니다. 중요한 것은 점수보다 해설을 읽고 넘어가는 습관이며, 스트릭은 그 습관을 매일 이어 가게 돕는 장치입니다.</p>
+
+<h2>자주 묻는 질문</h2>
+<p><strong>문제는 언제 바뀌나요?</strong> 한국 시간 자정에 바뀝니다. 날짜를 씨앗(seed)으로 문제를 뽑기 때문에, 같은 날에는 누가 접속해도 같은 다섯 문제가 같은 순서로 나옵니다. 새로고침해도 문제가 바뀌지 않습니다.</p>
+<p><strong>어제 문제를 다시 풀 수 있나요?</strong> 지난 날짜의 문제는 제공하지 않습니다. 오늘 문제만 풀 수 있고, 오늘 완료한 뒤에는 같은 문제를 연습으로 다시 풀 수 있습니다.</p>
+<p><strong>연속 출석은 어디에 저장되나요?</strong> 이 기기의 브라우저 저장소(localStorage)에만 저장됩니다. 서버로 전송되지 않으며, 브라우저 데이터를 지우면 스트릭도 함께 사라집니다. 다른 기기와는 동기화되지 않습니다.</p>
+<p><strong>결과를 공유하면 정답이 새어 나가나요?</strong> 복사문에는 날짜, 점수, 🟩🟥 격자, 연속 출석 일수, 링크만 들어갑니다. 문제와 정답은 들어가지 않으므로 친구에게 먼저 보내도 괜찮습니다.</p>
+<p><strong>정답 기준이 궁금합니다.</strong> 국립국어원의 한글 맞춤법 규정과 표준국어대사전 표기를 기준으로 검수했습니다. 다만 언어 규정은 개정될 수 있고, 문맥에 따라 두 표기가 모두 가능한 경우도 있습니다. 이 퀴즈는 정답이 하나로 정해지는 흔한 항목만 다룹니다.</p>
+<p><strong>휴대전화에서도 되나요?</strong> 네. 보기 버튼을 크게 만들어 한 손으로 누르기 편하게 했고, 다크모드도 지원합니다. 데이터 사용량이 적어 이동 중에도 부담이 없습니다.</p>
+
+<p><a href="/play/">← 게임 아케이드로</a> · <a href="/play/chosung-quiz/">초성 퀴즈 메이커</a> · <a href="/privacy.html">개인정보처리방침</a></p>
+<p class="small">일부 글 초안은 AI 도구를 활용해 만들었으며, 게시 전에 내용을 검수했습니다. 답안과 점수는 서버로 전송·저장되지 않고, 연속 출석 기록만 이 기기의 브라우저 저장소에 남습니다.</p>
+</main>
+<script>
+'use strict';
+/* 문제 풀: s=문장(___ 빈칸), c=정답, w=오답, e=해설. 국립국어원 맞춤법·표준국어대사전 기준 흔한 항목만. */
+var POOL=[
+{s:'지금 가도 ___?',c:'돼요',w:'되요',e:'「되어요」가 준 말이 「돼요」입니다. 「되요」라는 표기는 없습니다. 헷갈리면 「되어」를 넣어 말이 되는지 확인하세요.'},
+{s:'그는 점심을 먹지 ___.',c:'않았다',w:'안았다',e:'부정을 나타내는 「아니하-」의 준말은 「않-」입니다. 「안았다」는 품에 안았다는 뜻입니다.'},
+{s:'___ 오늘은 기분이 좋다.',c:'왠지',w:'웬지',e:'「왠지」는 「왜인지」가 준 말입니다. 이유를 뜻할 때만 「왠」을 씁니다.'},
+{s:'이게 ___ 일이야?',c:'웬',w:'왠',e:'「어찌 된」이라는 뜻의 관형사는 「웬」입니다. 「왠」은 「왠지」에서만 씁니다.'},
+{s:'비가 ___ 그쳤다.',c:'금세',w:'금새',e:'「금세」는 「금시에」가 준 말입니다. 「금새」로 쓰지 않습니다.'},
+{s:'___ 동안 기다렸다.',c:'며칠',w:'몇일',e:'날짜 수를 묻는 말은 「며칠」로 적습니다. 「몇일」은 틀린 표기입니다.'},
+{s:'맡은 ___을 다했다.',c:'역할',w:'역활',e:'「역할(役割)」이 바른 표기입니다. 발음이 [여칼]이라 헷갈리지만 「역활」은 없습니다.'},
+{s:'___에 만났다.',c:'오랜만',w:'오랫만',e:'「오랜만」이 맞습니다. 반대로 「오랫동안」은 사이시옷이 들어갑니다. 짝을 통째로 외우세요.'},
+{s:'___ 기다렸다.',c:'오랫동안',w:'오랜동안',e:'「오랫동안」이 맞습니다. 「오랜만」과 짝이 반대라 자주 섞입니다.'},
+{s:'첫 만남의 ___이 컸다.',c:'설렘',w:'설레임',e:'「설레다」의 명사형은 「설렘」입니다. 「설레임」으로 쓰지 않습니다.'},
+{s:'___한 일이 생겼다.',c:'희한',w:'희안',e:'드물고 신기하다는 뜻은 「희한하다」입니다. 「희안하다」는 틀린 표기입니다.'},
+{s:'정말 ___ 일이다.',c:'어이없는',w:'어의없는',e:'「어이없다」가 맞습니다. 「어의」는 임금의 의사를 뜻하는 다른 말입니다.'},
+{s:'집에 ___ 가겠다.',c:'들러',w:'들려',e:'지나는 길에 잠깐 거치는 것은 「들르다」라서 「들러」가 맞습니다. 「들려」는 소리가 들린다는 뜻입니다.'},
+{s:'학생들에게 수학을 ___.',c:'가르친다',w:'가리킨다',e:'지식을 전하는 것은 「가르치다」입니다. 「가리키다」는 손가락 등으로 지목하는 것입니다.'},
+{s:'손가락으로 시계를 ___.',c:'가리킨다',w:'가르친다',e:'지목하는 것은 「가리키다」입니다. 가르치는 것과 구분하세요.'},
+{s:'퀴즈 정답을 ___.',c:'맞혔다',w:'맞췄다',e:'적중했다는 뜻은 「맞히다」입니다. 「맞추다」는 어긋난 것을 바르게 조정한다는 뜻입니다.'},
+{s:'시계를 표준시에 ___.',c:'맞췄다',w:'맞혔다',e:'기준에 맞게 조정하는 것은 「맞추다」입니다. 정답을 적중시키는 「맞히다」와 구분하세요.'},
+{s:'감기가 다 ___.',c:'나았다',w:'낳았다',e:'병이 회복되는 것은 「낫다」라서 「나았다」가 맞습니다. 「낳다」는 새끼나 아이를 출산하는 것입니다.'},
+{s:'고양이가 새끼를 ___.',c:'낳았다',w:'나았다',e:'출산은 「낳다」입니다. 병이 회복되는 「낫다」와 구분하세요.'},
+{s:'편지를 우체국에서 ___.',c:'부쳤다',w:'붙였다',e:'편지나 물건을 보내는 것은 「부치다」입니다. 「붙이다」는 달라붙게 하는 것입니다.'},
+{s:'벽에 포스터를 ___.',c:'붙였다',w:'부쳤다',e:'달라붙게 하는 것은 「붙이다」입니다. 보내는 「부치다」와 구분하세요.'},
+{s:'어제 가 보니 사람이 ___.',c:'많데',w:'많대',e:'직접 겪은 일을 회상할 때는 「-데」를 씁니다. 「-대」는 남의 말을 전할 때 씁니다.'},
+{s:'내일 비가 ___.',c:'온대',w:'온데',e:'남에게 들은 말을 전할 때는 「온다고 해」가 준 「온대」를 씁니다.'},
+{s:'어릴 때 ___ 동네를 찾았다.',c:'살던',w:'살든',e:'지나간 일을 가리킬 때는 「-던」을 씁니다. 「-든」은 어느 쪽이든 상관없다는 뜻입니다.'},
+{s:'___ 마시든 자유다.',c:'먹든',w:'먹던',e:'어느 쪽이든 상관없다는 뜻은 「-든」입니다. 과거를 가리키는 「-던」과 구분하세요.'},
+{s:'학생___ 책임을 다했다.',c:'으로서',w:'으로써',e:'자격이나 신분을 나타낼 때는 「-으로서」를 씁니다. 「-으로써」는 수단·도구를 나타냅니다.'},
+{s:'노력___ 성공했다.',c:'으로써',w:'으로서',e:'수단이나 방법을 나타낼 때는 「-으로써」를 씁니다. 자격을 나타내는 「-으로서」와 구분하세요.'},
+{s:'지금 ___ 바쁠 때다.',c:'한창',w:'한참',e:'가장 왕성한 때라는 뜻은 「한창」입니다. 「한참」은 시간이 꽤 지났다는 뜻입니다.'},
+{s:'___을 기다렸다.',c:'한참',w:'한창',e:'시간이 꽤 지났다는 뜻은 「한참」입니다. 왕성한 때를 뜻하는 「한창」과 구분하세요.'},
+{s:'___ 오늘 끝내자.',c:'웬만하면',w:'왠만하면',e:'「웬만하면」이 맞습니다. 「왠」은 「왠지」에서만 씁니다.'},
+{s:'___ 결과는 나왔다.',c:'어쨌든',w:'어쨋든',e:'「어쨌든」이 바른 표기입니다. 「어쨋든」으로 쓰지 않습니다.'},
+{s:'___ 다시 전화할게.',c:'이따가',w:'있다가',e:'조금 뒤라는 뜻은 「이따가」입니다. 「있다가」는 머물다가라는 뜻입니다.'},
+{s:'집에 ___ 나갔다.',c:'있다가',w:'이따가',e:'머물러 있다가라는 뜻은 「있다가」입니다. 조금 뒤를 뜻하는 「이따가」와 구분하세요.'},
+{s:'방을 ___ 치웠다.',c:'깨끗이',w:'깨끗히',e:'「깨끗이」가 맞습니다. 「-하다」가 붙는 말 뒤에서는 「-히」, 그렇지 않으면 「-이」가 붙는 경우가 많습니다.'},
+{s:'___ 말해 줘.',c:'솔직히',w:'솔직이',e:'「솔직하다」에서 온 말이라 「솔직히」로 씁니다.'},
+{s:'___ 실패했다.',c:'번번이',w:'번번히',e:'「번번이」가 맞습니다. 매번이라는 뜻입니다.'},
+{s:'___ 생각해 봤다.',c:'곰곰이',w:'곰곰히',e:'「곰곰이」가 맞습니다. 「곰곰히」로 쓰지 않습니다.'},
+{s:'약속은 ___ 지켜야 한다.',c:'반드시',w:'반듯이',e:'꼭이라는 뜻은 「반드시」입니다. 「반듯이」는 바르게, 곧게라는 뜻입니다.'},
+{s:'허리를 ___ 펴라.',c:'반듯이',w:'반드시',e:'바르게 곧게라는 뜻은 「반듯이」입니다. 꼭이라는 뜻의 「반드시」와 구분하세요.'},
+{s:'합격___이 높다.',c:'률',w:'율',e:'모음이나 ㄴ 받침 뒤에서는 「율」, 그 밖의 받침 뒤에서는 「률」을 씁니다. 「합격률」이 맞습니다.'},
+{s:'남녀 비___을 구했다.',c:'율',w:'률',e:'모음 뒤에서는 「율」을 씁니다. 「비율」이 맞습니다.'},
+{s:'백분___로 나타냈다.',c:'율',w:'률',e:'ㄴ 받침 뒤에서는 「율」을 씁니다. 「백분율」이 맞습니다.'},
+{s:'사과의 ___를 셌다.',c:'개수',w:'갯수',e:'한자어끼리 결합한 말에는 사이시옷을 넣지 않습니다. 「개수」가 맞습니다.'},
+{s:'___을 구했다.',c:'전셋집',w:'전세집',e:'「전셋집」은 사이시옷이 들어가는 합성어입니다.'},
+{s:'___을 얻었다.',c:'셋방',w:'세방',e:'「셋방」이 바른 표기입니다. 사이시옷이 들어갑니다.'},
+{s:'___에 차를 따랐다.',c:'찻잔',w:'차잔',e:'「찻잔」은 사이시옷이 들어갑니다.'},
+{s:'___이 떨어졌다.',c:'나뭇잎',w:'나무잎',e:'「나뭇잎」이 맞습니다. 순우리말 합성어에 사이시옷이 들어간 경우입니다.'},
+{s:'___으로 나갔다.',c:'뒷문',w:'뒤문',e:'「뒷문」이 바른 표기입니다.'},
+{s:'___을 공경하라.',c:'윗사람',w:'웃사람',e:'「윗사람」이 맞습니다. 「웃-」은 웃는다는 뜻이 됩니다.'},
+{s:'카메라 ___을 맞췄다.',c:'초점',w:'촛점',e:'「초점」에는 사이시옷을 넣지 않습니다.'},
+{s:'노력의 ___를 받았다.',c:'대가',w:'댓가',e:'「대가」에는 사이시옷을 넣지 않습니다.'},
+{s:'운동 ___를 늘렸다.',c:'횟수',w:'회수',e:'몇 번인지를 뜻하는 말은 「횟수」입니다. 「회수」는 거두어들인다는 뜻입니다.'},
+{s:'___에 친구를 만났다.',c:'등굣길',w:'등교길',e:'「등굣길」은 사이시옷이 들어갑니다. 「하굣길」도 마찬가지입니다.'},
+{s:'___을 건넸다.',c:'인사말',w:'인삿말',e:'「인사말」에는 사이시옷을 넣지 않습니다.'},
+{s:'책의 ___을 읽었다.',c:'머리말',w:'머릿말',e:'「머리말」이 맞습니다. 사이시옷을 넣지 않습니다.'},
+{s:'이 옷이 내게 ___.',c:'안성맞춤이다',w:'안성마춤이다',e:'꼭 들어맞는다는 뜻은 「안성맞춤」입니다. 「안성마춤」은 틀린 표기입니다.'},
+{s:'___을 떼었다.',c:'눈곱',w:'눈꼽',e:'「눈곱」이 바른 표기입니다.'},
+{s:'___를 베고 잤다.',c:'베개',w:'배게',e:'「베개」가 맞습니다. 「배게」로 쓰지 않습니다.'},
+{s:'___이 아프다.',c:'무릎',w:'무릅',e:'다리의 관절은 「무릎」입니다. 「무릅」은 「무릅쓰다」에서만 씁니다.'},
+{s:'위험을 ___ 나섰다.',c:'무릅쓰고',w:'무릎쓰고',e:'「무릅쓰다」가 맞습니다. 무릎과는 다른 말입니다.'},
+{s:'___를 대지 마라.',c:'핑계',w:'핑게',e:'「핑계」가 바른 표기입니다.'},
+{s:'___처럼 뛰어다녔다.',c:'개구쟁이',w:'개구장이',e:'사람을 뜻하는 접미사는 「-쟁이」입니다. 「개구쟁이, 멋쟁이」처럼 씁니다.'},
+{s:'___를 했다.',c:'설거지',w:'설겆이',e:'「설거지」가 바른 표기입니다.'},
+{s:'___ 도착했다.',c:'일찍이',w:'일찌기',e:'「일찍이」가 맞습니다. 「일찌기」로 쓰지 않습니다.'},
+{s:'이것은 책___.',c:'이에요',w:'이예요',e:'받침 있는 말 뒤에서는 「이에요」를 씁니다. 「책이에요」가 맞습니다.'},
+{s:'저는 의사___.',c:'예요',w:'이에요',e:'받침 없는 말 뒤에서는 「예요」를 씁니다. 「의사예요」가 맞습니다.'},
+{s:'그건 사실이 ___.',c:'아니에요',w:'아니예요',e:'「아니에요」가 맞습니다. 「아니예요」로 쓰지 않습니다.'},
+{s:'제가 ___.',c:'할게요',w:'할께요',e:'약속을 나타내는 어미는 「-ㄹ게요」로 적습니다. 발음은 [할께요]여도 표기는 「할게요」입니다.'},
+{s:'___만 기다려.',c:'잠깐',w:'잠간',e:'「잠깐」이 바른 표기입니다.'},
+{s:'토끼가 ___ 뛴다.',c:'깡충깡충',w:'깡총깡총',e:'「깡충깡충」이 바른 표기입니다. 「깡총깡총」으로 쓰지 않습니다.'},
+{s:'___ 그러려니 했다.',c:'으레',w:'으례',e:'「으레」가 바른 표기입니다.'},
+{s:'___ 넘어질 뻔했다.',c:'하마터면',w:'하마트면',e:'「하마터면」이 바른 표기입니다. 「하마트면」으로 쓰지 않습니다.'},
+{s:'___ 늦는다.',c:'맨날',w:'만날',e:'매일이라는 뜻은 「맨날」입니다. 「만날」은 만나다의 활용형입니다.'},
+{s:'무엇을 ___ 상관없다.',c:'먹든지',w:'먹던지',e:'어느 쪽이든 상관없다는 뜻은 「-든지」입니다. 과거 회상의 「-던지」와 구분하세요.'},
+{s:'얼마나 ___ 손이 얼었다.',c:'춥던지',w:'춥든지',e:'과거의 일을 회상할 때는 「-던지」를 씁니다.'},
+{s:'___, 핵심은 이것이다.',c:'요컨대',w:'요컨데',e:'「요컨대」가 맞습니다. 「-건대」로 끝나는 말은 「하건대」처럼 적습니다.'},
+{s:'비가 ___ 행사가 취소됐다.',c:'오므로',w:'오음으로',e:'이유를 나타내는 어미는 「-므로」입니다. 「오므로」가 맞습니다.'},
+{s:'하나___ 없다.',c:'밖에',w:'밖게',e:'「밖에」가 바른 표기입니다.'},
+{s:'말한 ___ 했다.',c:'대로',w:'데로',e:'「대로」가 맞습니다. 「데」는 장소를 뜻하는 말입니다.'},
+{s:'노력한 ___ 결과가 나왔다.',c:'만큼',w:'만금',e:'「만큼」이 바른 표기입니다.'},
+{s:'너___ 떠나면 어쩌나.',c:'마저',w:'마져',e:'「마저」가 바른 표기입니다. 「마져」로 쓰지 않습니다.'},
+{s:'이름___ 기억나지 않는다.',c:'조차',w:'조자',e:'「조차」가 바른 표기입니다.'},
+{s:'그때 뭐라고 ___?',c:'했던가',w:'했든가',e:'과거의 일을 떠올리며 물을 때는 「-던가」를 씁니다.'},
+{s:'내일 비가 ___?',c:'올까',w:'올가',e:'의문을 나타내는 어미는 「-ㄹ까」로 적습니다.'},
+{s:'미리 말할 ___.',c:'걸',w:'껄',e:'아쉬움을 나타내는 어미는 「-ㄹ걸」로 적습니다. 「할걸」이 맞습니다.'}
+];
+function kstDateString(now){
+  var parts=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(now||new Date());
+  var o={};parts.forEach(function(p){o[p.type]=p.value});
+  return o.year+'-'+o.month+'-'+o.day;
+}
+function hashSeed(str){
+  var h=2166136261;
+  for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}
+  return h>>>0;
+}
+function mulberry32(seed){
+  var a=seed>>>0;
+  return function(){a|=0;a=a+0x6D2B79F5|0;var t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+}
+/* 날짜 문자열만으로 오늘의 5문항과 보기 순서를 결정한다. 같은 날짜면 전원 동일. */
+function pickDaily(dateStr){
+  var rand=mulberry32(hashSeed('daily-spelling:'+dateStr));
+  var idx=POOL.map(function(_,i){return i});
+  for(var i=idx.length-1;i>0;i--){var j=Math.floor(rand()*(i+1));var t=idx[i];idx[i]=idx[j];idx[j]=t}
+  return idx.slice(0,5).map(function(pi){
+    var q=POOL[pi];
+    var flip=rand()<0.5;
+    return {s:q.s,c:q.c,w:q.w,e:q.e,choices:flip?[q.w,q.c]:[q.c,q.w]};
+  });
+}
+function prevDateString(dateStr){
+  var p=dateStr.split('-').map(Number);
+  var d=new Date(Date.UTC(p[0],p[1]-1,p[2]-1));
+  return d.toISOString().slice(0,10);
+}
+if(typeof module!=='undefined'&&module.exports){module.exports={POOL:POOL,pickDaily:pickDaily,hashSeed:hashSeed,kstDateString:kstDateString,prevDateString:prevDateString};}
+if(typeof document!=='undefined'){
+  var KEY='daily-spelling-v1';
+  var today=kstDateString();
+  var questions=pickDaily(today);
+  var cur=0,results=[];
+  var $=function(id){return document.getElementById(id)};
+  function loadState(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(_){return{}}}
+  function saveState(st){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(_){}}
+  function streakText(){
+    var st=loadState();
+    if(!st.streak)return'연속 출석 0일 — 오늘부터 시작해 보세요';
+    var alive=(st.last===today||st.last===prevDateString(today));
+    return '연속 출석 '+(alive?st.streak:0)+'일'+(st.last===today?' (오늘 완료)':'');
+  }
+  $('today-label').textContent=today+' (KST) · 오늘의 5문항';
+  $('streak-label').textContent=streakText();
+  function render(){
+    var q=questions[cur];
+    $('qnum').textContent=(cur+1)+' / 5번째 문제';
+    $('progress-bar').style.width=(cur/5*100)+'%';
+    $('sentence').innerHTML='';
+    q.s.split('___').forEach(function(part,i,arr){
+      $('sentence').appendChild(document.createTextNode(part));
+      if(i<arr.length-1){var b=document.createElement('span');b.className='blank';b.textContent='?';$('sentence').appendChild(b)}
+    });
+    var box=$('choices');box.innerHTML='';
+    q.choices.forEach(function(choice){
+      var btn=document.createElement('button');
+      btn.type='button';btn.className='choice';btn.textContent=choice;
+      btn.onclick=function(){answer(btn,choice)};
+      box.appendChild(btn);
+    });
+    $('feedback').hidden=true;
+    $('next-btn').hidden=true;
+  }
+  function answer(btn,choice){
+    var q=questions[cur];
+    var ok=choice===q.c;
+    results[cur]=ok;
+    Array.prototype.forEach.call($('choices').children,function(b){
+      b.disabled=true;
+      if(b.textContent===q.c)b.classList.add('correct');
+      else if(b===btn)b.classList.add('wrong');
+    });
+    var fb=$('feedback');
+    fb.innerHTML='';
+    var head=document.createElement('strong');
+    head.textContent=ok?'정답입니다!':'아쉬워요. 정답은 「'+q.c+'」입니다.';
+    var body=document.createElement('p');body.textContent=q.e;
+    fb.appendChild(head);fb.appendChild(body);fb.hidden=false;
+    var nb=$('next-btn');
+    nb.textContent=cur===4?'결과 보기':'다음 문제';
+    nb.hidden=false;nb.focus();
+  }
+  $('next-btn').onclick=function(){
+    if(cur<4){cur++;render()}
+    else finish();
+  };
+  function finish(){
+    $('quiz-body').hidden=true;
+    $('progress-bar').style.width='100%';
+    var score=results.filter(Boolean).length;
+    var st=loadState();
+    if(st.last!==today){
+      st.streak=(st.last===prevDateString(today)?(st.streak||0)+1:1);
+      st.last=today;st.score=score;
+      saveState(st);
+    }
+    $('streak-label').textContent=streakText();
+    $('score-text').textContent='오늘의 맞춤법 5 — '+score+' / 5';
+    $('grid').textContent=results.map(function(r){return r?'🟩':'🟥'}).join('');
+    $('result-msg').textContent=score===5?'전부 맞혔어요. 자랑해도 좋습니다.':score>=3?'잘했어요. 틀린 문제 해설만 한 번 더 보세요.':'헷갈리는 쌍만 모아 놓은 문제라 낮게 나오는 게 정상이에요. 해설을 읽은 것만으로 남는 게 있습니다.';
+    var review=$('review');review.innerHTML='';
+    questions.forEach(function(q,i){
+      var li=document.createElement('li');
+      li.textContent=(results[i]?'🟩 ':'🟥 ')+q.s.replace('___','「'+q.c+'」');
+      review.appendChild(li);
+    });
+    $('result').hidden=false;
+    var shareText='오늘의 맞춤법 5 ('+today+')\n'+results.map(function(r){return r?'🟩':'🟥'}).join('')+' '+score+'/5\n연속 출석 '+(loadState().streak||1)+'일\nhttps://tlschs10038.github.io/play/daily-spelling/';
+    $('copy-btn').onclick=async function(){
+      try{await navigator.clipboard.writeText(shareText);$('copy-msg').textContent='복사했어요. 메신저나 SNS에 붙여넣으세요.'}
+      catch(_){
+        var ta=document.createElement('textarea');ta.value=shareText;document.body.appendChild(ta);ta.select();
+        try{document.execCommand('copy');$('copy-msg').textContent='복사했어요. 메신저나 SNS에 붙여넣으세요.'}
+        catch(__){$('copy-msg').textContent=shareText}
+        ta.remove();
+      }
+    };
+  }
+  render();
+}
+</script>
+</body>
+</html>

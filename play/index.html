@@ -14,7 +14,7 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>무료 웹게임 아케이드 — tlschs10038</title>
-<meta name="description" content="설치·로그인 없이 브라우저에서 바로 즐기는 무료 웹게임 8종. 절대 가입 못 하는 회원가입, 100억을 5분 안에 써라, 지금 여긴 몇 년도?, 작은 생태계 테라리움, 데일리 아케이드, 살아본 적 없는 오늘, 3.000초에 멈춰라, 초성 퀴즈 메이커.">
+<meta name="description" content="설치·로그인 없이 브라우저에서 바로 즐기는 무료 웹게임 9종. 절대 가입 못 하는 회원가입, 100억을 5분 안에 써라, 지금 여긴 몇 년도?, 작은 생태계 테라리움, 데일리 아케이드, 살아본 적 없는 오늘, 3.000초에 멈춰라, 초성 퀴즈 메이커, 오늘의 맞춤법 5.">
 <link rel="canonical" href="https://tlschs10038.github.io/play/">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/favicon.svg">
@@ -23,12 +23,12 @@
 <meta property="og:site_name" content="tlschs10038">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="무료 웹게임 아케이드 — tlschs10038">
-<meta property="og:description" content="설치·가입 없이 브라우저에서 바로 즐길 수 있는 무료 웹게임 8종 모음.">
+<meta property="og:description" content="설치·가입 없이 브라우저에서 바로 즐길 수 있는 무료 웹게임 9종 모음.">
 <meta property="og:url" content="https://tlschs10038.github.io/play/">
 <meta property="og:image" content="https://tlschs10038.github.io/og-cover.png">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="무료 웹게임 아케이드 — tlschs10038">
-<meta name="twitter:description" content="설치·가입 없이 브라우저에서 바로 즐길 수 있는 무료 웹게임 8종 모음.">
+<meta name="twitter:description" content="설치·가입 없이 브라우저에서 바로 즐길 수 있는 무료 웹게임 9종 모음.">
 <meta name="twitter:image" content="https://tlschs10038.github.io/og-cover.png">
 <style>
   :root {
@@ -121,7 +121,8 @@
 {"@type":"ListItem","position":5,"name":"데일리 아케이드","url":"https://tlschs10038.github.io/Game/"},
 {"@type":"ListItem","position":6,"name":"살아본 적 없는 오늘","url":"https://tlschs10038.github.io/Game/possession/"},
 {"@type":"ListItem","position":7,"name":"3.000초에 멈춰라","url":"https://tlschs10038.github.io/play/three-seconds/"},
-{"@type":"ListItem","position":8,"name":"초성 퀴즈 메이커","url":"https://tlschs10038.github.io/play/chosung-quiz/"}]}
+{"@type":"ListItem","position":8,"name":"초성 퀴즈 메이커","url":"https://tlschs10038.github.io/play/chosung-quiz/"},
+{"@type":"ListItem","position":9,"name":"오늘의 맞춤법 5","url":"https://tlschs10038.github.io/play/daily-spelling/"}]}
 </script>
 </head>
 <body>
@@ -144,12 +145,13 @@
     <a href="/play/terrarium/" style="border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🌿 힐링 관찰</a>
     <a href="/Game/" style="border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">📅 오늘의 데일리</a>
     <a href="/play/timeguess/" style="border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">🔎 추리 퀴즈</a>
+    <a href="/play/daily-spelling/" style="border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;text-decoration:none;min-height:44px;display:inline-flex;align-items:center">📝 오늘의 맞춤법</a>
     <button type="button" id="share-play" style="border:1px solid var(--line-strong);border-radius:999px;padding:8px 14px;background:none;color:var(--accent);font:inherit;cursor:pointer;min-height:44px">이 페이지 공유하기</button>
     <span id="share-msg" role="status" aria-live="polite" style="align-self:center;font-size:.86rem;color:var(--muted)"></span>
   </section>
   <script>
   document.getElementById("share-play").addEventListener("click",async function(){
-    var d={title:document.title,text:"설치·가입 없이 바로 하는 무료 웹게임 8종",url:location.href};
+    var d={title:document.title,text:"설치·가입 없이 바로 하는 무료 웹게임 9종",url:location.href};
     try{ if(navigator.share){await navigator.share(d);} else {await navigator.clipboard.writeText(d.url);document.getElementById("share-msg").textContent="링크를 복사했어요.";} }
     catch(e){ if(e&&e.name!=="AbortError")document.getElementById("share-msg").textContent="공유가 취소됐어요."; }
   });
@@ -218,6 +220,13 @@
           <span class="url">/play/chosung-quiz/ →</span>
         </a>
       </div>
+      <div class="card">
+        <a class="game-card" href="/play/daily-spelling/">
+          <span class="title">오늘의 맞춤법 5</span>
+          <span class="desc">매일 자정(KST) 새 문제로 바뀌는 맞춤법 퀴즈 5문항. 같은 날은 전원 같은 문제, 즉시 채점·해설과 연속 출석 스트릭, 이모지 결과 복사까지.</span>
+          <span class="url">/play/daily-spelling/ →</span>
+        </a>
+      </div>
     </div>
   </section>
 
@@ -242,13 +251,14 @@
 <p><strong>지금 여긴 몇 년도?</strong>는 시대 추리 게임입니다. 다섯 장면마다 간판, 옷차림, 가격표, 기계 같은 단서를 읽어 연도와 지역을 고릅니다. 부모님 세대와 함께 하면 장면마다 이야기가 나와서, 점수보다 대화가 더 재미있어지는 게임입니다.</p>
 <p><strong>3.000초에 멈춰라</strong>는 버튼 하나로 시간 감각을 시험합니다. 숫자는 1초 뒤 사라지고, 오차는 밀리초 단위로 채점됩니다. 판이 끝나면 내 기록이 담긴 도전 링크를 복사해 친구에게 보낼 수 있습니다.</p>
 <p><strong>초성 퀴즈 메이커</strong>는 단어를 초성 퀴즈 링크로 바꿔 줍니다. 단어는 서버에 저장되지 않고 링크 주소 안에만 담기며, 받은 사람은 초성과 힌트만 보고 정답을 맞힙니다.</p>
-<p>여덟 게임 모두 소리를 켜면 분위기가 살지만, 끄고 해도 진행에 지장이 없습니다. 데이터 사용량이 적어 와이파이가 없는 곳에서도 부담이 적고, 한 번 연 페이지는 오프라인에서도 이어서 놀 수 있는 경우가 많습니다. 마음에 드는 게임은 브라우저 북마크에 넣어 두면 다음에 바로 열 수 있습니다.</p>
+<p><strong>오늘의 맞춤법 5</strong>는 매일 자정(KST)에 새 다섯 문제로 바뀌는 맞춤법 퀴즈입니다. 같은 날 접속한 사람은 누구나 같은 문제를 풀어서 결과를 비교하기 좋고, 보기를 고르면 즉시 채점과 해설이 나옵니다. 다섯 문제를 끝내면 🟩🟥 격자 결과를 복사해 공유할 수 있으며, 연속 출석 스트릭은 이 기기의 브라우저에만 저장됩니다.</p>
+<p>아홉 게임 모두 소리를 켜면 분위기가 살지만, 끄고 해도 진행에 지장이 없습니다. 데이터 사용량이 적어 와이파이가 없는 곳에서도 부담이 적고, 한 번 연 페이지는 오프라인에서도 이어서 놀 수 있는 경우가 많습니다. 마음에 드는 게임은 브라우저 북마크에 넣어 두면 다음에 바로 열 수 있습니다.</p>
 </section>
 <section style="max-width:760px;margin:40px auto;padding:0 20px;line-height:1.75">
 <h2>브라우저 게임이 편한 점</h2>
 <p>웹게임은 링크 하나로 바로 시작할 수 있어, 앱 스토어에서 내려받고 업데이트를 기다리는 과정이 없습니다. 저장 공간을 차지하지 않고, 마음에 들지 않으면 탭을 닫으면 그만입니다. 이 아케이드의 게임들은 모두 가볍게 만들어서 오래된 휴대전화나 느린 와이파이에서도 무리 없이 열립니다. 점심시간이나 이동 중 짧은 틈에 한 판씩 즐기기 좋은 이유입니다.</p>
 </section>
-<section style="max-width:760px;margin:40px auto;padding:0 20px;line-height:1.75"><p>게임을 고르기 어렵다면 오늘의 기분으로 정해 보세요. 지친 날에는 작은 생태계처럼 승패 없는 게임이, 머리를 쓰고 싶은 날에는 시대 추리나 가입 퍼즐이, 가볍게 웃고 싶은 날에는 100억 쓰기가 어울립니다. 여덟 게임 모두 한 판이 길지 않으니, 하나씩 눌러 보고 마음에 드는 것을 북마크해 두는 것도 방법입니다.</p></section>
+<section style="max-width:760px;margin:40px auto;padding:0 20px;line-height:1.75"><p>게임을 고르기 어렵다면 오늘의 기분으로 정해 보세요. 지친 날에는 작은 생태계처럼 승패 없는 게임이, 머리를 쓰고 싶은 날에는 시대 추리나 가입 퍼즐이, 가볍게 웃고 싶은 날에는 100억 쓰기가 어울립니다. 아홉 게임 모두 한 판이 길지 않으니, 하나씩 눌러 보고 마음에 드는 것을 북마크해 두는 것도 방법입니다.</p></section>
 <section class="legal" aria-labelledby="legal-h">
     <h2 id="legal-h">이용 안내 및 면책</h2>
     <p>모든 게임은 브라우저 안에서만 동작하는 가상의 시뮬레이션·엔터테인먼트 콘텐츠이며, 실제 회원가입·결제·금융 거래와 무관합니다. 진행 기록은 이용자 기기의 브라우저 저장소에만 보관됩니다. 게임은 어떤 보증도 없이 ‘있는 그대로’ 제공되며, 이용에 따른 판단과 책임은 이용자 본인에게 있습니다. 화면에 나오는 회사·서비스 이름은 모두 가상의 설정입니다. 일부 시각 요소와 글 초안은 AI 도구를 활용해 만들었으며, 게시 전에 내용을 검수했습니다.</p>
