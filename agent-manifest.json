@@ -1,0 +1,61 @@
+{
+  "name": "Life Tools & Deadlines",
+  "url": "https://tlschs10038.github.io/",
+  "description": "Free no-login Korean calculators, benefit finders, deadline lists, plus MCP servers for AI agents.",
+  "updated": "2026-12-20",
+  "llms_txt": "https://tlschs10038.github.io/llms.txt",
+  "sitemap": "https://tlschs10038.github.io/sitemap.xml",
+  "site_index": "https://tlschs10038.github.io/site.json",
+  "mcp_servers": [
+    {
+      "name": "korea-tools",
+      "registry": "io.github.tlschs10038/korea-tools",
+      "endpoint": "https://korea-tools.tlschs10038.workers.dev/mcp",
+      "transport": "streamable-http",
+      "auth": "none",
+      "price": "free",
+      "tools": 14,
+      "topics": [
+        "korea tax",
+        "net salary",
+        "benefits",
+        "contest deadlines",
+        "holidays"
+      ]
+    },
+    {
+      "name": "global-format-tools",
+      "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
+      "transport": "streamable-http",
+      "auth": "none",
+      "price": "free",
+      "tools": 7,
+      "topics": [
+        "IBAN format",
+        "phone E.164",
+        "postal code",
+        "email format",
+        "checksum",
+        "country facts",
+        "business days"
+      ],
+      "note": "Format validation only; does not guarantee existence."
+    }
+  ],
+  "feeds": [
+    {
+      "name": "grants",
+      "url": "https://tlschs10038.github.io/grants/data/feed.json"
+    },
+    {
+      "name": "radar",
+      "url": "https://tlschs10038.github.io/radar/data/feed.json"
+    }
+  ],
+  "usage": {
+    "inputs_stored": false,
+    "personal_data": "Do not send personal data.",
+    "results": "Reference estimates only; cite source and date.",
+    "official": false
+  }
+}

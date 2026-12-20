@@ -363,6 +363,8 @@
   }
 }
 </script>
+<link rel="alternate" type="application/json" href="/agent-manifest.json" title="AI agent manifest">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="llms.txt">
 </head>
 <body>
 <a class="skip-link" href="#main">본문으로 건너뛰기</a>
@@ -386,6 +388,14 @@
     <a href="#games">무료 게임</a>
   </nav>
 
+  <section aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
+    <h2 id="start-h" style="margin:0 0 6px">처음 오셨나요?</h2>
+    <p style="margin:0 0 10px">상황을 고르면 바로 시작할 수 있어요. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
+    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0">
+      <a href="/calc/salary-net/">💼 월급 실수령액</a> · <a href="/calc/year-end-tax/">🧾 연말정산 환급</a> · <a href="/support/">🎁 받을 수 있는 지원금</a> · <a href="/lease-check/">🏠 전세 안전진단</a>
+    </p>
+    <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하세요.</p>
+  </section>
   <div class="findbar" id="findbar">
     <div class="find-row">
       <div class="find-field">

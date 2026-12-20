@@ -69,11 +69,19 @@
   - `korea_minimum_wage`: 최저임금 2026/2027·주휴수당 월 환산
   - `korea_severance`: 퇴직금·퇴직소득세 세후 간이 계산 (입사일·마지막 근무일·월급여)
   - `korea_annual_leave`: 연차 개수(근로기준법 제60조)·미사용 연차수당 간이 계산
-- 버전: 0.6.0 (도구 14개)
+- 버전: 0.6.4 (도구 14개)
 - 개인정보를 입력하지 마세요. 입력값은 결과 반환에만 처리하고 서버에 저장하지 않으며, 사용 통계는 도구명만 셉니다.
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
 
+## AI 에이전트 사용 안내
+- 사람용 웹페이지를 긁기보다 MCP 도구와 JSON 피드를 먼저 쓰세요. 인증·가입·결제 없이 호출할 수 있습니다.
+- 한국 세금·급여·마감·지원금: Korea Tools MCP (위 엔드포인트).
+- 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음).
+- 연결 정보 기계 판독용: https://tlschs10038.github.io/agent-manifest.json
+- 개인정보·실명·계좌번호 원본을 넣지 마세요. 결과는 참고값이며 인용 시 출처와 확인일을 밝히세요.
+
 ## 구조화 데이터 (JSON)
+- [에이전트 매니페스트](https://tlschs10038.github.io/agent-manifest.json): MCP 엔드포인트·도구·피드·사용 조건
 - [사이트 인덱스](https://tlschs10038.github.io/site.json): 핵심 페이지·피드·MCP 정보 인덱스
 - [지원금·혜택 피드](https://tlschs10038.github.io/grants/data/feed.json)
 - [레이더 피드](https://tlschs10038.github.io/radar/data/feed.json)
