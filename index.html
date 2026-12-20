@@ -392,10 +392,19 @@
     <h2 id="start-h" style="margin:0 0 6px">처음 오셨나요?</h2>
     <p style="margin:0 0 10px">상황을 고르면 바로 시작할 수 있어요. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
     <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0">
-      <a href="/calc/salary-net/">💼 월급 실수령액</a> · <a href="/calc/year-end-tax/">🧾 연말정산 환급</a> · <a href="/support/">🎁 받을 수 있는 지원금</a> · <a href="/lease-check/">🏠 전세 안전진단</a>
+      <a href="/calc/salary-net/">💼 월급 실수령액</a> · <a href="/calc/year-end-tax/">🧾 연말정산 환급</a> · <a href="/support/">🎁 받을 수 있는 지원금</a> · <a href="/lease-check/">🏠 전세 안전진단</a> · <a href="/play/">🎮 1분 무료 게임</a>
     </p>
     <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하세요.</p>
   </section>
+  <section aria-label="오늘의 게임" style="border:1px dashed var(--line-strong);border-radius:12px;padding:14px 16px;margin-top:12px">
+    <p style="margin:0"><strong>🎮 오늘의 한 판</strong> · <a id="today-game" href="/play/">무료 웹게임 아케이드</a> <span style="color:var(--muted);font-size:.86rem">— 설치·가입 없이 1분이면 한 판. 매일 다른 게임이 걸립니다.</span></p>
+  </section>
+  <script>
+  (function(){var g=[["작은 생태계 테라리움","/play/terrarium/"],["절대 가입 못 하는 회원가입","/play/signup/"],["100억을 5분 안에 써라","/play/spend-100b/"],["지금 여긴 몇 년도?","/play/timeguess/"],["데일리 아케이드","/Game/"],["살아본 적 없는 오늘","/Game/possession/"]];
+  var k=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+  var n=Math.floor(Date.UTC(k.getFullYear(),k.getMonth(),k.getDate())/864e5)%g.length;
+  var a=document.getElementById("today-game");if(a){a.textContent=g[n][0];a.href=g[n][1];}})();
+  </script>
   <div class="findbar" id="findbar">
     <div class="find-row">
       <div class="find-field">
