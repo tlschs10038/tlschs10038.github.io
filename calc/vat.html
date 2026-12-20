@@ -27,6 +27,15 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <script>(function(){try{var t=localStorage.getItem('calc.theme');if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "WebApplication", "name": "부가가치세 계산기", "url": "https://tlschs10038.github.io/calc/vat.html", "applicationCategory": "FinanceApplication", "operatingSystem": "Web", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}}, {"@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "부가가치세 확정신고 기한은 언제인가요?", "acceptedAnswer": {"@type": "Answer", "text": "2026년 제2기 확정신고 기한은 2027년 1월 25일입니다. 일반과세자는 2026년 7월 1일부터 12월 31일까지, 간이과세자는 2026년 1월 1일부터 12월 31일까지의 실적을 신고합니다(부가가치세법 제49조·제67조)."}}, {"@type": "Question", "name": "합계금액에서 부가세를 역산하려면 어떻게 하나요?", "acceptedAnswer": {"@type": "Answer", "text": "공급가액은 합계금액을 1.1로 나눈 값이고, 부가세는 합계금액에서 공급가액을 뺀 값입니다. 합계 110만원이면 공급가액 100만원, 부가세 10만원입니다."}}, {"@type": "Question", "name": "간이과세자 납부면제 기준은 무엇인가요?", "acceptedAnswer": {"@type": "Answer", "text": "연 공급대가(매출 합계)가 4,800만원 미만이면 납부세액이 면제됩니다. 다만 신고 의무는 그대로 유지되므로 신고는 해야 합니다."}}, {"@type": "Question", "name": "간이과세자 부가가치율은 업종마다 다른가요?", "acceptedAnswer": {"@type": "Answer", "text": "네. 소매·음식점업 15%, 제조업 등 20%, 숙박업 25%, 건설·정보통신 등 30%, 부동산임대 등 40%로 업종별 부가가치율이 정해져 있습니다."}}, {"@type": "Question", "name": "매출이 없으면 신고하지 않아도 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "아닙니다. 실적이 없어도 확정신고 의무가 있어 홈택스에서 무실적 신고를 해야 합니다."}}, {"@type": "Question", "name": "신고 기한을 넘기면 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "무신고가산세 20%와 하루 0.022%의 납부지연가산세가 붙습니다. 기한 후 1개월 안에 신고하면 무신고가산세의 50%를 감면받을 수 있습니다."}}, {"@type": "Question", "name": "예정고지 세액은 확정신고 때 어떻게 되나요?", "acceptedAnswer": {"@type": "Answer", "text": "이미 고지받아 낸 예정고지·예정부과 세액은 확정신고 납부세액에서 차감합니다. 차감 후 금액이 음수면 환급 대상이 됩니다."}}]}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "생활 계산기", "item": "https://tlschs10038.github.io/calc/"}, {"@type": "ListItem", "position": 2, "name": "부가가치세 계산기", "item": "https://tlschs10038.github.io/calc/vat.html"}]}]}</script>
+<style>
+.mode-toggle{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.mode-toggle button,.simple-sub-toggle button{flex:1;min-width:130px;padding:12px 10px;border-radius:10px;border:1px solid rgba(127,127,127,.45);background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.mode-toggle button[aria-pressed="true"],.simple-sub-toggle button[aria-pressed="true"]{background:#1a6b4a;border-color:#1a6b4a;color:#fff}
+.simple-sub-toggle{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.simple-sub-toggle button{font-weight:500;padding:9px 8px}
+.simple-result{font-size:1.05rem;line-height:1.7;margin-top:6px}
+.simple-result strong{font-size:1.35rem}
+</style>
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -43,12 +52,46 @@
 <div class="wrap page-head">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>부가가치세 계산기</span></nav>
 <h1>부가가치세 계산기</h1>
-<p class="lede">2026년 제2기 부가가치세 확정신고 기한은 2027년 1월 25일입니다. 일반과세자는 7월부터 12월까지, 간이과세자는 1년 전체 실적을 신고합니다. 매출과 매입을 넣으면 납부세액을, 합계금액을 넣으면 공급가액과 부가세를 바로 계산합니다.</p>
+<p class="lede">2026년 제2기 부가가치세 확정신고 기한은 2027년 1월 25일입니다. 일반과세자는 7월부터 12월까지, 간이과세자는 1년 전체 실적을 신고합니다. 숫자 하나만 넣는 간편모드가 기본입니다. 합계금액을 넣으면 공급가액과 부가세로 나누고, 매출만 넣으면 납부세액을 추정합니다. 신고용 상세 계산은 상세모드에서 하세요.</p>
 <p class="meta-line"><span>확정신고 2027년 1월 25일</span><span>일반·간이과세 모두 계산</span><span>입력값 서버 전송 없음</span></p>
 </div>
 <div class="wrap">
 <form class="calc" id="vat-form" aria-labelledby="calc-h">
-<div class="calc-title"><h2 id="calc-h">납부세액 계산</h2><span class="hint">금액은 만원 단위로 입력하세요</span></div>
+<div class="calc-title"><h2 id="calc-h">부가세 간편 계산</h2><span class="hint">숫자 하나만 넣으면 바로 계산됩니다</span></div>
+<div class="mode-toggle" role="group" aria-label="계산 모드 선택">
+<button type="button" id="mode-simple-btn" aria-pressed="true">간편모드</button>
+<button type="button" id="mode-detail-btn" aria-pressed="false">상세모드 (신고용)</button>
+</div>
+<div id="simple-panel">
+<div class="simple-sub-toggle" role="group" aria-label="간편 계산 종류">
+<button type="button" id="simple-kind-split" aria-pressed="true">합계금액 ↔ 공급가액 나누기</button>
+<button type="button" id="simple-kind-tax" aria-pressed="false">매출만으로 납부세액 추정</button>
+</div>
+<div id="simple-split">
+<div class="fields">
+<label class="field"><span class="field-label">합계금액 (부가세 포함)</span><span class="input-group"><input type="text" id="simple-total" value="1100000" inputmode="numeric" autocomplete="off"><span class="unit">원</span></span><span class="hint">영수증·카드 결제금액을 그대로 넣으세요</span></label>
+<label class="field"><span class="field-label">공급가액 (부가세 제외)</span><span class="input-group"><input type="text" id="simple-supply" value="1000000" inputmode="numeric" autocomplete="off"><span class="unit">원</span></span><span class="hint">공급가액을 넣으면 합계금액이 거꾸로 계산됩니다</span></label>
+</div>
+<div class="result"><div class="result-head"><span class="eyebrow">부가세 (10%)</span><span class="stamp">간편모드</span></div>
+<div class="result-main" aria-live="polite"><span class="result-label">부가세</span><strong class="result-value"><span id="simple-vat-out">100,000</span><span class="won">원</span></strong></div>
+<p class="simple-result" id="simple-split-note">합계 1,100,000원 = 공급가액 1,000,000원 + 부가세 100,000원</p>
+</div>
+</div>
+<div id="simple-tax" hidden>
+<div class="fields">
+<label class="field"><span class="field-label">과세 유형</span><span class="input-group"><select id="simple-type"><option value="general" selected>일반과세자</option><option value="simple">간이과세자</option></select></span><span class="hint">연 매출 1억 400만원 미만이면 간이과세 대상입니다</span></label>
+<label class="field"><span class="field-label" id="simple-sales-label">매출 공급가액 (부가세 제외)</span><span class="input-group"><input type="text" id="simple-sales" value="5000" inputmode="numeric" autocomplete="off"><span class="unit">만원</span></span><span class="hint">이번 신고 기간 매출만 넣으면 됩니다</span></label>
+<label class="field" id="simple-industry-field" hidden><span class="field-label">업종 (간이 부가가치율)</span><span class="input-group"><select id="simple-industry"><option value="15" selected>소매·음식점·재생용재료 (15%)</option><option value="20">제조·농림어업·소화물운송 (20%)</option><option value="25">숙박업 (25%)</option><option value="30">건설·운수창고·정보통신·그밖의서비스 (30%)</option><option value="40">금융보험·전문과학기술·부동산임대 등 (40%)</option></select></span></label>
+<label class="field"><span class="field-label">매입 (선택 · 모르면 비워두세요)</span><span class="input-group"><input type="text" id="simple-purchase" value="" placeholder="선택 입력" inputmode="numeric" autocomplete="off"><span class="unit">만원</span></span><span class="hint">세금계산서 받은 매입을 넣으면 공제가 반영됩니다</span></label>
+</div>
+<div class="result"><div class="result-head"><span class="eyebrow">예상 납부세액</span><span class="stamp">간편모드</span></div>
+<div class="result-main" aria-live="polite"><span class="result-label" id="simple-tax-label">예상 납부세액</span><strong class="result-value"><span id="simple-tax-out">5,000,000</span><span class="won">원</span></strong></div>
+<p class="simple-result" id="simple-tax-note"></p>
+<p class="hint">예정고지 차감·신용카드 발행세액공제 등은 반영하지 않은 추정치입니다. 신고 전에는 상세모드에서 확인하세요.</p>
+</div>
+</div>
+</div>
+<div id="detail-panel" hidden>
 <div class="fields">
 <label class="field"><span class="field-label">과세 유형</span><span class="input-group"><select id="type"><option value="general" selected>일반과세자</option><option value="simple">간이과세자</option></select></span><span class="hint">연 매출 1억 400만원 미만이면 간이과세 대상입니다</span></label>
 <label class="field"><span class="field-label">매출 (일반: 공급가액 / 간이: 공급대가)</span><span class="input-group"><input type="text" id="sales" value="5000" inputmode="numeric" autocomplete="off"><span class="unit">만원</span></span><span class="hint">일반은 부가세 제외, 간이는 부가세 포함 합계입니다</span></label>
@@ -73,6 +116,7 @@
 <div class="is-total"><dt>납부(환급) 세액</dt><dd id="out-total">—</dd></div>
 </dl>
 <p class="hint" id="out-note"></p>
+</div>
 </div>
 </form>
 <aside class="ad-slot" aria-label="광고"><span class="ad-label">Advertisement</span><span class="ad-note">광고 영역 · Google AdSense</span></aside>
@@ -175,6 +219,70 @@ function calc(){
 document.getElementById('vat-form').addEventListener('submit',function(e){e.preventDefault();calc();});
 ['type','industry'].forEach(function(id){document.getElementById(id).addEventListener('change',calc);});
 ['sales','purchase','prepaid','total-amount'].forEach(function(id){var el=document.getElementById(id);el.setAttribute('placeholder','숫자 입력');el.setAttribute('enterkeyhint','done');el.addEventListener('focus',function(){el.select();});el.addEventListener('input',calc);});
+
+// 간편모드
+function snum(id){var v=parseFloat(document.getElementById(id).value.replace(/[^0-9.]/g,''));return isNaN(v)?0:v;}
+function fmt(n){return Math.round(n).toLocaleString('ko-KR');}
+var simpleMode=true;
+function setMode(simple){
+ simpleMode=simple;
+ document.getElementById('simple-panel').hidden=!simple;
+ document.getElementById('detail-panel').hidden=simple;
+ document.getElementById('mode-simple-btn').setAttribute('aria-pressed',simple?'true':'false');
+ document.getElementById('mode-detail-btn').setAttribute('aria-pressed',simple?'false':'true');
+ document.getElementById('calc-h').textContent=simple?'부가세 간편 계산':'납부세액 계산 (상세)';
+ if(!simple){syncToDetail();calc();}
+}
+function syncToDetail(){
+ document.getElementById('type').value=document.getElementById('simple-type').value;
+ document.getElementById('industry').value=document.getElementById('simple-industry').value;
+ if(snum('simple-sales')>0)document.getElementById('sales').value=String(snum('simple-sales'));
+ if(document.getElementById('simple-purchase').value.trim()!=='')document.getElementById('purchase').value=String(snum('simple-purchase'));
+ if(snum('simple-total')>0)document.getElementById('total-amount').value=String(Math.round(snum('simple-total')/10000*100)/100);
+}
+function simpleSplit(fromSupply){
+ var total,supply,vat;
+ if(fromSupply){supply=snum('simple-supply');vat=Math.round(supply*0.10);total=supply+vat;document.getElementById('simple-total').value=fmt(total);}
+ else{total=snum('simple-total');supply=Math.round(total/1.1);vat=total-supply;document.getElementById('simple-supply').value=fmt(supply);}
+ document.getElementById('simple-vat-out').textContent=fmt(vat);
+ document.getElementById('simple-split-note').textContent='합계 '+fmt(total)+'원 = 공급가액 '+fmt(supply)+'원 + 부가세 '+fmt(vat)+'원';
+}
+function simpleTax(){
+ var type=document.getElementById('simple-type').value;
+ var sales=snum('simple-sales')*10000;
+ var purchase=snum('simple-purchase')*10000;
+ var hasPurchase=document.getElementById('simple-purchase').value.trim()!=='';
+ var rate=parseFloat(document.getElementById('simple-industry').value)/100;
+ document.getElementById('simple-industry-field').hidden=(type!=='simple');
+ document.getElementById('simple-sales-label').textContent=type==='simple'?'연 매출 공급대가 (부가세 포함 합계)':'매출 공급가액 (부가세 제외)';
+ var salesTax,credit,exempt=false;
+ if(type==='general'){salesTax=sales*0.10;credit=purchase*0.10;}
+ else{salesTax=sales*rate*0.10;credit=purchase*0.005;exempt=sales<48000000;}
+ var tax=exempt?0:(type==='general'?salesTax-credit:Math.max(0,salesTax-credit));
+ document.getElementById('simple-tax-out').textContent=fmt(Math.abs(tax));
+ document.getElementById('simple-tax-label').textContent=tax<0?'예상 환급세액':'예상 납부세액';
+ var note;
+ if(exempt)note='연 공급대가 4,800만원 미만이라 납부면제입니다. 신고는 2027년 1월 25일까지 해야 합니다.';
+ else if(!hasPurchase)note='매입을 넣지 않아 매출세액 '+fmt(salesTax)+'원 그대로입니다. 매입을 넣으면 그만큼 줄어듭니다.';
+ else note='매출세액 '+fmt(salesTax)+'원 − 매입공제 '+fmt(credit)+'원 = '+fmt(Math.abs(tax))+'원'+(tax<0?' (환급)':'');
+ document.getElementById('simple-tax-note').textContent=note;
+}
+function setSimpleKind(split){
+ document.getElementById('simple-split').hidden=!split;
+ document.getElementById('simple-tax').hidden=split;
+ document.getElementById('simple-kind-split').setAttribute('aria-pressed',split?'true':'false');
+ document.getElementById('simple-kind-tax').setAttribute('aria-pressed',split?'false':'true');
+}
+document.getElementById('mode-simple-btn').addEventListener('click',function(){setMode(true);});
+document.getElementById('mode-detail-btn').addEventListener('click',function(){setMode(false);});
+document.getElementById('simple-kind-split').addEventListener('click',function(){setSimpleKind(true);});
+document.getElementById('simple-kind-tax').addEventListener('click',function(){setSimpleKind(false);simpleTax();});
+document.getElementById('simple-total').addEventListener('input',function(){simpleSplit(false);});
+document.getElementById('simple-supply').addEventListener('input',function(){simpleSplit(true);});
+['simple-sales','simple-purchase'].forEach(function(id){document.getElementById(id).addEventListener('input',simpleTax);});
+['simple-type','simple-industry'].forEach(function(id){document.getElementById(id).addEventListener('change',simpleTax);});
+['simple-total','simple-supply','simple-sales','simple-purchase'].forEach(function(id){var el=document.getElementById(id);el.addEventListener('focus',function(){el.select();});});
+simpleSplit(false);simpleTax();
 calc();
 })();
 </script>
