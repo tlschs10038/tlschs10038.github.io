@@ -53,6 +53,14 @@
     {
       "name": "무료 도구 모음",
       "url": "https://tlschs10038.github.io/tools/"
+    },
+    {
+      "name": "양도소득세 계산기",
+      "url": "https://tlschs10038.github.io/calc/capital-gains-tax.html"
+    },
+    {
+      "name": "4대보험료 계산기",
+      "url": "https://tlschs10038.github.io/calc/social-insurance.html"
     }
   ],
   "mcp": {
@@ -64,7 +72,7 @@
     "tools": [
       {
         "name": "korea_deadlines",
-        "description": "Upcoming Korean contest, grant, and developer-benefit deadlines with filters, days_left, next_action, and source links"
+        "description": "Upcoming Korean contest, grant, and developer-benefit deadlines with filters, next_action, and source links"
       },
       {
         "name": "korea_deadline_digest",
@@ -111,7 +119,7 @@
         "description": "Korean minimum wage 2026/2027 and weekly holiday pay"
       }
     ],
-    "version": "0.5.0"
+    "version": "0.5.5"
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing."
 }
