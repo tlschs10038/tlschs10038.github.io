@@ -15,16 +15,20 @@
 ## 생활 계산기 (한국어 · /calc/)
 - [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 15종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
-- [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/)
+- [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/): 회사 연말정산 환급·추가납부 계산. 총급여·카드·월세 기반 미리보기(/tax-refund/)와 다름.
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
 - [자동차세](https://tlschs10038.github.io/calc/car-tax.html): 배기량·차령·차종으로 연간 자동차세와 1월 연납 할인 계산.
 - [취득세](https://tlschs10038.github.io/calc/acquisition-tax.html): 주택·차량 취득세와 농어촌특별세·지방교육세 계산.
 - [재산세](https://tlschs10038.github.io/calc/property-tax.html): 2026년분 기준 주택·토지 재산세와 세부담 상한 계산.
 - [혼인세액공제](https://tlschs10038.github.io/calc/marriage-tax-credit.html): 혼인신고 연도·부부 세액·생애 1회 여부로 실제 공제액 계산(2026-12-31 신고분까지).
 - [부가가치세 계산기](https://tlschs10038.github.io/calc/vat.html): 일반·간이과세 납부세액, 역산, 간이 납부면제 판정. 확정신고 2027-01-25.
-- [대출 이자](https://tlschs10038.github.io/calc/loan.html) · [예금·적금](https://tlschs10038.github.io/calc/savings.html)
-- [퇴직금](https://tlschs10038.github.io/calc/severance.html) · [시급·주휴수당](https://tlschs10038.github.io/calc/hourly.html) · [실업급여](https://tlschs10038.github.io/calc/unemployment.html)
-- [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html) · [중개보수](https://tlschs10038.github.io/calc/brokerage.html)
+- [대출 이자](https://tlschs10038.github.io/calc/loan.html): 원리금균등·원금균등 월 납입액과 총이자 계산.
+- [예금·적금](https://tlschs10038.github.io/calc/savings.html): 예금·적금 만기 수령액과 세후 이자 계산.
+- [퇴직금](https://tlschs10038.github.io/calc/severance.html): 평균임금·근속기간으로 퇴직금 계산.
+- [시급·주휴수당](https://tlschs10038.github.io/calc/hourly.html): 최저임금·주휴수당 포함 알바 월급 환산.
+- [실업급여](https://tlschs10038.github.io/calc/unemployment.html): 퇴사 후 구직급여 일액·수급일수·총액 계산.
+- [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html): 전세 보증금↔월세 전환 금액 계산.
+- [중개보수](https://tlschs10038.github.io/calc/brokerage.html): 전월세·매매 중개수수료 상한 계산.
 
 ## 영어권 무료 도구 (/tools/)
 - [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 14종. 파일은 서버에 올리지 않는다.
@@ -61,7 +65,7 @@
   - `korea_acquisition_tax`: 주택 취득세 간이 계산
   - `korea_unemployment`: 2026 실업급여 간이 계산
   - `korea_minimum_wage`: 최저임금 2026/2027·주휴수당 월 환산
-- 버전: 0.5.0 (도구 12개)
+- 버전: 0.5.1 (도구 12개)
 - 개인정보를 입력하지 마세요. 입력값은 결과 반환에만 처리하고 서버에 저장하지 않으며, 사용 통계는 도구명만 셉니다.
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
 
