@@ -243,3 +243,38 @@
     setTimeout(function () { refreshers.forEach(function (r) { r(); }); }, 0);
   });
 })();
+
+/* 인쇄·PDF 저장 (2026-12-21 루프): 결과 옆 버튼 + 접힌 표·FAQ를 인쇄 때만 펼침.
+   입력값은 저장·전송하지 않는다. 광고 영역은 건드리지 않는다. */
+(function () {
+  'use strict';
+  if (!document.querySelector('.result, section.hero')) return;
+  var st = document.createElement('style');
+  st.textContent = '@media print{.result-tools,.foot-btns,.tabs,.top,.site-header,.site-footer,.site-foot,.hubbar,.result-bar,.to-top,.nav-toggle{display:none!important}body{background:#fff}}';
+  document.head.appendChild(st);
+  var btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = '인쇄·PDF 저장';
+  btn.setAttribute('aria-label', '계산 결과를 인쇄하거나 PDF로 저장하기');
+  btn.addEventListener('click', function () { window.print(); });
+  var tools = document.querySelector('.result-tools');
+  var footBtns = document.querySelector('.foot-btns');
+  if (tools) { btn.className = 'mini-btn'; tools.appendChild(btn); }
+  else if (footBtns) { btn.className = 'btn-reset'; footBtns.appendChild(btn); }
+  else {
+    var head = document.querySelector('.result-head');
+    if (!head) return;
+    btn.className = 'mini-btn'; head.appendChild(btn);
+  }
+  var opened = [];
+  window.addEventListener('beforeprint', function () {
+    opened = [];
+    Array.prototype.forEach.call(document.querySelectorAll('details:not([open])'), function (d) {
+      d.open = true; opened.push(d);
+    });
+  });
+  window.addEventListener('afterprint', function () {
+    opened.forEach(function (d) { d.open = false; });
+    opened = [];
+  });
+})();
