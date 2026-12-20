@@ -55,6 +55,26 @@
     document.body.removeChild(ta);
   }
 
+  var shareBtn = document.createElement('button');
+  shareBtn.type = 'button';
+  shareBtn.className = 'btn-reset';
+  shareBtn.textContent = '결과 공유';
+  shareBtn.addEventListener('click', function () {
+    var text = summary();
+    if (!text) return;
+    var done = function () {
+      shareBtn.textContent = '공유했어요';
+      setTimeout(function () { shareBtn.textContent = '결과 공유'; }, 1800);
+    };
+    if (navigator.share) {
+      navigator.share({ title: document.title, text: text, url: location.href.split('#')[0] }).then(done, function (e) {
+        if (!e || e.name !== 'AbortError') copy(text, done, function () { legacy(text, done); });
+      });
+    } else {
+      copy(text, done, function () { legacy(text, done); });
+    }
+  });
+
   var btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn-reset';
@@ -72,6 +92,7 @@
   var group = document.createElement('div');
   group.className = 'foot-btns';
   reset.parentNode.insertBefore(group, reset);
+  group.appendChild(shareBtn);
   group.appendChild(btn);
   group.appendChild(reset);
 })();

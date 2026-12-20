@@ -116,8 +116,26 @@ try {
   /* ---------- 홈 카드 · 320px ---------- */
   await page.goto(base, { waitUntil: 'networkidle' });
   const cards = await page.locator('.cards .card').count();
-  /* 연말정산 카드가 더해져 9개 (2026-12-09) */
-  check('홈 카드 9개', cards === 9, `${cards}개`);
+  check('홈 카드 17개', cards === 17, `${cards}개`);
+  await page.fill('#calc-q', 'ㅂㄱㅅ');
+  await page.waitForTimeout(120);
+  const choseongVisible = await page.locator('.cards .card:not([hidden])').count();
+  const choseongText = await page.locator('.cards .card:not([hidden])').first().textContent();
+  check('허브 초성 검색', choseongVisible >= 1 && choseongText.includes('부가가치세'), `${choseongVisible}개`);
+  await page.fill('#calc-q', '복비');
+  await page.waitForTimeout(120);
+  const synonymText = await page.locator('.cards .card:not([hidden])').first().textContent();
+  check('허브 상황어 검색', synonymText.includes('중개보수'), synonymText.trim().slice(0, 30));
+  await page.click('[data-filter="tax"]');
+  await page.waitForTimeout(120);
+  const taxVisible = await page.locator('.cards .card:not([hidden])').count();
+  check('허브 분야 필터', taxVisible === 0, `${taxVisible}개`);
+  await page.click('#calc-no-result [data-reset-find]');
+  await page.waitForTimeout(120);
+  check('허브 검색 초기화', await page.locator('.cards .card:not([hidden])').count() === 17);
+  await page.goto(base + 'vat.html', { waitUntil: 'networkidle' });
+  check('결과 공유 버튼', await page.getByRole('button', { name: '결과 공유' }).count() === 1);
+  await page.goto(base, { waitUntil: 'networkidle' });
   const small = await browser.newPage({ viewport: { width: 320, height: 720 } });
   for (const p of ['unemployment.html', 'jeonse.html', 'brokerage.html', 'index.html']) {
     await small.goto(base + p, { waitUntil: 'networkidle' });

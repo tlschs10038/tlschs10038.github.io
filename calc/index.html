@@ -15,14 +15,14 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>생활 계산기 — 연말정산·연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
-<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 17종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 계산기별 기준 연도로 계산하는 무료 계산기 17종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활 계산기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="생활 계산기 — 연말정산·연봉 실수령액·대출·퇴직금·예금·시급 계산">
-<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 2026년 기준으로 계산하는 무료 계산기 17종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수를 계산기별 기준 연도로 계산하는 무료 계산기 17종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -69,7 +69,7 @@
       "name": "계산 기준은 언제 자료인가요?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "2027년 4대보험 요율(국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 고용보험 1.8%)과 2027년 최저임금 10,700원, 현행 소득세 기본세율을 기준으로 합니다. 요율이 바뀌면 페이지를 갱신하고 수정일을 표시합니다."
+        "text": "계산기마다 기준 연도가 다를 수 있습니다. 실수령액·시급·4대보험료는 2027년 요율과 최저임금을 반영했고, 나머지 계산기는 각 페이지에 적힌 연도와 현행 세율을 기준으로 합니다. 요율이 바뀌면 페이지를 갱신합니다."
       }
     },
     {
@@ -108,9 +108,6 @@
       <a href="jeonse.html">전월세</a><a href="vat.html">부가세</a><a href="marriage-tax-credit.html">혼인세액공제</a><a href="social-insurance.html">4대보험료</a><a href="capital-gains-tax.html">양도소득세</a><a href="property-tax.html">재산세</a><a href="acquisition-tax.html">취득세</a>
       <a href="brokerage.html">중개보수</a>
       <a href="car-tax.html">자동차세</a>
-      <a href="acquisition-tax.html">취득세</a>
-      <a href="property-tax.html">재산세</a>
-      <a href="marriage-tax-credit.html">혼인세액공제</a>
     </nav>
     <button type="button" class="theme-btn" data-theme-toggle aria-label="다크 모드로 보기" title="다크 모드로 보기">
       <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.6v2.2M12 19.2v2.2M4.5 4.5l1.6 1.6M17.9 17.9l1.6 1.6M2.6 12h2.2M19.2 12h2.2M4.5 19.5l1.6-1.6M17.9 6.1l1.6-1.6"/></svg><svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M20 14.6A8.4 8.4 0 1 1 9.4 4a6.7 6.7 0 0 0 10.6 10.6Z"/></svg>
@@ -120,131 +117,193 @@
 
 <main id="main">
   <div class="wrap page-head">
-    <p class="eyebrow">2026년 기준 · 무료</p>
+    <p class="eyebrow">계산기별 기준 연도 표시 · 무료</p>
     <h1>생활 계산기</h1>
-    <p class="lede">연말정산 환급액, 연봉 실수령액, 대출, 퇴직금, 예금, 시급, 실업급여, 전월세, 중개보수. 돈이 오가는 순간마다 확인하게 되는 숫자를 2026년 기준으로 계산합니다. 회원가입도, 앱 설치도 필요 없습니다.</p>
-    <p class="meta-line"><span>2026년 요율·세율 기준</span><span>입력값 저장 없음</span><span>광고 외 비용 없음</span></p>
+    <p class="lede">연말정산 환급액, 연봉 실수령액, 대출, 퇴직금, 예금, 시급, 실업급여, 전월세, 중개보수. 돈이 오가는 순간마다 확인하게 되는 숫자를 각 계산기에 적힌 기준 연도로 계산합니다. 회원가입도, 앱 설치도 필요 없습니다.</p>
+    <p class="meta-line"><span>기준 연도 표시</span><span>입력값 저장 없음</span><span>광고 외 비용 없음</span></p>
   </div>
 
   <div class="wrap">
+    <section class="season-strip" aria-labelledby="season-title">
+      <div>
+        <p class="eyebrow">12월~1월 먼저 볼 것</p>
+        <h2 id="season-title">마감과 신고가 가까운 계산</h2>
+      </div>
+      <ul>
+        <li><a href="marriage-tax-credit.html"><strong>혼인세액공제</strong><span>12월 31일 마감</span></a></li>
+        <li><a href="year-end-tax/"><strong>연말정산</strong><span>12월에 채울 공제 확인</span></a></li>
+        <li><a href="vat.html"><strong>부가가치세</strong><span>1월 25일 확정신고</span></a></li>
+        <li><a href="car-tax.html"><strong>자동차세</strong><span>1월 연납 공제 확인</span></a></li>
+      </ul>
+    </section>
+
+    <section class="situation-packs" aria-labelledby="packs-title">
+      <div class="section-head">
+        <h2 id="packs-title">상황별로 시작하기</h2>
+        <span class="note">관련 계산을 순서대로</span>
+      </div>
+      <div class="pack-grid">
+        <article class="pack">
+          <h3>이직·퇴사를 앞두고</h3>
+          <p>제안 연봉과 퇴사 뒤 받을 돈을 함께 봅니다.</p>
+          <ul><li><a href="salary-net/">실수령액 비교</a></li><li><a href="severance.html">퇴직금</a></li><li><a href="unemployment.html">실업급여</a></li></ul>
+        </article>
+        <article class="pack">
+          <h3>집 계약·매매 전</h3>
+          <p>계약금 외에 드는 세금과 수수료를 먼저 확인합니다.</p>
+          <ul><li><a href="jeonse.html">전월세 전환</a></li><li><a href="brokerage.html">중개보수</a></li><li><a href="acquisition-tax.html">취득세</a></li><li><a href="capital-gains-tax.html">양도소득세</a></li></ul>
+        </article>
+        <article class="pack">
+          <h3>사업·프리랜서 신고 전</h3>
+          <p>부가세와 소득세, 보험료를 따로 떼어 봅니다.</p>
+          <ul><li><a href="vat.html">부가가치세</a></li><li><a href="income-tax.html">종합소득세</a></li><li><a href="social-insurance.html">4대보험료</a></li></ul>
+        </article>
+        <article class="pack">
+          <h3>대출·저축을 비교할 때</h3>
+          <p>월 부담과 만기 수령액을 같은 조건에서 봅니다.</p>
+          <ul><li><a href="loan.html">대출 상환액</a></li><li><a href="savings.html">예금·적금 만기</a></li><li><a href="hourly.html">시급 월급 환산</a></li></ul>
+        </article>
+      </div>
+    </section>
+
     <section aria-labelledby="tools-title" style="padding-top:24px">
       <h2 id="tools-title" class="eyebrow">계산기</h2>
+      <div class="calc-finder">
+        <label class="sr-only" for="calc-q">계산기 검색</label>
+        <div class="calc-find-field">
+          <input id="calc-q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="검색 — 복비, 환급, ㅂㄱㅅ" aria-describedby="calc-find-status">
+          <button id="calc-q-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
+        </div>
+        <div class="calc-chips" id="calc-chips" role="group" aria-label="계산기 분야">
+          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all"></span></button>
+          <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work"></span></button>
+          <button type="button" data-filter="tax" aria-pressed="false">세금·신고 <span data-calc-count="tax"></span></button>
+          <button type="button" data-filter="home" aria-pressed="false">집·자동차 <span data-calc-count="home"></span></button>
+          <button type="button" data-filter="finance" aria-pressed="false">대출·저축 <span data-calc-count="finance"></span></button>
+        </div>
+        <p class="calc-find-status" id="calc-find-status" aria-live="polite"></p>
+      </div>
+      <div class="calc-no-result" id="calc-no-result" hidden>
+        <p><strong>맞는 계산기가 없습니다.</strong></p>
+        <p>다른 말로 찾거나 전체 목록으로 돌아가 보세요.</p>
+        <button type="button" class="btn btn-ghost" data-reset-find>전체 보기</button>
+      </div>
       <ul class="cards">
-      <li class="card">
+      <li class="card" data-cat="work" data-kw="월급 급여 이직 연봉 실수령">
         <a href="salary-net/">
-          <span class="card-top"><span class="card-title">연봉·월급 실수령액</span><span class="num">01</span></span>
+          <span class="card-top"><span class="card-title">연봉·월급 실수령액</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">4대보험과 소득세를 빼고 통장에 들어오는 금액. 부양가족·비과세 식대를 반영하고, 이직 제안과 월 실수령 차이도 비교합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="finance" data-kw="이자 상환 원리금균등 원금균등">
         <a href="loan.html">
-          <span class="card-top"><span class="card-title">대출 이자·상환액</span><span class="num">02</span></span>
+          <span class="card-top"><span class="card-title">대출 이자·상환액</span><span class="card-cat">대출·저축</span></span>
           <span class="card-desc">원리금균등·원금균등·만기일시를 같은 조건에서 비교하고 연도별 상환표를 보여 줍니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="work" data-kw="퇴사 이직 평균임금 근속">
         <a href="severance.html">
-          <span class="card-top"><span class="card-title">퇴직금</span><span class="num">03</span></span>
+          <span class="card-top"><span class="card-title">퇴직금</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">평균임금과 근속일수로 세전 퇴직금을 구하고, 퇴직소득세와 지방소득세까지 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="finance" data-kw="적금 복리 만기 이자">
         <a href="savings.html">
-          <span class="card-top"><span class="card-title">예금·적금 만기 수령액</span><span class="num">04</span></span>
+          <span class="card-top"><span class="card-title">예금·적금 만기 수령액</span><span class="card-cat">대출·저축</span></span>
           <span class="card-desc">단리·복리, 일반과세 15.4%와 비과세를 나란히 비교해 세후 만기 금액을 보여 줍니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="work" data-kw="알바 아르바이트 주휴 최저임금">
         <a href="hourly.html">
-          <span class="card-top"><span class="card-title">시급·주휴수당 월급 환산</span><span class="num">05</span></span>
+          <span class="card-top"><span class="card-title">시급·주휴수당 월급 환산</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">주휴수당을 포함한 주급·월급과 연봉 환산액. 2027년 최저임금과 비교합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="work" data-kw="퇴사 실직 구직급여 고용보험">
         <a href="unemployment.html">
-          <span class="card-top"><span class="card-title">실업급여 (구직급여)</span><span class="num">06</span></span>
+          <span class="card-top"><span class="card-title">실업급여 (구직급여)</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">퇴직 전 평균임금과 나이·가입기간으로 1일 지급액, 받는 기간, 총 수급액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="전세 월세 보증금 이사">
         <a href="jeonse.html">
-          <span class="card-top"><span class="card-title">전월세 전환율</span><span class="num">07</span></span>
+          <span class="card-top"><span class="card-title">전월세 전환율</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">전세를 월세로, 월세를 전세로 바꿀 때 드는 돈과 법정 상한 초과 여부를 확인합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="복비 중개수수료 매매 전세 월세">
         <a href="brokerage.html">
-          <span class="card-top"><span class="card-title">중개보수 (복비)</span><span class="num">08</span></span>
+          <span class="card-top"><span class="card-title">중개보수 (복비)</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">매매·전세·월세 계약의 상한 보수를 한도액과 부가세까지 반영해 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="tax" data-kw="환급 13월 공제 카드 월세">
         <a href="year-end-tax/">
-          <span class="card-top"><span class="card-title">연말정산 환급액</span><span class="num">09</span></span>
+          <span class="card-top"><span class="card-title">연말정산 환급액</span><span class="card-cat">세금·신고</span></span>
           <span class="card-desc">총급여·부양가족·카드·연금저축·월세·청약을 넣어 2026년 귀속 예상 환급액과 12월에 채울 금액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="자동차 연납 배기량 차령">
         <a href="car-tax.html">
-          <span class="card-top"><span class="card-title">자동차세</span><span class="num">10</span></span>
+          <span class="card-top"><span class="card-title">자동차세</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">배기량과 차령으로 연세액, 6월·12월 기분세액, 지방교육세와 1월 연납 공제액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="집 매매 생애최초 주택">
         <a href="acquisition-tax.html">
-          <span class="card-top"><span class="card-title">취득세</span><span class="num">11</span></span>
+          <span class="card-top"><span class="card-title">취득세</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">주택 매매 취득가액·전용면적·주택 수로 취득세, 지방교육세, 농어촌특별세와 생애최초 감면을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="공시가격 주택 보유세">
         <a href="property-tax.html">
-          <span class="card-top"><span class="card-title">재산세</span><span class="num">12</span></span>
+          <span class="card-top"><span class="card-title">재산세</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">공시가격과 1세대1주택 여부로 재산세 본세, 도시지역분, 지방교육세와 7월·9월 납부액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="tax" data-kw="결혼 신혼 혼인신고 공제">
         <a href="marriage-tax-credit.html">
-          <span class="card-top"><span class="card-title">혼인세액공제</span><span class="num">13</span></span>
+          <span class="card-top"><span class="card-title">혼인세액공제</span><span class="card-cat">세금·신고</span></span>
           <span class="card-desc">2026년 12월 31일 마감. 혼인신고 연도와 낼 세금으로 부부 최대 100만원 공제액을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="tax" data-kw="종소세 프리랜서 사업소득 누진세율">
         <a href="income-tax.html">
-          <span class="card-top"><span class="card-title">종합소득세</span><span class="num">14</span></span>
+          <span class="card-top"><span class="card-title">종합소득세</span><span class="card-cat">세금·신고</span></span>
           <span class="card-desc">과세표준에 6~45% 누진세율과 누진공제, 지방소득세 10%를 적용해 낼 세금과 실효세율을 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="tax" data-kw="부가세 사업자 간이과세 일반과세 신고">
         <a href="vat.html">
-          <span class="card-top"><span class="card-title">부가가치세</span><span class="num">15</span></span>
+          <span class="card-top"><span class="card-title">부가가치세</span><span class="card-cat">세금·신고</span></span>
           <span class="card-desc">2027년 1월 25일 확정신고. 일반·간이과세 납부세액, 역산, 간이 납부면제 여부를 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="home" data-kw="집 매도 양도차익 장기보유특별공제">
         <a href="capital-gains-tax.html">
-          <span class="card-top"><span class="card-title">양도소득세</span><span class="num">16</span></span>
+          <span class="card-top"><span class="card-title">양도소득세</span><span class="card-cat">집·자동차</span></span>
           <span class="card-desc">주택 양도 시 1세대1주택 12억 비과세, 장기보유특별공제, 단기·다주택 중과와 지방소득세를 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
-      <li class="card">
+      <li class="card" data-cat="work" data-kw="보험료 국민연금 건강보험 고용보험 사업주">
         <a href="social-insurance.html">
-          <span class="card-top"><span class="card-title">4대보험료</span><span class="num">17</span></span>
+          <span class="card-top"><span class="card-title">4대보험료</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">월 보수로 국민연금·건강보험·장기요양·고용보험 근로자/사업주 부담을 2026·2027년 요율로 계산합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
@@ -264,10 +323,10 @@
         <span class="num">01</span>
       </div>
       <div class="prose">
-        <p>요율과 세율은 매년 바뀝니다. 계산기마다 기준을 따로 적어 두었고, 아래는 이 사이트 전체에 공통으로 쓰는 2026년 값입니다.</p>
+        <p>요율과 세율은 매년 바뀝니다. 아래 표는 2026년 공통값이며, 2027년 요율을 먼저 반영한 실수령액·시급·4대보험료 계산기는 각 페이지에 적힌 기준이 우선합니다.</p>
         <div class="table-wrap">
           <table class="data">
-            <caption>2026년 기준 요율 · 근로자 부담분</caption>
+            <caption>2026년 공통 요율 · 근로자 부담분 (최저임금 행은 2027년)</caption>
             <thead><tr><th scope="col">항목</th><th scope="col">값</th><th scope="col">비고</th></tr></thead>
             <tbody>
               <tr><td>국민연금</td><td>4.75%</td><td>총 9.5%의 절반</td></tr>
@@ -303,7 +362,7 @@
   </details>
   <details>
     <summary>계산 기준은 언제 자료인가요?</summary>
-    <p>2027년 4대보험 요율(국민연금 10%, 건강보험 7.19%, 장기요양 13.90%, 고용보험 1.8%)과 2027년 최저임금 10,700원, 현행 소득세 기본세율을 기준으로 합니다. 요율이 바뀌면 페이지를 갱신하고 수정일을 표시합니다.</p>
+    <p>계산기마다 기준 연도가 다를 수 있습니다. 실수령액·시급·4대보험료는 2027년 요율과 최저임금을 반영했고, 나머지 계산기는 각 페이지에 적힌 연도와 현행 세율을 기준으로 합니다. 요율이 바뀌면 페이지를 갱신합니다.</p>
   </details>
   <details>
     <summary>계산 결과를 인용하거나 링크해도 되나요?</summary>
@@ -343,7 +402,7 @@
   <div class="wrap foot-inner">
     <div class="foot-brand">
       <strong>생활 계산기</strong>
-      <p>급여·대출·퇴직금·예금·시급을 2026년 기준 요율로 계산합니다. 모든 계산은 방문자의 브라우저 안에서만 이루어지고, 입력한 값은 어디에도 저장되거나 전송되지 않습니다.</p>
+      <p>급여·대출·퇴직금·예금·시급을 계산기별 기준 연도 요율로 계산합니다. 모든 계산은 방문자의 브라우저 안에서만 이루어지고, 입력한 값은 어디에도 저장되거나 전송되지 않습니다.</p>
     </div>
     <div class="foot-links">
       <div>
@@ -388,5 +447,6 @@
 </footer>
 <script src="assets/js/core.js" defer></script>
 <script src="assets/js/app.js" defer></script>
+<script src="assets/js/hub.js" defer></script>
 </body>
 </html>

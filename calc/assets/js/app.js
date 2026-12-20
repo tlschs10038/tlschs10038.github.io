@@ -146,6 +146,11 @@
     var tools = document.createElement('div');
     tools.className = 'result-tools';
 
+    var share = document.createElement('button');
+    share.type = 'button';
+    share.className = 'mini-btn';
+    share.textContent = '결과 공유';
+
     var copy = document.createElement('button');
     copy.type = 'button';
     copy.className = 'mini-btn';
@@ -163,6 +168,25 @@
       if (!el.name || el.type === 'button' || el.type === 'submit') return;
       if (el.type === 'radio' || el.type === 'checkbox') initial.push({ el: el, checked: el.checked });
       else initial.push({ el: el, value: el.value });
+    });
+
+    share.addEventListener('click', function () {
+      var text = resultSummary();
+      var done = function () {
+        share.textContent = '공유했어요';
+        share.classList.add('is-done');
+        setTimeout(function () {
+          share.textContent = '결과 공유';
+          share.classList.remove('is-done');
+        }, 1800);
+      };
+      if (navigator.share) {
+        navigator.share({ title: document.title, text: text, url: location.href.split('#')[0] }).then(done, function (e) {
+          if (!e || e.name !== 'AbortError') writeClipboard(text, done, function () { legacyCopy(text, done); });
+        });
+      } else {
+        writeClipboard(text, done, function () { legacyCopy(text, done); });
+      }
     });
 
     copy.addEventListener('click', function () {
@@ -188,6 +212,7 @@
       setTimeout(function () { reset.textContent = '초기화'; }, 1500);
     });
 
+    tools.appendChild(share);
     tools.appendChild(copy);
     tools.appendChild(reset);
     head.appendChild(tools);

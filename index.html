@@ -391,7 +391,7 @@
       <div class="find-field">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.4"/><path d="m16 16 4.3 4.3"/></svg>
         <label class="sr-only" for="q">도구 검색</label>
-        <input class="find-input" id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="검색 — 전세, 실손, 연봉, PDF" aria-describedby="find-status">
+        <input class="find-input" id="q" type="search" inputmode="search" enterkeyhint="search" autocomplete="off" spellcheck="false" placeholder="검색 — 전세, 실손, 연봉, ㅇㅁㅈㅅ" aria-describedby="find-status">
         <button class="find-clear" id="q-clear" type="button" aria-label="검색어 지우기" title="검색어 지우기">✕</button>
       </div>
     </div>
@@ -1129,9 +1129,19 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   };
+  var CHO = ['ㄱ', 'ㄲ', 'ㄴ', 'ㄷ', 'ㄸ', 'ㄹ', 'ㅁ', 'ㅂ', 'ㅃ', 'ㅅ', 'ㅆ', 'ㅇ', 'ㅈ', 'ㅉ', 'ㅊ', 'ㅋ', 'ㅌ', 'ㅍ', 'ㅎ'];
+  var choseong = function (s) {
+    return String(s || '').split('').map(function (ch) {
+      var code = ch.charCodeAt(0) - 0xac00;
+      return code >= 0 && code <= 11171 ? CHO[Math.floor(code / 588)] : ch.toLowerCase();
+    }).join('').replace(/[\s,._·/()\-]+/g, '');
+  };
   var hay = cards.map(function (card) {
     var t = card.textContent + ' ' + (card.getAttribute('data-kw') || '');
     return norm(t);
+  });
+  var hayCho = cards.map(function (card) {
+    return choseong(card.textContent + ' ' + (card.getAttribute('data-kw') || ''));
   });
 
   var state = { q: '', cat: 'all' };
@@ -1139,7 +1149,7 @@
   /* 검색어 한 덩이마다 '원래 말 + 비슷한 말'을 묶고, 그중 하나만 걸리면 통과시킨다. */
   function queryGroups(q) {
     return q.split(/\s+/).filter(Boolean).map(function (tok) {
-      return [tok].concat((SYN[tok] || []).map(norm));
+      return [norm(tok)].concat((SYN[tok] || SYN[norm(tok)] || []).map(norm));
     });
   }
 
@@ -1147,7 +1157,9 @@
     for (var k = 0; k < alts.length; k++) {
       var ok = false;
       for (var s = 0; s < alts[k].length; s++) {
-        if (alts[k][s] && hay[i].indexOf(alts[k][s]) !== -1) { ok = true; break; }
+        var alt = alts[k][s];
+        if (!alt) continue;
+        if (/^[ㄱ-ㅎ]+$/.test(alt) ? hayCho[i].indexOf(alt) !== -1 : hay[i].indexOf(alt) !== -1) { ok = true; break; }
       }
       if (!ok) return false;
     }
@@ -1155,9 +1167,8 @@
   }
 
   function apply() {
-    var q = norm(state.q);
     var raw = state.q.trim();
-    var tokens = q ? queryGroups(q) : [];
+    var tokens = raw ? queryGroups(raw) : [];
     var visible = 0;
     cards.forEach(function (card, i) {
       var okCat = state.cat === 'all' || card.getAttribute('data-cat') === state.cat;

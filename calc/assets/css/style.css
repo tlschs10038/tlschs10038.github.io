@@ -968,3 +968,93 @@ table.data.schedule td:last-child { width: 27%; }
 .mini-btn:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-sunk); }
 .mini-btn.is-done { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
 @media print { .result-tools { display: none; } }
+
+/* ---------- 계산기 허브: 시즌·상황·찾기 ---------- */
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+.season-strip {
+  display: grid; gap: 14px; margin-top: 26px; padding: 18px;
+  border: 1px solid var(--line-strong); border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+.season-strip h2 { margin: 0; }
+.season-strip ul {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin: 0; padding: 0; list-style: none;
+}
+.season-strip li { margin: 0; }
+.season-strip a {
+  display: flex; flex-direction: column; justify-content: center; min-height: 64px;
+  padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius-sm);
+  background: var(--surface); color: var(--ink); text-decoration: none;
+}
+.season-strip a:hover { border-color: var(--accent); }
+.season-strip strong { line-height: 1.35; }
+.season-strip span { color: var(--muted); font-size: 0.8rem; line-height: 1.45; }
+.situation-packs { padding-top: 34px; }
+.pack-grid { display: grid; gap: 10px; }
+.pack {
+  padding: 16px; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--surface);
+}
+.pack h3 { margin-bottom: 4px; }
+.pack p { color: var(--muted); font-size: 0.875rem; margin-bottom: 10px; }
+.pack ul { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pack li { margin: 0; }
+.pack a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  color: var(--ink-soft); font-size: 0.84rem; font-weight: 650; text-decoration: none;
+}
+.pack a:hover { border-color: var(--accent); color: var(--accent); }
+.calc-finder {
+  position: sticky; top: 0; z-index: 20; margin-top: 14px; padding: 10px 0 8px;
+  background: var(--paper); border-bottom: 1px solid var(--line);
+}
+.calc-find-field { position: relative; }
+.calc-find-field input {
+  width: 100%; height: 50px; padding: 0 50px 0 16px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--ink); font: inherit; font-size: 1rem;
+  -webkit-appearance: none; appearance: none;
+}
+.calc-find-field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.calc-find-field input::-webkit-search-cancel-button { display: none; }
+.calc-find-field button {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 50%;
+  background: var(--paper-sunk); color: var(--ink-soft); cursor: pointer;
+}
+.calc-chips {
+  display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; scrollbar-width: none;
+}
+.calc-chips::-webkit-scrollbar { display: none; }
+.calc-chips button {
+  flex: 0 0 auto; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: var(--surface); color: var(--ink-soft); font: inherit;
+  font-size: 0.84rem; font-weight: 650; cursor: pointer; white-space: nowrap;
+}
+.calc-chips button span { color: var(--faint); font-size: 0.76rem; font-variant-numeric: tabular-nums; }
+.calc-chips button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.calc-chips button[aria-pressed="true"] span { color: inherit; opacity: 0.78; }
+.calc-find-status { min-height: 1.35em; margin: 6px 2px 0; color: var(--muted); font-size: 0.82rem; }
+.calc-no-result {
+  margin-top: 16px; padding: 22px 16px; text-align: center;
+  border: 1px dashed var(--line-strong); border-radius: var(--radius); background: var(--paper-sunk);
+}
+.calc-no-result p { margin-bottom: 8px; }
+.card[hidden] { display: none; }
+.card .card-cat {
+  margin-left: auto; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+  font-size: 0.72rem; font-weight: 700; line-height: 1.5; white-space: nowrap;
+}
+@media (min-width: 720px) {
+  .season-strip { grid-template-columns: 0.8fr 1.6fr; align-items: center; }
+  .season-strip ul { grid-template-columns: repeat(4, 1fr); }
+  .pack-grid { grid-template-columns: 1fr 1fr; }
+}
+@media print { .calc-finder, .season-strip, .situation-packs { display: none; } }
