@@ -294,8 +294,19 @@
       net: pay
     };
 
+    /* 퇴직소득세 근속연수: 만 연수 + 잔여기간 있으면 +1 (소득세법 제48조, 1년 미만 기간은 1년) */
+    var taxYears = (function () {
+      var s = new Date(start), e = new Date(end);
+      var y = e.getUTCFullYear() - s.getUTCFullYear();
+      var anniv = Date.UTC(e.getUTCFullYear(), s.getUTCMonth(), s.getUTCDate());
+      if (end < anniv) y -= 1;
+      var lastAnniv = Date.UTC(s.getUTCFullYear() + y, s.getUTCMonth(), s.getUTCDate());
+      return Math.max(1, y + (end > lastAnniv ? 1 : 0));
+    })();
+    result.taxYears = taxYears;
+
     if (pay > 0) {
-      var t = severanceTax(pay, years);
+      var t = severanceTax(pay, taxYears);
       result.taxDetail = t;
       result.tax = t.incomeTax;
       result.localTax = t.localTax;
@@ -304,9 +315,10 @@
     return result;
   }
 
-  /* 퇴직소득세: 근속연수공제 → 환산급여 → 환산급여공제 → 기본세율 */
+  /* 퇴직소득세: 근속연수공제 → 환산급여 → 환산급여공제 → 기본세율 (소득세법 제48조)
+     years는 세법상 근속연수(1년 미만 기간은 1년으로 올림한 정수) */
   function severanceTax(pay, years) {
-    var y = Math.max(0, years);
+    var y = Math.max(0, Math.ceil(years));
     var deduction;
     if (y <= 5) deduction = 1000000 * y;
     else if (y <= 10) deduction = 5000000 + 2000000 * (y - 5);
@@ -315,12 +327,13 @@
     deduction = Math.min(deduction, pay);
 
     var converted = y > 0 ? (pay - deduction) / y * 12 : 0;
+    /* 환산급여공제 법령표 (소득세법 제48조 제1항 제2호) */
     var convDed;
     if (converted <= 8000000) convDed = converted;
-    else if (converted <= 70000000) convDed = 8000000 - (converted - 8000000) * 0.6;
-    else if (converted <= 100000000) convDed = 6300000 - (converted - 70000000) * 0.55;
-    else if (converted <= 300000000) convDed = 5200000 - (converted - 100000000) * 0.45;
-    else convDed = 1300000;
+    else if (converted <= 70000000) convDed = 8000000 + (converted - 8000000) * 0.6;
+    else if (converted <= 100000000) convDed = 45200000 + (converted - 70000000) * 0.55;
+    else if (converted <= 300000000) convDed = 61700000 + (converted - 100000000) * 0.45;
+    else convDed = 151700000 + (converted - 300000000) * 0.35;
     convDed = Math.max(0, Math.min(convDed, converted));
 
     var base = Math.max(0, converted - convDed);
@@ -328,6 +341,7 @@
     var incomeTax = Math.floor(convertedTax / 12 * y);
     var localTax = Math.floor(incomeTax * RATES.localTax);
     return {
+      taxYears: y,
       deduction: deduction,
       converted: converted,
       convertedDeduction: convDed,
