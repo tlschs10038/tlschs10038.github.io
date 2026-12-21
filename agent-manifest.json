@@ -14,7 +14,7 @@
       "transport": "streamable-http",
       "auth": "none",
       "price": "free",
-      "tools": 24,
+      "tools": 26,
       "topics": [
         "korea tax",
         "net salary",
@@ -30,9 +30,11 @@
         "social insurance",
         "year-end settlement",
         "jeonse safety",
-        "graduate student pay"
+        "graduate student pay",
+        "gift tax",
+        "age and date calculator"
       ],
-      "version": "0.7.4"
+      "version": "0.8.0"
     },
     {
       "name": "global-format-tools",
@@ -51,7 +53,7 @@
         "business days"
       ],
       "note": "Format validation only; does not guarantee existence.",
-      "version": "0.1.5"
+      "version": "0.1.6"
     }
   ],
   "feeds": [

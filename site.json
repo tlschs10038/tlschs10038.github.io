@@ -173,16 +173,24 @@
       {
         "name": "korea_grad_pay",
         "description": "Graduate student pay simplified estimate (work/other/exempt, May settlement, EITC estimate)"
+      },
+      {
+        "name": "korea_gift_tax",
+        "description": "Korean gift tax simplified estimate (relationship deductions, 10-year aggregation, marriage/childbirth deduction, generation-skipping surcharge, 3% filing credit)"
+      },
+      {
+        "name": "korea_date_calc",
+        "description": "Korean age, D-day and date difference, business days (2026-2027 holidays incl. election day, milestones)"
       }
     ],
-    "version": "0.7.4"
+    "version": "0.8.0"
   },
   "companion_mcp": {
     "title": "Global Format Tools",
     "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
     "transport": "streamable-http",
     "auth": "none",
-    "version": "0.1.5",
+    "version": "0.1.6",
     "tools": [
       {
         "name": "iban_format_validate",
