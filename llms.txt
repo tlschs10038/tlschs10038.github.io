@@ -113,6 +113,13 @@
 ## 게임 (/play/)
 - [무료 웹게임 아케이드](https://tlschs10038.github.io/play/): 설치·로그인 없는 웹게임 9종. ‘작은 생태계’(3D 테라리움), ‘절대 가입 못 하는 회원가입’, ‘100억을 5분 안에 써라’, ‘지금 여긴 몇 년도?’, ‘데일리 아케이드’, ‘살아본 적 없는 오늘’, ‘3.000초에 멈춰라’, ‘초성 퀴즈 메이커’, ‘오늘의 맞춤법 5’.
 - [오늘의 맞춤법 5](https://tlschs10038.github.io/play/daily-spelling/): 매일 자정(KST) 바뀌는 맞춤법 퀴즈 5문항. 같은 날 전원 동일 문제, 즉시 채점·해설, 연속 출석 스트릭(localStorage), 🟩🟥 결과 복사. 답안 서버 전송 없음.
+- [절대 가입 못 하는 회원가입](https://tlschs10038.github.io/play/signup/): 도망가는 전체 동의 등 12단계 가입창 퍼즐.
+- [100억을 5분 안에 써라](https://tlschs10038.github.io/play/spend-100b/): 2026년 한국 물가 소비 시뮬레이터.
+- [지금 여긴 몇 년도?](https://tlschs10038.github.io/play/timeguess/): 1980~2024년 한국 장면으로 연도·지역 맞히기.
+- [테라리움](https://tlschs10038.github.io/play/terrarium/): 한국 생물 90종을 모으는 3D 힐링 관찰 게임.
+- [3.000초에 멈춰라](https://tlschs10038.github.io/play/three-seconds/): 정확히 3.000초에 멈추는 원버튼 타이머 게임.
+- [초성 퀴즈 메이커](https://tlschs10038.github.io/play/chosung-quiz/): 단어를 넣으면 초성 퀴즈 링크 생성.
+- [데일리 아케이드 가이드](https://tlschs10038.github.io/Game/guide.html): 데일리 아케이드 게임 설명.
 - 게임 기록은 그 기기의 브라우저 저장소에만 남는다([게임 방침](https://tlschs10038.github.io/play/privacy.html)).
 - [데일리 아케이드](https://tlschs10038.github.io/Game/): 매일 자정 새 판이 열리는 무료 게임 5종. 숫자 퍼즐(2048), 반응속도, 패턴 기억력, 숫자야구, 시대 빙의 스토리 ‘살아본 적 없는 오늘’.
 
