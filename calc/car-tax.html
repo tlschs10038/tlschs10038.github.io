@@ -112,6 +112,30 @@
 <p>자동차세는 소유 기간에 비례해 일할 계산됩니다. 과세기준일 전에 차를 팔았다면 그 기분은 새 소유자가 내고, 연납한 뒤 매각·폐차하면 소유하지 않은 기간만큼 환급 신청을 할 수 있습니다. 지자체 조례로 세율이 표준과 다르게 정해진 지역도 있으니, 고지서 금액과 계산 결과가 다르면 관할 지자체 세무 부서에 확인하세요.</p>
 </div></section>
 
+<section class="section" id="annual-prepay" aria-labelledby="annual-prepay-title"><div class="section-head"><h2 id="annual-prepay-title">자동차세 연납하면 얼마나 아낄까? (2027년 1월)</h2></div>
+<p>연납 공제율은 5%지만 1년 전체가 아니라 남은 기간에만 적용됩니다. 1월(1/16~1/31)에 내면 2~12월분(334일)에 5%가 적용돼 연세액의 약 <strong>4.58%</strong>가 줄어듭니다. 예: 연세액 519,480원이면 공제 약 23,760원, 납부액 약 495,720원. 3월·6월·9월 연납 공제도 아래에서 계산할 수 있습니다.</p>
+<label>연세액(지방교육세 포함, 원) <input id="ap-tax" type="number" min="0" inputmode="numeric" placeholder="519480"></label>
+<label>신청월 <select id="ap-month"><option>1</option><option>3</option><option>6</option><option>9</option></select>월</label>
+<button id="ap-btn" type="button">연납 공제 계산</button>
+<p id="ap-out" aria-live="polite"></p>
+<p>신청은 위택스·지자체에서 하며, 2027년 정확한 기간·공제율은 1월 지자체 안내로 다시 확인하세요. 연납 후 차량을 팔면 남은 기간만큼 환급됩니다. 이 계산은 참고용이며 입력값은 서버로 전송되지 않습니다.</p>
+</section>
+<script>
+function annualPrepay(annualTax, month){
+  if(!(annualTax>0)) return {error:'연세액을 입력하세요'};
+  var days={1:334,3:275}, discount;
+  if(days[month]) discount=annualTax*days[month]/365*0.05;
+  else if(month===6) discount=(annualTax/2)*0.05;
+  else if(month===9) discount=(annualTax/2)*(92/184)*0.05;
+  else return {error:'연납 신청월은 1·3·6·9월입니다'};
+  discount=Math.floor(discount/10)*10;
+  return {discount:discount, payable:annualTax-discount, ratePct:(discount/annualTax*100).toFixed(2)};
+}
+document.getElementById('ap-btn').addEventListener('click',function(){
+  var r=annualPrepay(+document.getElementById('ap-tax').value,+document.getElementById('ap-month').value);
+  document.getElementById('ap-out').textContent=r.error?r.error:'공제 '+r.discount.toLocaleString()+'원 ('+r.ratePct+'%) · 납부액 '+r.payable.toLocaleString()+'원';
+});
+</script>
 <section class="section" aria-labelledby="faq-title"><div class="section-head"><h2 id="faq-title">자주 묻는 질문</h2><span class="num">04</span></div>
 <div class="prose">
 <h3>자동차세 2기분은 언제까지 내나요?</h3>
