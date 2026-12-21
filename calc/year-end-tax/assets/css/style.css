@@ -745,6 +745,189 @@ h1 { font-size: clamp(1.7rem, 5.2vw, 2.5rem); font-weight: 800; }
   font-size: 13.5px;
   line-height: 1.75;
 }
+/* ---------- 2026년 귀속 달라지는 점 ---------- */
+.season-box {
+  margin: 28px 0 10px;
+  padding: 24px 26px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+.season-head { margin-bottom: 18px; }
+.season-kicker {
+  display: inline-block;
+  margin-bottom: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+.season-box h2 {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.035em;
+}
+.season-lead {
+  max-width: 74ch;
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.season-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.season-card {
+  padding: 16px 17px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+.season-tag {
+  display: inline-block;
+  margin-bottom: 7px;
+  color: var(--blue-deep);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+.season-box h3 {
+  margin: 0 0 7px;
+  font-size: 15.5px;
+  font-weight: 800;
+  line-height: 1.42;
+}
+.season-sum {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.65;
+}
+.season-list {
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 6px;
+}
+.season-list li {
+  position: relative;
+  padding-left: 10px;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.season-list li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: .67em;
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--ink-3);
+}
+.season-list b { color: var(--ink); font-weight: 700; }
+.season-note {
+  margin-top: 10px;
+  padding-top: 9px;
+  border-top: 1px dashed var(--line-2);
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.season-table-wrap { margin-top: 11px; overflow-x: auto; }
+.season-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12px;
+  background: #fff;
+}
+.season-table caption {
+  margin-bottom: 5px;
+  color: var(--ink-3);
+  font-size: 10.5px;
+  font-weight: 600;
+  text-align: left;
+}
+.season-table th,
+.season-table td {
+  padding: 7px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.season-table th:first-child { text-align: left; }
+.season-table thead th {
+  background: var(--blue-soft);
+  color: var(--blue-deep);
+  font-weight: 700;
+}
+.season-table tbody th { color: var(--ink-2); font-weight: 600; }
+.season-table tbody td { color: var(--ink); font-weight: 700; }
+.season-table tbody tr:last-child th,
+.season-table tbody tr:last-child td { border-bottom: 0; }
+.season-etc,
+.season-service {
+  margin-top: 14px;
+  padding: 16px 17px 15px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+.season-etc { background: #fff; }
+.season-etc h3,
+.season-service h3 { margin-bottom: 8px; }
+.season-service {
+  background: var(--blue-soft);
+  border-color: #d7e8ff;
+}
+.season-service-head p {
+  color: #34577e;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.season-timeline {
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 7px;
+}
+.season-timeline li {
+  display: grid;
+  grid-template-columns: 70px minmax(0, 1fr);
+  gap: 10px;
+  align-items: baseline;
+  color: var(--ink-2);
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.season-timeline time {
+  color: var(--blue-deep);
+  font-size: 12px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.season-service .season-note {
+  border-top-color: #c9dffb;
+  color: #4a72a5;
+}
+.season-source {
+  margin-top: 14px;
+  color: var(--ink-3);
+  font-size: 11.5px;
+  line-height: 1.65;
+}
+.season-source b { color: var(--ink-2); font-weight: 700; }
+.season-source a { text-decoration: underline; text-underline-offset: 2px; }
+
 .disclaimer {
   margin-top: 28px;
   padding: 18px 20px;
@@ -787,6 +970,12 @@ h1 { font-size: clamp(1.7rem, 5.2vw, 2.5rem); font-weight: 800; }
 
 @media (max-width: 760px) {
   .wrap { padding: 0 16px; }
+  .season-box { margin-top: 22px; padding: 18px 16px 16px; }
+  .season-grid { grid-template-columns: minmax(0, 1fr); }
+  .season-box h2 { font-size: 19px; }
+  .season-timeline li { grid-template-columns: 62px minmax(0, 1fr); gap: 8px; }
+  .season-table th,
+  .season-table td { padding: 6px 5px; font-size: 11.5px; }
   .head { padding: 24px 0 16px; }
   .lede { font-size: 14px; }
   .hero {
