@@ -14,12 +14,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
-<title>자동차세 계산기 2026 — 배기량·차령 경감·1월 연납 공제</title>
+<title>자동차세 계산기 2027 — 배기량·차령 경감·1월 연납 공제</title>
 <meta name="description" content="비영업용 승용차 자동차세를 배기량과 차령으로 계산합니다. cc당 세액, 차령 경감, 지방교육세 30%, 6월·12월 기분세액과 1월 연납 공제액을 한 번에 확인하세요.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/car-tax.html">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website"><meta property="og:site_name" content="생활 계산기"><meta property="og:locale" content="ko_KR">
-<meta property="og:title" content="자동차세 계산기 2026 — 배기량·차령 경감·1월 연납 공제">
+<meta property="og:title" content="자동차세 계산기 2027 — 배기량·차령 경감·1월 연납 공제">
 <meta property="og:description" content="배기량과 최초 등록 연도를 넣으면 연세액, 기분세액, 1월 연납 시 납부액을 보여 줍니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/car-tax.html">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
@@ -44,7 +44,7 @@
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>자동차세 계산기</span></nav>
 <h1>자동차세 계산기</h1>
 <p class="lede">비영업용 승용차의 배기량과 최초 등록 연도를 넣으면 연세액, 6월·12월 기분세액, 지방교육세, 1월 연납 시 납부액을 바로 계산합니다.</p>
-<p class="meta-line"><span>2026년 기준</span><span>차령 경감 반영</span><span>지방교육세 포함</span><span>입력값 서버 전송 없음</span></p>
+<p class="meta-line"><span>2027년 기준</span><span>차령 경감 반영</span><span>지방교육세 포함</span><span>입력값 서버 전송 없음</span></p>
 </div>
 <div class="wrap">
 <form class="calc" id="car-form" aria-labelledby="calc-h">
@@ -52,10 +52,10 @@
 <div class="fields">
 <label class="field"><span class="field-label">차종</span><span class="input-group"><select id="kind"><option value="ice" selected>내연기관 (휘발유·경유·LPG)</option><option value="ev">전기·수소</option></select></span><span class="hint">전기·수소 승용은 연 10만원 정액입니다</span></label>
 <label class="field"><span class="field-label">배기량</span><span class="input-group"><input type="text" id="cc" value="1998" inputmode="numeric" autocomplete="off"><span class="unit">cc</span></span><span class="hint">자동차등록증의 배기량. 예: 1998</span></label>
-<label class="field"><span class="field-label">최초 등록 연도</span><span class="input-group"><input type="text" id="year" value="2026" inputmode="numeric" autocomplete="off"><span class="unit">년</span></span><span class="hint">차령 경감 계산에 씁니다. 2026년 기준 차령으로 환산합니다</span></label>
+<label class="field"><span class="field-label">최초 등록 연도</span><span class="input-group"><input type="text" id="year" value="2027" inputmode="numeric" autocomplete="off"><span class="unit">년</span></span><span class="hint">차령 경감 계산에 씁니다. 2027년 기준 차령으로 환산합니다</span></label>
 </div>
 <div class="result">
-<div class="result-head"><span class="eyebrow">계산 결과</span><span class="stamp">2026년 · 참고용</span></div>
+<div class="result-head"><span class="eyebrow">계산 결과</span><span class="stamp">2027년 · 참고용</span></div>
 <div class="result-main" aria-live="polite"><span class="result-label">2기분 납부액 (12월, 교육세 포함)</span><strong class="result-value"><span id="main-out">0</span><span class="won">원</span></strong></div>
 <div class="sub-values">
 <div><span class="eyebrow">연세액 (교육세 포함)</span><span class="sub-value" id="out-annual">—</span></div>
@@ -137,7 +137,7 @@
 </main>
 <footer class="site-footer"><div class="wrap">
 <p><a href="index.html">생활 계산기 홈</a> · <a href="about.html">소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
-<p class="small muted">기준일 2026-12-17 · 비공식 정리이며 정부·지자체 기관과 제휴 관계가 없습니다.</p>
+<p class="small muted">기준일 2026-12-21 · 비공식 정리이며 정부·지자체 기관과 제휴 관계가 없습니다.</p>
 </div></footer>
 <script>
 (function(){
@@ -146,8 +146,8 @@ function won(n){return Math.round(n).toLocaleString('ko-KR')+'원';}
 function calc(){
  var kind=document.getElementById('kind').value;
  var cc=num('cc'),year=num('year');
- var yearOk=year>=1980&&year<=2026;
- var age=yearOk?Math.max(1,2026-Math.floor(year)+1):1;
+ var yearOk=year>=1980&&year<=2027;
+ var age=yearOk?Math.max(1,2027-Math.floor(year)+1):1;
  var rate=0,base=0,discountRate=0;
  if(kind==='ev'){base=100000;}
  else{
