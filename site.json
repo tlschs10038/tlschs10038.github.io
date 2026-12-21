@@ -61,6 +61,14 @@
     {
       "name": "4대보험료 계산기",
       "url": "https://tlschs10038.github.io/calc/social-insurance.html"
+    },
+    {
+      "name": "증여세 계산기",
+      "url": "https://tlschs10038.github.io/calc/gift-tax.html"
+    },
+    {
+      "name": "날짜 계산기 (만 나이·D-day·영업일)",
+      "url": "https://tlschs10038.github.io/tools/date-calc/"
     }
   ],
   "mcp": {

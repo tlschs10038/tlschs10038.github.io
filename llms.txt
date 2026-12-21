@@ -13,7 +13,7 @@
 - [Indie Perks Radar](https://tlschs10038.github.io/grants/): 무료 AI API 크레딧, 클라우드 스타트업 크레딧, 오픈소스 지원금, 개발자 무료 티어 목록(영문). 항목마다 제공량, 자격, 시작 비용, 마감과 벤더 원문 링크를 적는다.
 
 ## 생활 계산기 (한국어 · /calc/)
-- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 17종.
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 18종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
 - [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/): 회사 연말정산 환급·추가납부 계산. 총급여·카드·월세 기반 미리보기(/tax-refund/)와 다름.
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
@@ -31,9 +31,10 @@
 - [실업급여](https://tlschs10038.github.io/calc/unemployment.html): 퇴사 후 구직급여 일액·수급일수·총액 계산.
 - [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html): 전세 보증금↔월세 전환 금액 계산.
 - [중개보수](https://tlschs10038.github.io/calc/brokerage.html): 전월세·매매 중개수수료 상한 계산.
+- [증여세](https://tlschs10038.github.io/calc/gift-tax.html): 증여재산가액과 관계(배우자 6억·직계존속 5천만·미성년 2천만·기타친족 1천만)로 증여세 계산. 혼인·출산 1억 공제, 10년 합산, 10~50% 누진세율, 세대생략 할증(30%/미성년 20억 초과 40%), 신고세액공제 3%. 2026년 현행 상속세 및 증여세법.
 
 ## 영어권 무료 도구 (/tools/)
-- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 15종. 파일은 서버에 올리지 않는다.
+- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 16종. 파일은 서버에 올리지 않는다.
 - [공고문 붙여넣기 진단](https://tlschs10038.github.io/tools/announcement-check/): 공고문 텍스트에서 마감일·D-day·금액·자격 신호·준비 서류를 브라우저 안에서만 추출, 마감 전날 알림 .ics 생성. 입력 미전송·미저장.
 - [AI 6대장 편향 판독기](https://tlschs10038.github.io/genrank/): AI마다 다른 1위 브랜드를 고르는 정도를 불일치 지수로 표시. 배달앱·간편결제·OTT·은행앱·이커머스·여행예약 6개 카테고리 주간 실측(GenRank.com 출처), 전주 대비 변동·결과 복사. 개인정보 입력 없음.
 - [GPA 계산기](https://tlschs10038.github.io/tools/gpa-calculator/): 가중·비가중 GPA를 나란히, 4.0/4.3/4.5 척도, 이전 학기 GPA 이월. 학교별 변형 7종(weighted, unweighted, high-school, college, cumulative, UT, ASU).
@@ -42,6 +43,7 @@
 - [프리랜서 시급](https://tlschs10038.github.io/tools/freelance-rate/): 목표 실수령액에서 역산한 시급. 직종별 변형 8종.
 - [PDF 합치기·분할·변환](https://tlschs10038.github.io/tools/pdf-toolkit/) · [이미지 변환·압축](https://tlschs10038.github.io/tools/image-converter/) · [대출 상환](https://tlschs10038.github.io/tools/mortgage-payoff/) · [복리 계산](https://tlschs10038.github.io/tools/compound-interest/) · [구독 점검](https://tlschs10038.github.io/tools/subscription-audit/)
 - [JSON↔CSV](https://tlschs10038.github.io/tools/json-csv-studio/) · [QR 와이파이 카드](https://tlschs10038.github.io/tools/qr-wifi-card/) · [글자 수 세기](https://tlschs10038.github.io/tools/word-counter/) · [한국 환급금](https://tlschs10038.github.io/tools/kr-tax-refund/) · [한국 신발·의류 사이즈 변환](https://tlschs10038.github.io/tools/kr-size-converter/)
+- [날짜 계산기](https://tlschs10038.github.io/tools/date-calc/): 만 나이(행정기본법 제7조의2)·연 나이·띠·다음 생일, D-day·100일·1000일째, 주말과 2026~2027년 한국 관공서 공휴일(2026년 22일·2027년 24일)을 뺀 영업일 더하기·빼기. 2월 29일생 평년 보정.
 
 ## 한 가지 일을 끝내는 판정 페이지
 - [청년·생활 지원금 30초 필터](https://tlschs10038.github.io/support/): 나이·신분·거주지·주거형태·소득 다섯 가지만으로 2026년 12월 기준 지원금 22개 중 받을 수 있는 제도만 남긴다.
