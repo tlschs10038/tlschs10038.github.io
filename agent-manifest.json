@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free no-login Korean calculators, benefit finders, deadline lists, plus MCP servers for AI agents.",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "site_index": "https://tlschs10038.github.io/site.json",
@@ -32,7 +32,7 @@
         "jeonse safety",
         "graduate student pay"
       ],
-      "version": "0.7.0"
+      "version": "0.7.4"
     },
     {
       "name": "global-format-tools",
@@ -50,7 +50,8 @@
         "country facts",
         "business days"
       ],
-      "note": "Format validation only; does not guarantee existence."
+      "note": "Format validation only; does not guarantee existence.",
+      "version": "0.1.5"
     }
   ],
   "feeds": [
