@@ -839,3 +839,8 @@ body.slam .card{animation:slamCard .28s cubic-bezier(.3,1.4,.5,1)}
 
 .done li.failing .tick{background:var(--stamp,#b3402e);color:#fff}
 .done li.failing .t{color:var(--stamp,#b3402e);font-weight:700}
+
+/* TOUCH_TARGETS_20261221_R2 — hub game footer controls ≥32px */
+.brand{min-height:32px}
+.foot .link{min-height:32px;display:inline-flex;align-items:center}
+details summary{padding:4px 0;cursor:pointer}

@@ -904,3 +904,9 @@ h1, h2, h3 { margin: 0; }
 .legal { grid-column: 1 / -1; }
 
 .card-price b.is-taxed{color:#e08a7a}
+
+/* TOUCH_TARGETS_20261221_R2 — hub game controls ≥32px */
+.bulk-ten{min-height:32px;min-width:32px;padding:3px 10px}
+.rail-close{min-width:32px;min-height:32px;padding:6px}
+.end-link{min-height:32px;padding:8px 0}
+details summary{padding:4px 0;cursor:pointer}
