@@ -1,0 +1,2 @@
+# 로컬 개발용: 이 파일을 .dev.vars 로 복사해 본인 키를 넣는다. .dev.vars는 커밋 금지.
+GENRANK_API_KEY=replace-with-your-own-key

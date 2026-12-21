@@ -1,0 +1,9 @@
+name = "genrank-a"
+main = "src/index.js"
+compatibility_date = "2025-03-01"
+workers_dev = true
+# 무료 티어 전제. 키는 여기에 적지 않는다:
+#   npx wrangler secret put GENRANK_API_KEY   (발급받은 키 입력)
+# 선택: 프론트 오리진 제한 시 아래 주석 해제 후 도메인 지정
+# [vars]
+# ALLOWED_ORIGIN = "https://tlschs10038.github.io"
