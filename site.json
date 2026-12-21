@@ -183,7 +183,43 @@
         "description": "Korean age, D-day and date difference, business days (2026-2027 holidays incl. election day, milestones)"
       }
     ],
-    "version": "0.8.0"
+    "version": "0.8.0",
+    "receipt": {
+      "fields": ["note", "source_page", "receipt"],
+      "receipt_shape": "{id: 'kt-xxxxxxxx', as_of: 'YYYY-MM-DD (Asia/Seoul)'}",
+      "citation_format": "Korea Tools <tool> <as_of> <receipt.id> <source_page>",
+      "stable_id": "same input returns the same receipt.id while data and rates are unchanged"
+    },
+    "input_conventions": {
+      "dates": "YYYY-MM-DD real calendar date, Asia/Seoul",
+      "money": "number in KRW with no commas; response fields end with _krw",
+      "enums": "values from inputSchema; case-insensitive, Korean labels rejected with the allowed list",
+      "booleans": "true/false or yes/y/1",
+      "errors": "include allowed values or range and an example valid call; fix once and retry",
+      "normalized": ["YYYYMMDD", "YYYY/MM/DD", "YYYY.MM.DD", "Korean dates (korea_severance, korea_date_calc, korea_holidays start_date/end_date)", "comma/won/KRW/scientific numeric strings", "kebab-case argument keys", "comma-separated interests string"],
+      "not_accepted": ["korea_holidays from/to accept YYYY-MM-DD only", "one comma-joined item inside the interests array matches literally"],
+      "protocol": "stateless JSON-RPC 2.0 POST /mcp; initialize optional; protocol 2025-06-18 and 2024-11-05"
+    },
+    "tool_selection": {
+      "deadline_list": "korea_deadlines",
+      "deadline_briefing": "korea_deadline_digest",
+      "benefit_candidates": "korea_benefit_match",
+      "net_salary": "korea_net_salary",
+      "social_insurance_only": "korea_social_insurance",
+      "year_end_settlement_detailed": "korea_year_end_settlement",
+      "simple_income_tax": "korea_income_tax",
+      "graduate_stipend": "korea_grad_pay",
+      "korean_holidays": "korea_holidays",
+      "age_dday_business_days": "korea_date_calc",
+      "global_weekdays_only": "global-format-tools/business_days"
+    },
+    "cautions": [
+      "business days differ by tool: korea_holidays includes both dates (8 for 2026-12-21..31); korea_date_calc business_days with end_date excludes the start date (7); dday.business_days and GF business_days include both dates (GF ignores public holidays, 9).",
+      "korea_year_end_settlement caps children_9plus at dependents-1 and needs rent_months + homeless_householder:true for the rent credit; otherwise 0 with no warning.",
+      "korea_capital_gains_tax assumes the one-home exemption when houses=1, sale <= 1.2B and holding >= 2 years even if residence_years < 2; read kind and ask residence years.",
+      "korea_gift_tax no_tax:true means taxable base < 500000 KRW, not a full deduction.",
+      "korea_deadlines total_matched is the full count; items is capped by limit (default 20)."
+    ]
   },
   "companion_mcp": {
     "title": "Global Format Tools",
@@ -220,7 +256,15 @@
         "name": "business_days",
         "description": "Count weekdays or add business days, excluding weekends only (public holidays not included)"
       }
-    ]
+    ],
+    "response_fields": ["status", "valid_format", "data_version", "disclaimer", "reason", "masked"],
+    "input_conventions": {
+      "country_code": "ISO alpha-2 (alpha-3 accepted); UK returns unsupported_country, use GB",
+      "dates": "YYYY-MM-DD, YYYYMMDD or YYYY/MM/DD; non-padded dates rejected",
+      "invalid_input": "normal result with valid_format:false and reason, not a tool error",
+      "business_days": "both dates included; weekends only; public holidays not reflected (use korea_holidays for Korea)",
+      "masking": "iban, phone and identifier values are masked in responses; inputs are not stored"
+    }
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing.",
   "agent_manifest": "https://tlschs10038.github.io/agent-manifest.json"

@@ -34,6 +34,28 @@
         "gift tax",
         "age and date calculator"
       ],
+      "docs": "https://github.com/tlschs10038/korea-tools#ai-quick-tool-selection",
+      "receipt": "{note, source_page, receipt{id:'kt-xxxxxxxx', as_of:'YYYY-MM-DD'}}; cite as 'Korea Tools <tool> <as_of> <receipt.id> <source_page>'",
+      "input_conventions": "dates YYYY-MM-DD (Asia/Seoul); money as number in KRW without commas (_krw fields); enums case-insensitive; errors include allowed values/range and an example call; korea_holidays from/to accept YYYY-MM-DD only; interests: array of keywords or comma string",
+      "disambiguation": {
+        "deadline_list": "korea_deadlines",
+        "deadline_briefing": "korea_deadline_digest",
+        "benefit_candidates": "korea_benefit_match",
+        "net_salary": "korea_net_salary",
+        "social_insurance_only": "korea_social_insurance",
+        "year_end_settlement_detailed": "korea_year_end_settlement",
+        "income_tax_simple": "korea_income_tax",
+        "graduate_pay": "korea_grad_pay",
+        "korean_holidays": "korea_holidays",
+        "age_dday_business_days": "korea_date_calc"
+      },
+      "cautions": [
+        "business-day counts differ by tool: korea_holidays includes both dates; korea_date_calc business_days with end_date excludes the start date; GF business_days includes both dates but ignores public holidays.",
+        "korea_year_end_settlement caps children_9plus at dependents-1 and needs rent_months + homeless_householder:true for the rent credit.",
+        "korea_capital_gains_tax assumes the one-home exemption when houses=1, sale <= 1.2B and holding >= 2 years even if residence_years < 2; read kind.",
+        "korea_gift_tax no_tax:true means taxable base < 500000 KRW, not a full deduction.",
+        "korea_deadlines total_matched is the full count; items is capped by limit (default 20)."
+      ],
       "version": "0.8.0"
     },
     {
@@ -53,6 +75,8 @@
         "business days"
       ],
       "note": "Format validation only; does not guarantee existence.",
+      "input_conventions": "country_code ISO alpha-2 (alpha-3 accepted; UK -> GB); dates YYYY-MM-DD, YYYYMMDD or YYYY/MM/DD; invalid input returns valid_format:false with reason (not a tool error); iban/phone/identifier values are masked; business_days includes both dates and ignores public holidays (use korea_holidays for Korea)",
+      "response_fields": ["status", "valid_format", "data_version", "disclaimer", "reason", "masked"],
       "version": "0.1.6"
     }
   ],

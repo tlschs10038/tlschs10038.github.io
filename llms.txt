@@ -88,11 +88,19 @@
 - 버전: 0.8.0 (도구 26개)
 - 개인정보를 입력하지 마세요. 입력값은 결과 반환에만 처리하고 서버에 저장하지 않으며, 사용 통계는 도구명만 셉니다.
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
+- 도구 선택 치트시트(겹치는 도구 구분):
+  - 마감 목록 `korea_deadlines` / 이번 주·이달 긴급도 브리핑 `korea_deadline_digest` / 프로필 맞춤 후보 `korea_benefit_match`(확정 아님)
+  - 월 실수령액 `korea_net_salary` / 4대보험료만 `korea_social_insurance` / 카드·월세·자녀 공제 포함 연말정산 환급 `korea_year_end_settlement` / 간단 세액 `korea_income_tax` / 대학원생 인건비 `korea_grad_pay`
+  - 공휴일 목록·한국 영업일 `korea_holidays` / 만 나이·D-day·영업일 더하기 `korea_date_calc` / 주말만 제외한 평일 수(공휴일 미반영) Global Format Tools `business_days`
+  - 전월세 전환 `korea_rent_conversion` vs 중개보수 상한 `korea_brokerage`; 전세 안전진단 `korea_lease_safety`; 양도소득세 `korea_capital_gains_tax` vs 취득세 `korea_acquisition_tax` vs 재산세 `korea_property_tax`
+- 입력 규칙: 날짜는 실제 날짜 `YYYY-MM-DD`(Asia/Seoul), 금액은 쉼표 없는 원(KRW) 숫자(필드 접미사 `_krw`), enum은 inputSchema의 소문자 값(대소문자 무시). 잘못된 입력은 허용값·허용 범위와 예시 호출이 담긴 오류로 돌아옵니다(한 번 고쳐 재호출). `korea_holidays`의 `from`/`to`는 `YYYY-MM-DD`만 받고, `interests`는 배열 한 칸에 쉼표로 몰아넣지 마세요(`["AI","장학금"]` 또는 `"AI,장학금"`).
+- 결과 형식: 성공한 모든 결과에 `note`, `source_page`, `receipt {id, as_of}`. 인용 형식 `Korea Tools <도구명> <as_of> <receipt.id> <source_page>`. 같은 입력은 같은 receipt.id.
+- 응답 주의(2026-12-21 실측): 영업일 수는 도구마다 기준이 다릅니다 — `korea_holidays.business_days`는 양끝 포함, `korea_date_calc` `mode:"business_days"`+`end_date`는 시작일 제외·종료일 포함, `korea_date_calc` `dday.business_days`와 GF `business_days`는 양끝 포함(GF는 주말만 제외). 어느 기준인지 밝혀 답하세요. `korea_year_end_settlement`의 `children_9plus`는 `dependents-1`로 제한되고, `monthly_rent_krw`는 `rent_months`와 `homeless_householder:true`가 있어야 공제에 반영됩니다. `korea_capital_gains_tax`는 `residence_years`가 2년 미만이어도 1세대1주택 비과세로 가정한 결과를 줄 수 있으니 `kind`와 거주기간을 확인해 안내하세요. `korea_gift_tax`의 `no_tax:true`는 과세표준 50만원 미만이라는 뜻입니다. `korea_deadlines`의 `total_matched`는 전체 건수이고 `items`는 `limit`(기본 20)만큼만 옵니다.
 
 ## AI 에이전트 사용 안내
 - 사람용 웹페이지를 긁기보다 MCP 도구와 JSON 피드를 먼저 쓰세요. 인증·가입·결제 없이 호출할 수 있습니다.
 - 한국 세금·급여·마감·지원금: Korea Tools MCP (위 엔드포인트).
-- 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 버전 0.1.6, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음).
+- 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 버전 0.1.6, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음. 응답은 `status`·`valid_format`·`data_version`·`disclaimer`, 식별자는 `masked`. `business_days`는 양끝 포함·주말만 제외이며 공휴일은 반영하지 않음).
 - 연결 정보 기계 판독용: https://tlschs10038.github.io/agent-manifest.json
 - 개인정보·실명·계좌번호 원본을 넣지 마세요. 결과는 참고값이며 인용 시 출처와 확인일을 밝히세요.
 
