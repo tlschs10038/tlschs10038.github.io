@@ -104,6 +104,15 @@
     background: var(--surface);
   }
   .quick a:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-sunk); }
+  .start-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .start-links a {
+    display: inline-flex; align-items: center; min-height: 40px; padding: 0 13px;
+    border: 1px solid var(--line-strong); border-radius: 999px;
+    background: var(--paper); color: var(--ink-soft);
+    font-size: 0.86rem; font-weight: 650; text-decoration: none;
+  }
+  .start-links a:hover { border-color: var(--ink); color: var(--ink); background: var(--paper-sunk); }
+  #today-game { display: inline-block; padding: 7px 0; font-weight: 700; }
   @media (max-width: 600px) {
     .quick {
       flex-wrap: nowrap; overflow-x: auto; gap: 6px;
@@ -368,7 +377,7 @@
 <style>/* TOUCH_TARGETS_20261221 */
 .brand { display: inline-flex; align-items: center; min-height: 44px; }
 details summary { padding: 6px 0; }
-.note a, .quick a { display: inline-block; padding: 6px 2px; }
+.note a { display: inline-block; padding: 6px 2px; }
 </style>
 </head>
 <body>
@@ -376,7 +385,7 @@ details summary { padding: 6px 0; }
 <header class="site-header">
   <div class="head-inner">
     <a class="brand" href="/">tlschs10038</a>
-    <span class="updated">마지막 업데이트 2026-12-18</span>
+    <span class="updated">마지막 업데이트 2026-12-21</span>
   </div>
 </header>
 
@@ -396,10 +405,14 @@ details summary { padding: 6px 0; }
   <section aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
     <h2 id="start-h" style="margin:0 0 6px">처음 오셨나요?</h2>
     <p style="margin:0 0 10px">상황을 고르면 바로 시작할 수 있어요. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
-    <p style="display:flex;flex-wrap:wrap;gap:8px;margin:0">
-      <a href="/calc/salary-net/">💼 월급 실수령액</a> · <a href="/calc/year-end-tax/">🧾 연말정산 환급</a> · <a href="/support/">🎁 받을 수 있는 지원금</a> · <a href="/lease-check/">🏠 전세 안전진단</a> · <a href="/play/">🎮 1분 무료 게임</a>
+    <p class="start-links">
+      <a href="/calc/salary-net/">💼 월급 실수령액</a>
+      <a href="/calc/year-end-tax/">🧾 연말정산 환급</a>
+      <a href="/support/">🎁 받을 수 있는 지원금</a>
+      <a href="/lease-check/">🏠 전세 안전진단</a>
+      <a href="/play/">🎮 1분 무료 게임</a>
     </p>
-    <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하세요.</p>
+    <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하고, <a href="/mcp-sandbox/">MCP 샌드박스</a>에서 두 서버의 도구 33개를 브라우저에서 바로 호출해 보세요.</p>
   </section>
   <section aria-label="오늘의 게임" style="border:1px dashed var(--line-strong);border-radius:12px;padding:14px 16px;margin-top:12px">
     <p style="margin:0"><strong>🎮 오늘의 한 판</strong> · <a id="today-game" href="/play/">무료 웹게임 아케이드</a> <span style="color:var(--muted);font-size:.86rem">— 설치·가입 없이 1분이면 한 판. 매일 다른 게임이 걸립니다.</span></p>
@@ -693,6 +706,13 @@ details summary { padding: 6px 0; }
             <span class="url">/calc/salary-net/</span>
           </a>
         </div>
+        <div class="card" data-cat="life" data-kw="연봉 몇 초 샐러리 렌즈 salary lens 시간 가격 커피 배달음식 스마트폰 실수령 노동 카운터 복리 연봉 인상">
+          <a href="/salary-lens/">
+            <span class="title">내 연봉은 몇 초? — Salary Lens <span class="new">NEW</span></span>
+            <span class="desc">연봉을 초·분·시간당 실수령액으로 바꿔 실시간 노동 카운터로 보여 주고, 커피·배달음식·스마트폰 가격이 내 근무 시간으로 얼마인지 계산합니다. 연봉 인상의 세후 실체감과 매일 쓰는 돈의 복리까지.</span>
+            <span class="url">/salary-lens/</span>
+          </a>
+        </div>
         <div class="card" data-cat="life" data-kw="대학원 인건비 연구원 장학금 BK21 조교 튜터 과제비 원천징수 8.8% 종합소득세 근로장려금">
           <a href="/grad-pay/">
             <span class="title">대학원생 인건비 실수령액 <span class="new">NEW</span></span>
@@ -815,6 +835,20 @@ details summary { padding: 6px 0; }
             <span class="title">날짜 계산기 — 만 나이·D-day·영업일 <span class="new">NEW</span></span>
             <span class="desc">생년월일로 만 나이와 다음 생일을, 두 날짜로 D-day와 100일·1000일째를, 주말과 2026~2027년 한국 공휴일을 뺀 영업일을 계산합니다. 입력값은 저장하지 않습니다.</span>
             <span class="url">/tools/date-calc/</span>
+          </a>
+        </div>
+        <div class="card" data-cat="life" data-kw="2027 법정 마감 캘린더 세무 일정 연말정산 종합소득세 부가세 지방세 4대보험 공휴일 ics 캘린더 디데이 d-day">
+          <a href="/kr-deadlines-2027/">
+            <span class="title">2027 법정 마감 캘린더 <span class="new">NEW</span></span>
+            <span class="desc">2027년 연말정산·종합소득세·부가세·지방세·4대보험·공휴일 마감 68개를 D-day와 공식 출처로 정리했습니다. 전체 또는 고른 분류만 .ics 캘린더 파일로 내려받을 수 있습니다.</span>
+            <span class="url">/kr-deadlines-2027/</span>
+          </a>
+        </div>
+        <div class="card" data-cat="life" data-kw="인생 영수증 하루 정산서 시간 소비 기록 감열지 프리셋 png 공유 life receipt">
+          <a href="/life-receipt/">
+            <span class="title">인생 영수증 — 오늘 하루 정산서 <span class="new">NEW</span></span>
+            <span class="desc">하루에 쓴 시간과 돈을 감열지 영수증 한 장으로 계산합니다. 프리셋을 고르거나 항목을 더하면 합계와 한 줄 평이 실시간으로 바뀌고, PNG 저장·텍스트·링크 공유까지 됩니다.</span>
+            <span class="url">/life-receipt/</span>
           </a>
         </div>
         <div class="card" data-cat="life" data-kw="AI 편향 판독기 브랜드 불일치 지수 ChatGPT Gemini Claude 배달앱 간편결제 OTT 은행앱 이커머스 여행예약">
@@ -948,6 +982,20 @@ details summary { padding: 6px 0; }
             <span class="title">llms.txt generator &amp; AI crawler checker <span class="new">NEW</span></span>
             <span class="desc">사이트에 붙일 llms.txt와 구조화 데이터를 만들어 주고, robots.txt·llms.txt가 GPTBot·OAI-SearchBot·ClaudeBot·PerplexityBot·Google-Extended를 막고 있는지 점검합니다. 브라우저 안에서만 돌아갑니다.</span>
             <span class="url">/geo-check/</span>
+          </a>
+        </div>
+        <div class="card" data-cat="english" data-kw="global format web iban phone e164 postal email isin lei gtin isbn country calling code business days validator">
+          <a href="/global-format-web/">
+            <span class="title">Global Format Tools — IBAN, phone, postal &amp; ID validators <span class="new">NEW</span></span>
+            <span class="desc">IBAN·E.164 전화번호·우편번호·이메일 형식과 ISIN·LEI·GTIN·ISBN 체크섬, 37개국 국가 정보, 영업일 계산까지 7개 도구를 브라우저 안에서 검증합니다. Global Format Tools MCP 서버와 같은 결과를 냅니다.</span>
+            <span class="url">/global-format-web/</span>
+          </a>
+        </div>
+        <div class="card" data-cat="english" data-kw="mcp sandbox korea tools global format tools tools call json rpc streamable http ai agent 콘솔 테스트베드">
+          <a href="/mcp-sandbox/">
+            <span class="title">MCP Sandbox — Korea Tools &amp; Global Format Tools <span class="new">NEW</span></span>
+            <span class="desc">Korea Tools(26개)와 Global Format Tools(7개) MCP 서버의 스키마를 읽고, 인자를 채워 브라우저에서 바로 호출해 보는 개발용 콘솔입니다. 호출 명령(cURL·MCP 설정)을 복사할 수 있습니다.</span>
+            <span class="url">/mcp-sandbox/</span>
           </a>
         </div>
       </div>
