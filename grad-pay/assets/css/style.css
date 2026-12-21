@@ -381,3 +381,6 @@ table.compare tbody tr:nth-child(3) .bar { background: var(--ok); }
 .hubbar a { min-height: 36px; display: flex; align-items: center; }
 input[type="range"] { min-height: 32px; }
 
+/* TOUCH_TARGETS_20261221_R2 */
+input[type="text"], input[type="number"] { min-height: 32px; }
+

@@ -721,3 +721,14 @@ tbody tr:hover td { background: var(--paper-2); }
 .range-row input[type="range"] { height: 32px; }
 .icon-btn { min-width: 32px; min-height: 32px; }
 .chip-sq { min-width: 32px; min-height: 32px; }
+
+/* TOUCH_TARGETS_20261221_R2 */
+.hubbar a { min-height: 36px; display: flex; align-items: center; }
+details summary { padding: 5px 0; }
+.check-row { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
+.switch-row { min-height: 44px; }
+.tc-add { min-height: 32px; }
+.tc-break { min-height: 32px; }
+.tc-break input { min-height: 32px; }
+.tc-time { min-height: 32px; }
+

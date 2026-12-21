@@ -1139,3 +1139,6 @@ button { font: inherit; color: inherit; }
 .save { min-height: 32px; }
 .card-title a { display: inline-block; padding: 5px 0; }
 
+/* TOUCH_TARGETS_20261221_R2 */
+.card-title a { min-height: 32px; display: inline-flex; align-items: center; padding: 5px 0; }
+

@@ -355,3 +355,6 @@ input[type="range"] { min-height: 32px; }
 .pr-remove { min-width: 32px; min-height: 32px; }
 .lang-switch button, .lang button, header button { min-height: 32px; }
 
+/* TOUCH_TARGETS_20261221_R2 */
+.faq summary { padding: 6px 0; }
+

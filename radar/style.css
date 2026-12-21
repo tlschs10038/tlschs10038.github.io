@@ -638,3 +638,7 @@ p { margin: 0 0 1em; }
 .row-title a { display: inline-block; padding: 6px 0; }
 .soon-body a { display: inline-block; padding: 5px 0; }
 
+/* TOUCH_TARGETS_20261221_R2 */
+details summary { padding: 6px 0; }
+.mast-nav a { min-width: 32px; justify-content: center; }
+
