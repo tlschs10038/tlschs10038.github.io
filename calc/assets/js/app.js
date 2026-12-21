@@ -426,7 +426,7 @@
 
       var messages = [];
       if (!r.monthlyWage) messages.push('퇴직 전 월평균 임금을 입력하세요.');
-      if (r.hours < 8) messages.push('1일 소정근로시간이 8시간 미만이면 하한액도 그 비율만큼 낮아집니다.');
+      if (r.hours < 8) messages.push('1일 소정근로시간이 8시간 미만이면 하한액은 그 비율만큼 낮아지지만, 상한액 68,100원은 그대로입니다.');
       warn(qs('[data-warn]'), messages.join(' '));
     },
 

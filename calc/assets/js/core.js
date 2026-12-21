@@ -431,17 +431,23 @@
   function unemployment(opts) {
     opts = opts || {};
     var monthlyWage = Math.max(0, num(opts.monthlyWage));
-    var hours = clamp(num(opts.dailyHours) || 8, 1, 8);
+    /* 이직 전 1일 소정근로시간: 소수점은 올림, 8시간 이상은 8시간
+       (고용노동부예규 「급여기초임금일액 산정규정」 제3조②③) */
+    var hours = clamp(Math.ceil(num(opts.dailyHours) || 8), 1, 8);
     var age = Math.max(15, Math.round(num(opts.age) || 30));
     var years = Math.max(0, num(opts.insuredYears));
 
     /* 1일 평균임금 = 퇴직 전 3개월 임금총액 ÷ 3개월 총일수(92일) */
     var dailyAvg = monthlyWage > 0 ? (monthlyWage * 3) / 92 : 0;
     var sixty = dailyAvg * 0.6;
+    /* 하한액만 1일 소정근로시간에 비례한다(고용보험법 제45조④·제46조①2).
+       상한액 68,100원은 기초일액 상한 113,500원 × 60%로 근로시간과 무관하게 고정된다
+       (고용보험법 제45조⑤·제46조①1, 시행령 제68조①). */
     var floor = RATES.minimumWage * hours * RATES.jobseekerFloorRate;
     var cap = RATES.jobseekerCap;
-    var daily = clamp(sixty, floor, cap);
-    var basis = daily >= cap ? '상한액' : (daily <= floor ? '하한액' : '평균임금의 60%');
+    /* 임금을 넣지 않았으면 0원(하한액을 채워 넣지 않는다) */
+    var daily = monthlyWage > 0 ? clamp(sixty, floor, cap) : 0;
+    var basis = monthlyWage <= 0 ? '—' : (daily >= cap ? '상한액' : (daily <= floor ? '하한액' : '평균임금의 60%'));
 
     var days;
     if (years < 1) days = 120;

@@ -294,6 +294,36 @@ const finiteDeep = (name, obj) => {
   ok('brokerage 큰 거래금액 유한', Number.isFinite(C.brokerage({ kind: 'sale', price: 1e15 }).fee));
 }
 
+
+/* ---------- unemployment (실업급여 · 8시간 미만 상한/하한) ---------- */
+{
+  /* 2026년 1월 1일 이후 이직자: 상한 68,100원(고정), 하한 최저임금 10,320원 × 시간 × 80% */
+  const low = C.unemployment({ monthlyWage: 3000000, dailyHours: 8, age: 30, insuredYears: 3 });
+  ok('unemployment 8시간 하한 66,048원', low.floor === 66048 && low.dailyBenefit === 66048 && low.basis === '하한액');
+  ok('unemployment 8시간 상한 68,100원', low.cap === 68100);
+  ok('unemployment 8시간 월 400만 → 상한액', C.unemployment({ monthlyWage: 4000000, dailyHours: 8 }).dailyBenefit === 68100);
+
+  const h4floor = C.unemployment({ monthlyWage: 1200000, dailyHours: 4, age: 30, insuredYears: 1 });
+  ok('unemployment 4시간 하한 33,024원(비례)', h4floor.floor === 33024 && h4floor.dailyBenefit === 33024);
+  const h4cap = C.unemployment({ monthlyWage: 5000000, dailyHours: 4, age: 30, insuredYears: 1 });
+  ok('unemployment 4시간 상한은 68,100원 고정(비례하지 않음)', h4cap.cap === 68100 && h4cap.dailyBenefit === 68100 && h4cap.basis === '상한액');
+  ok('unemployment 4시간 60% > 상한이면 상한 68,100', h4cap.sixty > 68100);
+  ok('unemployment 1시간 하한 8,256원', C.unemployment({ monthlyWage: 100000, dailyHours: 1 }).floor === 8256);
+  ok('unemployment 6시간 하한 49,536원', C.unemployment({ monthlyWage: 100000, dailyHours: 6 }).floor === 49536);
+  ok('unemployment 7시간 하한 57,792원', C.unemployment({ monthlyWage: 100000, dailyHours: 7 }).floor === 57792);
+  ok('unemployment 7.5시간 → 올림 8시간(66,048원)', C.unemployment({ monthlyWage: 100000, dailyHours: 7.5 }).floor === 66048);
+  ok('unemployment 9시간 → 8시간으로 상한(66,048원)', C.unemployment({ monthlyWage: 100000, dailyHours: 9 }).floor === 66048);
+  ok('unemployment 소정근로시간 0 → 8시간으로 보정', C.unemployment({ monthlyWage: 3000000, dailyHours: 0 }).hours === 8);
+
+  const nan = C.unemployment({ monthlyWage: NaN, dailyHours: NaN, age: NaN, insuredYears: NaN });
+  ok('unemployment NaN → 0원·120일', nan.monthlyWage === 0 && nan.total === 0 && nan.benefitDays === 120);
+  finiteDeep('unemployment NaN', nan);
+  const neg = C.unemployment({ monthlyWage: -100, dailyHours: -4, age: -10, insuredYears: -3 });
+  ok('unemployment 음수 → 유한값·음수 없음', neg.monthlyWage === 0 && neg.dailyBenefit >= 0 && neg.total >= 0);
+  finiteDeep('unemployment 음수', neg);
+  finiteDeep('unemployment 월 1조', C.unemployment({ monthlyWage: 1e12, dailyHours: 8, age: 55, insuredYears: 12 }));
+}
+
 /* ---------- parseDay / format ---------- */
 {
   ok('parseDay 형식 오류 → null', C.parseDay('2026-1-1') === null && C.parseDay('') === null && C.parseDay(null) === null);
