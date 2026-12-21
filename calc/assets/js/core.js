@@ -559,7 +559,7 @@
   function manwon(n) {
     var man = num(n) / 10000;
     var fixed = Math.abs(man) >= 100 ? Math.round(man) : Math.round(man * 10) / 10;
-    return comma(fixed) + '만원';
+    return String(fixed).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + '만원';
   }
   function percent(n, digits) {
     var d = digits === undefined ? 2 : digits;
