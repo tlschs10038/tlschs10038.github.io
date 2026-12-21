@@ -347,3 +347,11 @@ table.data tbody th { font-weight: 600; }
   .output-panel { position: static; box-shadow: none; }
   .code { background: #f4f4f2; color: #111; }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.brand { min-height: 44px; }
+.hubbar a { min-height: 36px; display: flex; align-items: center; }
+input[type="range"] { min-height: 32px; }
+.pr-remove { min-width: 32px; min-height: 32px; }
+.lang-switch button, .lang button, header button { min-height: 32px; }
+

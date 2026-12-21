@@ -1130,3 +1130,12 @@ button { font: inherit; color: inherit; }
     transition-duration: 0.001ms !important;
   }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.brand { min-height: 44px; }
+.hubbar a { min-height: 36px; display: flex; align-items: center; }
+.mast-nav a { min-height: 36px; display: inline-flex; align-items: center; }
+.linkish { min-height: 32px; display: inline-flex; align-items: center; }
+.save { min-height: 32px; }
+.card-title a { display: inline-block; padding: 5px 0; }
+

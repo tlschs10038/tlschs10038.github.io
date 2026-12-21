@@ -1132,3 +1132,15 @@ select.mini:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 
   .tc-card, .tc-results > .figure-card { break-inside: avoid; }
   .tc-bars { height: 110px; }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.brand { min-height: 44px; min-width: 44px; justify-content: center; }
+.head-nav a { min-height: 36px; display: inline-flex; align-items: center; padding: 6px 0; }
+.link { min-height: 32px; display: inline-flex; align-items: center; padding: 4px 2px; }
+.seg-btn { min-height: 32px; padding: 8px 12px; }
+.chip { min-height: 32px; display: inline-flex; align-items: center; }
+.adv summary { padding: 6px 0; }
+.range-row input[type="range"] { height: 32px; }
+.icon-btn { min-width: 32px; min-height: 32px; }
+.chip-sq { min-width: 32px; min-height: 32px; }
+

@@ -1136,3 +1136,9 @@ table.data.schedule td:last-child { width: 27%; }
 .legal p:last-child { margin-bottom: 0; }
 .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .legal strong { font-weight: 650; }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.brand { min-height: 44px; }
+.hubbar a { min-height: 36px; display: flex; align-items: center; }
+input[type="range"] { min-height: 32px; }
+

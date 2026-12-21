@@ -710,3 +710,14 @@ tbody tr:hover td { background: var(--paper-2); }
 .legal p:last-child { margin-bottom: 0; }
 .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
 .legal strong { font-weight: 650; }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 */
+.brand { min-height: 44px; min-width: 44px; justify-content: center; }
+.head-nav a { min-height: 36px; display: inline-flex; align-items: center; padding: 6px 0; }
+.link { min-height: 32px; display: inline-flex; align-items: center; padding: 4px 2px; }
+.seg-btn { min-height: 32px; padding: 8px 12px; }
+.chip { min-height: 32px; display: inline-flex; align-items: center; }
+.adv summary { padding: 6px 0; }
+.range-row input[type="range"] { height: 32px; }
+.icon-btn { min-width: 32px; min-height: 32px; }
+.chip-sq { min-width: 32px; min-height: 32px; }

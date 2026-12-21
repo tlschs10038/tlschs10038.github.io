@@ -347,3 +347,9 @@ table.data td { color: var(--ink-soft); }
   details.more > summary { padding: 8px 0; }
   .faq summary { padding: 6px 0; }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.brand { min-height: 44px; }
+.hubbar a { min-height: 36px; display: flex; align-items: center; }
+input[type="range"] { min-height: 32px; }
+

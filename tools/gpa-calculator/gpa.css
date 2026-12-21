@@ -285,3 +285,7 @@
   .gpa-row--lt .gpa-points { grid-area: points; display: block; text-align: right; }
   .gpa-row--lt .gpa-k { display: block; }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.gpa-actions .icon-btn { width: 32px; height: 32px; }
+

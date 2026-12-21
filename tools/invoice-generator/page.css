@@ -343,3 +343,7 @@ textarea.inv-area:focus { outline: none; border-color: var(--accent); box-shadow
   .p-items tr, .p-totals { break-inside: avoid; }
   .p-bottom { break-inside: avoid; }
 }
+
+/* TOUCH_TARGETS_20261221 — 모바일 390px 터치 타깃 보정 (32px 이상, 헤더 브랜드 44px) */
+.inv-x { min-width: 32px; min-height: 32px; }
+
