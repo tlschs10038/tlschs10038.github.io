@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-20",
+  "updated": "2026-12-21",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -167,7 +167,44 @@
         "description": "Graduate student pay simplified estimate (work/other/exempt, May settlement, EITC estimate)"
       }
     ],
-    "version": "0.7.0"
+    "version": "0.7.4"
+  },
+  "companion_mcp": {
+    "title": "Global Format Tools",
+    "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
+    "transport": "streamable-http",
+    "auth": "none",
+    "version": "0.1.5",
+    "tools": [
+      {
+        "name": "iban_format_validate",
+        "description": "Validate IBAN format, country length, and mod-97 checksum only"
+      },
+      {
+        "name": "phone_format_validate",
+        "description": "Validate international phone number E.164 shape and recognize calling code only"
+      },
+      {
+        "name": "postal_format_validate",
+        "description": "Validate postal code pattern for supported countries only"
+      },
+      {
+        "name": "email_format_validate",
+        "description": "Validate email address syntax only"
+      },
+      {
+        "name": "identifier_checksum_validate",
+        "description": "Validate format/checksum for ISIN, LEI, GTIN, or ISBN only"
+      },
+      {
+        "name": "country_facts",
+        "description": "Basic static facts for supported countries: ISO codes, currency, and calling code"
+      },
+      {
+        "name": "business_days",
+        "description": "Count weekdays or add business days, excluding weekends only (public holidays not included)"
+      }
+    ]
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing.",
   "agent_manifest": "https://tlschs10038.github.io/agent-manifest.json"
