@@ -555,6 +555,113 @@
     };
   }
 
+
+  /* ---------- 증여세 (2026년 현행 상속세 및 증여세법) ---------- */
+  /* opts: relation('spouse'|'ascendant'|'descendant'|'relative'|'other'),
+     minor(bool), skipGeneration(bool), parentDeceased(bool), gift(원),
+     priorGift(원, 10년 내 동일인 사전증여 합산액), priorDeduction(원, 이미 공제받은 증여재산공제),
+     marriageGift(bool, 혼인·출산 증여), marriageUsed(원, 이미 공제받은 혼인·출산 공제), filed(bool, 기한 내 신고) */
+  var GIFT_BRACKETS = [
+    [100000000, 0.10, 0],           /* 1억원 이하 10% */
+    [500000000, 0.20, 10000000],    /* 1억 초과 ~ 5억 이하 20%, 누진공제 1천만원 */
+    [1000000000, 0.30, 60000000],   /* 5억 초과 ~ 10억 이하 30%, 누진공제 6천만원 */
+    [3000000000, 0.40, 160000000],  /* 10억 초과 ~ 30억 이하 40%, 누진공제 1억 6천만원 */
+    [Infinity, 0.50, 460000000]     /* 30억 초과 50%, 누진공제 4억 6천만원 */
+  ];
+  var GIFT_DEDUCTION = {
+    spouse: 600000000,        /* 배우자 6억원 (10년 누계) */
+    ascendant: 50000000,      /* 직계존속 5천만원 (미성년 2천만원) */
+    ascendantMinor: 20000000,
+    descendant: 50000000,     /* 직계비속 5천만원 */
+    relative: 10000000,       /* 기타친족(4촌 이내 혈족·3촌 이내 인척) 1천만원 */
+    other: 0
+  };
+  var MARRIAGE_BIRTH_DEDUCTION = 100000000; /* 혼인·출산 증여재산 공제 평생 1억원 */
+  var GIFT_MIN_TAXABLE = 500000;            /* 과세최저한: 과세표준 50만원 미만은 과세 안 함 */
+
+  function giftTax(opts) {
+    opts = opts || {};
+    var relation = ['spouse', 'ascendant', 'descendant', 'relative', 'other'].indexOf(opts.relation) >= 0 ? opts.relation : 'ascendant';
+    var minor = !!opts.minor;
+    var gift = Math.max(0, num(opts.gift));
+    var prior = Math.max(0, num(opts.priorGift));
+    var priorDeduction = Math.max(0, num(opts.priorDeduction));
+    var marriageUsed = clamp(num(opts.marriageUsed), 0, MARRIAGE_BIRTH_DEDUCTION);
+    var filed = opts.filed !== false;
+
+    /* 10년 이내 동일인 증여 합산: 합계 1천만원 이상일 때만 가산(법 제47조②) */
+    var priorAdded = prior >= 10000000 ? prior : 0;
+    var giftBase = gift + priorAdded;
+
+    /* 증여재산공제: 관계별 10년 누계 한도, 이미 공제받은 금액 차감(법 제53조) */
+    var limit = relation === 'spouse' ? GIFT_DEDUCTION.spouse
+      : relation === 'ascendant' ? (minor ? GIFT_DEDUCTION.ascendantMinor : GIFT_DEDUCTION.ascendant)
+      : relation === 'descendant' ? GIFT_DEDUCTION.descendant
+      : relation === 'relative' ? GIFT_DEDUCTION.relative
+      : GIFT_DEDUCTION.other;
+    var remaining = Math.max(0, limit - priorDeduction);
+    var deduction = Math.min(giftBase, remaining);
+
+    /* 혼인·출산 증여재산 공제: 직계존속 증여만, 증여재산공제와 별도, 평생 1억(법 제53조의2) */
+    var marriageApplied = !!opts.marriageGift && relation === 'ascendant';
+    var marriageLimit = marriageApplied ? Math.max(0, MARRIAGE_BIRTH_DEDUCTION - marriageUsed) : 0;
+    var afterBase = Math.max(0, giftBase - deduction);
+    var marriageDeduction = Math.min(afterBase, marriageLimit);
+    var totalDeduction = deduction + marriageDeduction;
+
+    var taxable = Math.max(0, giftBase - totalDeduction);
+    var noTax = taxable > 0 && taxable < GIFT_MIN_TAXABLE;
+
+    /* 세율·누진공제 (제26조·제56조) */
+    var rate = 0, quick = 0;
+    if (taxable > 0) {
+      for (var k = 0; k < GIFT_BRACKETS.length; k++) {
+        if (taxable <= GIFT_BRACKETS[k][0]) { rate = GIFT_BRACKETS[k][1]; quick = GIFT_BRACKETS[k][2]; break; }
+      }
+    }
+    var computed = (taxable > 0 && !noTax) ? Math.max(0, taxable * rate - quick) : 0;
+
+    /* 세대생략 할증(제57조): 증여자의 자녀가 아닌 직계비속 30%, 미성년·증여재산가액 20억 초과 40% */
+    var skip = !!opts.skipGeneration && relation === 'ascendant' && !opts.parentDeceased;
+    var surchargeRate = skip ? ((minor && giftBase > 2000000000) ? 0.40 : 0.30) : 0;
+    var surcharge = computed * surchargeRate;
+
+    /* 신고세액공제 3% (제69조②, 2019년 이후 증여분) — 할증 포함 산출세액 기준 */
+    var taxBeforeCredit = computed + surcharge;
+    var filingCredit = filed ? taxBeforeCredit * 0.03 : 0;
+    var finalTax = Math.max(0, taxBeforeCredit - filingCredit);
+
+    return {
+      relation: relation,
+      minor: minor,
+      skipGeneration: skip,
+      filed: filed,
+      gift: gift,
+      priorGift: prior,
+      priorAdded: priorAdded,
+      giftBase: giftBase,
+      deductionLimit: limit,
+      priorDeduction: Math.min(priorDeduction, limit),
+      deduction: deduction,
+      marriageApplied: marriageApplied,
+      marriageUsed: marriageUsed,
+      marriageLimit: marriageLimit,
+      marriageDeduction: marriageDeduction,
+      totalDeduction: totalDeduction,
+      taxable: taxable,
+      noTax: noTax,
+      rate: rate,
+      quick: quick,
+      computed: computed,
+      surchargeRate: surchargeRate,
+      surcharge: surcharge,
+      taxBeforeCredit: taxBeforeCredit,
+      filingCredit: filingCredit,
+      finalTax: finalTax,
+      effectiveRate: gift > 0 ? finalTax / gift : 0
+    };
+  }
+
   /* ---------- 표시용 서식 ---------- */
   function comma(n) {
     var v = Math.round(num(n));
@@ -588,6 +695,7 @@
     unemployment: unemployment,
     rentConversion: rentConversion,
     brokerage: brokerage,
+    giftTax: giftTax,
     parseDay: parseDay,
     format: { comma: comma, won: won, manwon: manwon, percent: percent }
   };

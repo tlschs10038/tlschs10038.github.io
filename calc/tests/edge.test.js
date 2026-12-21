@@ -324,6 +324,84 @@ const finiteDeep = (name, obj) => {
   finiteDeep('unemployment 월 1조', C.unemployment({ monthlyWage: 1e12, dailyHours: 8, age: 55, insuredYears: 12 }));
 }
 
+
+/* ---------- giftTax (증여세 · 2026 상속세 및 증여세법) ---------- */
+{
+  const G = C.giftTax;
+  /* 공제 한도: 부모→성인 자녀 5천만원 */
+  const zero = G({ relation: 'ascendant', gift: 50000000 });
+  ok('giftTax 부모→성인 자녀 5천만원 → 과세표준 0·세금 0', zero.taxable === 0 && zero.finalTax === 0 && zero.deduction === 50000000);
+  const oneEok = G({ relation: 'ascendant', gift: 100000000 });
+  ok('giftTax 부모→성인 자녀 1억: 과표 5천만·산출 500만·신고공제 3% → 485만',
+    oneEok.taxable === 50000000 && oneEok.rate === 0.10 && oneEok.computed === 5000000 && oneEok.filingCredit === 150000 && oneEok.finalTax === 4850000);
+  const minor = G({ relation: 'ascendant', minor: true, gift: 50000000 });
+  ok('giftTax 부모→미성년 자녀: 공제 2천만·과표 3천만 → 291만', minor.deductionLimit === 20000000 && minor.taxable === 30000000 && minor.finalTax === 2910000);
+  const minorZero = G({ relation: 'ascendant', minor: true, gift: 20000000 });
+  ok('giftTax 미성년 2천만원까지 비과세', minorZero.taxable === 0 && minorZero.finalTax === 0);
+
+  /* 관계별 공제 */
+  ok('giftTax 배우자 6억원까지 비과세', G({ relation: 'spouse', gift: 600000000 }).finalTax === 0);
+  ok('giftTax 배우자 7억원: 과표 1억 → 970만', G({ relation: 'spouse', gift: 700000000 }).finalTax === 9700000);
+  ok('giftTax 직계비속 공제 5천만원', G({ relation: 'descendant', gift: 50000000 }).finalTax === 0 && G({ relation: 'descendant', gift: 100000000 }).finalTax === 4850000);
+  ok('giftTax 기타친족 공제 1천만원', G({ relation: 'relative', gift: 10000000 }).finalTax === 0 && G({ relation: 'relative', gift: 100000000 }).finalTax === 8730000);
+  ok('giftTax 그 외(공제 없음) 1억 → 과표 1억·10%·3% 공제 970만', G({ relation: 'other', gift: 100000000 }).finalTax === 9700000);
+
+  /* 세율 구간 경계: 1억/5억/10억/30억 */
+  ok('giftTax 과세표준 1억 경계 10%', G({ relation: 'other', gift: 100000000 }).finalTax === 9700000);
+  const over1 = G({ relation: 'other', gift: 100000001 });
+  ok('giftTax 과표 1억 초과 → 20% 구간·누진 1천만', over1.rate === 0.20 && Math.abs(over1.computed - 10000000.2) < 1e-6);
+  const b5 = G({ relation: 'other', gift: 500000000 });
+  ok('giftTax 과표 5억 → 20%−1천만 = 9천만', b5.rate === 0.20 && b5.computed === 90000000);
+  const b10 = G({ relation: 'other', gift: 1000000000 });
+  ok('giftTax 과표 10억 → 30%−6천만 = 2.4억', b10.rate === 0.30 && b10.computed === 240000000);
+  const b30 = G({ relation: 'other', gift: 3000000000 });
+  ok('giftTax 과표 30억 → 40%−1.6억 = 10.4억', b30.rate === 0.40 && b30.computed === 1040000000);
+  const over30 = G({ relation: 'other', gift: 3000000001 });
+  ok('giftTax 과표 30억 초과 → 50% 구간', over30.rate === 0.50 && Math.abs(over30.computed - 1040000000.5) < 1e-6);
+
+  /* 10년 합산 */
+  ok('giftTax 사전증여 1천만원 미만은 합산 안 함', G({ relation: 'ascendant', gift: 100000000, priorGift: 9000000 }).taxable === 50000000);
+  const agg = G({ relation: 'ascendant', gift: 300000000, priorGift: 200000000 });
+  ok('giftTax 사전증여 2억 합산: 과표 4.5억 → 7,760만',
+    agg.giftBase === 500000000 && agg.taxable === 450000000 && agg.computed === 80000000 && agg.finalTax === 77600000);
+  const used = G({ relation: 'ascendant', gift: 100000000, priorDeduction: 30000000 });
+  ok('giftTax 이미 공제받은 3천만 차감 → 잔여 공제 2천만·과표 8천만 → 776만',
+    used.deduction === 20000000 && used.taxable === 80000000 && used.finalTax === 7760000);
+  ok('giftTax 공제 한도 초과 사용 시 잔여 공제 0', G({ relation: 'ascendant', gift: 100000000, priorDeduction: 90000000 }).deduction === 0);
+
+  /* 혼인·출산 공제 1억 (직계존속 증여만, 증여재산공제와 별도) */
+  const mar = G({ relation: 'ascendant', gift: 150000000, marriageGift: true });
+  ok('giftTax 혼인 1.5억: 공제 5천만+1억 → 세금 0', mar.marriageDeduction === 100000000 && mar.taxable === 0 && mar.finalTax === 0);
+  ok('giftTax 혼인 2억: 과표 5천만 → 485만', G({ relation: 'ascendant', gift: 200000000, marriageGift: true }).finalTax === 4850000);
+  ok('giftTax 혼인 공제 일부 사용(6천만) → 잔여 4천만', G({ relation: 'ascendant', gift: 200000000, marriageGift: true, marriageUsed: 60000000 }).taxable === 110000000);
+  ok('giftTax 직계존속 외 혼인 공제 불가', G({ relation: 'spouse', gift: 700000000, marriageGift: true }).marriageDeduction === 0);
+
+  /* 세대생략 할증 (30% / 미성년·20억 초과 40%) */
+  const skip = G({ relation: 'ascendant', gift: 300000000, skipGeneration: true });
+  ok('giftTax 손자 3억: 산출 4천만 +30% = 5,200만 → 3% 공제 후 5,044만', skip.computed === 40000000 && skip.surcharge === 12000000 && skip.taxBeforeCredit === 52000000 && skip.finalTax === 50440000);
+  const skipMinor = G({ relation: 'ascendant', minor: true, gift: 2500000000, skipGeneration: true });
+  ok('giftTax 미성년 손자 25억 → 40% 할증', skipMinor.surchargeRate === 0.40);
+  const skipMinorUnder = G({ relation: 'ascendant', minor: true, gift: 1500000000, skipGeneration: true });
+  ok('giftTax 미성년 손자 15억 → 30% 할증', skipMinorUnder.surchargeRate === 0.30);
+  ok('giftTax 부모 사망(대습) 시 할증 제외', G({ relation: 'ascendant', gift: 300000000, skipGeneration: true, parentDeceased: true }).surcharge === 0);
+  ok('giftTax 세대생략 할증은 직계존속 증여에만 적용', G({ relation: 'descendant', gift: 300000000, skipGeneration: true }).surcharge === 0);
+
+  /* 신고 여부 */
+  ok('giftTax 기한 후 신고 → 3% 공제 없음', G({ relation: 'ascendant', gift: 100000000, filed: false }).finalTax === 5000000);
+  /* 과세최저한 50만원 미만 */
+  const tiny = G({ relation: 'ascendant', gift: 50400000 });
+  ok('giftTax 과표 40만원 → 과세최저한으로 0원', tiny.taxable === 400000 && tiny.noTax === true && tiny.finalTax === 0);
+
+  /* 방어 */
+  const nan = G({ relation: 'unknown', gift: NaN, priorGift: NaN, priorDeduction: NaN, marriageUsed: NaN });
+  ok('giftTax NaN → 0·유한값', nan.gift === 0 && nan.finalTax === 0);
+  finiteDeep('giftTax NaN', nan);
+  const neg = G({ relation: 'ascendant', gift: -100, priorGift: -50, priorDeduction: -10, marriageUsed: -5 });
+  ok('giftTax 음수 → 0 처리', neg.gift === 0 && neg.deduction === 0 && neg.finalTax === 0);
+  finiteDeep('giftTax 음수', neg);
+  finiteDeep('giftTax 1조', G({ relation: 'other', gift: 1e12 }));
+}
+
 /* ---------- parseDay / format ---------- */
 {
   ok('parseDay 형식 오류 → null', C.parseDay('2026-1-1') === null && C.parseDay('') === null && C.parseDay(null) === null);
