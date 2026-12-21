@@ -57,7 +57,7 @@
         "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
         "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning."
       ],
-      "version": "0.8.1"
+      "version": "0.8.3"
     },
     {
       "name": "global-format-tools",
@@ -78,7 +78,7 @@
       "note": "Format validation only; does not guarantee existence.",
       "input_conventions": "country_code ISO alpha-2 (alpha-3 accepted; UK maps to GB in country_facts and postal_format_validate; iban reports UK as unsupported_country with a hint to use GB); dates YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars); invalid input returns valid_format:false with reason and hint (not a tool error); iban/phone/identifier values are masked; business_days includes both dates (inclusive:true, counting:both_endpoints_included) and ignores public holidays (use korea_holidays for Korea)",
       "response_fields": ["status", "valid_format", "data_version", "disclaimer", "reason", "hint", "masked"],
-      "version": "0.1.7"
+      "version": "0.1.9"
     }
   ],
   "feeds": [
