@@ -724,7 +724,7 @@ tbody tr:hover td { background: var(--paper-2); }
 
 /* TOUCH_TARGETS_20261221_R2 */
 .hubbar a { min-height: 36px; display: flex; align-items: center; }
-details summary { padding: 5px 0; }
+details summary { padding: 6px 0; }
 .check-row { min-height: 32px; display: inline-flex; align-items: center; gap: 6px; }
 .switch-row { min-height: 44px; }
 .tc-add { min-height: 32px; }
