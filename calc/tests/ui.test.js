@@ -116,12 +116,12 @@ try {
   /* ---------- 홈 카드 · 320px ---------- */
   await page.goto(base, { waitUntil: 'networkidle' });
   const cards = await page.locator('.cards .card').count();
-  check('홈 카드 17개', cards === 17, `${cards}개`);
+  check('홈 카드 18개', cards === 18, `${cards}개`);
   await page.fill('#calc-q', 'ㅂㄱㅅ');
   await page.waitForTimeout(120);
   const choseongVisible = await page.locator('.cards .card:not([hidden])').count();
-  const choseongText = await page.locator('.cards .card:not([hidden])').first().textContent();
-  check('허브 초성 검색', choseongVisible >= 1 && choseongText.includes('부가가치세'), `${choseongVisible}개`);
+  const choseongText = await page.locator('.cards .card:not([hidden])').allTextContents();
+  check('허브 초성 검색', choseongVisible >= 1 && choseongText.some(t => t.includes('부가가치세')), `${choseongVisible}개`);
   await page.fill('#calc-q', '복비');
   await page.waitForTimeout(120);
   const synonymText = await page.locator('.cards .card:not([hidden])').first().textContent();
@@ -132,7 +132,7 @@ try {
   check('허브 분야 필터', taxVisible === 0, `${taxVisible}개`);
   await page.click('#calc-no-result [data-reset-find]');
   await page.waitForTimeout(120);
-  check('허브 검색 초기화', await page.locator('.cards .card:not([hidden])').count() === 17);
+  check('허브 검색 초기화', await page.locator('.cards .card:not([hidden])').count() === 18);
   await page.goto(base + 'vat.html', { waitUntil: 'networkidle' });
   check('결과 공유 버튼', await page.getByRole('button', { name: '결과 공유' }).count() === 1);
   await page.goto(base, { waitUntil: 'networkidle' });
