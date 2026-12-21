@@ -122,9 +122,13 @@
   .foot-inner a { color: var(--muted); text-decoration: none; }
   .foot-inner a:hover { color: var(--ink); text-decoration: underline; }
   .foot-inner .copy { margin-left: auto; color: var(--faint); font-size: 0.76rem; }
+
+  .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; padding: 12px 16px; background: var(--ink, #111); color: var(--paper, #fff); font-weight: 700; }
+  .skip-link:focus { left: 8px; top: 8px; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header">
   <div class="head-inner">
     <a class="brand" href="/">tlschs10038</a>
@@ -132,7 +136,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   <div class="page-head">
     <p class="eyebrow">사이트 소개</p>
     <h1>매달 확인해야 하는 숫자와 마감을 한곳에 모은 곳</h1>

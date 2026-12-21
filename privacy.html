@@ -122,11 +122,15 @@
   .foot-inner a { color: var(--muted); text-decoration: none; }
   .foot-inner a:hover { color: var(--ink); text-decoration: underline; }
   .foot-inner .copy { margin-left: auto; color: var(--faint); font-size: 0.76rem; }
+
+  .skip-link { position: absolute; left: -9999px; top: 0; z-index: 100; padding: 12px 16px; background: var(--ink, #111); color: var(--paper, #fff); font-weight: 700; }
+  .skip-link:focus { left: 8px; top: 8px; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">본문으로 건너뛰기</a>
 <header class="site-header"><div class="head-inner"><a class="brand" href="/">tlschs10038</a><span class="updated">2026-12-20 기준</span></div></header>
-<main class="wrap">
+<main class="wrap" id="main">
 <div class="page-head"><p class="eyebrow">개인정보처리방침</p><h1>입력값을 받지 않는 사이트입니다</h1>
 <p class="lede">이 방침은 tlschs10038.github.io 전체(생활 계산기, 지원금·마감 달력, 영어권 도구, 게임)에 공통으로 적용됩니다. 무엇을 저장하고 무엇을 저장하지 않는지 적었습니다.</p></div>
 <section class="section"><div class="prose">
