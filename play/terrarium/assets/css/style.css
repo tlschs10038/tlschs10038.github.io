@@ -308,7 +308,10 @@ svg { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-wi
 .panel-ad { margin-top: 22px; min-height: 96px; border-radius: 10px; background: rgba(255, 255, 255, .35); border: 1px dashed var(--line-2); overflow: hidden; }
 .panel-ad .adsbygoogle { min-height: 96px; }
 .panel-foot { display: flex; align-items: center; gap: 6px; margin-top: 16px; font-size: 11px; color: var(--mute); }
-.txt-btn { font-size: 12px; color: var(--moss-deep); text-decoration: underline; text-underline-offset: 2px; padding: 2px; }
+.txt-btn { display: inline-flex; align-items: center; min-height: 32px; font-size: 12px; color: var(--moss-deep); text-decoration: underline; text-underline-offset: 2px; padding: 2px; }
+.skip { position: absolute; left: -9999px; top: 0; padding: 10px 14px; background: #1d2822; color: #f2f8ea; z-index: 999; }
+.skip:focus { left: 8px; top: 8px; }
+details summary { cursor: pointer; padding-block: 5px; }
 
 /* 공통 조각 */
 .sec-title { display: flex; align-items: baseline; justify-content: space-between; margin: 4px 0 10px; }
@@ -1552,6 +1555,7 @@ body.is-immersive .w3-joy { opacity: .58; }
 .w3-craftbtn {
   pointer-events: auto;
   display: inline-flex; align-items: center; gap: 7px;
+  min-height: 32px;
   padding: 8px 13px 8px 11px; border-radius: 999px;
   font-size: 12px; font-weight: 700; letter-spacing: -.01em;
   color: #eef6ea; background: linear-gradient(180deg, rgba(38, 62, 54, .92), rgba(20, 36, 30, .94));
@@ -1826,6 +1830,7 @@ body.is-craft .w3-cockpit.is-tp .ck-glass { opacity: .18; }
 .nt-sub { display: block; font-style: normal; font-size: 10.5px; color: rgba(226, 238, 218, .58); margin-top: 1px; }
 .nt-act {
   pointer-events: auto; flex: 0 0 auto; margin-left: 2px;
+  min-height: 34px;
   padding: 6px 12px; border-radius: 999px; font-size: 11px; font-weight: 700;
   background: rgba(158, 194, 132, .22); border: 1px solid rgba(196, 224, 172, .4);
   color: #f2f9e8;
@@ -1890,9 +1895,9 @@ body.is-craft .w3-cockpit.is-tp .ck-glass { opacity: .18; }
   .jar-overlay { padding: 50px 9px calc(50px + env(safe-area-inset-bottom)); }
   .jar-top { gap: 4px 6px; align-items: center; }
   .biome-strip { gap: 4px; flex: 0 0 auto; order: 0; }
-  .biome-btn { min-height: 28px; padding: 3px 8px 3px 6px; font-size: 10px; border-radius: 999px; }
+  .biome-btn { min-height: 32px; padding: 3px 8px 3px 6px; font-size: 10px; border-radius: 999px; }
   .biome-btn .em { font-size: 12px; }
-  .weather-chip { padding: 4px 9px; font-size: 11px; min-height: 28px; }
+  .weather-chip { padding: 4px 9px; font-size: 11px; min-height: 32px; }
   .weather-chip .w-icon { width: 14px; height: 14px; }
   .clock { display: none; }
 

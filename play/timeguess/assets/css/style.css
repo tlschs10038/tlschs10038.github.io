@@ -104,6 +104,9 @@ h1,h2,h3,p,ol,ul,figure{margin:0;}
   cursor:pointer;letter-spacing:.04em;transition:color .18s, background .18s;
 }
 .txt-btn:hover{background:rgba(240,231,212,.06);color:var(--ink);}
+.skip{position:absolute;left:-9999px;top:0;padding:10px 14px;background:var(--print);color:var(--ink-dark);z-index:200;}
+.skip:focus{left:8px;top:8px;}
+details summary{padding-block:4px;cursor:pointer;}
 
 /* ───────── 레이아웃 ───────── */
 #app{max-width:var(--wrap);margin:0 auto;padding:0 20px 70px;}
@@ -602,7 +605,7 @@ input[type=range]::-moz-range-thumb{
 .end-rounds .er-note{grid-column:1 / -1;margin-top:2px;border-top:1px dotted var(--line-soft);padding-top:5px;}
 .end-rounds .er-note summary{
   cursor:pointer;list-style:none;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;
-  color:var(--ink-mute);display:inline-flex;align-items:center;gap:5px;padding:2px 0;
+  color:var(--ink-mute);display:inline-flex;align-items:center;gap:5px;padding:2px 0;min-height:32px;
 }
 .end-rounds .er-note summary::-webkit-details-marker{display:none;}
 .end-rounds .er-note summary:hover{color:var(--amber-2);}
