@@ -34,7 +34,7 @@
 - [증여세](https://tlschs10038.github.io/calc/gift-tax.html): 증여재산가액과 관계(배우자 6억·직계존속 5천만·미성년 2천만·기타친족 1천만)로 증여세 계산. 혼인·출산 1억 공제, 10년 합산, 10~50% 누진세율, 세대생략 할증(30%/미성년 20억 초과 40%), 신고세액공제 3%. 2026년 현행 상속세 및 증여세법.
 
 ## 영어권 무료 도구 (/tools/)
-- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 16종. 파일은 서버에 올리지 않는다.
+- [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 17종. 파일은 서버에 올리지 않는다.
 - [공고문 붙여넣기 진단](https://tlschs10038.github.io/tools/announcement-check/): 공고문 텍스트에서 마감일·D-day·금액·자격 신호·준비 서류를 브라우저 안에서만 추출, 마감 전날 알림 .ics 생성. 입력 미전송·미저장.
 - [AI 6대장 편향 판독기](https://tlschs10038.github.io/genrank/): AI마다 다른 1위 브랜드를 고르는 정도를 불일치 지수로 표시. 배달앱·간편결제·OTT·은행앱·이커머스·여행예약 6개 카테고리 주간 실측(GenRank.com 출처), 전주 대비 변동·결과 복사. 개인정보 입력 없음.
 - [GPA 계산기](https://tlschs10038.github.io/tools/gpa-calculator/): 가중·비가중 GPA를 나란히, 4.0/4.3/4.5 척도, 이전 학기 GPA 이월. 학교별 변형 7종(weighted, unweighted, high-school, college, cumulative, UT, ASU).
@@ -44,6 +44,7 @@
 - [PDF 합치기·분할·변환](https://tlschs10038.github.io/tools/pdf-toolkit/) · [이미지 변환·압축](https://tlschs10038.github.io/tools/image-converter/) · [대출 상환](https://tlschs10038.github.io/tools/mortgage-payoff/) · [복리 계산](https://tlschs10038.github.io/tools/compound-interest/) · [구독 점검](https://tlschs10038.github.io/tools/subscription-audit/)
 - [JSON↔CSV](https://tlschs10038.github.io/tools/json-csv-studio/) · [QR 와이파이 카드](https://tlschs10038.github.io/tools/qr-wifi-card/) · [글자 수 세기](https://tlschs10038.github.io/tools/word-counter/) · [한국 환급금](https://tlschs10038.github.io/tools/kr-tax-refund/) · [한국 신발·의류 사이즈 변환](https://tlschs10038.github.io/tools/kr-size-converter/)
 - [날짜 계산기](https://tlschs10038.github.io/tools/date-calc/): 만 나이(행정기본법 제7조의2)·연 나이·띠·다음 생일, D-day·100일·1000일째, 주말과 2026~2027년 한국 관공서 공휴일(2026년 22일·2027년 24일)을 뺀 영업일 더하기·빼기. 2월 29일생 평년 보정.
+- [2027 황금연휴 연차 플래너](https://tlschs10038.github.io/tools/holiday-planner/): 2027년 공휴일·대체공휴일 7일과 주말에 연차 0~5개를 붙여 만들 수 있는 가장 긴 연속 휴가를 효율순·긴 연휴순·날짜순으로 계산. 추석 9월 13일·17일 연차 2개로 9월 11일~19일 9일, 설 연차 3개로 9일, 10월 연차 4개로 10일. 원하는 기간에 필요한 연차 일수와 .ics 캘린더 다운로드, 입력 미전송·미저장.
 
 ## 한 가지 일을 끝내는 판정 페이지
 - [청년·생활 지원금 30초 필터](https://tlschs10038.github.io/support/): 나이·신분·거주지·주거형태·소득 다섯 가지만으로 2026년 12월 기준 지원금 22개 중 받을 수 있는 제도만 남긴다.
