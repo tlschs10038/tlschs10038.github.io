@@ -183,9 +183,13 @@
         "description": "Korean age, D-day and date difference, business days (both dates included, aligned with korea_holidays; 2026-2027 holidays incl. election day, milestones); end_date or add_days (not both)"
       }
     ],
-    "version": "0.8.1",
+    "version": "0.8.6",
     "receipt": {
-      "fields": ["note", "source_page", "receipt"],
+      "fields": [
+        "note",
+        "source_page",
+        "receipt"
+      ],
       "receipt_shape": "{id: 'kt-xxxxxxxx', as_of: 'YYYY-MM-DD (Asia/Seoul)'}",
       "citation_format": "Korea Tools <tool> <as_of> <receipt.id> <source_page>",
       "stable_id": "same input returns the same receipt.id while data and rates are unchanged"
@@ -196,8 +200,20 @@
       "enums": "values from inputSchema; case-insensitive, Korean labels rejected with the allowed list",
       "booleans": "true/false or yes/y/1",
       "errors": "include allowed values or range and an example valid call; fix once and retry",
-      "normalized": ["YYYYMMDD", "YYYY/MM/DD", "YYYY.MM.DD", "Korean dates (korea_severance, korea_date_calc, korea_holidays start_date/end_date and from/to)", "non-padded dates (2026-1-5)", "comma/won/KRW/scientific numeric strings", "kebab-case argument keys", "comma-separated interests string or comma-joined array item (split)"],
-      "not_accepted": ["Korean enum labels (map to the allowed values)", "korea_date_calc business_days: end_date together with add_days is rejected"],
+      "normalized": [
+        "YYYYMMDD",
+        "YYYY/MM/DD",
+        "YYYY.MM.DD",
+        "Korean dates (korea_severance, korea_date_calc, korea_holidays start_date/end_date and from/to)",
+        "non-padded dates (2026-1-5)",
+        "comma/won/KRW/scientific numeric strings",
+        "kebab-case argument keys",
+        "comma-separated interests string or comma-joined array item (split)"
+      ],
+      "not_accepted": [
+        "Korean enum labels (map to the allowed values)",
+        "korea_date_calc business_days: end_date together with add_days is rejected"
+      ],
       "protocol": "stateless JSON-RPC 2.0 POST /mcp; initialize optional; protocol 2025-06-18 and 2024-11-05"
     },
     "tool_selection": {
@@ -219,7 +235,8 @@
       "korea_capital_gains_tax applies the one-home exemption when residence_years >= 2 or regulated_area_at_acquisition is false (default, with a warning if residence < 2); with regulated_area_at_acquisition:true and residence_years < 2 it is taxed. Read exemption_assumed, residence_requirement_required, residence_requirement_met, kind and warnings.",
       "korea_gift_tax tax_basis explains no_tax: deduction_covers_all (taxable 0), below_threshold (under the 500000 KRW tax minimum) or taxable; ignored flags add warnings.",
       "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
-      "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning."
+      "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
+      "Global Format Tools v0.1.12: country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings."
     ]
   },
   "companion_mcp": {
@@ -227,7 +244,7 @@
     "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
     "transport": "streamable-http",
     "auth": "none",
-    "version": "0.1.7",
+    "version": "0.1.12",
     "tools": [
       {
         "name": "iban_format_validate",
@@ -258,14 +275,24 @@
         "description": "Count weekdays or add business days, excluding weekends only (public holidays not included); both dates included (inclusive:true, counting:both_endpoints_included)"
       }
     ],
-    "response_fields": ["status", "valid_format", "data_version", "disclaimer", "reason", "hint", "masked"],
+    "response_fields": [
+      "status",
+      "valid_format",
+      "data_version",
+      "disclaimer",
+      "reason",
+      "hint",
+      "masked"
+    ],
     "input_conventions": {
-      "country_code": "ISO alpha-2 (alpha-3 accepted); UK maps to GB in country_facts and postal_format_validate; iban reports UK as unsupported_country with a hint to use GB",
+      "country_code": "ISO alpha-2, alpha-3 or exact country name (case-insensitive, up to 40 chars; e.g. South Korea -> KR, Germany -> DE); UK maps to GB in country_facts and postal_format_validate ('Korea' alone returns an ambiguous hint); iban reports UK as unsupported_country with a hint to use GB",
       "dates": "YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars)",
       "invalid_input": "normal result with valid_format:false, reason and hint, not a tool error",
-      "business_days": "both dates included (inclusive:true, counting:both_endpoints_included); weekends only; public holidays not reflected (use korea_holidays for Korea)",
+      "business_days": "both dates included (inclusive:true, counting:both_endpoints_included); weekends only; public holidays not reflected (use korea_holidays for Korea); add_days 0 on a Saturday/Sunday returns a warnings message",
       "masking": "iban, phone and identifier values are masked in responses; inputs are not stored",
-      "disclaimer": "Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked."
+      "disclaimer": "Format/checksum only; does not verify existence, issuance, ownership or usability. Inputs are not stored; identifier responses are masked.",
+      "phone": "E.164 shape + 29 calling codes; national number starting with 0 after the calling code returns invalid_format with reason 'National trunk leading 0 must be dropped in E.164.' and a hint (Italy +39 exempt); +1 national number starting with 1 returns invalid_format with reason 'North American area code cannot start with 0 or 1.'",
+      "postal": "invalid postal_code made of digits only adds hint 'Send postal_code as a string to preserve leading zeros (a JSON number drops them).'; Korea alone returns invalid_format with an ambiguity hint"
     }
   },
   "citation": "Please cite this site (https://tlschs10038.github.io/) or the Korea Tools MCP server with the date checked. Figures are reference values; verify against official sources before applying or filing.",

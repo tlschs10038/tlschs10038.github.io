@@ -66,7 +66,7 @@
   - `korea_benefit_match`: 프로필·관심사·나이로 신청 가능한 공모전·지원금 매칭 (interests는 배열·쉼표 문자열·쉼표로 이어진 배열 항목 모두 분리)
   - `korea_car_tax`: 자동차세 계산
   - `korea_deadline_digest`: 이번 주·2주·30일 구간별 마감 요약
-  - `korea_holidays`: 2026~2027 공휴일·대체공휴일·영업일 계산 (2026-06-03 지방선거일 포함, 임시공휴일 제외, 영업일은 시작일·종료일 모두 포함)
+  - `korea_holidays`: 2026~2027 공휴일·대체공휴일·한국 공휴일 제외 영업일 계산 (2026-06-03 지방선거일 포함, 임시공휴일 제외, 영업일은 시작일·종료일 모두 포함)
   - `korea_vat`: 부가가치세 10% 계산·역산
   - `korea_property_tax`: 2026년분 주택 재산세 간이 계산
   - `korea_acquisition_tax`: 주택 취득세 간이 계산
@@ -86,7 +86,7 @@
   - `korea_grad_pay`: 대학원생 인건비 간이 (근로/기타 8.8%/비과세 장학·5월 정산 추정)
   - `korea_gift_tax`: 2026 증여세 간이 계산 (관계별 공제·10년 합산·혼인·출산 공제·세대생략 할증·신고세액공제; `tax_basis`가 `no_tax`의 의미를 설명)
   - `korea_date_calc`: 만 나이·D-day·날짜 차이·영업일 계산 (2026~2027 공휴일 표, 지방선거일 포함; `business_days`+`end_date`는 양끝 포함으로 `korea_holidays`와 일치, `end_date`와 `add_days`는 택1)
-- 버전: 0.8.1 (도구 26개)
+- 버전: 0.8.6 (도구 26개)
 - 개인정보를 입력하지 마세요. 입력값은 결과 반환에만 처리하고 서버에 저장하지 않으며, 사용 통계는 도구명만 셉니다.
 - 계산·마감 정보는 참고값이며, 인용할 때는 출처(이 사이트 또는 MCP 서버 이름)와 확인일을 함께 밝혀 주세요.
 - 도구 선택 치트시트(겹치는 도구 구분):
@@ -96,12 +96,12 @@
   - 전월세 전환 `korea_rent_conversion` vs 중개보수 상한 `korea_brokerage`; 전세 안전진단 `korea_lease_safety`; 양도소득세 `korea_capital_gains_tax` vs 취득세 `korea_acquisition_tax` vs 재산세 `korea_property_tax`
 - 입력 규칙: 날짜는 실제 날짜 `YYYY-MM-DD`(Asia/Seoul), 금액은 쉼표 없는 원(KRW) 숫자(필드 접미사 `_krw`), enum은 inputSchema의 소문자 값(대소문자 무시). 잘못된 입력은 허용값·허용 범위와 예시 호출이 담긴 오류로 돌아옵니다(한 번 고쳐 재호출). `korea_severance`·`korea_date_calc`·`korea_holidays`(`start_date`/`end_date`, `from`/`to`)는 `YYYYMMDD`·`YYYY/MM/DD`·`YYYY.MM.DD`·한국어 날짜·비패딩 날짜(`2026-1-5`)도 정규화합니다. `interests`는 배열·쉼표 문자열·쉼표로 이어진 배열 항목 모두 분리해 `interests`로 돌려줍니다. `korea_date_calc` `mode:"business_days"`에는 `end_date`와 `add_days` 중 하나만 넣으세요.
 - 결과 형식: 성공한 모든 결과에 `note`, `source_page`, `receipt {id, as_of}`. 인용 형식 `Korea Tools <도구명> <as_of> <receipt.id> <source_page>`. 같은 입력은 같은 receipt.id.
-- 응답 주의(v0.8.1 실측, 2026-12-22): 영업일 수는 네 곳 모두 양끝 포함입니다 — 2026-12-21~31 기준 `korea_holidays` 8, `korea_date_calc` `business_days`+`end_date` 8(노트 `시작일·종료일 모두 포함해 셉니다`), `korea_date_calc` `dday.business_days` 8, GF `business_days` 9(주말만 제외). `korea_date_calc` `add_days`는 `result_date`를 돌려줍니다. `korea_year_end_settlement`의 `children_9plus`는 `dependents-1`로 제한되고 `children_9plus_input`과 경고가 붙으며, `monthly_rent_krw`는 `rent_months`와 `homeless_householder:true`가 없으면 경고와 함께 0원입니다. `korea_capital_gains_tax`는 `regulated_area_at_acquisition:true`이고 `residence_years`가 2년 미만이면 비과세를 적용하지 않고 과세합니다(기본값 false면 비과세 가정 + 경고). `korea_gift_tax`의 `no_tax:true`는 과세표준 50만원 미만(`tax_basis:below_threshold`)이고, 공제로 0이면 `tax_basis:deduction_covers_all`입니다. `korea_deadlines`의 `total_matched`는 전체 건수이고 `items`는 `limit`(기본 20)만큼이며 `returned`/`has_more`가 이를 표시합니다. `korea_date_calc`는 `end_date`가 `start_date`보다 앞서면 오류, `dday`의 `add_days`는 경고와 함께 무시됩니다.
+- 응답 주의(v0.8.6 실측, 2026-12-22): 영업일 수는 네 곳 모두 양끝 포함입니다 — 2026-12-21~31 기준 `korea_holidays` 8, `korea_date_calc` `business_days`+`end_date` 8(노트 `시작일·종료일 모두 포함해 셉니다`), `korea_date_calc` `dday.business_days` 8, GF `business_days` 9(주말만 제외). `korea_date_calc` `add_days`는 `result_date`를 돌려줍니다. `korea_year_end_settlement`의 `children_9plus`는 `dependents-1`로 제한되고 `children_9plus_input`과 경고가 붙으며, `monthly_rent_krw`는 `rent_months`와 `homeless_householder:true`가 없으면 경고와 함께 0원입니다. `korea_capital_gains_tax`는 `regulated_area_at_acquisition:true`이고 `residence_years`가 2년 미만이면 비과세를 적용하지 않고 과세합니다(기본값 false면 비과세 가정 + 경고). `korea_gift_tax`의 `no_tax:true`는 과세표준 50만원 미만(`tax_basis:below_threshold`)이고, 공제로 0이면 `tax_basis:deduction_covers_all`입니다. `korea_deadlines`의 `total_matched`는 전체 건수이고 `items`는 `limit`(기본 20)만큼이며 `returned`/`has_more`가 이를 표시합니다. `korea_date_calc`는 `end_date`가 `start_date`보다 앞서면 오류, `dday`의 `add_days`는 경고와 함께 무시됩니다.
 
 ## AI 에이전트 사용 안내
 - 사람용 웹페이지를 긁기보다 MCP 도구와 JSON 피드를 먼저 쓰세요. 인증·가입·결제 없이 호출할 수 있습니다.
 - 한국 세금·급여·마감·지원금: Korea Tools MCP (위 엔드포인트).
-- 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 버전 0.1.7, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음. 응답은 `status`·`valid_format`·`data_version`·`disclaimer`, 식별자는 `masked`, 고치는 법은 `hint`. `business_days`는 양끝 포함(`inclusive:true`, `counting:both_endpoints_included`)·주말만 제외이며 공휴일은 반영하지 않음. `country_facts`·`postal_format_validate`는 `UK`를 `GB`로 받아 줌).
+- 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 버전 0.1.12, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음. 응답은 `status`·`valid_format`·`data_version`·`disclaimer`, 식별자는 `masked`, 고치는 법은 `hint`. `business_days`는 양끝 포함(`inclusive:true`, `counting:both_endpoints_included`)·주말만 제외이며 공휴일은 반영하지 않고, `add_days:0`이 토·일이면 `warnings`를 붙임. `country_facts`·`postal_format_validate`는 ISO alpha-2·alpha-3·정확한 영문 국가명(대소문자 무시, 최대 40자)을 받음(예: `South Korea`→KR, `Germany`→DE, `UK`→GB; `Korea`만 쓰면 모호 안내 `hint`). `phone_format_validate`는 국가번호 뒤 국내 번호가 0으로 시작하면 `National trunk leading 0 must be dropped in E.164.`(이탈리아 +39 예외), +1 번호의 국내 번호가 1로 시작하면 `North American area code cannot start with 0 or 1.`로 invalid_format. 우편번호 형식이 틀렸고 숫자만이면 문자열로 보내라는 `hint`가 붙음).
 - 연결 정보 기계 판독용: https://tlschs10038.github.io/agent-manifest.json
 - 개인정보·실명·계좌번호 원본을 넣지 마세요. 결과는 참고값이며 인용 시 출처와 확인일을 밝히세요.
 
