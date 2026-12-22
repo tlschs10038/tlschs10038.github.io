@@ -19,6 +19,7 @@
     withheld: '',
     dependents: 1,
     children: 0,
+    childrenCard: 0,
     credit: '1,500',
     debit: '300',
     market: '0',
@@ -34,6 +35,7 @@
   var state = {
     dependents: DEFAULTS.dependents,
     children: DEFAULTS.children,
+    childrenCard: DEFAULTS.childrenCard,
     homeless: DEFAULTS.homeless
   };
   var lastResult = null;
@@ -92,6 +94,7 @@
       withheldMode: digits($('withheld')) === '' ? 'auto' : 'manual',
       dependents: state.dependents,
       children: state.children,
+      childrenCard: state.childrenCard,
       credit: toWon($('credit')),
       debit: toWon($('debit')),
       market: toWon($('market')),
@@ -633,11 +636,18 @@
 
   function setStepper(name, value) {
     var min = 1, max = 10;
-    if (name === 'children') { min = 0; max = Math.min(5, state.dependents - 1); }
+    if (name === 'children' || name === 'childrenCard') { min = 0; max = Math.min(5, state.dependents - 1); }
     state[name] = Math.max(min, Math.min(max, value));
-    if (name === 'dependents' && state.children > state.dependents - 1) {
-      state.children = Math.max(0, state.dependents - 1);
-      $('children').textContent = state.children;
+    if (name === 'dependents') {
+      ['children','childrenCard'].forEach(function (k) {
+        if (state[k] > state.dependents - 1) { state[k] = Math.max(0, state.dependents - 1); $(k).textContent = state[k]; }
+      });
+    }
+    if (name === 'childrenCard' && state.children > state.childrenCard) {
+      state.children = state.childrenCard; $('children').textContent = state.children;
+    }
+    if (name === 'children' && state.children > state.childrenCard) {
+      state.childrenCard = state.children; $('childrenCard').textContent = state.childrenCard;
     }
     $(name).textContent = state[name];
   }
@@ -692,9 +702,11 @@
     $('paid').value = DEFAULTS.paid;
     state.dependents = DEFAULTS.dependents;
     state.children = DEFAULTS.children;
+    state.childrenCard = DEFAULTS.childrenCard;
     state.homeless = DEFAULTS.homeless;
     $('dependents').textContent = '1';
     $('children').textContent = '0';
+    $('childrenCard').textContent = '0';
     var seg = document.querySelector('[data-segment="homeless"]');
     if (seg) {
       Array.prototype.forEach.call(seg.querySelectorAll('button'), function (b) {

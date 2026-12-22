@@ -57,11 +57,11 @@
 <p id="example-note" role="note" style="margin:0 0 8px;font-size:.88rem;font-weight:700">예시값으로 계산 중 — 내 숫자로 바꾸세요</p>
 <div class="result">
 <div class="result-head"><span class="eyebrow">계산 결과</span><span class="stamp">2027년 · 참고용</span></div>
-<div class="result-main" aria-live="polite"><span class="result-label">2기분 납부액 (12월, 교육세 포함)</span><strong class="result-value"><span id="main-out" aria-label="계산 중">—</span><span class="won">원</span></strong></div>
+<div class="result-main" aria-live="polite"><span class="result-label">1월 연납 시 납부액 (교육세 포함)</span><strong class="result-value"><span id="main-out" aria-label="계산 중">—</span><span class="won">원</span></strong></div>
 <div class="sub-values">
 <div><span class="eyebrow">연세액 (교육세 포함)</span><span class="sub-value" id="out-annual">—</span></div>
 <div><span class="eyebrow">1기분 (6월)</span><span class="sub-value" id="out-first">—</span></div>
-<div><span class="eyebrow">1월 연납 시 납부액</span><span class="sub-value" id="out-prepay">—</span></div>
+<div><span class="eyebrow">2기분 납부액 (12월)</span><span class="sub-value" id="out-prepay">—</span></div>
 </div>
 <dl class="ledger">
 <div><dt>적용 cc당 세액</dt><dd id="out-rate">—</dd></div>
@@ -70,6 +70,9 @@
 <div><dt>지방교육세 (연, 30%)</dt><dd id="out-edu">—</dd></div>
 <div class="is-total"><dt>1월 연납 공제액 (약 4.58%)</dt><dd id="out-discount">—</dd></div>
 </dl>
+<p class="hint"><b>다음 행동 — 공식 신청처</b> (2027년 1월 16일~2월 1일, 차량 등록지 기준):
+<a href="https://www.wetax.go.kr" rel="noopener" target="_blank"><b>위택스에서 연납 신청</b></a> (서울 외) ·
+<a href="https://etax.seoul.go.kr" rel="noopener" target="_blank"><b>서울시 이택스에서 연납 신청</b></a> (서울 등록 차량)</p>
 </div>
 </form>
 
@@ -183,7 +186,7 @@ document.getElementById('ap-btn').addEventListener('click',function(){
 </div>
 </main>
 <footer class="site-footer"><div class="wrap">
-<p><a href="index.html">생활 계산기 홈</a> · <a href="about.html">소개</a> · <a href="contact.html">문의</a> · <a href="privacy.html">개인정보처리방침</a> · <a href="terms.html">이용약관</a></p>
+<p><a href="index.html">생활 계산기 홈</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/calc/terms.html">이용약관</a></p>
 <p class="small muted">기준일 2026-12-22 · 비공식 정리이며 정부·지자체 기관과 제휴 관계가 없습니다.</p>
 </div></footer>
 <script>
@@ -204,10 +207,10 @@ function calc(){
  }
  var edu=base*0.3,annual=base+edu,half=annual/2;
  var prepayDiscount=annual*(334/365)*0.05;
- document.getElementById('main-out').textContent=Math.round(half).toLocaleString('ko-KR');
+ document.getElementById('main-out').textContent=Math.round(annual-prepayDiscount).toLocaleString('ko-KR');
  document.getElementById('out-annual').textContent=won(annual);
  document.getElementById('out-first').textContent=won(half);
- document.getElementById('out-prepay').textContent=won(annual-prepayDiscount);
+ document.getElementById('out-prepay').textContent=won(half);
  document.getElementById('out-rate').textContent=kind==='ev'?'정액 (연 100,000원)':rate+'원/cc';
  document.getElementById('out-age').textContent=kind==='ev'?'차령 경감 없음':(yearOk?'차령 '+age+'년 · '+(discountRate*100)+'% 경감':'연식을 입력하면 차령 경감이 적용됩니다');
  document.getElementById('out-base').textContent=won(base);

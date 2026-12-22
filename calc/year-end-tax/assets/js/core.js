@@ -285,8 +285,14 @@
     input = input || {};
     var gross = Math.max(0, Math.round(num(input.gross)));
     var dependents = clampInt(input.dependents === undefined ? 1 : input.dependents, 1, 11);
+    /* 자녀 두 제도 분리: children=자녀세액공제 대상(2026년 귀속 9세 이상 기본공제 자녀),
+       childrenCard=신용카드 소득공제 한도 가산 대상(나이 하한 없는 기본공제 대상 자녀 전체).
+       childrenCard 미입력 시 기존 동작대로 children을 쓴다. */
     var children = clampInt(input.children, 0, 10);
     if (children > dependents - 1) children = Math.max(0, dependents - 1);
+    var childrenCard = clampInt(input.childrenCard === undefined ? children : input.childrenCard, 0, 10);
+    if (childrenCard > dependents - 1) childrenCard = Math.max(0, dependents - 1);
+    if (children > childrenCard) children = childrenCard;
 
     var earnedDeduction = earnedIncomeDeduction(gross);
     var earnedIncome = Math.max(0, gross - earnedDeduction);
@@ -299,7 +305,7 @@
       debit: input.debit,
       market: input.market,
       transit: input.transit,
-      children: children
+      children: childrenCard
     });
     var savings = savingsDeduction({ gross: gross, paid: input.paid, homeless: input.homeless });
 

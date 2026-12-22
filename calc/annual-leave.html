@@ -201,6 +201,12 @@
           </span>
           <span class="hint">기본급 + 매달 같은 조건으로 받는 수당. 야근수당은 제외</span>
         </label>
+          <label class="field"><span class="field-label">주당 근로시간 (통상임금 기준)</span><span class="input-group"><select id="weekly-hours">
+            <option value="40" selected>주 40시간 · 하루 8시간 (월 209시간)</option>
+            <option value="35">주 35시간 · 하루 7시간 (월 182시간)</option>
+            <option value="30">주 30시간 · 하루 6시간 (월 156시간)</option>
+            <option value="20">주 20시간 · 하루 4시간 (월 104시간)</option>
+          </select></span><span class="hint">209시간은 주 40시간·주휴 8시간 월급제 가정입니다. 단시간 근로자는 실제 주당 시간을 고르세요.</span></label>
         <label class="field">
           <span class="field-label">미사용 일수 직접 입력 (선택)</span>
           <span class="input-group">
@@ -244,8 +250,8 @@
           <div><dt>발생 일수</dt><dd id="out-grant2">—</dd></div>
           <div><dt>사용한 연차</dt><dd id="out-used">—</dd></div>
           <div><dt>미사용 일수</dt><dd id="out-unused2">—</dd></div>
-          <div><dt>통상시급 (월 통상임금 ÷ 209시간)</dt><dd id="out-hourly">—</dd></div>
-          <div><dt>1일 통상임금 (통상시급 × 8시간)</dt><dd id="out-daily">—</dd></div>
+          <div><dt id="dt-hourly">통상시급 (월 통상임금 ÷ 209시간)</dt><dd id="out-hourly">—</dd></div>
+          <div><dt id="dt-daily">1일 통상임금 (통상시급 × 8시간)</dt><dd id="out-daily">—</dd></div>
           <div><dt>다음 연차 발생</dt><dd id="out-next">—</dd></div>
           <div class="is-total"><dt>미사용 연차수당</dt><dd id="out-final">—</dd></div>
         </dl>
@@ -407,7 +413,7 @@
       <p><strong>이 사이트는 정부기관·공공기관·금융회사의 공식 사이트가 아니며</strong> 어느 기관과도 제휴하거나 그 업무를 대행하지 않습니다. 본문에 나오는 기관·서비스·상표 이름은 비교와 출처 안내를 위해서만 인용했고, 각 이름과 상표의 권리는 해당 권리자에게 있습니다.</p>
       <p>이 사이트의 계산 결과와 정보는 <strong>참고용 추정치</strong>이며, 세무·법률·부동산·보험·의료·재무 자문이 아닙니다. 법령·요율·공고는 예고 없이 바뀔 수 있으므로 실제 신고·계약·신청 전에 고용노동부, 회사 급여담당자 등 공식 출처를 직접 확인하시기 바랍니다.</p>
       <p>본 서비스는 어떠한 명시적·묵시적 보증도 없이 <strong>‘있는 그대로(as is)’</strong> 제공되며, 이용으로 인해 발생하는 직·간접적·부수적·특별·결과적 손해에 대해 운영자는 관련 법령이 허용하는 최대 범위에서 일체의 책임을 지지 않습니다. 모든 정보의 확인과 최종 판단·사용 및 그 결과에 대한 <strong>책임은 이용자 본인</strong>에게 있습니다.</p>
-      <p>모든 입력값은 이용자의 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다. 다만 Google AdSense 등 광고 스크립트가 쿠키를 사용할 수 있습니다. 자세한 내용은 <a href="privacy.html">개인정보처리방침</a>을 확인하세요.</p>
+      <p>모든 입력값은 이용자의 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다. 다만 Google AdSense 등 광고 스크립트가 쿠키를 사용할 수 있습니다. 자세한 내용은 <a href="/privacy.html">개인정보처리방침</a>을 확인하세요.</p>
     </section>
   </div>
 </main>
@@ -437,10 +443,10 @@
       <div>
         <h3>안내</h3>
         <ul>
-          <li><a href="about.html">사이트 소개</a></li>
-          <li><a href="contact.html">문의</a></li>
-          <li><a href="privacy.html">개인정보처리방침</a></li>
-          <li><a href="terms.html">이용약관</a></li>
+          <li><a href="/about.html">사이트 소개</a></li>
+          <li><a href="/contact.html">문의</a></li>
+          <li><a href="/privacy.html">개인정보처리방침</a></li>
+          <li><a href="/calc/terms.html">이용약관</a></li>
           <li><a href="https://tlschs10038.github.io/">사이트 목록</a></li>
           <li><a href="https://tlschs10038.github.io/Game/">데일리 아케이드</a></li>
         </ul>
@@ -498,8 +504,13 @@
     var fullField = $('full-months-field');
     var fullRaw = $('full-months') ? String($('full-months').value).trim() : '';
     var fullEntered = false;
-    var hourly = wage / 209;
-    var daily = hourly * 8;
+    var weeklyH = parseFloat(($('weekly-hours') || {}).value) || 40;
+    var baseHours = {40:209,35:182,30:156,20:104}[weeklyH] || 209;
+    var dayHours = weeklyH / 5;
+    var hourly = wage / baseHours;
+    var daily = hourly * dayHours;
+    var dtH = document.getElementById('dt-hourly'); if (dtH) dtH.textContent = '통상시급 (월 통상임금 ÷ ' + baseHours + '시간)';
+    var dtD = document.getElementById('dt-daily'); if (dtD) dtD.textContent = '1일 통상임금 (통상시급 × ' + dayHours + '시간)';
     var ledgerIds = ['out-grant','out-unused','out-expiry','out-tenure','out-grant-date','out-grant2','out-used','out-unused2','out-next','out-final'];
     function clearLedger() { ledgerIds.forEach(function (id) { set(id, '—'); }); }
     function toggleFullField(show) { if (fullField) fullField.hidden = !show; }

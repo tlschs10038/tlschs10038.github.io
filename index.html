@@ -402,27 +402,6 @@ details summary { padding: 6px 0; }
     <a href="#games">무료 게임</a>
   </nav>
 
-  <section aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
-    <h2 id="start-h" style="margin:0 0 6px">처음 오셨나요?</h2>
-    <p style="margin:0 0 10px">상황을 고르면 바로 시작할 수 있어요. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
-    <p class="start-links">
-      <a href="/calc/salary-net/">💼 월급 실수령액</a>
-      <a href="/calc/year-end-tax/">🧾 연말정산 환급</a>
-      <a href="/support/">🎁 받을 수 있는 지원금</a>
-      <a href="/lease-check/">🏠 전세 안전진단</a>
-      <a href="/play/">🎮 1분 무료 게임</a>
-    </p>
-    <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하고, <a href="/mcp-sandbox/">MCP 샌드박스</a>에서 두 서버의 도구 33개를 브라우저에서 바로 호출해 보세요.</p>
-  </section>
-  <section aria-label="오늘의 게임" style="border:1px dashed var(--line-strong);border-radius:12px;padding:14px 16px;margin-top:12px">
-    <p style="margin:0"><strong>🎮 오늘의 한 판</strong> · <a id="today-game" href="/play/">무료 웹게임 아케이드</a> <span style="color:var(--muted);font-size:.86rem">— 설치·가입 없이 1분이면 한 판. 매일 다른 게임이 걸립니다.</span></p>
-  </section>
-  <script>
-  (function(){var g=[["작은 생태계 테라리움","/play/terrarium/"],["절대 가입 못 하는 회원가입","/play/signup/"],["100억을 5분 안에 써라","/play/spend-100b/"],["지금 여긴 몇 년도?","/play/timeguess/"],["데일리 아케이드","/Game/"],["살아본 적 없는 오늘","/Game/possession/"]];
-  var k=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
-  var n=Math.floor(Date.UTC(k.getFullYear(),k.getMonth(),k.getDate())/864e5)%g.length;
-  var a=document.getElementById("today-game");if(a){a.textContent=g[n][0];a.href=g[n][1];}})();
-  </script>
   <div class="findbar" id="findbar">
     <div class="find-row">
       <div class="find-field">
@@ -455,10 +434,20 @@ details summary { padding: 6px 0; }
     </div>
   </div>
 
-  <div class="note-box" id="contest-note" role="note" style="margin-top:18px">
-    <strong>공모전·경품·지원금 목록은 비공식 정리입니다</strong>
-    주최 기관의 공식 페이지가 아니며, 마감일·상금·요건은 예고 없이 바뀌거나 조기 종료될 수 있습니다. 응모·신청 전에 반드시 기관의 공식 공고를 직접 확인하세요. 이 사이트는 응모·신청 대행이나 당첨·지급을 보장하지 않습니다.
-  </div>
+  <section aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
+    <h2 id="start-h" style="margin:0 0 6px">지금 시즌 — 12월·1월에 챙길 계산</h2>
+    <p style="margin:0 0 10px">연말정산·부가세 확정신고·자동차세 연납이 몰리는 시기입니다. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
+    <p class="start-links">
+      <a href="/calc/year-end-tax/">🧾 연말정산 환급 미리보기</a>
+      <a href="/calc/vat.html">🧮 부가세 확정신고 (1월 25일)</a>
+      <a href="/calc/car-tax.html">🚗 자동차세 1월 연납 (1.16~2.1)</a>
+      <a href="/calc/annual-leave.html">🏖️ 연차·미사용수당</a>
+      <a href="/calc/unemployment.html">💼 실업급여</a>
+      <a href="/support/">🎁 받을 수 있는 지원금</a>
+    </p>
+  </section>
+
+  <p class="note-box" id="contest-note" role="note" style="margin-top:18px">공모전·경품·지원금 목록은 비공식 정리입니다. 신청 전 주최 기관 공식 공고를 확인하세요. 자세한 면책은 <a href="#legal-h">아래 안내</a>를 보세요.</p>
 
   <section class="section" aria-labelledby="intro-h">
     <div class="section-head"><h2 id="intro-h">이 사이트는 누가, 왜 운영하나요</h2></div>
@@ -482,126 +471,6 @@ details summary { padding: 6px 0; }
     </div>
 
     <ul class="deadlines" id="deadline-list">
-      <li class="deadline" hidden data-deadline="2026-12-18" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://itv.chungbuk.go.kr/www/addQestnarRspnsWebView.do?key=15&amp;qestnarGroupNo=2&amp;qestnarNo=32" rel="nofollow noopener" target="_blank">2026년 충북인터넷방송 만족도 설문 이벤트</a></span>
-          </div>
-          <div class="meta"><span>충청북도 충북인터넷방송</span><span>누구나 · 로그인 없이</span><span>모바일 상품권 1만원 200명 · 12.22 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.18</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-18" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://form.naver.com/response/GBYgnFB5Gql" rel="nofollow noopener" target="_blank">arte라이브러리 디지털도서관 개편 만족도 조사</a></span>
-          </div>
-          <div class="meta"><span>한국문화예술교육진흥원</span><span>누구나 · 로그인 없이</span><span>메가커피·네이버페이 165명 · 12.22 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.18</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-18" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://form.naver.com/response/F4WAPuqiNFq" rel="nofollow noopener" target="_blank">2026년 2차 한국원자력환경공단 누리집 만족도 조사</a></span>
-          </div>
-          <div class="meta"><span>한국원자력환경공단</span><span>누구나 · 로그인 없이</span><span>투썸 아메리카노 100명</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.18</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-18" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://docs.google.com/forms/d/e/1FAIpQLSdC2MxpVigjskfRGYDJH-iuMQombZXOLEFo3luyyHajUh0K5Q/viewform" rel="nofollow noopener" target="_blank">한국교통안전공단 자동차주행거리통계 대국민 의견 설문조사</a></span>
-          </div>
-          <div class="meta"><span>한국교통안전공단</span><span>누구나 · 로그인 없이</span><span>네이버페이 5천원 100명 · 12.24 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.18</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-19" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://forms.gle/qfMacQre4qAkziS49" rel="nofollow noopener" target="_blank">(사)대한어머니회중앙회 계란 공급·안전·가격 소비자 인식조사</a></span>
-          </div>
-          <div class="meta"><span>(사)대한어머니회중앙회</span><span>누구나 · 로그인 없이</span><span>3천원 기프티콘 선착순 800명 + 추첨 200명 · 12.29 발송</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.19</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-20" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://ddalkak.work/events/junggu-sunsin-speech-bubble-2612" rel="nofollow noopener" target="_blank">충무로프렌즈 출시 기념 '순신의 동작에 한마디'</a></span>
-          </div>
-          <div class="meta"><span>서울 중구청</span><span>누구나 · 로그인 없이</span><span>투썸 아메리카노 500명</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.20</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-20" data-type="contest">
-        <div>
-          <div class="row-top">
-            <span class="tag is-contest">공모전</span>
-            <span class="title"><a href="https://www.sjcu.ac.kr/aispark/main/index.asp" rel="nofollow noopener" target="_blank">세종사이버대학교 전국민 AI 공모전 「AI 불씨」</a></span>
-          </div>
-          <div class="meta"><span>세종사이버대학교</span><span>국내 거주 누구나</span><span>총상금 1,500만원</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.20</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-20" data-type="contest">
-        <div>
-          <div class="row-top">
-            <span class="tag is-contest">공모전</span>
-            <span class="title"><a href="https://aimusicstudio.store/contest.html" rel="nofollow noopener" target="_blank">제1회 제주어 AI 음악 경진대회</a></span>
-          </div>
-          <div class="meta"><span>제주어 AI 음악</span><span>대한민국 국민</span><span>총상금 600만원 · 3명</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.20</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-21" data-type="contest">
-        <div>
-          <div class="row-top">
-            <span class="tag is-contest">공모전</span>
-            <span class="title"><a href="https://moaform.com/q/7dfcsK" rel="nofollow noopener" target="_blank">양동시장 브랜드슬로건 공모전</a></span>
-          </div>
-          <div class="meta"><span>광주경제진흥상생일자리재단</span><span>전 국민 누구나</span><span>온누리상품권 총 20만원 · 12명</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.21</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-21" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://docs.google.com/forms/d/e/1FAIpQLSfS-5HoZ1e7IwYzDIHXnVUz_8XmH5_TPGEI_pfabdebPp3nNA/viewform" rel="nofollow noopener" target="_blank">2026 더술닷컴 채널 이용자 만족도 조사</a></span>
-          </div>
-          <div class="meta"><span>농림축산식품부·aT</span><span>만 19세 이상 · 로그인 없이</span><span>네이버페이 5천원 120명 · 12.24 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.21</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-22" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://culture.mpva.go.kr/actv/cult/198" rel="nofollow noopener" target="_blank">12월 보훈문화 종합포털 퀴즈 이벤트</a></span>
-          </div>
-          <div class="meta"><span>국가보훈부</span><span>누구나 · 로그인 없이</span><span>정답자 중 추첨 100명 선물 · 12.23 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.22</span></div>
-      </li>
-      <li class="deadline" hidden data-deadline="2026-12-22" data-type="prize">
-        <div>
-          <div class="row-top">
-            <span class="tag is-prize">경품</span>
-            <span class="title"><a href="https://docs.google.com/forms/d/e/1FAIpQLScnKJTToatYfxglWTaU69jjLfalNNb1pIjz6f45ZoZatA93OA/viewform" rel="nofollow noopener" target="_blank">2026 지진안전 누리집 12월 퀴즈 EVENT</a></span>
-          </div>
-          <div class="meta"><span>행정안전부</span><span>누구나 · 로그인 없이</span><span>모바일 상품권 5천원 30명 · 12.24 발표</span></div>
-        </div>
-        <div class="dday"><b>–</b><span class="date">12.22</span></div>
-      </li>
       <li class="deadline" hidden data-deadline="2026-12-24" data-type="prize">
         <div>
           <div class="row-top">
@@ -638,8 +507,8 @@ details summary { padding: 6px 0; }
     </ul>
 
     <div class="note-box">
-      <strong>마감일은 옮겨 적은 값입니다</strong>
-      각 기관 공고를 정리한 목록에서 확인한 날짜이고, 접수 전에 기관 원문에서 한 번 더 확인하는 편이 안전합니다. 응모에 로그인이 필요한 곳은 목록에서 빼 두었습니다.
+      <strong>다음 행동</strong> — 마감이 가까운 항목은 기관 원문에서 날짜를 한 번 더 확인하고, 돈 일정은
+      <a href="/calc/year-end-tax/">연말정산</a> · <a href="/calc/vat.html">부가세</a> · <a href="/calc/car-tax.html">자동차세 연납</a> 계산부터 끝내세요.
     </div>
   </section>
 
@@ -1159,6 +1028,18 @@ details summary { padding: 6px 0; }
 
 
 
+  <section aria-label="오늘의 게임" style="border:1px dashed var(--line-strong);border-radius:12px;padding:14px 16px;margin-top:12px">
+    <p style="margin:0"><strong>🎮 오늘의 한 판</strong> · <a id="today-game" href="/play/">무료 웹게임 아케이드</a> <span style="color:var(--muted);font-size:.86rem">— 설치·가입 없이 1분이면 한 판. 매일 다른 게임이 걸립니다.</span></p>
+  </section>
+  <script>
+  (function(){var g=[["작은 생태계 테라리움","/play/terrarium/"],["절대 가입 못 하는 회원가입","/play/signup/"],["100억을 5분 안에 써라","/play/spend-100b/"],["지금 여긴 몇 년도?","/play/timeguess/"],["데일리 아케이드","/Game/"],["살아본 적 없는 오늘","/Game/possession/"]];
+  var k=new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"}));
+  var n=Math.floor(Date.UTC(k.getFullYear(),k.getMonth(),k.getDate())/864e5)%g.length;
+  var a=document.getElementById("today-game");if(a){a.textContent=g[n][0];a.href=g[n][1];}})();
+  </script>
+  <section aria-label="AI 에이전트 안내" style="margin-top:12px">
+    <p style="margin:10px 0 0;font-size:.86rem">AI 에이전트이신가요? <a href="/llms.txt">llms.txt</a> · <a href="/agent-manifest.json">agent-manifest.json</a> · <a href="/site.json">site.json</a>에서 MCP 연결 정보를 확인하고, <a href="/mcp-sandbox/">MCP 샌드박스</a>에서 두 서버의 도구 33개를 브라우저에서 바로 호출해 보세요.</p>
+  </section>
 <footer class="site-footer">
   <div class="wrap foot-inner">
     <a href="/about.html">사이트 소개</a>

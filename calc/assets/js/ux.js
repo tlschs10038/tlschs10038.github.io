@@ -278,3 +278,81 @@
     opened = [];
   });
 })();
+
+/* 입력 범위 검증 + 인라인 오류 (2026-12-23 퀄리티30 #3)
+   단위·라벨로 상한을 추정해 명백히 벗어난 값만 경고한다. 계산을 막지 않고,
+   값을 저장·전송하지 않는다. */
+(function () {
+  'use strict';
+  var st = document.createElement('style');
+  st.textContent = '.range-hint{display:block;margin-top:.3rem;font-size:.85rem;font-weight:600;color:#b91c1c}';
+  document.head.appendChild(st);
+  function limitFor(input) {
+    var field = input.closest('.field') || input.parentNode;
+    var unit = field && field.querySelector('.unit') ? field.querySelector('.unit').textContent.trim() : '';
+    var label = field ? field.textContent : '';
+    if (unit === '%' || /비율|공제율|금리|요율/.test(label)) return [100, '100%를 넘는 값입니다. 비율을 다시 확인하세요.'];
+    if (unit === '년' || /연도|등록 연도/.test(label)) return [2100, '연도가 범위를 벗어났습니다. 네 자리 연도로 넣으세요.'];
+    if (/나이|연령/.test(label)) return [120, '나이가 범위를 벗어났습니다. 만 나이로 넣으세요.'];
+    if (unit === '개월') return [600, '개월 수가 너무 큽니다. 연 단위를 개월로 바꿔 넣었는지 확인하세요.'];
+    if (unit === 'cc') return [10000, '배기량이 너무 큽니다. 자동차등록증의 cc 숫자를 확인하세요.'];
+    if (unit === '만원') return [1000000, '만원 단위입니다. 원 단위 금액을 그대로 넣지 않았는지 확인하세요.'];
+    if (unit === '원') return [100000000000, '금액이 너무 큽니다. 0 개수를 확인하세요.'];
+    return null;
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('input[inputmode="numeric"]'), function (input) {
+    var lim = limitFor(input);
+    if (!lim) return;
+    var field = input.closest('.field') || input.parentNode;
+    if (!field || field.querySelector('.range-hint')) return;
+    var hint = document.createElement('span');
+    hint.className = 'range-hint'; hint.hidden = true;
+    hint.setAttribute('role', 'alert');
+    field.appendChild(hint);
+    function check() {
+      var v = parseFloat(String(input.value).replace(/[^0-9.]/g, ''));
+      var bad = !isNaN(v) && v > lim[0];
+      hint.hidden = !bad;
+      hint.textContent = bad ? lim[1] : '';
+      if (bad) input.setAttribute('aria-invalid', 'true');
+      else if (input.value.trim() !== '') input.removeAttribute('aria-invalid');
+    }
+    input.addEventListener('input', check);
+    input.addEventListener('blur', check);
+    check();
+  });
+})();
+
+/* 결과 복사 공통 폴백 (2026-12-23 퀄리티30 #4)
+   페이지 자체 복사 버튼(result-tools/app.js/result-copy)이 없을 때만 붙인다. */
+(function () {
+  'use strict';
+  setTimeout(function () {
+    var box = document.querySelector('.result, section.hero');
+    if (!box) return;
+    var hasCopy = Array.prototype.some.call(document.querySelectorAll('button'), function (b) {
+      return /복사/.test(b.textContent);
+    });
+    if (hasCopy) return;
+    var btn = document.createElement('button');
+    btn.type = 'button'; btn.className = 'mini-btn'; btn.textContent = '결과 복사';
+    btn.addEventListener('click', function () {
+      var h1 = document.querySelector('h1');
+      var text = (h1 ? h1.textContent.trim() + '\n' : '') +
+        box.textContent.replace(/\s+/g, ' ').trim() + '\n' +
+        location.href.split('#')[0] + '\n참고용 추정치입니다. 실제 신고·납부 전 공식 안내를 확인하세요.';
+      function done() { btn.textContent = '복사했어요'; setTimeout(function () { btn.textContent = '결과 복사'; }, 1800); }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(done, done);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.style.position = 'fixed'; ta.style.left = '-9999px';
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta); done();
+      }
+    });
+    var head = box.querySelector('.result-head') || box;
+    head.appendChild(btn);
+  }, 300);
+})();
