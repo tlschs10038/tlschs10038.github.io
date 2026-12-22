@@ -47,6 +47,7 @@
 - [JSON↔CSV](https://tlschs10038.github.io/tools/json-csv-studio/) · [QR 와이파이 카드](https://tlschs10038.github.io/tools/qr-wifi-card/) · [글자 수 세기](https://tlschs10038.github.io/tools/word-counter/) · [한국 환급금](https://tlschs10038.github.io/tools/kr-tax-refund/) · [한국 신발·의류 사이즈 변환](https://tlschs10038.github.io/tools/kr-size-converter/)
 - [날짜 계산기](https://tlschs10038.github.io/tools/date-calc/): 만 나이(행정기본법 제7조의2)·연 나이·띠·다음 생일, D-day·100일·1000일째, 주말과 2026~2027년 한국 관공서 공휴일(2026년 22일·2027년 24일)을 뺀 영업일 더하기·빼기. 2월 29일생 평년 보정.
 - [2027 황금연휴 연차 플래너](https://tlschs10038.github.io/tools/holiday-planner/): 2027년 공휴일·대체공휴일 7일과 주말에 연차 0~5개를 붙여 만들 수 있는 가장 긴 연속 휴가를 효율순·긴 연휴순·날짜순으로 계산. 추석 9월 13일·17일 연차 2개로 9월 11일~19일 9일, 설 연차 3개로 9일, 10월 연차 4개로 10일. 원하는 기간에 필요한 연차 일수와 .ics 캘린더 다운로드, 입력 미전송·미저장.
+- [공모전 요강 권리판독기](https://tlschs10038.github.io/tools/rights-checker/): 공모전 요강 텍스트를 붙여넣으면 SNS 필수·저작권 양도·크레딧 위주 상금·자격 제한·개인정보 요구를 탐지해 채택 가능/승인 게이트/기각 권고로 판정하고 근거 문장을 표시. 브라우저 안에서만 처리, 입력 미전송·미저장, 법적 조언 아님.
 
 ## 한 가지 일을 끝내는 판정 페이지
 - [청년·생활 지원금 30초 필터](https://tlschs10038.github.io/support/): 나이·신분·거주지·주거형태·소득 다섯 가지만으로 2026년 12월 기준 지원금 22개 중 받을 수 있는 제도만 남긴다.

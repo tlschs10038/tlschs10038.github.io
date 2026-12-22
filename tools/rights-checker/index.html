@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1HFLSVLFFR');
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<title>공모전 요강 권리판독기 — SNS 필수·저작권 양도·개인정보 한 번에 확인</title>
+<meta name="description" content="공모전 요강 텍스트를 붙여넣으면 SNS 게시 필수, 저작권 귀속·양도, 크레딧 위주 상금, 자격 제한, 개인정보 요구를 브라우저 안에서만 탐지해 채택 가능·승인 게이트·기각 권고로 판정하고 근거 문장을 보여줍니다. 입력은 서버로 전송·저장되지 않습니다.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/rights-checker/">
+<meta name="theme-color" content="#fbfaf7">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free browser tools">
+<meta property="og:locale" content="ko_KR">
+<meta property="og:title" content="공모전 요강 권리판독기 — SNS 필수·저작권 양도·개인정보 한 번에 확인">
+<meta property="og:description" content="요강을 붙여넣으면 SNS 필수, 저작권 양도, 크레딧 상금, 자격 제한, 개인정보 요구를 근거 문장과 함께 판정합니다. 브라우저 안에서만 처리합니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/rights-checker/">
+<meta property="og:image" content="https://tlschs10038.github.io/og/tools.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="공모전 요강 권리판독기">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="공모전 요강 권리판독기">
+<meta name="twitter:description" content="공모전 요강의 SNS 필수·저작권 양도·개인정보 요구를 근거 문장과 함께 판정합니다.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/og/tools.png">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/calc/site.css">
+<link rel="stylesheet" href="../assets/calc/longtail.css">
+<style>
+  .rc-textarea{width:100%;box-sizing:border-box;min-height:220px;padding:12px;border:1px solid var(--line,#cfc8b4);border-radius:12px;background:var(--card,#fff);color:inherit;font:inherit;line-height:1.6;resize:vertical}
+  .rc-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .rc-actions button{min-height:44px;padding:10px 16px;border-radius:10px;border:1px solid var(--line,#cfc8b4);background:transparent;color:inherit;font:inherit;font-weight:700;cursor:pointer}
+  .rc-actions button.primary{background:var(--accent,#1565c0);border-color:var(--accent,#1565c0);color:#fff}
+  .rc-verdict{font-size:1.5rem;font-weight:900;margin:6px 0}
+  .rc-verdict.ok{color:#2e7d32}.rc-verdict.gate{color:#e65100}.rc-verdict.reject{color:#c62828}.rc-verdict.short{color:var(--muted,#5f5a4c)}
+  .rc-cat{border:1px solid var(--line,#e2dccd);border-radius:14px;padding:14px 16px;margin-top:12px;background:var(--card,#fff)}
+  .rc-cat h3{margin:0 0 6px;font-size:1.02rem}
+  .rc-tag{display:inline-block;font-size:.8rem;font-weight:800;border:1px solid currentColor;border-radius:999px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+  .rc-evidence{margin:8px 0 0;padding-left:18px;line-height:1.65;word-break:break-word}
+  .rc-evidence li{margin:4px 0}
+  .rc-note{color:var(--muted,#5f5a4c);line-height:1.6;margin:6px 0 0}
+  @media (max-width:640px){.rc-textarea{min-height:180px}.rc-actions button{flex:1 1 auto}.rc-verdict{font-size:1.3rem}}
+</style>
+<script>
+  (function () {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch (e) {}
+  })();
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "공모전 요강 권리판독기",
+      "url": "https://tlschs10038.github.io/tools/rights-checker/",
+      "applicationCategory": "UtilityApplication",
+      "operatingSystem": "Any browser",
+      "browserRequirements": "JavaScript enabled",
+      "inLanguage": "ko",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "KRW" },
+      "description": "공모전 요강 텍스트에서 SNS 게시 필수, 저작권 귀속·양도, 크레딧 위주 상금, 자격 제한, 개인정보 요구를 브라우저 안에서만 탐지해 근거 문장과 함께 판정합니다."
+    },
+    {
+      "@type": "BreadcrumbList",
+      "itemListElement": [
+        { "@type": "ListItem", "position": 1, "name": "Free browser tools", "item": "https://tlschs10038.github.io/tools/" },
+        { "@type": "ListItem", "position": 2, "name": "공모전 요강 권리판독기", "item": "https://tlschs10038.github.io/tools/rights-checker/" }
+      ]
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<a class="skip" href="#main">본문으로 건너뛰기</a>
+<nav class="hubbar" aria-label="사이트 이동"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> tlschs10038 전체 도구·달력</a></nav>
+
+<header class="site-head">
+  <div class="wrap head-in">
+    <a class="brand" href="../">
+      <svg width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+        <rect x="1.5" y="10.5" width="3.4" height="6" rx="1" fill="currentColor"/>
+        <rect x="7.3" y="6.5" width="3.4" height="10" rx="1" fill="currentColor" opacity=".72"/>
+        <rect x="13.1" y="1.5" width="3.4" height="15" rx="1" fill="currentColor" opacity=".45"/>
+      </svg>
+      <span>Free browser tools</span>
+    </a>
+    <nav class="head-nav" aria-label="도구">
+      <a href="./" aria-current="page">권리판독기</a>
+      <a href="../announcement-check/">공고문 진단</a>
+      <a href="../" class="hide-sm">전체 도구</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">공모전 · 요강 · 저작권 · SNS 필수</p>
+      <h1>공모전 요강 권리판독기</h1>
+      <p class="lede">요강을 붙여넣으면 <b>SNS 게시 필수, 저작권 귀속·양도, 크레딧 위주 상금, 자격 제한, 개인정보 요구</b>를 찾아 <b>채택 가능 / 승인 게이트 / 기각 권고</b>로 판정하고, 근거가 된 문장을 그대로 보여드립니다.</p>
+    </div>
+  </section>
+
+  <div class="wrap app app-top">
+    <section class="panel controls" aria-labelledby="input-title">
+      <div class="panel-head">
+        <h2 id="input-title">요강 붙여넣기</h2>
+        <button type="button" class="link" id="clearBtn">지우기</button>
+      </div>
+      <div class="prose">
+        <p><b>사용법</b><br>
+        1. 공모전 공고에서 참가 자격·유의사항·저작권·시상 부분까지 복사해 아래에 붙여넣으세요.<br>
+        2. 「판정하기」를 누르면 위험 항목과 근거 문장이 바로 나옵니다.<br>
+        3. 판정이 기각 권고·승인 게이트면 근거 문장을 원문에서 다시 확인한 뒤 응모를 결정하세요.</p>
+        <p class="hint">붙여넣은 텍스트는 <b>브라우저 안에서만 처리</b>되며 서버로 전송·저장되지 않습니다. 새로고침하면 사라집니다.</p>
+      </div>
+      <div class="field">
+        <label for="src">공모전 요강 텍스트</label>
+        <textarea class="rc-textarea" id="src" placeholder="예) 참가자는 작품을 인스타그램에 전체공개로 게시하고 해시태그를 달아야 합니다. 수상작의 저작권은 주최 측에 귀속됩니다…" autocomplete="off" spellcheck="false"></textarea>
+        <span class="hint" id="charCount" aria-live="polite">0자 · 자격·유의사항·저작권·시상 부분을 함께 넣을수록 정확합니다</span>
+      </div>
+      <div class="rc-actions">
+        <button type="button" class="primary" id="checkBtn">판정하기</button>
+        <button type="button" id="exampleBtn">위험 예시 요강 불러오기</button>
+      </div>
+    </section>
+
+    <div class="results">
+      <section class="summary" aria-live="polite" id="resultBox">
+        <p class="summary-label">판정</p>
+        <p class="rc-verdict short" id="verdict">아직 판정하지 않았어요</p>
+        <p class="summary-note" id="verdictNote">요강을 붙여넣고 「판정하기」를 눌러주세요. 처음이라면 「위험 예시 요강 불러오기」로 어떤 문장이 걸리는지 먼저 볼 수 있습니다.</p>
+        <div id="findings"></div>
+      </section>
+    </div>
+  </div>
+
+  <div class="wrap">
+    <section class="section" aria-labelledby="how-title">
+      <div class="section-head"><h2 id="how-title">무엇을 어떻게 판정하나요</h2><span class="num">01</span></div>
+      <div class="prose">
+        <p><b>기각 권고</b>는 SNS 게시가 응모 조건인 경우(전체공개·해시태그·팔로우·공유 인증·인스타그램/유튜브 업로드)와, 수상작 저작권이 주최 측에 귀속되거나 일체 양도·2차적저작물 무제한 이용을 요구하는 경우입니다. 단, <b>명칭 공모</b>는 이름의 권리가 주최 측으로 넘어가는 것이 공모의 본질이라, 명칭 맥락이 확인되면 권리 귀속 문장은 예외로 표시하고 기각 사유에서 뺍니다.</p>
+        <p><b>승인 게이트</b>는 바로 버릴 일은 아니지만 응모 전에 본인이 직접 확인·승인해야 하는 경우입니다. 주민등록번호·주소·본인인증 같은 개인정보 요구, 재학생·지역 거주·연령·사업자 같은 자격 제한, 현금보다 크레딧·포인트·이용권이 중심인 상금이 여기에 들어갑니다.</p>
+        <p>위 항목이 하나도 탐지되지 않으면 <b>채택 가능</b>으로 표시합니다. 다만 이 판정은 붙여넣은 텍스트 안의 키워드 탐지일 뿐이라, 요강 일부만 붙여넣었거나 표현이 다르면 놓칠 수 있습니다. 「저작권은 참가자 본인에게 귀속」처럼 권리가 참가자에게 남는 문장은 기각 사유로 세지 않습니다.</p>
+        <p>이 도구는 <b>법적 조언이 아닙니다.</b> 최종 응모 전에는 공식 요강 원문과 주최 측 안내를 직접 확인하세요.</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="faq-title">
+      <div class="section-head"><h2 id="faq-title">자주 묻는 질문</h2><span class="num">02</span></div>
+      <div class="prose">
+        <div class="faq">
+          <details open>
+            <summary>붙여넣은 요강이 서버로 전송되나요?</summary>
+            <p>아니요. 판정은 브라우저 안의 자바스크립트만으로 이뤄지고, 입력 텍스트를 서버로 전송하거나 저장하지 않습니다. 새로고침하면 입력도 사라집니다.</p>
+          </details>
+          <details>
+            <summary>명칭 공모인데 저작권 귀속이 걸리면 왜 예외인가요?</summary>
+            <p>시설·행사 이름 공모는 당선된 명칭을 주최 측이 실제로 써야 하므로 권리 귀속이 공모의 목적 자체입니다. 그래서 명칭 공모 맥락이 확인되면 그 문장은 예외로 표시하고, 다른 위험 항목만으로 판정합니다. 그래도 당선 명칭을 본인이 다시 쓸 수 없다는 점은 감안하세요.</p>
+          </details>
+          <details>
+            <summary>채택 가능이 나오면 무조건 응모해도 되나요?</summary>
+            <p>아니요. 붙여넣은 범위에서 위험 키워드가 없었다는 뜻일 뿐입니다. 접수 기간, 제출 서류, AI 생성물 허용 여부, 수상작 이용 범위는 공식 요강 원문에서 따로 확인하세요.</p>
+          </details>
+          <details>
+            <summary>크레딧·포인트 상금은 왜 승인 게이트인가요?</summary>
+            <p>현금이 아니라 특정 서비스에서만 쓰는 크레딧·포인트·이용권은 실제 가치가 액면보다 낮을 수 있고, 쓸 곳이 없으면 가치가 0이 됩니다. 현금 상금과 비중을 비교해 본인이 납득할 때만 응모하는 편이 안전합니다.</p>
+          </details>
+        </div>
+        <p class="updated">2026년 12월 23일 제작 · 탐지 규칙: SNS 필수 / 권리 양도(명칭 공모 예외) / 크레딧 위주 / 자격 제한 / 개인정보</p>
+      </div>
+    </section>
+
+    <section class="section" aria-labelledby="related-title">
+      <div class="section-head"><h2 id="related-title">함께 보면 좋은 도구</h2><span class="num">03</span></div>
+      <div class="prose">
+        <p><a href="../announcement-check/">공고문 붙여넣기 진단</a> · <a href="../date-calc/">날짜 계산기 (만 나이·D-day·영업일)</a> · <a href="../holiday-planner/">2027 황금연휴 연차 플래너</a> · <a href="../">전체 도구</a></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="wrap">
+    <aside class="ad" aria-label="Advertisement">
+      <span class="ad-label">Advertisement</span>
+      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>
+    </aside>
+  </div>
+
+  <div class="wrap">
+    <section class="legal" aria-labelledby="legal-h">
+      <h2 id="legal-h">안내 및 면책</h2>
+      <p>이 페이지는 비공식 참고용 도구이며 정부기관이나 어느 공모전 주최 측과도 제휴하지 않습니다. 판정 결과는 법적 조언이 아니며, 응모 자격·권리 귀속·개인정보 처리에 대한 최종 판단은 공식 요강 원문과 주최 측 안내를 기준으로 하세요.</p>
+      <p>입력한 요강 텍스트는 브라우저 안에서만 처리되고 서버로 전송·저장되지 않습니다. Google AdSense 등 광고 스크립트는 쿠키를 사용할 수 있습니다.</p>
+    </section>
+  </div>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <span>Free browser tools · 공모전 요강 권리판독기</span>
+      <div class="foot-links">
+        <a href="../announcement-check/">공고문 진단</a>
+        <a href="../date-calc/">날짜 계산기</a>
+        <a href="../">All tools</a>
+        <a href="../privacy.html">Privacy</a>
+        <a href="../contact.html">Contact</a>
+      </div>
+    </div>
+    <p class="foot-bottom">© <span data-year>2026</span> tlschs10038. 참고용 판정이며 법률 자문이 아닙니다. 브라우저 안에서만 처리하고, 입력값을 저장하거나 전송하지 않습니다.</p>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="../assets/calc/ads.js" defer></script>
+<script>
+(function () {
+  'use strict';
+  // CORE-START
+  var MIN_LENGTH = 30;
+  var CATEGORIES = [
+    { id: 'sns', label: 'SNS 게시 필수', level: 'reject', levelLabel: '기각 사유',
+      note: 'SNS 게시·공개가 응모 조건이면 개인 계정 공개 부담과 게시 유지 의무가 생깁니다.',
+      patterns: [
+        /전체\s*공개/, /해시\s*태그/, /팔로우/,
+        /(인스타그램|인스타|유튜브|틱톡|페이스북|블로그|SNS)[^.\n]{0,40}(업로드|게시|등록|올려|올리)/,
+        /(업로드|게시)[^.\n]{0,30}(인스타그램|유튜브|틱톡|페이스북|SNS)/,
+        /공유\s*(필수|인증|하고|한\s*후|게시)/, /(SNS|소셜)[^.\n]{0,20}공유/,
+        /좋아요\s*(필수|누르)/, /구독\s*(필수|하고)/
+      ] },
+    { id: 'rights', label: '권리 양도·귀속', level: 'reject', levelLabel: '기각 사유',
+      note: '수상작 권리가 주최 측으로 넘어가면 본인이 다시 쓰거나 수익화하기 어려워집니다.',
+      patterns: [
+        /저작권[^.\n]{0,30}(귀속|양도)/, /(귀속|양도)[^.\n]{0,20}저작권/,
+        /일체[^.\n]{0,16}양도/, /(모든|일체의|전부의)\s*권리[^.\n]{0,16}(양도|귀속)/,
+        /저작재산권[^.\n]{0,30}(양도|귀속|이전(?:하|해|됩|됨|을|으로|에\s*동의))/,
+        /(저작권|모든\s*권리|일체의\s*권리|전부의\s*권리)[^.\n]{0,30}이전(?:하|해|됩|됨|을|으로|에\s*동의)/,
+        /권리[^.\n]{0,24}이전(?:하|해|됩|됨|을|으로|에\s*동의)/,
+        /소유권[^.\n]{0,20}(귀속|양도)/,
+        /2차적\s*저작물[^.\n]{0,30}(무제한|제한\s*없이|자유롭게|영구)/,
+        /(무제한|제한\s*없이)[^.\n]{0,24}(이용|사용|활용)/,
+        /권리[^.\n]{0,16}주최[^.\n]{0,10}(귀속|양도|이전)/
+      ] },
+    { id: 'credit', label: '크레딧 위주 상금', level: 'gate', levelLabel: '승인 게이트',
+      note: '크레딧·포인트·이용권은 쓸 곳이 없으면 가치가 크게 떨어집니다. 현금 비중을 확인하세요.',
+      patterns: [/크레딧/, /포인트/, /이용권/, /상품권/, /기프티콘/] },
+    { id: 'eligibility', label: '자격 제한', level: 'gate', levelLabel: '승인 게이트',
+      note: '본인 조건(재학·거주·연령·사업자 여부)과 맞는지 응모 전에 대조하세요.',
+      patterns: [
+        /재학생/, /휴학생/, /(대학생|대학원생|고등학생|중학생)\s*(대상|만|이상|이하|한정|자격)/,
+        /(거주자|거주하는|관내|지역\s*주민|주민\s*등록[^.\n]{0,10}거주)/,
+        /(만\s*)?\d{1,2}\s*세\s*(이상|이하|미만|초과)/, /연령\s*(제한|기준)/,
+        /사업자\s*(등록|만|대상|한정)/, /(개인|법인)\s*사업자/
+      ] },
+    { id: 'privacy', label: '개인정보 요구', level: 'gate', levelLabel: '승인 게이트',
+      note: '개인정보 제공 범위를 확인하고, 본인이 승인한 경우에만 제출하세요.',
+      patterns: [
+        /주민\s*등록\s*번호/, /주민\s*번호/, /상세\s*주소/, /자택\s*주소/, /주소\s*(기재|입력|제출)/,
+        /본인\s*인증/, /신분증\s*(사본|제출|첨부)/, /계좌\s*번호/
+      ] }
+  ];
+  var NAMING_RE = /(명칭|네이밍|이름)\s*(공모|선정|짓기)/;
+  var NEGATION_RE = /(불필요|필요\s*없|요구하지\s*않|하지\s*않아도|게시\s*없이|공유\s*없이|업로드\s*없이|양도하지\s*않|귀속되지\s*않|이전하지\s*않|이전\s*없이|필수(?:는|가)?\s*아니|의무(?:는|가)?\s*없|강제하지\s*않)/;
+  var PARTICIPANT_RIGHTS_RE = /(참가자|응모자|수상자|작가|창작자|본인)[^.\n]{0,16}(귀속|소유|보유|유지)/;
+  var CLAUSE_BOUNDARY_RE = /(?:하지만|그러나|그렇지만|다만|반면에|;|，|,|하며|이며|하고|지만|한데|인데)/g;
+  var STRONG_REQUIREMENT_RE = /(필수|해야|의무)/;
+
+  function splitClauses(sentence) {
+    var clauses = [];
+    var re = new RegExp(CLAUSE_BOUNDARY_RE.source, 'g');
+    var last = 0, m;
+    while ((m = re.exec(sentence)) !== null) {
+      clauses.push({ text: sentence.slice(last, m.index), start: last, end: m.index });
+      last = m.index + m[0].length;
+    }
+    clauses.push({ text: sentence.slice(last), start: last, end: sentence.length });
+    return clauses;
+  }
+
+  // 부정 표현은 문장 전체가 아니라 패턴이 속한 절 안에서, 패턴 근처에 있을 때만
+  // 그 패턴을 제외한다. 다른 절의 강한 신호(전체공개·필수 등)는 탐지를 유지한다.
+  function isNegatedMatch(sentence, matchIndex, matchLength) {
+    var clauses = splitClauses(sentence);
+    var clause = clauses[clauses.length - 1];
+    for (var i = 0; i < clauses.length; i++) {
+      if (matchIndex >= clauses[i].start && matchIndex < clauses[i].end) { clause = clauses[i]; break; }
+    }
+    var localStart = matchIndex - clause.start;
+    var localEnd = localStart + matchLength;
+    var negRe = new RegExp(NEGATION_RE.source, 'g');
+    var m;
+    while ((m = negRe.exec(clause.text)) !== null) {
+      var negStart = m.index, negEnd = m.index + m[0].length;
+      if (negStart < localEnd && negEnd > localStart) return true;
+      if (negStart >= localEnd && negStart - localEnd <= 30) {
+        var between = clause.text.slice(localEnd, negStart);
+        var stateNegation = /^(불필요|필요|필수|의무)/.test(m[0]);
+        // "전체공개 필수 해시태그 불필요"처럼 필수 신호 뒤의 상태 부정은 뒤 항목을 가리킨다.
+        if (!(stateNegation && STRONG_REQUIREMENT_RE.test(between))) return true;
+      }
+      if (negEnd <= localStart && localStart - negEnd <= 20) {
+        // 부정 뒤에 필수·해야 신호가 붙은 패턴은 실제 조건으로 본다.
+        if (!STRONG_REQUIREMENT_RE.test(clause.text.slice(localEnd))) return true;
+      }
+    }
+    return false;
+  }
+
+  function splitSentences(text) {
+    var out = [];
+    String(text || '').replace(/\r\n?/g, '\n').split(/\n+/).forEach(function (line) {
+      var parts = line.match(/[^.!?。]+[.!?。]?/g) || [];
+      parts.forEach(function (s) {
+        s = s.replace(/\s+/g, ' ').trim();
+        if (s) out.push(s);
+      });
+    });
+    return out;
+  }
+
+  // 금액마다 가장 가까운 키워드 하나로만 분류해 현금 금액이 크레딧으로
+  // 이중 계산되지 않게 한다. 동률이면 금액 앞 키워드를 우선한다.
+  function amountMaxima(text) {
+    var groups = [
+      { id: 'credit', keywords: ['크레딧', '포인트', '이용권', '상품권', '기프티콘'] },
+      { id: 'cash', keywords: ['상금', '현금', '시상금'] }
+    ];
+    var maxima = { credit: 0, cash: 0 };
+    var re = /([\d,]+(?:\.\d+)?)\s*(억|천만|백만|만|천)?\s*원/g;
+    var m;
+    while ((m = re.exec(text)) !== null) {
+      var amountStart = m.index, amountEnd = m.index + m[0].length;
+      var best = null;
+      groups.forEach(function (group) {
+        group.keywords.forEach(function (keyword) {
+          var from = 0, idx;
+          while ((idx = text.indexOf(keyword, from)) !== -1) {
+            var kwEnd = idx + keyword.length;
+            var distance, before;
+            if (kwEnd <= amountStart) { distance = amountStart - kwEnd; before = true; }
+            else if (idx >= amountEnd) { distance = idx - amountEnd; before = false; }
+            else { distance = 0; before = true; }
+            var inWindow = before ? distance <= 40 : distance <= 20;
+            if (inWindow && (!best || distance < best.distance
+                || (distance === best.distance && before && !best.before))) {
+              best = { id: group.id, distance: distance, before: before };
+            }
+            from = idx + keyword.length;
+          }
+        });
+      });
+      if (!best) continue;
+      var n = parseFloat(m[1].replace(/,/g, ''));
+      var unit = { '억': 100000000, '천만': 10000000, '백만': 1000000, '만': 10000, '천': 1000 }[m[2]] || 1;
+      if (n * unit > maxima[best.id]) maxima[best.id] = n * unit;
+    }
+    return maxima;
+  }
+
+  function judgeRights(text) {
+    var raw = String(text || '');
+    var trimmed = raw.trim();
+    if (trimmed.length < MIN_LENGTH) {
+      return { verdict: '입력 부족', verdictCode: 'short', findings: [],
+        note: trimmed.length === 0
+          ? '요강 텍스트가 비어 있습니다. 자격·유의사항·저작권·시상 부분을 복사해 붙여넣어 주세요.'
+          : '입력이 너무 짧아 판정할 수 없습니다(' + trimmed.length + '자). 요강의 자격·유의사항·저작권·시상 부분을 함께 붙여넣어 주세요.' };
+    }
+    var sentences = splitSentences(raw);
+    var isNaming = NAMING_RE.test(raw);
+    var findings = [];
+
+    CATEGORIES.forEach(function (cat) {
+      var evidence = [];
+      var seen = {};
+      sentences.forEach(function (sentence) {
+        if (evidence.length >= 5) return;
+        var matched = cat.patterns.some(function (re) {
+          var globalRe = new RegExp(re.source, 'g');
+          var m;
+          while ((m = globalRe.exec(sentence)) !== null) {
+            if (!isNegatedMatch(sentence, m.index, m[0].length)) return true;
+            // 부정된 긴 매치가 뒤 절의 실제 신호까지 삼키지 않도록 한 글자만 전진해 재탐색한다.
+            globalRe.lastIndex = m.index + 1;
+          }
+          return false;
+        });
+        if (!matched) return;
+        if (cat.id === 'rights' && PARTICIPANT_RIGHTS_RE.test(sentence)
+            && !/(주최|주관|기관)[^.\n]{0,24}(귀속|양도|이전)/.test(sentence)
+            && !/(저작재산권|저작권|권리)[^.\n]{0,30}이전(?:하|해|됩|됨|을|으로|에\s*동의)/.test(sentence)
+            && !/일체[^.\n]{0,16}양도/.test(sentence)
+            && !/2차적\s*저작물[^.\n]{0,30}(무제한|제한\s*없이)/.test(sentence)) return;
+        var shown = sentence.length > 220 ? sentence.slice(0, 220) + '…' : sentence;
+        if (seen[shown]) return;
+        seen[shown] = 1;
+        evidence.push(shown);
+      });
+      if (!evidence.length) return;
+
+      var level = cat.level, levelLabel = cat.levelLabel, note = cat.note, exception = false;
+      if (cat.id === 'rights' && isNaming) {
+        level = 'exception'; levelLabel = '명칭 공모 예외'; exception = true;
+        note = '명칭 공모 맥락이라 권리 귀속은 공모의 본질로 보고 기각 사유에서 제외했습니다. 당선 명칭을 본인이 다시 쓸 수 없다는 점은 감안하세요.';
+      }
+      if (cat.id === 'credit') {
+        var amounts = amountMaxima(raw);
+        var creditAmt = amounts.credit;
+        var cashAmt = amounts.cash;
+        if (cashAmt > 0 && creditAmt > 0 && creditAmt < cashAmt) {
+          note = '크레딧·포인트 금액이 현금 상금보다 작아 보입니다. 그래도 사용처와 유효기간은 확인하세요.';
+        } else if (cashAmt > 0 && creditAmt === 0) {
+          note = '현금 상금과 함께 크레딧·포인트가 언급됐습니다. 비중과 사용처를 확인하세요.';
+        }
+      }
+      findings.push({ id: cat.id, label: cat.label, level: level,
+        levelLabel: levelLabel, note: note, exception: exception, evidence: evidence });
+    });
+
+    var hasReject = findings.some(function (f) { return f.level === 'reject'; });
+    var hasGate = findings.some(function (f) { return f.level === 'gate'; });
+    if (hasReject) {
+      return { verdict: '기각 권고', verdictCode: 'reject', findings: findings,
+        note: 'SNS 게시 필수 또는 권리 양도 조건이 탐지됐습니다. 근거 문장을 원문에서 확인하고, 특별한 이유가 없으면 응모하지 않는 편을 권합니다.' };
+    }
+    if (hasGate) {
+      return { verdict: '승인 게이트', verdictCode: 'gate', findings: findings,
+        note: '바로 기각할 조건은 없지만, 개인정보·자격·상금 형태 중 본인이 직접 확인하고 승인해야 할 항목이 있습니다.' };
+    }
+    return { verdict: '채택 가능', verdictCode: 'ok', findings: findings,
+      note: findings.length
+        ? '기각·게이트 사유는 탐지되지 않았습니다(예외 표시 항목만 있음). 접수 기간과 제출 서류는 공식 요강에서 따로 확인하세요.'
+        : '붙여넣은 범위에서 위험 항목이 탐지되지 않았습니다. 요강 일부만 넣었다면 자격·유의사항·저작권·시상 부분을 포함해 다시 판정하세요.' };
+  }
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = { judgeRights: judgeRights, splitSentences: splitSentences, MIN_LENGTH: MIN_LENGTH };
+  }
+  // CORE-END
+
+  if (typeof document === 'undefined') return;
+
+  var EXAMPLE = [
+    '제1회 ○○ 숏폼 영상 공모전 요강',
+    '참가 자격: 국내 거주자로, 인스타그램 계정을 보유한 누구나 참여할 수 있습니다.',
+    '응모 방법: 작품을 본인 인스타그램에 전체공개로 게시하고 지정 해시태그를 달아야 하며, 공식 계정을 팔로우한 뒤 게시물 링크를 제출합니다. 유튜브 업로드도 함께 요구됩니다.',
+    '시상: 대상 1명 크레딧 100만원 상당, 우수상 3명 포인트 30만원 상당을 지급합니다.',
+    '유의사항: 수상작의 저작권은 주최 측에 귀속되며, 주최 측은 2차적저작물을 무제한으로 이용할 수 있습니다. 응모자는 모든 권리를 일체 양도하는 데 동의한 것으로 봅니다.',
+    '제출 서류: 신청서에 주민등록번호와 상세 주소를 기재하고 본인인증을 완료해야 합니다.'
+  ].join('\n');
+
+  var src = document.getElementById('src');
+  var verdictEl = document.getElementById('verdict');
+  var noteEl = document.getElementById('verdictNote');
+  var findingsEl = document.getElementById('findings');
+  var charCount = document.getElementById('charCount');
+
+  function updateCount() {
+    charCount.textContent = src.value.trim().length + '자 · 자격·유의사항·저작권·시상 부분을 함께 넣을수록 정확합니다';
+  }
+
+  function render(result) {
+    verdictEl.textContent = result.verdict;
+    verdictEl.className = 'rc-verdict ' + result.verdictCode;
+    noteEl.textContent = result.note;
+    findingsEl.textContent = '';
+    result.findings.forEach(function (f) {
+      var box = document.createElement('div');
+      box.className = 'rc-cat';
+      var h = document.createElement('h3');
+      h.textContent = f.label;
+      var tag = document.createElement('span');
+      tag.className = 'rc-tag';
+      tag.textContent = f.levelLabel;
+      h.appendChild(tag);
+      box.appendChild(h);
+      var note = document.createElement('p');
+      note.className = 'rc-note';
+      note.textContent = f.note;
+      box.appendChild(note);
+      var ul = document.createElement('ul');
+      ul.className = 'rc-evidence';
+      f.evidence.forEach(function (sentence) {
+        var li = document.createElement('li');
+        li.textContent = '“' + sentence + '”';
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      findingsEl.appendChild(box);
+    });
+    document.getElementById('resultBox').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  document.getElementById('checkBtn').addEventListener('click', function () {
+    render(judgeRights(src.value));
+  });
+  document.getElementById('exampleBtn').addEventListener('click', function () {
+    src.value = EXAMPLE;
+    updateCount();
+    render(judgeRights(src.value));
+  });
+  document.getElementById('clearBtn').addEventListener('click', function () {
+    src.value = '';
+    updateCount();
+    verdictEl.textContent = '아직 판정하지 않았어요';
+    verdictEl.className = 'rc-verdict short';
+    noteEl.textContent = '요강을 붙여넣고 「판정하기」를 눌러주세요.';
+    findingsEl.textContent = '';
+    src.focus();
+  });
+  src.addEventListener('input', updateCount);
+  updateCount();
+})();
+</script>
+</body>
+</html>
