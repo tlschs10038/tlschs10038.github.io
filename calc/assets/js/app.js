@@ -278,13 +278,13 @@
       setOut('monthlyAverage', F.won(r.monthlyAverage));
       setOut('totalInterest', F.won(r.totalInterest));
       setOut('totalPayment', F.won(r.totalPayment));
-      setOut('period', months + '개월 (' + (months / 12).toFixed(months % 12 === 0 ? 0 : 1) + '년)');
+      setOut('period', r.months + '개월 (' + (r.months / 12).toFixed(r.months % 12 === 0 ? 0 : 1) + '년)');
       setOut('rateShown', F.percent(rate, 2));
 
       var note = qs('[data-plan-note]');
       if (note) {
-        if (type === 'equal') note.textContent = '매달 같은 ' + F.won(Math.round(r.monthlyFirst)) + '을 ' + months + '회 내는 방식입니다.';
-        else if (type === 'principal') note.textContent = '매달 원금 ' + F.won(Math.round(principal / months)) + '에 남은 잔액의 이자를 더해 냅니다. 납입액이 매달 조금씩 줄어듭니다.';
+        if (type === 'equal') note.textContent = '매달 같은 ' + F.won(Math.round(r.monthlyFirst)) + '을 ' + r.months + '회 내는 방식입니다.';
+        else if (type === 'principal') note.textContent = '매달 원금 ' + F.won(Math.round(principal / r.months)) + '에 남은 잔액의 이자를 더해 냅니다. 납입액이 매달 조금씩 줄어듭니다.';
         else note.textContent = '만기까지 매달 이자 ' + F.won(Math.round(r.monthlyFirst)) + '만 내고, 마지막 달에 원금과 그달 이자를 함께 냅니다. 이자 총액이 가장 큽니다.';
       }
 
@@ -295,7 +295,7 @@
             F.comma(row.interest / 10000) + '</td><td>' + F.comma(row.balance / 10000) + '</td></tr>';
         }).join('');
       }
-      warn(qs('[data-warn]'), principal > 0 && rate > 0 ? '' : '');
+      warn(qs('[data-warn]'), r.clamped ? '기간은 최대 50년, 금리는 연 100%까지로 계산했습니다. 입력값을 확인해 주세요.' : '');
     },
 
     severance: function (form) {
@@ -375,10 +375,10 @@
       var note = qs('[data-plan-note]');
       if (note) {
         note.textContent = product === 'installment'
-          ? '매달 ' + F.won(amount) + '씩 ' + months + '개월 납입하고, 이자는 ' + (compound ? '월복리' : '단리') + '로 계산했습니다.'
-          : F.won(amount) + '을 ' + months + '개월 맡기고, 이자는 ' + (compound ? '월복리' : '단리') + '로 계산했습니다.';
+          ? '매달 ' + F.won(amount) + '씩 ' + r.months + '개월 납입하고, 이자는 ' + (compound ? '월복리' : '단리') + '로 계산했습니다.'
+          : F.won(amount) + '을 ' + r.months + '개월 맡기고, 이자는 ' + (compound ? '월복리' : '단리') + '로 계산했습니다.';
       }
-      warn(qs('[data-warn]'), '');
+      warn(qs('[data-warn]'), r.clamped ? '기간은 최대 600개월(50년), 금리는 연 100%까지로 계산했습니다. 입력값을 확인해 주세요.' : '');
     },
 
     hourly: function (form) {
@@ -399,6 +399,7 @@
       setOut('annualPay', F.won(r.annualPay));
 
       var messages = [];
+      if (r.clamped) messages.push('주 근로시간은 법정 상한인 52시간으로 계산했습니다. 입력값을 확인해 주세요.');
       if (!r.eligible) messages.push('주 소정근로시간이 15시간 미만이라 주휴수당이 없습니다.');
       if (r.belowMinimum) messages.push('2027년 최저임금 ' + F.won(r.minimumWage) + '보다 낮습니다. 근로계약서를 확인해 보세요.');
       warn(qs('[data-warn]'), messages.join(' '));

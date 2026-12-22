@@ -163,8 +163,13 @@
   function loan(opts) {
     opts = opts || {};
     var P = Math.max(0, num(opts.principal));
-    var rate = Math.max(0, num(opts.annualRate)) / 100;
-    var n = Math.max(1, Math.round(num(opts.months)));
+    /* 기간·금리 상한: 연도를 기간 칸에 잘못 넣는 등 과도한 입력에서 상환표 수천 행이
+       만들어져 모바일이 멈추는 것을 막는다 (50년·연 100%면 실제 상품 범위를 덮는다) */
+    var ratePct = clamp(num(opts.annualRate), 0, 100);
+    var rate = ratePct / 100;
+    var rawMonths = Math.round(num(opts.months));
+    var n = clamp(rawMonths, 1, 600);
+    var clamped = rawMonths > 600 || num(opts.annualRate) > 100;
     var type = opts.type || 'equal';
     var i = rate / 12;
 
@@ -221,6 +226,7 @@
       monthlyAverage: (paidPrincipal + totalInterest) / n,
       totalInterest: totalInterest,
       totalPayment: paidPrincipal + totalInterest,
+      clamped: clamped,
       schedule: yearly
     };
   }
@@ -358,8 +364,12 @@
     opts = opts || {};
     var product = opts.product === 'installment' ? 'installment' : 'deposit';
     var amount = Math.max(0, num(opts.amount));
-    var months = Math.max(1, Math.round(num(opts.months)));
-    var rate = Math.max(0, num(opts.annualRate)) / 100;
+    /* 대출과 같은 이유의 상한 (50년·연 100%): 초과 입력은 overflow로 이자가 0이 되는 대신 상한 계산+경고 */
+    var rawMonths = Math.round(num(opts.months));
+    var months = clamp(rawMonths, 1, 600);
+    var ratePct = clamp(num(opts.annualRate), 0, 100);
+    var rate = ratePct / 100;
+    var clamped = rawMonths > 600 || num(opts.annualRate) > 100;
     var compound = !!opts.compound;
     var taxable = opts.taxable !== false;
     var i = rate / 12;
@@ -372,8 +382,10 @@
         : amount * rate * months / 12;
     } else {
       principal = amount * months;
+      /* 월초 납입 전제(단리식 n(n+1)/2와 동일): 연금선불 FV = 납입액×((1+i)^n−1)/i×(1+i).
+         (1+i)를 빼면 1개월 이자가 0이 되고 복리가 단리보다 작아진다. */
       interest = compound
-        ? amount * ((Math.pow(1 + i, months) - 1) / (i === 0 ? 1 : i)) - principal
+        ? (i === 0 ? 0 : amount * ((Math.pow(1 + i, months) - 1) / i) * (1 + i) - principal)
         : amount * i * months * (months + 1) / 2;
     }
     if (!isFinite(interest) || interest < 0) interest = 0;
@@ -392,6 +404,7 @@
       annualRate: rate * 100,
       compound: compound,
       taxable: taxable,
+      clamped: clamped,
       effectiveYield: principal > 0 ? netInterest / principal : 0
     };
   }
@@ -401,7 +414,8 @@
   function hourly(opts) {
     opts = opts || {};
     var wage = Math.max(0, num(opts.wage));
-    var weeklyHours = clamp(num(opts.weeklyHours), 0, 52);
+    var rawHours = num(opts.weeklyHours);
+    var weeklyHours = clamp(rawHours, 0, 52);
     var eligible = weeklyHours >= 15;
     var holidayHours = eligible ? Math.min(8, weeklyHours / 40 * 8) : 0;
     var weeklyPay = wage * weeklyHours;
@@ -422,6 +436,7 @@
       monthlyPay: monthlyPay,
       annualPay: monthlyPay * 12,
       belowMinimum: wage > 0 && wage < RATES.minimumWage2027,
+      clamped: rawHours > 52,
       minimumWage: RATES.minimumWage2027
     };
   }
