@@ -120,6 +120,7 @@
           else item.el.value = item.value;
           item.el.removeAttribute('aria-invalid');
         });
+        hideNegWarn();
         var first = form.querySelector('input, select');
         if (first) {
           first.dispatchEvent(new Event('input', { bubbles: true }));
@@ -134,19 +135,32 @@
     head.appendChild(tools);
   });
 
-  /* 음수 오해 방지: -5가 조용히 5로 계산되지 않게 '-'를 지우고 명시 경고 */
+  /* 음수 오해 방지: -5가 조용히 5로 계산되지 않게 '-'를 지우고 명시 경고.
+     값을 고치거나 비우거나 초기화하면 경고 상자를 지운다. */
   var negWarn = document.createElement('p');
   negWarn.className = 'warn-box';
   negWarn.setAttribute('role', 'status');
   negWarn.hidden = true;
   if (box.parentNode) box.parentNode.insertBefore(negWarn, box);
+  function hideNegWarn() {
+    negWarn.hidden = true;
+    negWarn.textContent = '';
+    negSource = null;
+  }
+  var negSource = null;
   Array.prototype.forEach.call(form.querySelectorAll('input[inputmode]'), function (el) {
+    var synthetic = false;
     el.addEventListener('input', function () {
       if (/[-\u2212]/.test(el.value)) {
         el.value = el.value.replace(/[-\u2212]/g, '');
         negWarn.textContent = '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (el.value || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.';
         negWarn.hidden = false;
+        negSource = el;
+        synthetic = true;
         el.dispatchEvent(new Event('input', { bubbles: true }));
+        synthetic = false;
+      } else if (!synthetic && el === negSource) {
+        hideNegWarn();
       }
     });
   });
