@@ -54,6 +54,7 @@
 <label class="field"><span class="field-label">배기량</span><span class="input-group"><input type="text" id="cc" value="1998" inputmode="numeric" autocomplete="off"><span class="unit">cc</span></span><span class="hint">자동차등록증의 배기량. 예: 1998</span></label>
 <label class="field"><span class="field-label">최초 등록 연도</span><span class="input-group"><input type="text" id="year" value="2027" inputmode="numeric" autocomplete="off"><span class="unit">년</span></span><span class="hint">차령 경감 계산에 씁니다. 2027년 기준 차령으로 환산합니다</span></label>
 </div>
+<p id="example-note" role="note" style="margin:0 0 8px;font-size:.88rem;font-weight:700">예시값으로 계산 중 — 내 숫자로 바꾸세요</p>
 <div class="result">
 <div class="result-head"><span class="eyebrow">계산 결과</span><span class="stamp">2027년 · 참고용</span></div>
 <div class="result-main" aria-live="polite"><span class="result-label">2기분 납부액 (12월, 교육세 포함)</span><strong class="result-value"><span id="main-out">0</span><span class="won">원</span></strong></div>
@@ -221,5 +222,6 @@ calc();
 </script>
 <script src="assets/js/result-tools.js" defer></script>
 <script src="assets/js/ux.js" defer></script>
+<script>document.addEventListener('input',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});document.addEventListener('change',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});</script>
 </body>
 </html>

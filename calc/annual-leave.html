@@ -203,6 +203,7 @@
         </label>
       </div>
 
+<p id="example-note" role="note" style="margin:0 0 8px;font-size:.88rem;font-weight:700">예시값으로 계산 중 — 내 숫자로 바꾸세요</p>
       <div class="result">
         <div class="result-head">
           <span class="eyebrow">계산 결과</span>
@@ -574,5 +575,6 @@
 </script>
 <script src="assets/js/result-tools.js" defer></script>
 <script src="assets/js/ux.js" defer></script>
+<script>document.addEventListener('input',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});document.addEventListener('change',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});</script>
 </body>
 </html>

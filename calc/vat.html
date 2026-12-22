@@ -72,6 +72,7 @@
 <label class="field"><span class="field-label">합계금액 (부가세 포함)</span><span class="input-group"><input type="text" id="simple-total" value="1100000" inputmode="numeric" autocomplete="off"><span class="unit">원</span></span><span class="hint">영수증·카드 결제금액을 그대로 넣으세요</span></label>
 <label class="field"><span class="field-label">공급가액 (부가세 제외)</span><span class="input-group"><input type="text" id="simple-supply" value="1000000" inputmode="numeric" autocomplete="off"><span class="unit">원</span></span><span class="hint">공급가액을 넣으면 합계금액이 거꾸로 계산됩니다</span></label>
 </div>
+<p id="example-note" role="note" style="margin:0 0 8px;font-size:.88rem;font-weight:700">예시값으로 계산 중 — 내 숫자로 바꾸세요</p>
 <div class="result"><div class="result-head"><span class="eyebrow">부가세 (10%)</span><span class="stamp">간편모드</span></div>
 <div class="result-main" aria-live="polite"><span class="result-label">부가세</span><strong class="result-value"><span id="simple-vat-out">100,000</span><span class="won">원</span></strong></div>
 <p class="simple-result" id="simple-split-note">합계 1,100,000원 = 공급가액 1,000,000원 + 부가세 100,000원</p>
@@ -293,5 +294,6 @@ calc();
 </script>
 <script src="assets/js/result-tools.js" defer></script>
 <script src="assets/js/ux.js" defer></script>
+<script>document.addEventListener('input',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});document.addEventListener('change',function(){var n=document.getElementById('example-note');if(n)n.hidden=true;});</script>
 </body>
 </html>
