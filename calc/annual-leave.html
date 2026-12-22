@@ -143,7 +143,7 @@
     <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>연차·연차수당 계산기</span></nav>
     <h1>연차·연차수당 계산기</h1>
     <p class="lede">입사일을 넣으면 내 연차가 며칠 생겼고 언제까지 써야 하는지, 남은 연차를 못 쓰면 수당이 얼마인지 계산합니다. 1년 미만 월 1일(최대 11일), 1년 15일, 3년부터 2년마다 1일씩 늘어 최대 25일입니다.</p>
-    <p class="meta-line"><span>근로기준법 제60조</span><span>입사일 기준</span><span>입력값 서버 전송 없음</span></p>
+    <p class="meta-line"><span>근로기준법 제60조</span><span>입사일 기준</span><span>입력값 서버 전송 없음</span><span>공식 출처 고용노동부·근로기준법 · 페이지 점검 2026-12-23</span></p>
   </div>
 
   <div class="wrap">
@@ -219,7 +219,7 @@
         </div>
         <div class="result-main" aria-live="polite" aria-atomic="true">
           <span class="result-label">미사용 연차수당 (못 쓰면 받는 돈)</span>
-          <strong class="result-value"><span id="main-out">0</span><span class="won">원</span></strong>
+          <strong class="result-value"><span id="main-out" aria-label="계산 중">—</span><span class="won">원</span></strong>
         </div>
         <p class="small muted" style="margin:0" id="main-sub">입사일을 입력하면 연차 일수와 수당이 바로 나옵니다.</p>
 
@@ -298,6 +298,7 @@
               <tr><td>2,236,300원 (2027년 최저임금 월 환산)</td><td>85,600원</td><td>428,000원</td><td>856,000원</td><td>1,284,000원</td></tr>
               <tr><td>250만원</td><td>95,694원</td><td>478,469원</td><td>956,938원</td><td>1,435,407원</td></tr>
               <tr><td>300만원</td><td>114,833원</td><td>574,163원</td><td>1,148,325원</td><td>1,722,488원</td></tr>
+              <tr><td>350만원</td><td>133,971원</td><td>669,856원</td><td>1,339,713원</td><td>2,009,569원</td></tr>
               <tr><td>400만원</td><td>153,110원</td><td>765,550원</td><td>1,531,100원</td><td>2,296,651원</td></tr>
             </tbody>
           </table>
@@ -338,15 +339,7 @@
       </div>
       <div class="prose">
         <p>미사용 연차수당은 <strong>1일 통상임금 × 미사용 연차 일수</strong>로 계산합니다. 월급제라면 1일 통상임금은 보통 월 통상임금을 209시간으로 나눈 시간급에 8시간을 곱한 값입니다. 예를 들어 월 통상임금이 300만원이면 1일 수당은 약 114,833원이고, 연차 5일을 못 쓰면 약 574,163원을 받습니다.</p>
-        <table>
-          <thead><tr><th>월 통상임금</th><th>연차 1일 수당</th><th>5일 미사용</th><th>10일 미사용</th></tr></thead>
-          <tbody>
-<tr><td>250만원</td><td>약 95,694원</td><td>약 478,469원</td><td>약 956,938원</td></tr>
-<tr><td>300만원</td><td>약 114,833원</td><td>약 574,163원</td><td>약 1,148,325원</td></tr>
-<tr><td>350만원</td><td>약 133,971원</td><td>약 669,856원</td><td>약 1,339,713원</td></tr>
-<tr><td>400만원</td><td>약 153,110원</td><td>약 765,550원</td><td>약 1,531,100원</td></tr>
-          </tbody>
-        </table>
+        <p>월급별 금액표는 위 「월 통상임금별 미사용 연차수당 예시」 표 하나로 통일했습니다.</p>
         <p>수당은 통상임금 기준이라 고정수당이 포함되는지에 따라 달라지고, 회사가 연차 사용촉진 절차를 적법하게 마쳤다면 수당 지급 의무가 없을 수 있습니다. 퇴사를 앞두고 있다면 <a href="severance.html">퇴직금 계산기</a>와 <a href="unemployment.html">실업급여 계산기</a>도 함께 확인하세요. 남은 연차로 긴 휴가를 만들려면 <a href="../tools/holiday-planner/">2027 황금연휴 연차 플래너</a>가 도움이 됩니다.</p>
       </div>
     </section>

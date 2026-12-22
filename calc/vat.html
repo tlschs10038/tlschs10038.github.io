@@ -51,9 +51,10 @@
 <main id="main">
 <div class="wrap page-head">
 <nav class="crumbs" aria-label="현재 위치"><a href="index.html">생활 계산기</a> <span aria-hidden="true">/</span> <span>부가가치세 계산기</span></nav>
-<h1>부가가치세 계산기</h1>
+<h1>부가세 계산기 — 부가가치세 확정신고 (2027년 1월 25일)</h1>
 <p class="lede">2026년 제2기 부가가치세 확정신고 기한은 2027년 1월 25일입니다. 일반과세자는 7월부터 12월까지, 간이과세자는 1년 전체 실적을 신고합니다. 숫자 하나만 넣는 간편모드가 기본입니다. 합계금액을 넣으면 공급가액과 부가세로 나누고, 매출만 넣으면 납부세액을 추정합니다. 신고용 상세 계산은 상세모드에서 하세요.</p>
-<p class="meta-line"><span>확정신고 2027년 1월 25일</span><span>일반·간이과세 모두 계산</span><span>입력값 서버 전송 없음</span></p>
+<p class="meta-line"><span>확정신고 2027년 1월 25일</span><span>일반·간이과세 모두 계산</span><span>입력값 서버 전송 없음</span><span>공식 출처 국세청 홈택스 · 페이지 점검 2026-12-23</span></p>
+<p role="note" style="margin:8px 0;font-weight:700">주의: 간편모드는 신용카드 발행세액공제·의제매입세액공제·대손세액공제·예정고지 차감을 반영하지 않은 추정치입니다. 신고 전 상세모드와 홈택스에서 최종 확인하세요.</p>
 </div>
 <div class="wrap">
 <form class="calc" id="vat-form" aria-labelledby="calc-h">
@@ -103,7 +104,7 @@
 </div>
 <div class="result">
 <div class="result-head"><span class="eyebrow">계산 결과</span><span class="stamp">참고용</span></div>
-<div class="result-main" aria-live="polite"><span class="result-label">확정신고 납부세액</span><strong class="result-value"><span id="main-out">0</span><span class="won">원</span></strong></div>
+<div class="result-main" aria-live="polite"><span class="result-label">확정신고 납부세액</span><strong class="result-value"><span id="main-out" aria-label="계산 중">—</span><span class="won">원</span></strong></div>
 <div class="sub-values">
 <div><span class="eyebrow">매출세액</span><span class="sub-value" id="out-sales-tax">—</span></div>
 <div><span class="eyebrow">매입공제</span><span class="sub-value" id="out-purchase-credit">—</span></div>
