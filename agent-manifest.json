@@ -57,7 +57,7 @@
         "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
         "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning."
       ],
-      "version": "0.8.6"
+      "version": "0.8.7"
     },
     {
       "name": "global-format-tools",
@@ -86,7 +86,7 @@
         "hint",
         "masked"
       ],
-      "version": "0.1.12"
+      "version": "0.1.13"
     }
   ],
   "feeds": [

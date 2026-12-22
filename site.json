@@ -183,7 +183,7 @@
         "description": "Korean age, D-day and date difference, business days (both dates included, aligned with korea_holidays; 2026-2027 holidays incl. election day, milestones); end_date or add_days (not both)"
       }
     ],
-    "version": "0.8.6",
+    "version": "0.8.7",
     "receipt": {
       "fields": [
         "note",
@@ -244,7 +244,7 @@
     "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
     "transport": "streamable-http",
     "auth": "none",
-    "version": "0.1.12",
+    "version": "0.1.13",
     "tools": [
       {
         "name": "iban_format_validate",
