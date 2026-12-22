@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-22",
+  "updated": "2026-12-23",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -183,7 +183,7 @@
         "description": "Korean age, D-day and date difference, business days (both dates included, aligned with korea_holidays; 2026-2027 holidays incl. election day, milestones); end_date or add_days (not both)"
       }
     ],
-    "version": "0.8.7",
+    "version": "0.8.8",
     "receipt": {
       "fields": [
         "note",
@@ -236,7 +236,8 @@
       "korea_gift_tax tax_basis explains no_tax: deduction_covers_all (taxable 0), below_threshold (under the 500000 KRW tax minimum) or taxable; ignored flags add warnings.",
       "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
       "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
-      "Global Format Tools v0.1.12: country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings."
+      "Global Format Tools v0.1.14: country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail.",
+      "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
     ]
   },
   "companion_mcp": {
@@ -244,7 +245,7 @@
     "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
     "transport": "streamable-http",
     "auth": "none",
-    "version": "0.1.13",
+    "version": "0.1.14",
     "tools": [
       {
         "name": "iban_format_validate",
