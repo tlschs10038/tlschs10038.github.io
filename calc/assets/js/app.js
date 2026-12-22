@@ -410,7 +410,8 @@
         monthlyWage: manToWon(val(form, 'wage')),
         dailyHours: toNumber(val(form, 'hours')),
         age: toNumber(val(form, 'age')),
-        insuredYears: toNumber(val(form, 'years'))
+        insuredYears: toNumber(val(form, 'years')),
+        leaveYear: toNumber(val(form, 'leaveYear'))
       });
 
       var hasWage = r.monthlyWage > 0;
@@ -428,6 +429,7 @@
       var messages = [];
       if (!r.monthlyWage) messages.push('퇴직 전 월평균 임금을 입력하세요.');
       if (r.hours < 8) messages.push('1일 소정근로시간이 8시간 미만이면 하한액은 그 비율만큼 낮아지지만, 상한액 68,100원은 그대로입니다.');
+      if (r.leaveYear >= 2027) messages.push('2027년 이직자는 하한액 68,480원이 현행 상한액 68,100원보다 높아 하한액이 우선 적용됩니다. 상한액 연동 시행령 개정안(약 70,568원)은 공포 전이라 반영하지 않았습니다.');
       warn(qs('[data-warn]'), messages.join(' '));
     },
 

@@ -458,11 +458,18 @@
     /* 하한액만 1일 소정근로시간에 비례한다(고용보험법 제45조④·제46조①2).
        상한액 68,100원은 기초일액 상한 113,500원 × 60%로 근로시간과 무관하게 고정된다
        (고용보험법 제45조⑤·제46조①1, 시행령 제68조①). */
-    var floor = RATES.minimumWage * hours * RATES.jobseekerFloorRate;
+    /* 이직연도별 최저임금: 2026년 10,320원 / 2027년 10,700원(고용노동부고시 제2026-60호).
+       2027년은 하한액(68,480원)이 현행 상한액(68,100원)보다 높아, 고용보험법 제46조제2항에
+       따라 하한액이 우선한다. 상한액을 하한액의 약 103%로 연동하는 시행령 개정안
+       (1일 약 70,568원)은 2026-12-22 기준 공포 전이라 반영하지 않는다. */
+    var leaveYear = num(opts.leaveYear) >= 2027 ? 2027 : 2026;
+    var minWage = leaveYear >= 2027 ? RATES.minimumWage2027 : RATES.minimumWage;
+    var floor = minWage * hours * RATES.jobseekerFloorRate;
     var cap = RATES.jobseekerCap;
-    /* 임금을 넣지 않았으면 0원(하한액을 채워 넣지 않는다) */
-    var daily = monthlyWage > 0 ? clamp(sixty, floor, cap) : 0;
-    var basis = monthlyWage <= 0 ? '—' : (daily >= cap ? '상한액' : (daily <= floor ? '하한액' : '평균임금의 60%'));
+    /* 임금을 넣지 않았으면 0원(하한액을 채워 넣지 않는다).
+       상한을 먼저 적용한 뒤 하한을 보장해야 하한>상한인 2027년에도 하한이 우선한다. */
+    var daily = monthlyWage > 0 ? Math.max(floor, Math.min(sixty, cap)) : 0;
+    var basis = monthlyWage <= 0 ? '—' : (daily <= floor ? '하한액' : (daily >= cap ? '상한액' : '평균임금의 60%'));
 
     var days;
     if (years < 1) days = 120;
@@ -483,6 +490,7 @@
       total: daily * days,
       monthly30: daily * 30,
       hours: hours,
+      leaveYear: leaveYear,
       age: age,
       insuredYears: years
     };
