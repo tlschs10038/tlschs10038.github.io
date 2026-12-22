@@ -129,6 +129,7 @@
 
 ## 방침·문의
 - [사이트 소개·문의](https://tlschs10038.github.io/about.html)
+- [문의](https://tlschs10038.github.io/contact.html) · [개인정보처리방침](https://tlschs10038.github.io/privacy.html)
 - [계산기 방침](https://tlschs10038.github.io/calc/privacy.html) · [도구 방침](https://tlschs10038.github.io/tools/privacy.html) · [게임 방침](https://tlschs10038.github.io/play/privacy.html)
 - [이용약관(계산기)](https://tlschs10038.github.io/calc/terms.html) · [도구](https://tlschs10038.github.io/tools/contact.html)
 - [사이트맵](https://tlschs10038.github.io/sitemap.xml)
