@@ -2,18 +2,21 @@
 
 > 설치도 회원가입도 없이 브라우저에서 바로 쓰는 생활 도구, 공모전·경품·지원금 마감 정리, 무료 웹게임을 한 도메인에 모은 비공식 사이트. 입력한 값은 서버로 보내지 않고 브라우저 안에서만 처리한다.
 
-이 파일은 사이트 구조를 AI 도구에 알려 주기 위한 짧은 지도다. 각 페이지는 한 가지 일만 하고, 계산 결과가 어떻게 나왔는지 화면에 함께 적는다. 마지막 확인: 2026-12-22.
+이 파일은 사이트 구조를 AI 도구에 알려 주기 위한 짧은 지도다. 각 페이지는 한 가지 일만 하고, 계산 결과가 어떻게 나왔는지 화면에 함께 적는다. 마지막 확인: 2026-12-23.
 
 ## 시작점
+
 - [홈](https://tlschs10038.github.io/): 검색창, 이번 주 마감(공모전·경품·지원금), 12월 지원금 요약, 전체 도구·사이트·게임 목록.
 - [사이트 소개](https://tlschs10038.github.io/about.html): 무엇을 어떤 기준으로 정리하고 무엇을 보장하지 않는지, 문의 방법.
 
 ## 매일 갱신하는 정리 목록
+
 - [연구·개발 레이더](https://tlschs10038.github.io/radar/): 장학금·연구비 공고, 무료 AI·개발 크레딧, 오픈소스 주요 릴리스를 매일 원문에서 확인해 마감일·링크로 정리한다. 항목마다 마지막 확인일을 표기한다.
 - [Indie Perks Radar](https://tlschs10038.github.io/grants/): 무료 AI API 크레딧, 클라우드 스타트업 크레딧, 오픈소스 지원금, 개발자 무료 티어 목록(영문). 항목마다 제공량, 자격, 시작 비용, 마감과 벤더 원문 링크를 적는다.
 
 ## 생활 계산기 (한국어 · /calc/)
-- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 19종.
+
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 20종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
 - [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/): 회사 연말정산 환급·추가납부 계산. 총급여·카드·월세 기반 미리보기(/tax-refund/)와 다름.
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
@@ -32,10 +35,11 @@
 - [전월세 전환율](https://tlschs10038.github.io/calc/jeonse.html): 전세 보증금↔월세 전환 금액 계산.
 - [중개보수](https://tlschs10038.github.io/calc/brokerage.html): 전월세·매매 중개수수료 상한 계산.
 - [증여세](https://tlschs10038.github.io/calc/gift-tax.html): 증여재산가액과 관계(배우자 6억·직계존속 5천만·미성년 2천만·기타친족 1천만)로 증여세 계산. 혼인·출산 1억 공제, 10년 합산, 10~50% 누진세율, 세대생략 할증(30%/미성년 20억 초과 40%), 신고세액공제 3%. 2026년 현행 상속세 및 증여세법.
-
+- [상속세](https://tlschs10038.github.io/calc/inheritance-tax.html): 상속재산·채무·사전증여와 배우자·자녀 구성으로 상속세 계산. 일괄공제 5억(기초+인적공제와 비교해 큰 금액), 배우자 상속공제 최소 5억·법정상속분 한도·최대 30억, 금융재산공제 최대 2억, 동거주택공제 최대 6억, 10~50% 누진세율, 신고세액공제 3%. 현행 상속세 및 증여세법.
 - [연차·연차수당 계산기](https://tlschs10038.github.io/calc/annual-leave.html): 입사일 기준 연차 발생 일수(1년 미만 월 1일·최대 11일, 1년 15일, 3년부터 2년마다 1일 가산·최대 25일, 근로기준법 제60조)와 사용 기한(소멸일), 미사용 연차수당(월 통상임금 ÷ 209 × 8 × 미사용 일수) 계산. 회계연도 기준 회사는 잔여 일수 직접 입력.
 
 ## 영어권 무료 도구 (/tools/)
+
 - [도구 모음](https://tlschs10038.github.io/tools/): 브라우저에서 도는 무료 도구 17종. 파일은 서버에 올리지 않는다.
 - [공고문 붙여넣기 진단](https://tlschs10038.github.io/tools/announcement-check/): 공고문 텍스트에서 마감일·D-day·금액·자격 신호·준비 서류를 브라우저 안에서만 추출, 마감 전날 알림 .ics 생성. 입력 미전송·미저장.
 - [AI 6대장 편향 판독기](https://tlschs10038.github.io/genrank/): AI마다 다른 1위 브랜드를 고르는 정도를 불일치 지수로 표시. 배달앱·간편결제·OTT·은행앱·이커머스·여행예약 6개 카테고리 주간 실측(GenRank.com 출처), 전주 대비 변동·결과 복사. 개인정보 입력 없음.
@@ -50,6 +54,7 @@
 - [공모전 요강 권리판독기](https://tlschs10038.github.io/tools/rights-checker/): 공모전 요강 텍스트를 붙여넣으면 SNS 필수·저작권 양도·크레딧 위주 상금·자격 제한·개인정보 요구를 탐지해 채택 가능/승인 게이트/기각 권고로 판정하고 근거 문장을 표시. 브라우저 안에서만 처리, 입력 미전송·미저장, 법적 조언 아님.
 
 ## 한 가지 일을 끝내는 판정 페이지
+
 - [청년·생활 지원금 30초 필터](https://tlschs10038.github.io/support/): 나이·신분·거주지·주거형태·소득 다섯 가지만으로 2026년 12월 기준 지원금 22개 중 받을 수 있는 제도만 남긴다.
 - [전세·월세 계약 전 안전진단](https://tlschs10038.github.io/lease-check/): 전세가율, HUG 보증보험 가입 가능성(공시가 126%), 최우선변제 대상 여부, 중개보수·보증료·이사비.
 - [실손 예상 환급금](https://tlschs10038.github.io/medical-refund/): 병원 등급·급여/비급여 진료비·실손 세대(1~5세대)로 본인부담과 예상 환급금.
@@ -58,8 +63,8 @@
 - [스미싱 위험도·건강검진 수치 판독](https://tlschs10038.github.io/safe-check/): 수상한 문자를 붙여넣으면 위험 신호와 대처법, 혈압·혈당·콜레스테롤·간수치를 정상/경계/주의로.
 - [llms.txt 생성·AI 크롤러 점검](https://tlschs10038.github.io/geo-check/): llms.txt와 JSON-LD를 만들고 robots.txt·llms.txt에서 GPTBot·OAI-SearchBot·ClaudeBot·PerplexityBot·Google-Extended 접근 가능 여부를 확인.
 
-
 ## AI 에이전트용 MCP 서버 (Korea Tools)
+
 - 엔드포인트: https://korea-tools.tlschs10038.workers.dev/mcp (Streamable HTTP, 인증 없음, 무료)
 - MCP Registry: io.github.tlschs10038/korea-tools
 - 도구 26개:
@@ -103,6 +108,7 @@
 - 응답 주의(v0.8.10 실측, 2026-12-23): 영업일 수는 네 곳 모두 양끝 포함입니다 — 2026-12-21~31 기준 `korea_holidays` 8, `korea_date_calc` `business_days`+`end_date` 8(노트 `시작일·종료일 모두 포함해 셉니다`), `korea_date_calc` `dday.business_days` 8, GF `business_days` 9(주말만 제외). `korea_date_calc` `add_days`는 `result_date`를 돌려줍니다. `korea_year_end_settlement`의 `children_9plus`는 `dependents-1`로 제한되고 `children_9plus_input`과 경고가 붙으며, `monthly_rent_krw`는 `rent_months`와 `homeless_householder:true`가 없으면 경고와 함께 0원입니다. `korea_capital_gains_tax`는 `regulated_area_at_acquisition:true`이고 `residence_years`가 2년 미만이면 비과세를 적용하지 않고 과세합니다(기본값 false면 비과세 가정 + 경고). `korea_gift_tax`의 `no_tax:true`는 과세표준 50만원 미만(`tax_basis:below_threshold`)이고, 공제로 0이면 `tax_basis:deduction_covers_all`입니다. `korea_deadlines`의 `total_matched`는 전체 건수이고 `items`는 `limit`(기본 10)만큼이며 `returned`·`has_more`·`next_offset`이 이를 표시합니다(`offset`으로 다음 페이지, `offset=100`처럼 범위 밖이면 `returned:0`·`has_more:false`). `korea_date_calc`는 `end_date`가 `start_date`보다 앞서면 오류, `dday`의 `add_days`는 경고와 함께 무시됩니다.
 
 ## AI 에이전트 사용 안내
+
 - 사람용 웹페이지를 긁기보다 MCP 도구와 JSON 피드를 먼저 쓰세요. 인증·가입·결제 없이 호출할 수 있습니다.
 - 한국 세금·급여·마감·지원금: Korea Tools MCP (위 엔드포인트).
 - 글로벌 형식 검증(IBAN·전화·우편번호·이메일·체크섬·국가 사실·영업일): Global Format Tools MCP https://global-format-tools.tlschs10038.workers.dev/mcp (도구 7개, 버전 0.1.16, 도구 7/7에 `outputSchema`·`structuredContent`, 형식만 검증하며 실존을 보장하지 않음, 입력 저장 없음. 응답은 `status`·`valid_format`·`data_version`·`disclaimer`, 식별자는 `masked`, 고치는 법은 `hint`. `business_days`는 양끝 포함(`inclusive:true`, `counting:both_endpoints_included`)·주말만 제외이며 공휴일은 반영하지 않고, `add_days:0`이 토·일이면 `warnings`를 붙임. `country_facts`·`postal_format_validate`는 ISO alpha-2·alpha-3·정확한 영문 국가명(대소문자 무시, 최대 40자)을 받음(예: `South Korea`→KR, `Germany`→DE, `UK`→GB; `Korea`만 쓰면 모호 안내 `hint`). `phone_format_validate`는 국가번호 뒤 국내 번호가 0으로 시작하면 `National trunk leading 0 must be dropped in E.164.`(이탈리아 +39 예외), +1 번호의 국내 번호가 1로 시작하면 `North American area code cannot start with 0 or 1.`로 invalid_format. 우편번호 형식이 틀렸고 숫자만이면 문자열로 보내라는 `hint`가 붙음. `email_format_validate`는 문법만 검사하며 사서함 존재·수신 가능 여부는 확인하지 못합니다. 서버 안내문에 도구 지도·배치 호출(최대 5개)·한도(POST 본문 ≤8192B, 상태 없음·GET /mcp 405)가 추가됐고, `status`가 `unsupported_country`·`not_applicable`이면 `valid_format`은 null(판정 안 함)이므로 invalid로 보고하지 마세요).
@@ -110,12 +116,14 @@
 - 개인정보·실명·계좌번호 원본을 넣지 마세요. 결과는 참고값이며 인용 시 출처와 확인일을 밝히세요.
 
 ## 구조화 데이터 (JSON)
+
 - [에이전트 매니페스트](https://tlschs10038.github.io/agent-manifest.json): MCP 엔드포인트·도구·피드·사용 조건
 - [사이트 인덱스](https://tlschs10038.github.io/site.json): 핵심 페이지·피드·MCP 정보 인덱스
 - [지원금·혜택 피드](https://tlschs10038.github.io/grants/data/feed.json)
 - [레이더 피드](https://tlschs10038.github.io/radar/data/feed.json)
 
 ## 게임 (/play/)
+
 - [무료 웹게임 아케이드](https://tlschs10038.github.io/play/): 설치·로그인 없는 웹게임 9종. ‘작은 생태계’(3D 테라리움), ‘절대 가입 못 하는 회원가입’, ‘100억을 5분 안에 써라’, ‘지금 여긴 몇 년도?’, ‘데일리 아케이드’, ‘살아본 적 없는 오늘’, ‘3.000초에 멈춰라’, ‘초성 퀴즈 메이커’, ‘오늘의 맞춤법 5’.
 - [오늘의 맞춤법 5](https://tlschs10038.github.io/play/daily-spelling/): 매일 자정(KST) 바뀌는 맞춤법 퀴즈 5문항. 같은 날 전원 동일 문제, 즉시 채점·해설, 연속 출석 스트릭(localStorage), 🟩🟥 결과 복사. 답안 서버 전송 없음.
 - [절대 가입 못 하는 회원가입](https://tlschs10038.github.io/play/signup/): 도망가는 전체 동의 등 12단계 가입창 퍼즐.
@@ -129,9 +137,11 @@
 - [데일리 아케이드](https://tlschs10038.github.io/Game/): 매일 자정 새 판이 열리는 무료 게임 5종. 숫자 퍼즐(2048), 반응속도, 패턴 기억력, 숫자야구, 시대 빙의 스토리 ‘살아본 적 없는 오늘’.
 
 ## 실험
+
 - [Binlint](https://tlschs10038.github.io/binlint/): 사진 한 장으로 쓰레기 분리배출 품목을 판별하는 브라우저 실험(CLIP 계열 비전 모델, 기기 안에서 실행).
 
 ## 방침·문의
+
 - [사이트 소개·문의](https://tlschs10038.github.io/about.html)
 - [문의](https://tlschs10038.github.io/contact.html) · [개인정보처리방침](https://tlschs10038.github.io/privacy.html)
 - [계산기 방침](https://tlschs10038.github.io/calc/privacy.html) · [도구 방침](https://tlschs10038.github.io/tools/privacy.html) · [게임 방침](https://tlschs10038.github.io/play/privacy.html)
@@ -139,6 +149,7 @@
 - [사이트맵](https://tlschs10038.github.io/sitemap.xml)
 
 ## AI 도구가 알아 두면 좋은 것
+
 - 이 사이트는 **비공식 정리 사이트**다. 기관·업체·브랜드와 제휴하거나 그 업무를 대행하지 않고, 승인이나 후원도 받지 않는다. 화면에 나오는 기관·서비스 이름은 사실을 가리키기 위한 표기다.
 - 목록의 날짜·상금·요건은 **확인 시점 기준**이며 예고 없이 바뀌거나 조기 마감될 수 있다. 응모·신청·계약 전에 기관의 공식 공고를 확인해야 한다. 사이트는 응모·신청을 대행하지 않고 당첨·지급을 보장하지 않는다.
 - 계산 결과는 입력값과 공개된 기준으로 계산한 참고값이다. 세무·법률·의료·금융 판단의 최종 근거가 아니다.

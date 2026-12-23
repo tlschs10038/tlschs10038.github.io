@@ -15,14 +15,14 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>생활 계산기 — 연말정산·연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
-<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세를 계산기별 기준 연도로 계산하는 무료 계산기 19종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세를 계산기별 기준 연도로 계산하는 무료 계산기 20종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활 계산기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="생활 계산기 — 연말정산·연봉 실수령액·대출·퇴직금·예금·시급 계산">
-<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세를 계산기별 기준 연도로 계산하는 무료 계산기 19종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세를 계산기별 기준 연도로 계산하는 무료 계산기 20종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -185,7 +185,7 @@
           <button id="calc-q-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <div class="calc-chips" id="calc-chips" role="group" aria-label="계산기 분야">
-          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(19)</span></button>
+          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(20)</span></button>
           <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work">(6)</span></button>
           <button type="button" data-filter="tax" aria-pressed="false">세금·신고 <span data-calc-count="tax">(5)</span></button>
           <button type="button" data-filter="home" aria-pressed="false">집·자동차 <span data-calc-count="home">(6)</span></button>
@@ -322,6 +322,13 @@
         <a href="gift-tax.html">
           <span class="card-top"><span class="card-title">증여세</span><span class="card-cat">세금·신고</span></span>
           <span class="card-desc">증여재산가액과 관계로 증여재산공제(배우자 6억·직계존속 5천만), 혼인·출산 1억 공제, 10년 합산, 10~50% 누진세율, 세대생략 할증, 신고세액공제 3%를 반영합니다.</span>
+          <span class="card-go">계산하기 →</span>
+        </a>
+      </li>
+      <li class="card" data-cat="tax" data-kw="상속세 상속 일괄공제 배우자공제 금융재산공제 동거주택 사전증여 신고기한 세율">
+        <a href="inheritance-tax.html">
+          <span class="card-top"><span class="card-title">상속세</span><span class="card-cat">세금·신고</span></span>
+          <span class="card-desc">상속재산과 배우자·자녀 구성으로 일괄공제 5억, 배우자공제(최소 5억·최대 30억), 금융재산·동거주택공제, 10~50% 누진세율과 신고세액공제 3%를 반영합니다.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
