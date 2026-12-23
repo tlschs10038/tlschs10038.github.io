@@ -68,6 +68,8 @@
       if (input.value) input.value = fmt(input.value);
       input.addEventListener('input', function () {
         var pos = input.selectionStart, before = input.value;
+        /* '-'가 들어오면 먼저 페이지 자체의 음수 경고가 처리하게 넘긴다 (2026-12-23) */
+        if (/[-\u2212]/.test(before)) return;
         var digitsBefore = before.slice(0, pos).replace(/[^0-9]/g, '').length;
         input.value = fmt(before);
         var i = 0, seen = 0;

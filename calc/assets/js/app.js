@@ -517,8 +517,14 @@
       syncKind();
     }
 
+    /* 음수 경고는 calc의 자체 경고 뒤에 다시 붙여야 지워지지 않는다 (2026-12-23) */
+    var negNote = '';
     var run = function () {
       try { calc(form); } catch (e) { /* 입력 도중에는 조용히 넘어간다 */ }
+      if (negNote) {
+        var wb = qs('[data-warn]', form) || warnBox;
+        warn(wb, (wb && wb.textContent ? wb.textContent + ' ' : '') + negNote);
+      }
     };
 
     /* Enter로 폼이 제출돼 입력이 날아가지 않게 막는다 (계산은 입력 즉시 반영) */
@@ -555,10 +561,8 @@
         }
         if (cleaned !== input.value) input.value = cleaned;
         if (cleaned !== '') input.removeAttribute('aria-invalid');
+        negNote = hadMinus ? '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (cleaned || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.' : '';
         run();
-        if (hadMinus) {
-          warn(warnBox, '음수는 입력할 수 없어요. \'-\'를 빼고 양수 ' + (cleaned || '0') + '(으)로 계산했으니, 의도한 값이 맞는지 확인해 주세요.');
-        }
       });
       input.addEventListener('blur', function () {
         run();
