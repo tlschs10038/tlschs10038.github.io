@@ -80,7 +80,7 @@
     "tools": [
       {
         "name": "korea_deadlines",
-        "description": "Upcoming Korean contest, grant, and developer-benefit deadlines with filters, next_action, and source links; returned/has_more show truncation; compact:true returns title/deadline/url only"
+        "description": "Upcoming Korean contest, grant, and developer-benefit deadlines with filters (category comma OR, keyword space AND / | OR), next_action, and source links; limit default 10, offset/next_offset paging; returned/has_more show truncation; compact:true returns title/deadline/url only"
       },
       {
         "name": "korea_deadline_digest",
@@ -183,7 +183,9 @@
         "description": "Korean age, D-day and date difference, business days (both dates included, aligned with korea_holidays; 2026-2027 holidays incl. election day, milestones); end_date or add_days (not both)"
       }
     ],
-    "version": "0.8.8",
+    "version": "0.8.10",
+    "output_schema": "every tool (26/26) declares outputSchema; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones (v0.8.10)",
+    "batch": "up to 5 tools/call requests in one JSON-RPC batch array (distinct ids); POST body <= 16384 bytes; stateless, GET /mcp -> 405",
     "receipt": {
       "fields": [
         "note",
@@ -214,7 +216,7 @@
         "Korean enum labels (map to the allowed values)",
         "korea_date_calc business_days: end_date together with add_days is rejected"
       ],
-      "protocol": "stateless JSON-RPC 2.0 POST /mcp; initialize optional; protocol 2025-06-18 and 2024-11-05"
+      "protocol": "stateless JSON-RPC 2.0 POST /mcp; initialize optional; protocol 2025-06-18 and 2024-11-05; batch array up to 5 tools/call requests; POST body <= 16384 bytes; GET /mcp -> 405"
     },
     "tool_selection": {
       "deadline_list": "korea_deadlines",
@@ -234,9 +236,9 @@
       "korea_year_end_settlement caps children_9plus at dependents-1, echoes children_9plus_input and warns when capped; the rent credit needs rent_months and homeless_householder:true (warning otherwise).",
       "korea_capital_gains_tax applies the one-home exemption when residence_years >= 2 or regulated_area_at_acquisition is false (default, with a warning if residence < 2); with regulated_area_at_acquisition:true and residence_years < 2 it is taxed. Read exemption_assumed, residence_requirement_required, residence_requirement_met, kind and warnings.",
       "korea_gift_tax tax_basis explains no_tax: deduction_covers_all (taxable 0), below_threshold (under the 500000 KRW tax minimum) or taxable; ignored flags add warnings.",
-      "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
+      "korea_deadlines total_matched is the full count; items holds limit (default 10) rows; returned, has_more and next_offset show truncation (pass offset to page; offset past the end returns returned:0, has_more:false); category accepts comma-separated OR (grants,research), keyword uses space for AND and | for OR; compact:true returns title/deadline/url only.",
       "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
-      "Global Format Tools v0.1.14: country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail.",
+      "Global Format Tools v0.1.16: status unsupported_country or not_applicable means valid_format is null (not judged) — never report such input as invalid; country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail.",
       "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
     ]
   },
@@ -245,7 +247,9 @@
     "endpoint": "https://global-format-tools.tlschs10038.workers.dev/mcp",
     "transport": "streamable-http",
     "auth": "none",
-    "version": "0.1.14",
+    "version": "0.1.16",
+    "output_schema": "every tool (7/7) declares outputSchema; the full result is in structuredContent (v0.1.16)",
+    "batch": "up to 5 tools/call requests in one JSON-RPC batch array; POST body <= 8192 bytes; stateless, GET /mcp -> 405",
     "tools": [
       {
         "name": "iban_format_validate",

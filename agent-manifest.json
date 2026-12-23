@@ -54,11 +54,12 @@
         "korea_year_end_settlement caps children_9plus at dependents-1, echoes children_9plus_input and warns when capped; the rent credit needs rent_months and homeless_householder:true (warning otherwise).",
         "korea_capital_gains_tax applies the one-home exemption when residence_years >= 2 or regulated_area_at_acquisition is false (default, with a warning if residence < 2); with regulated_area_at_acquisition:true and residence_years < 2 it is taxed. Read exemption_assumed, residence_requirement_required, residence_requirement_met, kind and warnings.",
         "korea_gift_tax tax_basis explains no_tax: deduction_covers_all (taxable 0), below_threshold (under the 500000 KRW tax minimum) or taxable; ignored flags add warnings.",
-        "korea_deadlines total_matched is the full count; returned and has_more show whether limit (default 20) cut the list; compact:true returns title/deadline/url only.",
+        "korea_deadlines total_matched is the full count; items holds limit (default 10, offset/next_offset paging); returned and has_more show whether the list was cut; category accepts comma-separated OR, keyword uses space for AND and | for OR; compact:true returns title/deadline/url only.",
         "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
         "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
       ],
-      "version": "0.8.8"
+      "output_schema": "every tool (26/26) declares outputSchema; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 16384 bytes; stateless, GET /mcp -> 405",
+      "version": "0.8.10"
     },
     {
       "name": "global-format-tools",
@@ -77,7 +78,7 @@
         "business days"
       ],
       "note": "Format validation only; does not guarantee existence.",
-      "input_conventions": "country_code ISO alpha-2, alpha-3 or exact country name (case-insensitive, up to 40 chars; South Korea -> KR, Germany -> DE; UK maps to GB in country_facts and postal_format_validate; 'Korea' alone returns an ambiguous hint; iban reports UK as unsupported_country with a hint to use GB); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a hint to send postal_code as a string; dates YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars); invalid input returns valid_format:false with reason and hint (not a tool error); iban/phone/identifier values are masked; business_days includes both dates (inclusive:true, counting:both_endpoints_included) and ignores public holidays (use korea_holidays for Korea); add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail",
+      "input_conventions": "country_code ISO alpha-2, alpha-3 or exact country name (case-insensitive, up to 40 chars; South Korea -> KR, Germany -> DE; UK maps to GB in country_facts and postal_format_validate; 'Korea' alone returns an ambiguous hint; iban reports UK as unsupported_country with a hint to use GB); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a hint to send postal_code as a string; dates YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars); invalid input returns valid_format:false with reason and hint (not a tool error); iban/phone/identifier values are masked; business_days includes both dates (inclusive:true, counting:both_endpoints_included) and ignores public holidays (use korea_holidays for Korea); add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail; status unsupported_country or not_applicable means valid_format is null (not judged, not invalid)",
       "response_fields": [
         "status",
         "valid_format",
@@ -87,7 +88,8 @@
         "hint",
         "masked"
       ],
-      "version": "0.1.14"
+      "output_schema": "every tool (7/7) declares outputSchema; the full result is in structuredContent; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 8192 bytes; stateless, GET /mcp -> 405",
+      "version": "0.1.16"
     }
   ],
   "feeds": [
