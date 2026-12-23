@@ -61,14 +61,14 @@ try {
   /* ---------- 실업급여 ---------- */
   await page.goto(base + 'unemployment.html', { waitUntil: 'networkidle' });
   const readOut = async (name) => (await page.textContent(`[data-out="${name}"]`))?.trim();
-  check('실업급여 기본 1일액', (await readOut('main')) === '66,048', await readOut('main'));
+  check('실업급여 기본 1일액', (await readOut('main')) === '68,480', await readOut('main'));
   check('실업급여 기본 기간', (await readOut('days')) === '180일', await readOut('days'));
-  check('실업급여 기본 총액', (await readOut('total')) === '11,888,640원', await readOut('total'));
+  check('실업급여 기본 총액', (await readOut('total')) === '12,326,400원', await readOut('total'));
   check('실업급여 적용 기준', (await readOut('basis')) === '하한액', await readOut('basis'));
 
   await page.fill('input[name="wage"]', '400');
   await page.waitForTimeout(120);
-  check('월 400만원 → 상한액', (await readOut('main')) === '68,100', await readOut('main'));
+  check('월 400만원 → 2027년 하한 우선 68,480', (await readOut('main')) === '68,480', await readOut('main'));
 
   await page.fill('input[name="wage"]', '300');
   await page.fill('input[name="age"]', '55');
@@ -116,7 +116,7 @@ try {
   /* ---------- 홈 카드 · 320px ---------- */
   await page.goto(base, { waitUntil: 'networkidle' });
   const cards = await page.locator('.cards .card').count();
-  check('홈 카드 18개', cards === 18, `${cards}개`);
+  check('홈 카드 20개', cards === 20, `${cards}개`);
   await page.fill('#calc-q', 'ㅂㄱㅅ');
   await page.waitForTimeout(120);
   const choseongVisible = await page.locator('.cards .card:not([hidden])').count();
@@ -132,7 +132,7 @@ try {
   check('허브 분야 필터', taxVisible === 0, `${taxVisible}개`);
   await page.click('#calc-no-result [data-reset-find]');
   await page.waitForTimeout(120);
-  check('허브 검색 초기화', await page.locator('.cards .card:not([hidden])').count() === 18);
+  check('허브 검색 초기화', await page.locator('.cards .card:not([hidden])').count() === 20);
   await page.goto(base + 'vat.html', { waitUntil: 'networkidle' });
   check('결과 공유 버튼', await page.getByRole('button', { name: '결과 공유' }).count() === 1);
   await page.goto(base, { waitUntil: 'networkidle' });

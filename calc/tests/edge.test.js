@@ -139,7 +139,7 @@ const finiteDeep = (name, obj) => {
   ok('loan 큰 원금 → 총납입 ≥ 원금', huge.totalPayment >= huge.principal);
 
   const long = C.loan({ principal: 10000000, annualRate: 4.5, months: 601 });
-  ok('loan 601개월 스케줄 51년차까지 생성', long.schedule.length === 51 && long.schedule[50].year === 51);
+  ok('loan 601개월 → 50년(600개월) 상한, 스케줄 50년차까지', long.months === 600 && long.clamped === true && long.schedule.length === 50 && long.schedule[49].year === 50);
 
   const str = C.loan({ principal: '5,000,000', annualRate: '4.5', months: '24' });
   ok('loan 콤마 문자열 허용', str.principal === 5000000 && str.months === 24 && Number.isFinite(str.totalPayment));

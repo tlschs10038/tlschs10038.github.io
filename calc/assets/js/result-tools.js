@@ -121,11 +121,13 @@
           item.el.removeAttribute('aria-invalid');
         });
         hideNegWarn();
-        var first = form.querySelector('input, select');
-        if (first) {
-          first.dispatchEvent(new Event('input', { bubbles: true }));
-          first.dispatchEvent(new Event('change', { bubbles: true }));
-        }
+        Array.prototype.forEach.call(form.elements, function (el) {
+          if (el.type === 'button' || el.type === 'submit') return;
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+          el.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        var exNote = document.getElementById('example-note');
+        if (exNote) exNote.hidden = false;
         reset.textContent = '되돌렸어요';
         setTimeout(function () { reset.textContent = '초기화'; }, 1500);
       });

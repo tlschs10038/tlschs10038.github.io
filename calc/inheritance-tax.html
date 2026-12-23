@@ -503,7 +503,9 @@
     var giftCreditInput = num('gift-credit') * 10000;
     var filed = $('filed').value === 'yes';
 
-    var taxableEstate = Math.max(0, estate - debt - funeral + priorGift);
+    // 제13조: 공과금·장례비·채무가 상속재산가액을 초과하면 초과액은 없는 것으로 본다
+    var netEstate = Math.max(0, estate - debt - funeral);
+    var taxableEstate = netEstate + priorGift;
 
     var personal = 200000000
       + children * 50000000
@@ -530,14 +532,16 @@
     var cohouseDeduction = Math.min(cohouse, 600000000);
 
     var deductionsRaw = lump + spouseDeduction + financialDeduction + cohouseDeduction;
-    // 공제한도(제24조) 단순화: 사전증여재산가액을 뺀 과세가액을 넘을 수 없음
-    var deductionCap = Math.max(0, taxableEstate - priorGift);
+    // 공제한도(제24조): 과세가액에서 가산한 증여재산가액을 뺀 금액(= 순상속재산)을 넘을 수 없음
+    var deductionCap = netEstate;
     var deductions = Math.min(deductionsRaw, deductionCap);
     var capped = deductionsRaw > deductionCap;
 
     var base = Math.max(0, taxableEstate - deductions);
     var gross = taxFor(base);
-    var giftCredit = Math.min(giftCreditInput, gross);
+    // 제28조: 상속세 과세가액이 5억원 이하이면 사전증여 증여세액공제를 하지 않는다
+    var giftEligible = taxableEstate > 500000000;
+    var giftCredit = giftEligible ? Math.min(giftCreditInput, gross) : 0;
     var filingCredit = filed ? Math.max(0, gross - giftCredit) * 0.03 : 0;
     var finalTax = Math.max(0, gross - filingCredit - giftCredit);
 
@@ -559,8 +563,8 @@
     set('out-financial', won(financialDeduction));
     set('out-cohouse', won(cohouseDeduction));
     set('out-gross', won(gross));
-    set('out-filing', '-' + won(filingCredit));
-    set('out-gift-credit', '-' + won(giftCredit));
+    set('out-filing', filingCredit > 0 ? '-' + won(filingCredit) : won(0));
+    set('out-gift-credit', giftCredit > 0 ? '-' + won(giftCredit) : won(0));
     set('out-final', won(finalTax));
 
     var notes = [];
@@ -569,6 +573,7 @@
     if (spouseOnly) notes.push('배우자가 단독으로 상속받는 경우로 보아 일괄공제 5억원을 적용하지 않았습니다. 자녀가 아닌 부모 등 다른 상속인이 있으면 결과가 달라집니다.');
     if (capped) notes.push('공제 합계가 공제한도(과세가액에서 사전증여재산가액을 뺀 금액, 제24조 단순화)에 걸려 ' + eok(deductions) + '까지만 반영했습니다.');
     if (priorGift > 0) notes.push('사전증여재산은 과세가액에 합산했습니다. 이미 낸 증여세는 기납부 증여세액공제에 입력하세요.');
+    if (!giftEligible && giftCreditInput > 0) notes.push('상속세 과세가액이 5억원 이하이면 사전증여에 대한 증여세액공제를 받을 수 없어 반영하지 않았습니다(제28조).');
     notes.push('가업상속·영농상속공제, 재산 평가 방식, 세대생략 할증은 반영하지 않은 간이 계산입니다.');
     set('out-note', notes.join(' '));
   }
