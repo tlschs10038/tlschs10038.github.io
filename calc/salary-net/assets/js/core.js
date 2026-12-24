@@ -5,7 +5,9 @@
  *  - 국민연금 10%(근로자 5.0%, 국민연금법 부칙 법률 제20903호), 기준소득월액 41만~659만 원 (2026.7~2027.6)
  *  - 건강보험 7.19% 동결(근로자 3.595%), 장기요양 0.9994%(건강보험료의 13.90%, 국민건강보험공단 2027년도 보험료율 안내)
  *  - 고용보험 실업급여 0.9% 유지. 1.0%(총 2.0%)는 시행령 개정안 입법예고 단계라 미반영
- *  - 소득세: 근로소득공제 + 기본공제 + 연금·보험료공제 + 표준세액공제 + 근로소득세액공제
+ *  - 소득세: 근로소득공제 + 기본공제 + 연금보험료공제(국민연금) + 근로소득세액공제.
+ *    건강·장기요양·고용보험료 특별소득공제(소득세법 제52조)와 표준세액공제 13만원
+ *    (제59조의4 제9항)은 택일이라 둘 중 세액이 적은 쪽만 적용합니다.
  *  - 비과세 식대 월 20만 원(소득세법 제12조 제3호 러목)
  *
  * 월 원천징수액은 연간 세액을 12로 나눈 추정치입니다. 실제 회사 원천징수는
@@ -124,7 +126,10 @@
     };
   }
 
-  /* 연간 소득세(소득세만) — 기본공제·보험료공제·표준세액공제·근로소득세액공제 반영 */
+  /* 연간 소득세(소득세만) — 기본공제·연금보험료공제·근로소득세액공제 반영.
+   * 건강·장기요양·고용보험료 특별소득공제(제52조)와 표준세액공제 13만원
+   * (제59조의4 제9항)은 함께 받을 수 없어(택일), 두 방식 중 세액이 적은 쪽을 씁니다.
+   * 국민연금 연금보험료공제(제51조의3)는 어느 쪽이든 적용됩니다. */
   function annualIncomeTax(annualGross, dependents, insurance) {
     var gross = num(annualGross);
     if (gross <= 0) {
@@ -133,24 +138,29 @@
     var earnedDeduction = earnedIncomeDeduction(gross);
     var earnedIncome = gross - earnedDeduction;
     var personal = clampInt(dependents, 1, 11) * PERSONAL_UNIT;
-    var insuranceTotal = insurance ? insurance.total * 12 : 0;
-    var deductions = personal + insuranceTotal;
-    if (deductions > earnedIncome) deductions = earnedIncome;
-    var taxBase = Math.max(0, earnedIncome - deductions);
-    var calculatedTax = taxOn(taxBase);
-    var wageCredit = wageTaxCredit(calculatedTax, gross);
-    var standardCredit = STANDARD_CREDIT;
-    var tax = Math.max(0, calculatedTax - wageCredit - standardCredit);
-    return {
-      earnedDeduction: earnedDeduction,
-      personal: personal,
-      insuranceDeduction: insuranceTotal,
-      taxBase: taxBase,
-      calculatedTax: calculatedTax,
-      wageCredit: wageCredit,
-      standardCredit: standardCredit,
-      tax: tax
-    };
+    var pensionDed = insurance ? insurance.pension * 12 : 0;
+    var specialDed = insurance ? (insurance.health + insurance.ltc + insurance.employment) * 12 : 0;
+    function branch(insuranceDeduction, standardCredit, mode) {
+      var deductions = personal + insuranceDeduction;
+      if (deductions > earnedIncome) deductions = earnedIncome;
+      var taxBase = Math.max(0, earnedIncome - deductions);
+      var calculatedTax = taxOn(taxBase);
+      var wageCredit = wageTaxCredit(calculatedTax, gross);
+      return {
+        earnedDeduction: earnedDeduction,
+        personal: personal,
+        insuranceDeduction: insuranceDeduction,
+        taxBase: taxBase,
+        calculatedTax: calculatedTax,
+        wageCredit: wageCredit,
+        standardCredit: standardCredit,
+        deductionMode: mode,
+        tax: Math.max(0, calculatedTax - wageCredit - standardCredit)
+      };
+    }
+    var special = branch(pensionDed + specialDed, 0, 'special');
+    var standard = branch(pensionDed, STANDARD_CREDIT, 'standard');
+    return special.tax <= standard.tax ? special : standard;
   }
 
   /**
@@ -219,6 +229,7 @@
       calculatedTax: taxInfo.calculatedTax,
       wageCredit: taxInfo.wageCredit,
       standardCredit: taxInfo.standardCredit,
+      deductionMode: taxInfo.deductionMode,
       earnedDeduction: taxInfo.earnedDeduction,
       marginalRate: bracket.rate,
       bracketUpTo: bracket.upTo,

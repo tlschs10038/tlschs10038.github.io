@@ -77,11 +77,11 @@
     var c = Math.max(0, calculatedTax), credit;
     if (c <= 1300000) credit = c * 0.55;
     else credit = 715000 + (c - 1300000) * 0.3;
-    var cap;
+    var cap; /* 소득세법 제59조 제2항: 구간별 점감 한도 */
     if (grossAnnual <= 33000000) cap = 740000;
-    else if (grossAnnual <= 70000000) cap = 660000;
-    else if (grossAnnual <= 120000000) cap = 500000;
-    else cap = 200000;
+    else if (grossAnnual <= 70000000) cap = Math.max(660000, 740000 - (grossAnnual - 33000000) * 0.008);
+    else if (grossAnnual <= 120000000) cap = Math.max(500000, 660000 - (grossAnnual - 70000000) * 0.5);
+    else cap = Math.max(200000, 500000 - (grossAnnual - 120000000) * 0.5);
     return Math.min(credit, cap);
   }
 
@@ -118,14 +118,26 @@
     var grossAnnual = taxable * 12;
     var earnedDed = earnedIncomeDeduction(grossAnnual);
     var earnedIncome = grossAnnual - earnedDed;
-    var pensionDed = ins.pension * 12;
-    var healthDed = (ins.health + ins.ltc) * 12;
+    var pensionDed = ins.pension * 12; /* 연금보험료공제(제51조의3) */
+    /* 건강·장기요양·고용보험료 특별소득공제(제52조)와 표준세액공제 13만원
+       (제59조의4 제9항)은 택일이라 세액이 적은 쪽만 적용한다. */
+    var specialDed = (ins.health + ins.ltc + ins.employment) * 12;
     var personalDed = dependents * RATES.personalDeduction;
-    var taxBase = Math.max(0, earnedIncome - personalDed - pensionDed - healthDed - RATES.standardCredit);
-
-    var calculated = basicTax(taxBase);
-    var credit = wageTaxCredit(calculated, grossAnnual);
-    var determined = Math.max(0, Math.floor(calculated - credit));
+    function branch(insuranceDed, standardCredit, mode) {
+      var base = Math.max(0, earnedIncome - personalDed - insuranceDed);
+      var calc = basicTax(base);
+      var wageCredit = wageTaxCredit(calc, grossAnnual);
+      return { base: base, calculated: calc, credit: wageCredit,
+        standardCredit: standardCredit, deductionMode: mode,
+        determined: Math.max(0, Math.floor(calc - wageCredit - standardCredit)) };
+    }
+    var special = branch(pensionDed + specialDed, 0, 'special');
+    var standard = branch(pensionDed, RATES.standardCredit, 'standard');
+    var chosen = special.determined <= standard.determined ? special : standard;
+    var taxBase = chosen.base;
+    var calculated = chosen.calculated;
+    var credit = chosen.credit;
+    var determined = chosen.determined;
     if (determined < 1000) determined = 0; /* 소액부징수 */
 
     var localAnnual = Math.floor(determined * RATES.localTax);
@@ -144,6 +156,8 @@
         base: taxBase,
         calculated: calculated,
         credit: credit,
+        standardCredit: chosen.standardCredit,
+        deductionMode: chosen.deductionMode,
         determined: determined,
         localAnnual: localAnnual,
         incomeMonthly: incomeMonthly,
