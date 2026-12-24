@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free no-login Korean calculators, benefit finders, deadline lists, plus MCP servers for AI agents.",
-  "updated": "2026-12-23",
+  "updated": "2026-12-24",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "site_index": "https://tlschs10038.github.io/site.json",
@@ -35,7 +35,7 @@
         "age and date calculator"
       ],
       "docs": "https://github.com/tlschs10038/korea-tools#ai-quick-tool-selection",
-      "receipt": "{note, source_page, receipt{id:'kt-xxxxxxxx', as_of:'YYYY-MM-DD'}}; cite as 'Korea Tools <tool> <as_of> <receipt.id> <source_page>'",
+      "receipt": "{note, source_page, receipt{id:'kt-xxxxxxxx', as_of:'YYYY-MM-DD'}}; cite as 'Korea Tools <tool> <as_of> <receipt.id> <source_page>'; every successful result also carries human_page (the human-facing page URL with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool>) — pass it to the human user, do not fetch it yourself",
       "input_conventions": "dates YYYY-MM-DD (Asia/Seoul); YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD, Korean dates and non-padded dates are normalized for korea_severance, korea_date_calc, and korea_holidays (start_date/end_date and from/to); money as number in KRW without commas (_krw fields); enums case-insensitive; errors include allowed values/range and an example call; interests: array of keywords, comma string, or comma-joined array items (all split and echoed as interests)",
       "disambiguation": {
         "deadline_list": "korea_deadlines",
@@ -58,8 +58,8 @@
         "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
         "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
       ],
-      "output_schema": "every tool (26/26) declares outputSchema; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 16384 bytes; stateless, GET /mcp -> 405",
-      "version": "0.8.10"
+      "output_schema": "every tool (26/26) declares outputSchema incl. human_page; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 16384 bytes; stateless, GET /mcp -> 405",
+      "version": "0.8.16"
     },
     {
       "name": "global-format-tools",
@@ -78,7 +78,7 @@
         "business days"
       ],
       "note": "Format validation only; does not guarantee existence.",
-      "input_conventions": "country_code ISO alpha-2, alpha-3 or exact country name (case-insensitive, up to 40 chars; South Korea -> KR, Germany -> DE; UK maps to GB in country_facts and postal_format_validate; 'Korea' alone returns an ambiguous hint; iban reports UK as unsupported_country with a hint to use GB); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a hint to send postal_code as a string; dates YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars); invalid input returns valid_format:false with reason and hint (not a tool error); iban/phone/identifier values are masked; business_days includes both dates (inclusive:true, counting:both_endpoints_included) and ignores public holidays (use korea_holidays for Korea); add_days:0 on a weekend adds warnings; email_format_validate checks syntax only and cannot tell whether a mailbox exists or can receive mail; status unsupported_country or not_applicable means valid_format is null (not judged, not invalid)",
+      "input_conventions": "country_code ISO alpha-2, alpha-3, ISO numeric (410 -> KR, 840 -> US) or exact country name (case-insensitive, up to 40 chars; South Korea -> KR, Germany -> DE; UK maps to GB in country_facts and postal_format_validate; 'Korea' alone returns an ambiguous hint; iban reports UK as unsupported_country with a hint to use GB); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a hint to send postal_code as a string; dates YYYY-MM-DD, YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD and non-padded dates (field max 10 chars); invalid input returns valid_format:false with reason and hint (not a tool error); iban/phone/identifier values are masked; business_days includes both dates (inclusive:true, counting:both_endpoints_included) and ignores public holidays (use korea_holidays for Korea); add_days:0 on a weekend adds warnings; email_format_validate checks syntax only, trims angle brackets from the domain (Park <a@b.com> -> b.com), returns domain:null when absent and cannot tell whether a mailbox exists or can receive mail; status unsupported_country or not_applicable means valid_format is null (not judged, not invalid); every successful response carries human_page",
       "response_fields": [
         "status",
         "valid_format",
@@ -86,10 +86,11 @@
         "disclaimer",
         "reason",
         "hint",
-        "masked"
+        "masked",
+        "human_page"
       ],
-      "output_schema": "every tool (7/7) declares outputSchema; the full result is in structuredContent; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 8192 bytes; stateless, GET /mcp -> 405",
-      "version": "0.1.16"
+      "output_schema": "every tool (7/7) declares outputSchema incl. human_page; the full result is in structuredContent; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 8192 bytes; stateless, GET /mcp -> 405",
+      "version": "0.1.18"
     }
   ],
   "feeds": [
