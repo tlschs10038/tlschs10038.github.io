@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "site": "https://tlschs10038.github.io/radar/",
-  "last_verified": "2026-12-24",
-  "last_verified_at": "2026-12-24T02:50:00+09:00",
-  "next_check": "2026-12-25",
+  "last_verified": "2026-12-25",
+  "last_verified_at": "2026-12-25T02:55:00+09:00",
+  "next_check": "2026-12-26",
   "categories": [
     {
       "id": "research",
@@ -62,7 +62,7 @@
         "학생인증",
         "AI"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "rda-agri-2027-1",
@@ -84,7 +84,7 @@
         "IRIS",
         "AI"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "kosaf-national-2027-1",
@@ -105,7 +105,7 @@
         "국가장학금",
         "학부"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "kosaf-work-2027-1",
@@ -126,7 +126,7 @@
         "학부",
         "등록금"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "msra-2027-joint-research",
@@ -148,7 +148,7 @@
         "AI",
         "공동연구"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "github-student-pack",
@@ -170,7 +170,7 @@
         "개발도구",
         "크레딧"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "azure-for-students",
@@ -191,28 +191,28 @@
         "클라우드",
         "크레딧"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
-      "id": "rust-1-100",
+      "id": "rust-1-101",
       "category": "oss",
       "status": "release",
-      "title": "Rust 1.100",
-      "summary": "never 타입(!)이 안정화된 정기 릴리스. 1.100.1은 이터레이터 타입 추론이 깨지던 회귀를 고친 패치다.",
+      "title": "Rust 1.101",
+      "summary": "함수별 최적화 지시자(#[optimize(size·speed·none)])가 안정화된 정기 릴리스. Cargo에 기본 빌드 프로파일을 고르는 build.profile·install.profile 설정도 추가됐다.",
       "eligibility": null,
       "amount": null,
-      "conditions": "1.100.0은 2026년 11월 12일, 1.100.1은 11월 27일 공개.",
+      "conditions": "1.101.0은 2026년 12월 24일 공개. 1.100.1은 11월 27일 패치.",
       "deadline": null,
       "deadline_note": "릴리스 완료. rustup update stable로 올린다.",
-      "date": "2026-11-12",
+      "date": "2026-12-24",
       "source": "Rust 프로젝트",
-      "url": "https://github.com/rust-lang/rust/releases/tag/1.100.0",
+      "url": "https://github.com/rust-lang/rust/releases/tag/1.101.0",
       "tags": [
         "Rust",
         "언어",
         "릴리스"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "python-3-15-3",
@@ -233,7 +233,7 @@
         "유지보수",
         "릴리스"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "node-24-24-0-lts",
@@ -254,7 +254,7 @@
         "LTS",
         "보안"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     },
     {
       "id": "kubernetes-1-38-0",
@@ -275,7 +275,7 @@
         "RC",
         "인프라"
       ],
-      "verified_at": "2026-12-24"
+      "verified_at": "2026-12-25"
     }
   ]
 }
