@@ -58,8 +58,14 @@
     return Math.min(max, Math.max(min, n));
   }
 
+  /* 부동소수점 오차로 정수 경계에서 1원/10원 모자라게 절사되는 것을 방지
+   * (예: 3000000 * 0.009 = 26999.999999999996 → 고용보험 26,999원 버그) */
+  function floorInt(v) {
+    return Math.floor(v + 1e-6);
+  }
+
   function floor10(v) {
-    return Math.floor(v / 10) * 10;
+    return Math.floor(v / 10 + 1e-7) * 10;
   }
 
   function earnedIncomeDeduction(gross) {
@@ -70,7 +76,7 @@
     else if (g <= 45000000) d = 7500000 + (g - 15000000) * 0.15;
     else if (g <= 100000000) d = 12000000 + (g - 45000000) * 0.05;
     else d = 14750000 + (g - 100000000) * 0.02;
-    return Math.floor(Math.min(d, 20000000, g));
+    return floorInt(Math.min(d, 20000000, g));
   }
 
   function bracketOf(base) {
@@ -84,7 +90,7 @@
   function taxOn(base) {
     var t = Math.max(0, num(base));
     var b = bracketOf(t);
-    return Math.max(0, Math.floor(t * b.rate - b.progressive));
+    return Math.max(0, floorInt(t * b.rate - b.progressive));
   }
 
   function marginalRate(base) {
@@ -98,13 +104,13 @@
     else if (g <= 70000000) limit = Math.max(660000, 740000 - (g - 33000000) * 0.008);
     else if (g <= 120000000) limit = Math.max(500000, 660000 - (g - 70000000) * 0.5);
     else limit = Math.max(200000, 500000 - (g - 120000000) * 0.5);
-    return Math.floor(limit);
+    return floorInt(limit);
   }
 
   function wageTaxCredit(calculatedTax, gross) {
     var t = num(calculatedTax);
     var calc = t <= 1300000 ? t * 0.55 : 715000 + (t - 1300000) * 0.3;
-    return Math.floor(Math.min(calc, wageCreditLimit(gross)));
+    return floorInt(Math.min(calc, wageCreditLimit(gross)));
   }
 
   /* 월 급여에서 근로자 부담 4대보험료 */
@@ -113,10 +119,10 @@
     var pensionBase = base > 0 ? Math.min(Math.max(base, SOCIAL.pensionMonthMin), SOCIAL.pensionMonthMax) : 0;
     var pension = floor10(pensionBase * SOCIAL.pensionRate);
     var health = base > 0
-      ? Math.floor(Math.max(SOCIAL.healthMonthMin, Math.min(base * SOCIAL.healthRate, SOCIAL.healthMonthMax)))
+      ? floorInt(Math.max(SOCIAL.healthMonthMin, Math.min(base * SOCIAL.healthRate, SOCIAL.healthMonthMax)))
       : 0;
-    var ltc = Math.floor(health * SOCIAL.ltcRatio);
-    var employment = Math.floor(base * SOCIAL.employmentRate);
+    var ltc = floorInt(health * SOCIAL.ltcRatio);
+    var employment = floorInt(base * SOCIAL.employmentRate);
     return {
       pension: pension,
       health: health,
@@ -173,7 +179,7 @@
     var dependents = clampInt(input.dependents === undefined ? 1 : input.dependents, 1, 11);
     var useMeal = input.meal !== false;
 
-    var monthlyGross = Math.floor(salary / 12);
+    var monthlyGross = floorInt(salary / 12);
     var mealExempt = useMeal ? Math.min(MEAL_CAP, monthlyGross) : 0;
     var taxableMonthly = Math.max(0, monthlyGross - mealExempt);
     var annualGross = taxableMonthly * 12;
