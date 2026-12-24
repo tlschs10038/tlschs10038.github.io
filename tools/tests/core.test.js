@@ -93,9 +93,9 @@ ok('big-order refund is a multiple of 100', T.operatorRefund(6666666) % 100 === 
 
 {
   const rates = T.FX.krwPer;
-  eq('$1,000 costs ₩1,312,310', T.toKrw(1000, 'USD', rates), 1312310, 1);
-  eq('₩1,312,310 is $1,000', T.toCurrency(1312310, 'USD', rates), 1000, 0.01);
-  eq('₩8,180 is ¥1,000', T.toCurrency(8180, 'JPY', rates), 1000, 0.5);
+  eq('$1,000 costs ₩1,338,700', T.toKrw(1000, 'USD', rates), 1338700, 1);
+  eq('₩1,338,700 is $1,000', T.toCurrency(1338700, 'USD', rates), 1000, 0.01);
+  eq('₩8,280 is ¥1,000', T.toCurrency(8280, 'JPY', rates), 1000, 0.5);
   ok('JPY displays without decimals', T.money(1234.5, 'JPY') === '1,235', T.money(1234.5, 'JPY'));
   ok('USD displays with two decimals', T.money(1234.5, 'USD') === '1,234.50', T.money(1234.5, 'USD'));
   eq('unknown currency is zero, not NaN', T.toCurrency(1000, 'XXX', rates), 0);

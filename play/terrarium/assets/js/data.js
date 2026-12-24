@@ -225,6 +225,10 @@
       art: { form: 'mammal', zone: 'ground', s: 0.9, c: ['#f8f6f0', '#e6e2d8', '#3a332e'], fl: ['longEars', 'stubTail', 'heavy'] } },
     { id: 'pine-sapling', grade: 'common', kind: 'plant', gift: 'leafprint', need: { weather: ['snow', 'fog'], prop: ['snow', 'cold'] },
       art: { form: 'fern', zone: 'flora', s: 1.05, c: ['#3f5f4a', '#dfe8ea', '#2c4a38'], fl: [] } },
+    { id: 'boar', grade: 'rare', kind: 'mammal', gift: 'fur', need: { weather: ['snow', 'fog'], food: ['nut', 'fruit'], prop: ['forest'] },
+      art: { form: 'mammal', zone: 'ground', s: 1.12, c: ['#5a4636', '#a8886a', '#2a1f16'], fl: ['roundEars', 'stubTail', 'longSnout', 'heavy', 'stripes'] } },
+    { id: 'mistletoe', grade: 'common', kind: 'plant', gift: 'petal', need: { weather: ['snow', 'fog'], prop: ['forest'] },
+      art: { form: 'flower', zone: 'flora', s: 0.95, c: ['#f4f0e4', '#5a7a48', '#d8b48a'], fl: ['shrub'] } },
 
     /* ── 하늘 · 땅속 층 손님 ───────────────────────────────── */
     { id: 'honeybee', grade: 'common', kind: 'insect', gift: 'honey', layer: 'sky',
@@ -334,7 +338,7 @@
   var BIO_POND_SNOW = ['mallard', 'otter', 'crested-ibis'];
   var BIO_SNOW = ['magpie', 'camellia', 'fox', 'serow', 'tiger', 'silvergrass', 'flying-squirrel',
     'raccoon', 'bear-cub', 'moon-moss', 'longhorn', 'stoat', 'snowy-owl', 'arctic-hare', 'pine-sapling',
-    'snow-bunting', 'ice-fish', 'silver-fox', 'aurora-bunting'];
+    'snow-bunting', 'ice-fish', 'silver-fox', 'aurora-bunting', 'boar', 'mistletoe'];
   var BIO_DESERT = ['fennec', 'sand-lizard', 'scorpion', 'cactus', 'sand-beetle',
     'sky-lark', 'sand-swimmer', 'mirage-beetle', 'sand-cat'];
   var BIO_FOREST = ['earthworm', 'mole', 'glass-frog', 'moon-squirrel'];

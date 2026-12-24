@@ -1,7 +1,7 @@
 /* 100억을 5분 안에 써라 — 게임 엔진
  * DOM 을 모르는 순수 로직만 둡니다. Node 테스트에서 그대로 import 합니다.
  */
-import { ITEMS, ITEM_BY_ID, EVENTS, MODES, GRADES, TITLES, TENDENCY, VERDICTS } from './data.js?v=20261217';
+import { ITEMS, ITEM_BY_ID, EVENTS, MODES, GRADES, TITLES, TENDENCY, VERDICTS } from './data.js?v=20261224';
 
 export const START_BALANCE = 10000000000;
 export const DONATE_ID = '__donate';

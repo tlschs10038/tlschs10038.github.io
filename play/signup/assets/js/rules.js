@@ -322,6 +322,22 @@ window.G1 = window.G1 || {};
     check: function (c) { return c.pw.indexOf('됐') >= 0 && c.pw.indexOf('됬') < 0; }
   };
 
+  R.no_pw_word = {
+    title: "'비밀번호'는 금지",
+    body: function () { return "비밀번호에 <b>비밀번호</b>라는 말을 넣지 마세요. 비밀번호에 비밀번호라니, 너무 뻔합니다."; },
+    hint: function () { return "'비밀번호' 네 글자가 들어 있는지 찾아보세요."; },
+    live: function (c) { return c.pw.indexOf('비밀번호') >= 0 ? "'비밀번호' 있음" : '금지어 없음'; },
+    check: function (c) { return c.pw.indexOf('비밀번호') < 0; }
+  };
+
+  R.vowel1 = {
+    title: '모음을 하나',
+    body: function () { return '비밀번호에 한글 모음을 하나 이상 넣어 주세요. ㅏ, ㅗ, ㅜ 아무거나 괜찮습니다.'; },
+    hint: function () { return 'ㅏ 한 글자면 충분합니다.'; },
+    live: function (c) { return /[ㅏ-ㅣ]/.test(c.pw) ? '모음 있음' : '모음 없음'; },
+    check: function (c) { return /[ㅏ-ㅣ]/.test(c.pw); }
+  };
+
   R.nim = {
     title: '존댓말로 마무리',
     body: function () { return "비밀번호가 <b>님</b>으로 끝나야 합니다. 존댓말이 기본입니다."; },

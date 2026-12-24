@@ -3,7 +3,7 @@ import {
   START_BALANCE, createGame, buy, donateRest, dueEvent, tick, finish, result,
   tendency, formatWon, koMoney, mmss, pctText, timeLeft, unitPrice, modeOf, itemById, applyEvent, wonTitles
 } from './engine.js?v=20261217';
-import { CATS, ITEMS, MODES, EVENTS, TITLES, MILESTONES } from './data.js?v=20261217';
+import { CATS, ITEMS, MODES, EVENTS, TITLES, MILESTONES } from './data.js?v=20261224';
 import { Sfx } from './audio.js?v=20261217';
 import { receiptCanvas, saveCanvas, shareCanvas } from './receipt.js?v=20261217';
 

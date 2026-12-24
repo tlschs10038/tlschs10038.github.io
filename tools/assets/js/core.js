@@ -146,15 +146,15 @@
 
   /* ------------------------------------------------------------ money rates
      Reference rates only: European Central Bank daily reference rates through
-     the Frankfurter API, 2026-12-07. The page lets the visitor overwrite them,
+     the ECB daily feed, 2026-12-23. The page lets the visitor overwrite them,
      because a card's rate at the counter is never exactly this.
      krwPer[code] = KRW for 1 unit of that currency.
      ------------------------------------------------------------------------ */
 
   var FX = {
-    date: '2026-12-07',
+    date: '2026-12-23',
     source: 'ECB reference rates',
-    krwPer: { USD: 1312.31, EUR: 1425.84, CNY: 196.88, JPY: 8.18, GBP: 1704.13 },
+    krwPer: { USD: 1338.70, EUR: 1429.46, CNY: 199.71, JPY: 8.28, GBP: 1708.45 },
     list: [
       { code: 'USD', symbol: '$', name: 'US dollar' },
       { code: 'EUR', symbol: '€', name: 'euro' },

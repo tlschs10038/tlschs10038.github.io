@@ -124,10 +124,10 @@ try {
     await page.selectOption('select[name="unit"]', 'USD');
     await page.waitForTimeout(80);
     const paid = await page.textContent('[data-out="price"]');
-    check(`${label} $85 converts to ₩111,546`, paid.includes('111,546'), paid);
+    check(`${label} $85 converts to ₩113,790`, paid.includes('113,790'), paid);
     check(`${label} $85 pays ₩7,000`, (await refund()) === '7,000', await refund());
     const usdRefund = await page.textContent('[data-out="fxUSD"]');
-    check(`${label} refund shown in dollars`, usdRefund === '$5.33', usdRefund);
+    check(`${label} refund shown in dollars`, usdRefund === '$5.23', usdRefund);
 
     /* editing a rate re-renders the conversion */
     await page.fill('[data-rate="USD"]', '1400');
@@ -137,7 +137,7 @@ try {
     await page.click('[data-rate-reset]');
     await page.waitForTimeout(80);
     check(`${label} reset restores the reference rate`,
-      (await page.textContent('[data-out="fxUSD"]')) === '$5.33', await page.textContent('[data-out="fxUSD"]'));
+      (await page.textContent('[data-out="fxUSD"]')) === '$5.23', await page.textContent('[data-out="fxUSD"]'));
 
     /* ---------------- size converter behaviour ---------------- */
 
