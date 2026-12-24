@@ -15,14 +15,14 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>생활 계산기 — 연말정산·연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
-<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세를 계산기별 기준 연도로 계산하는 무료 계산기 20종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여를 계산기별 기준 연도로 계산하는 무료 계산기 21종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활 계산기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="생활 계산기 — 연말정산·연봉 실수령액·대출·퇴직금·예금·시급 계산">
-<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세를 계산기별 기준 연도로 계산하는 무료 계산기 20종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여를 계산기별 기준 연도로 계산하는 무료 계산기 21종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -144,6 +144,13 @@
         <li><a href="year-end-tax/"><strong>연말정산</strong><span>12월에 채울 공제 확인</span></a></li>
         <li><a href="vat.html"><strong>부가가치세</strong><span>1월 25일 확정신고</span></a></li>
         <li><a href="car-tax.html"><strong>자동차세</strong><span>1월 연납 공제 확인</span></a></li>
+      <li class="card" data-cat="work" data-kw="육아휴직 육아휴직급여 출산 부모함께 6+6 한부모 통상임금 상한 고용보험">
+        <a href="parental-leave.html">
+          <span class="card-top"><span class="card-title">육아휴직급여</span><span class="card-cat">급여·노동</span></span>
+          <span class="card-desc">월 통상임금과 사용 개월로 달별 급여를 계산합니다. 1~3개월 상한 250만원, 4~6개월 200만원, 7개월부터 80%·상한 160만원, 6+6·한부모 특례와 분할사용 합산 반영.</span>
+          <span class="card-go">계산하기 →</span>
+        </a>
+      </li>
       </ul>
     </section>
 
@@ -185,9 +192,9 @@
           <button id="calc-q-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <div class="calc-chips" id="calc-chips" role="group" aria-label="계산기 분야">
-          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(20)</span></button>
-          <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work">(6)</span></button>
-          <button type="button" data-filter="tax" aria-pressed="false">세금·신고 <span data-calc-count="tax">(5)</span></button>
+          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(21)</span></button>
+          <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work">(7)</span></button>
+          <button type="button" data-filter="tax" aria-pressed="false">세금·신고 <span data-calc-count="tax">(6)</span></button>
           <button type="button" data-filter="home" aria-pressed="false">집·자동차 <span data-calc-count="home">(6)</span></button>
           <button type="button" data-filter="finance" aria-pressed="false">대출·저축 <span data-calc-count="finance">(2)</span></button>
         </div>
