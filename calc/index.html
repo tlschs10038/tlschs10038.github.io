@@ -15,14 +15,14 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>생활 계산기 — 연말정산·연봉·대출·퇴직금·예금·시급·실업급여·전월세 계산</title>
-<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여를 계산기별 기준 연도로 계산하는 무료 계산기 21종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta name="description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여·출산휴가급여를 계산기별 기준 연도로 계산하는 무료 계산기 22종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="생활 계산기">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="생활 계산기 — 연말정산·연봉 실수령액·대출·퇴직금·예금·시급 계산">
-<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여를 계산기별 기준 연도로 계산하는 무료 계산기 21종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
+<meta property="og:description" content="연말정산 환급액, 연봉 실수령액(이직 비교), 대출 이자, 퇴직금, 예금·적금, 시급·주휴수당, 실업급여, 전월세 전환율, 중개보수, 증여세·상속세·육아휴직급여·출산휴가급여를 계산기별 기준 연도로 계산하는 무료 계산기 22종. 입력값은 저장하지 않고 브라우저에서만 계산합니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/calc/">
 <meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
 <meta property="og:image:width" content="1200">
@@ -192,8 +192,8 @@
           <button id="calc-q-clear" type="button" aria-label="검색어 지우기" hidden>✕</button>
         </div>
         <div class="calc-chips" id="calc-chips" role="group" aria-label="계산기 분야">
-          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(21)</span></button>
-          <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work">(7)</span></button>
+          <button type="button" data-filter="all" aria-pressed="true">전체 <span data-calc-count="all">(22)</span></button>
+          <button type="button" data-filter="work" aria-pressed="false">급여·노동 <span data-calc-count="work">(8)</span></button>
           <button type="button" data-filter="tax" aria-pressed="false">세금·신고 <span data-calc-count="tax">(6)</span></button>
           <button type="button" data-filter="home" aria-pressed="false">집·자동차 <span data-calc-count="home">(6)</span></button>
           <button type="button" data-filter="finance" aria-pressed="false">대출·저축 <span data-calc-count="finance">(2)</span></button>
@@ -343,6 +343,13 @@
         <a href="annual-leave.html">
           <span class="card-top"><span class="card-title">연차·연차수당</span><span class="card-cat">급여·노동</span></span>
           <span class="card-desc">입사일로 연차 발생 일수(1년 미만 월 1일·1년 15일·최대 25일)와 소멸일, 남은 연차를 못 쓰면 받는 미사용 연차수당을 계산합니다.</span>
+          <span class="card-go">계산하기 →</span>
+        </a>
+      </li>
+      <li class="card" data-cat="work" data-kw="출산휴가 출산전후휴가 배우자출산휴가 출산휴가급여 미숙아 다태아 쌍둥이 통상임금 상한 고용보험 우선지원">
+        <a href="maternity-leave.html">
+          <span class="card-top"><span class="card-title">출산전후·배우자 출산휴가급여</span><span class="card-cat">급여·노동</span></span>
+          <span class="card-desc">2026년 기준. 월 통상임금과 단태아 90일·미숙아 100일·다태아 120일, 회사 구분으로 고용보험 지급액과 사업주 차액을 나눠 계산합니다. 배우자 20일도 함께 계산.</span>
           <span class="card-go">계산하기 →</span>
         </a>
       </li>
