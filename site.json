@@ -77,6 +77,10 @@
     {
       "name": "출산전후·배우자 출산휴가 급여 계산기",
       "url": "https://tlschs10038.github.io/calc/maternity-leave.html"
+    },
+    {
+      "name": "출산·양육 지원금 총액 계산기",
+      "url": "https://tlschs10038.github.io/calc/child-benefit.html"
     }
   ],
   "mcp": {
