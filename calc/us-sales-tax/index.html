@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1HFLSVLFFR');
+</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>US Sales Tax Calculator — Add or Remove Tax from Any Price</title>
+<meta name="description" content="Free US sales tax calculator: enter a price and your combined state + local tax rate to see the tax amount and total, or work backwards from a tax-inclusive total to the pre-tax price.">
+<link rel="canonical" href="https://tlschs10038.github.io/calc/us-sales-tax/">
+<meta name="theme-color" content="#fbf9f4">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Free Calculators">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="US Sales Tax Calculator — Add or Remove Tax">
+<meta property="og:description" content="Enter a price and tax rate to get the tax amount and total instantly, or reverse-calculate the pre-tax price from a total that already includes tax.">
+<meta property="og:url" content="https://tlschs10038.github.io/calc/us-sales-tax/">
+<meta property="og:image" content="https://tlschs10038.github.io/calc/assets/img/og.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/css/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"How do I calculate sales tax on a price?","acceptedAnswer":{"@type":"Answer","text":"Multiply the pre-tax price by the tax rate. For example, $100 at 7.25% is $100 x 0.0725 = $7.25 tax, for a total of $107.25."}},
+{"@type":"Question","name":"How do I remove sales tax from a total?","acceptedAnswer":{"@type":"Answer","text":"Divide the tax-inclusive total by 1 plus the rate. For example, $107.25 at 7.25% is $107.25 / 1.0725 = $100.00 pre-tax."}},
+{"@type":"Question","name":"What sales tax rate should I enter?","acceptedAnswer":{"@type":"Answer","text":"Use your combined state + county + city rate for the place of purchase. Combined rates vary by address, so check your state revenue department or receipt for the exact rate."}}
+]}
+</script>
+<style>
+.wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
+.field{margin:16px 0}.field label{display:block;font-weight:600;margin-bottom:6px}
+.field input,.field select{width:100%;padding:12px;font-size:17px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
+.result{background:#f4f1e8;border-radius:14px;padding:18px;margin:20px 0;font-size:18px;line-height:1.7}
+.note{color:#555;font-size:14px;line-height:1.6}
+table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th:first-child,td:first-child{text-align:left}
+</style>
+</head>
+<body>
+<main class="wrap">
+<p><a href="../">← All calculators</a></p>
+<h1>US Sales Tax Calculator</h1>
+<p>Add sales tax to a price, or remove it from a total that already includes tax. Enter your combined state + local rate — the calculator does the rest instantly, free, with no sign-up.</p>
+
+<div class="field">
+<label for="mode">What do you want to calculate?</label>
+<select id="mode">
+<option value="add">Add tax to a pre-tax price</option>
+<option value="remove">Remove tax from a tax-inclusive total</option>
+</select>
+</div>
+<div class="field">
+<label for="amount" id="amountLabel">Price before tax ($)</label>
+<input id="amount" type="number" inputmode="decimal" min="0" step="0.01" value="100">
+</div>
+<div class="field">
+<label for="rate">Combined sales tax rate (%)</label>
+<input id="rate" type="number" inputmode="decimal" min="0" step="0.001" value="7.25">
+</div>
+
+<div class="result" id="result" aria-live="polite"></div>
+
+<h2>How it works</h2>
+<p><strong>Adding tax:</strong> tax = price × rate, total = price + tax. Example: $100 at 7.25% → $7.25 tax, $107.25 total.</p>
+<p><strong>Removing tax:</strong> pre-tax price = total ÷ (1 + rate). Example: $107.25 at 7.25% → $100.00 before tax, $7.25 tax.</p>
+
+<h2>Quick examples on $100</h2>
+<table>
+<tr><th>Tax rate</th><th>Tax</th><th>Total</th></tr>
+<tr><td>5%</td><td>$5.00</td><td>$105.00</td></tr>
+<tr><td>6%</td><td>$6.00</td><td>$106.00</td></tr>
+<tr><td>7.25%</td><td>$7.25</td><td>$107.25</td></tr>
+<tr><td>8.875%</td><td>$8.88</td><td>$108.88</td></tr>
+<tr><td>10%</td><td>$10.00</td><td>$110.00</td></tr>
+</table>
+
+<h2>Which rate should you enter?</h2>
+<p>US sales tax is set by states, counties, and cities, so the combined rate depends on the exact place of purchase or delivery — there is no single national rate. Use the combined rate from your receipt, your state's revenue department, or your checkout screen. A few states charge no statewide sales tax, but local taxes can still apply in some of them.</p>
+<p class="note">This calculator is for estimation only. Actual tax can differ due to rounding rules, tax-exempt items, and local rate changes. It does not store anything you enter.</p>
+
+<p>Related: <a href="../vat.html">VAT calculator</a> · <a href="../salary.html">Salary calculator</a> · <a href="../">All calculators</a></p>
+</main>
+<script>
+(function(){
+  var mode=document.getElementById('mode'),amount=document.getElementById('amount'),
+      rate=document.getElementById('rate'),label=document.getElementById('amountLabel'),
+      out=document.getElementById('result');
+  function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function calc(){
+    var a=parseFloat(amount.value),r=parseFloat(rate.value);
+    label.textContent = mode.value==='add' ? 'Price before tax ($)' : 'Total including tax ($)';
+    if(!(a>=0)||!(r>=0)){out.textContent='Enter a price and a tax rate to see the result.';return;}
+    var tax,total,pre;
+    if(mode.value==='add'){pre=a;tax=a*r/100;total=a+tax;}
+    else{total=a;pre=a/(1+r/100);tax=total-pre;}
+    out.innerHTML='Pre-tax price: <strong>'+money(pre)+'</strong><br>Sales tax ('+r+'%): <strong>'+money(tax)+'</strong><br>Total: <strong>'+money(total)+'</strong>';
+  }
+  [mode,amount,rate].forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
+  calc();
+})();
+</script>
+</body>
+</html>
