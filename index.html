@@ -357,14 +357,42 @@
   .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .legal strong { font-weight: 650; }
 
-  /* Liquid glass (original implementation, no third-party assets) */
-  .card a{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 24px rgba(30,50,90,.10);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
-  .card a::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
-  .card a:hover{transform:translateY(-2px) scale(1.01);box-shadow:inset 0 1px 0 #fff,0 14px 32px rgba(30,50,90,.16)}
-  .card a:hover::before{transform:translateX(120%)}
-  .card a:active{transform:scale(.985)}
-  @media (prefers-reduced-motion:reduce){.card a,.card a::before{transition:none}}
-  @supports not (backdrop-filter:blur(1px)){.card a{background:rgba(255,255,255,.92)}}
+  /* Liquid glass v2 (original implementation, no third-party assets) */
+  body{position:relative;isolation:isolate;background:linear-gradient(160deg,#eef7ff 0%,#fbf9f4 42%,#fff3e8 100%)}
+  body::before{content:"";position:fixed;inset:-12vmax;z-index:-1;pointer-events:none;background:
+    radial-gradient(38vmax 38vmax at 12% 8%,rgba(64,196,255,.62),rgba(64,196,255,0) 68%),
+    radial-gradient(34vmax 34vmax at 88% 18%,rgba(255,122,184,.55),rgba(255,122,184,0) 70%),
+    radial-gradient(36vmax 36vmax at 78% 82%,rgba(255,190,64,.58),rgba(255,190,64,0) 70%),
+    radial-gradient(32vmax 32vmax at 16% 88%,rgba(72,225,168,.55),rgba(72,225,168,0) 70%),
+    radial-gradient(26vmax 26vmax at 52% 48%,rgba(150,120,255,.34),rgba(150,120,255,0) 72%)}
+  .site-header,.findbar{background:rgba(255,255,255,.38);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+  .card a,.deadline,.summary div,.quick a,.chip,.find-input{
+    background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.14) 55%,rgba(255,255,255,.30));
+    backdrop-filter:blur(16px) saturate(190%) brightness(1.06);
+    -webkit-backdrop-filter:blur(16px) saturate(190%) brightness(1.06);
+    border:1px solid rgba(255,255,255,.78);
+    box-shadow:inset 0 1.5px 0 rgba(255,255,255,.98),inset 1px 0 0 rgba(255,255,255,.55),inset -1px 0 0 rgba(120,170,255,.35),inset 0 -14px 24px rgba(255,255,255,.18),0 12px 32px rgba(35,55,110,.16)}
+  .card a{position:relative;overflow:hidden;border-radius:18px;transition:transform .45s cubic-bezier(.34,1.8,.64,1),box-shadow .35s ease}
+  .card a::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(115deg,transparent 22%,rgba(255,255,255,.72) 46%,rgba(180,225,255,.35) 54%,transparent 72%);transform:translateX(-130%) skewX(-12deg);transition:transform .8s ease;pointer-events:none}
+  .card a::after{content:"";position:absolute;inset:1px;border-radius:17px;background:radial-gradient(120% 90% at 18% 0%,rgba(255,255,255,.55),transparent 52%);pointer-events:none}
+  .card a:hover{transform:translateY(-4px) scale(1.018);box-shadow:inset 0 2px 0 #fff,inset 0 -16px 28px rgba(255,255,255,.22),0 20px 44px rgba(35,55,110,.24)}
+  .card a:hover::before{transform:translateX(130%) skewX(-12deg)}
+  .card a:active{transform:scale(.972)}
+  .card .desc{color:#454138}.card .url{color:#5d584c}
+  @media (prefers-color-scheme:dark){
+    body{background:linear-gradient(160deg,#0d1626,#151512 48%,#24161d)}
+    body::before{background:
+      radial-gradient(38vmax 38vmax at 12% 8%,rgba(0,150,255,.50),transparent 68%),
+      radial-gradient(34vmax 34vmax at 88% 18%,rgba(255,70,160,.42),transparent 70%),
+      radial-gradient(36vmax 36vmax at 78% 82%,rgba(255,150,30,.40),transparent 70%),
+      radial-gradient(32vmax 32vmax at 16% 88%,rgba(0,210,150,.42),transparent 70%)}
+    .site-header,.findbar{background:rgba(20,22,28,.42)}
+    .card a,.deadline,.summary div,.quick a,.chip,.find-input{background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.06) 55%,rgba(255,255,255,.13));border-color:rgba(255,255,255,.42)}
+    .card .desc{color:#d8d2c2}.card .url{color:#b8b1a0}
+  }
+  @media (prefers-reduced-motion:reduce){.card a,.card a::before{transition:none}.card a:hover,.card a:active{transform:none}}
+  @media (prefers-reduced-transparency:reduce){body::before{display:none}.card a,.deadline,.summary div,.quick a,.chip,.find-input,.site-header,.findbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}}
+  @supports not (backdrop-filter:blur(1px)){.card a,.deadline,.summary div{background:rgba(255,255,255,.94)}}
 </style>
 <script type="application/ld+json">
 {
