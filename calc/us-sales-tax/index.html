@@ -14,7 +14,7 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>US Sales Tax Calculator — Add or Remove Tax from Any Price</title>
-<meta name="description" content="Free US sales tax calculator: enter a price and your combined state + local tax rate to see the tax amount and total, or work backwards from a tax-inclusive total to the pre-tax price.">
+<meta name="description" content="Free US sales tax calculator with 2026 rates by state. Add tax to a price or remove it from a total using your combined state + local rate.">
 <link rel="canonical" href="https://tlschs10038.github.io/calc/us-sales-tax/">
 <meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
@@ -28,11 +28,7 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
-{"@type":"Question","name":"How do I calculate sales tax on a price?","acceptedAnswer":{"@type":"Answer","text":"Multiply the pre-tax price by the tax rate. For example, $100 at 7.25% is $100 x 0.0725 = $7.25 tax, for a total of $107.25."}},
-{"@type":"Question","name":"How do I remove sales tax from a total?","acceptedAnswer":{"@type":"Answer","text":"Divide the tax-inclusive total by 1 plus the rate. For example, $107.25 at 7.25% is $107.25 / 1.0725 = $100.00 pre-tax."}},
-{"@type":"Question","name":"What sales tax rate should I enter?","acceptedAnswer":{"@type":"Answer","text":"Use your combined state + county + city rate for the place of purchase. Combined rates vary by address, so check your state revenue department or receipt for the exact rate."}}
-]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How do I calculate sales tax on a price?", "acceptedAnswer": {"@type": "Answer", "text": "Multiply the pre-tax price by the tax rate. For example, $100 at 7.25% is $100 × 0.0725 = $7.25 tax, for a total of $107.25."}}, {"@type": "Question", "name": "How do I remove sales tax from a total?", "acceptedAnswer": {"@type": "Answer", "text": "Divide the tax-inclusive total by 1 plus the rate. For example, $107.25 at 7.25% is $107.25 ÷ 1.0725 = $100.00 pre-tax, so the tax included in the total is $7.25."}}, {"@type": "Question", "name": "What sales tax rate should I enter?", "acceptedAnswer": {"@type": "Answer", "text": "Use your combined state + county + city rate for the place of purchase or delivery. Combined rates vary by address, so check your state revenue department, a recent receipt, or your checkout screen for the exact rate. The state table on this page gives 2026 state rates and population-weighted average combined rates as a starting point."}}, {"@type": "Question", "name": "Which states have no sales tax?", "acceptedAnswer": {"@type": "Answer", "text": "Alaska, Delaware, Montana, New Hampshire, and Oregon have no statewide sales tax. Of these, only Alaska lets cities and boroughs charge a local sales tax, so some Alaskan purchases are still taxed locally."}}, {"@type": "Question", "name": "Which state has the highest sales tax?", "acceptedAnswer": {"@type": "Answer", "text": "By average combined state and local rate in 2026, Louisiana is highest at 10.13%, followed by Tennessee (9.61%) and Washington (9.57%). California has the highest state-only rate at 7.25%. Your actual rate depends on the exact address."}}, {"@type": "Question", "name": "Is sales tax included in US prices?", "acceptedAnswer": {"@type": "Answer", "text": "Usually not. Shelf and menu prices in the US are normally shown before tax, and sales tax is added at checkout. That is why the same item can cost different totals in different cities. If a total already includes tax, use the remove-tax mode above."}}]}
 </script>
 <style>
 .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
@@ -40,20 +36,78 @@
 .field input,.field select{width:100%;padding:12px;font-size:17px;border:1px solid #ccc;border-radius:10px;box-sizing:border-box}
 .result{background:#f4f1e8;border-radius:14px;padding:18px;margin:20px 0;font-size:18px;line-height:1.7}
 .note{color:#555;font-size:14px;line-height:1.6}
-table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #ddd;padding:8px;text-align:right}th:first-child,td:first-child{text-align:left}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{border:1px solid #ddd;padding:8px;text-align:right;white-space:nowrap}th:first-child,td:first-child{text-align:left}
 </style>
 </head>
 <body>
 <main class="wrap">
-<p><a href="../">← All calculators</a></p>
+<p><a href="../">← All calculators</a> · <a href="../../tools/">Free browser tools</a></p>
 <h1>US Sales Tax Calculator</h1>
-<p>Add sales tax to a price, or remove it from a total that already includes tax. Enter your combined state + local rate — the calculator does the rest instantly, free, with no sign-up.</p>
+<p>Add sales tax to a price, or remove it from a total that already includes tax. Pick your state to start from its 2026 average combined rate, or type your exact combined state + local rate — the result updates instantly, free, with no sign-up.</p>
 
 <div class="field">
 <label for="mode">What do you want to calculate?</label>
 <select id="mode">
 <option value="add">Add tax to a pre-tax price</option>
 <option value="remove">Remove tax from a tax-inclusive total</option>
+</select>
+</div>
+<div class="field">
+<label for="state">State (optional — fills in the 2026 average combined rate)</label>
+<select id="state">
+<option value="">Custom rate — enter it below</option>
+<option value="9.46">Alabama — 9.46% avg combined</option>
+<option value="1.82">Alaska — 1.82% avg combined</option>
+<option value="8.54">Arizona — 8.54% avg combined</option>
+<option value="9.48">Arkansas — 9.48% avg combined</option>
+<option value="9.03">California — 9.03% avg combined</option>
+<option value="7.89">Colorado — 7.89% avg combined</option>
+<option value="6.35">Connecticut — 6.35% avg combined</option>
+<option value="0">Delaware — 0% avg combined</option>
+<option value="6.0">District of Columbia — 6% avg combined</option>
+<option value="6.98">Florida — 6.98% avg combined</option>
+<option value="7.56">Georgia — 7.56% avg combined</option>
+<option value="4.5">Hawaii — 4.5% avg combined</option>
+<option value="6.03">Idaho — 6.03% avg combined</option>
+<option value="8.98">Illinois — 8.98% avg combined</option>
+<option value="7.0">Indiana — 7% avg combined</option>
+<option value="6.94">Iowa — 6.94% avg combined</option>
+<option value="8.71">Kansas — 8.71% avg combined</option>
+<option value="6.0">Kentucky — 6% avg combined</option>
+<option value="10.13">Louisiana — 10.13% avg combined</option>
+<option value="5.5">Maine — 5.5% avg combined</option>
+<option value="6.0">Maryland — 6% avg combined</option>
+<option value="6.25">Massachusetts — 6.25% avg combined</option>
+<option value="6.0">Michigan — 6% avg combined</option>
+<option value="8.14">Minnesota — 8.14% avg combined</option>
+<option value="7.06">Mississippi — 7.06% avg combined</option>
+<option value="8.44">Missouri — 8.44% avg combined</option>
+<option value="0">Montana — 0% avg combined</option>
+<option value="6.98">Nebraska — 6.98% avg combined</option>
+<option value="8.24">Nevada — 8.24% avg combined</option>
+<option value="0">New Hampshire — 0% avg combined</option>
+<option value="6.6">New Jersey — 6.6% avg combined</option>
+<option value="7.68">New Mexico — 7.68% avg combined</option>
+<option value="8.54">New York — 8.54% avg combined</option>
+<option value="7.1">North Carolina — 7.1% avg combined</option>
+<option value="7.09">North Dakota — 7.09% avg combined</option>
+<option value="7.29">Ohio — 7.29% avg combined</option>
+<option value="9.06">Oklahoma — 9.06% avg combined</option>
+<option value="0">Oregon — 0% avg combined</option>
+<option value="6.34">Pennsylvania — 6.34% avg combined</option>
+<option value="7.0">Rhode Island — 7% avg combined</option>
+<option value="7.49">South Carolina — 7.49% avg combined</option>
+<option value="6.11">South Dakota — 6.11% avg combined</option>
+<option value="9.61">Tennessee — 9.61% avg combined</option>
+<option value="8.2">Texas — 8.2% avg combined</option>
+<option value="7.42">Utah — 7.42% avg combined</option>
+<option value="6.43">Vermont — 6.43% avg combined</option>
+<option value="5.77">Virginia — 5.77% avg combined</option>
+<option value="9.57">Washington — 9.57% avg combined</option>
+<option value="6.6">West Virginia — 6.6% avg combined</option>
+<option value="5.72">Wisconsin — 5.72% avg combined</option>
+<option value="5.39">Wyoming — 5.39% avg combined</option>
 </select>
 </div>
 <div class="field">
@@ -66,42 +120,130 @@ table{border-collapse:collapse;width:100%;margin:12px 0}th,td{border:1px solid #
 </div>
 
 <div class="result" id="result" aria-live="polite"></div>
+<p class="note">State presets use the population-weighted <em>average</em> combined rate, not the rate for your exact address. If you know your combined rate from a receipt or checkout screen, type it over the preset.</p>
 
 <h2>How it works</h2>
 <p><strong>Adding tax:</strong> tax = price × rate, total = price + tax. Example: $100 at 7.25% → $7.25 tax, $107.25 total.</p>
-<p><strong>Removing tax:</strong> pre-tax price = total ÷ (1 + rate). Example: $107.25 at 7.25% → $100.00 before tax, $7.25 tax.</p>
+<p><strong>Removing tax:</strong> pre-tax price = total ÷ (1 + rate). Example: $107.25 at 7.25% → $100.00 before tax, $7.25 tax. Do not simply subtract the rate percentage from the total — that understates the pre-tax price.</p>
+
+<h2>Worked examples</h2>
+<p><strong>A $49.99 item at 8.25%</strong> (the maximum combined rate in Texas): tax = $49.99 × 0.0825 = $4.12 after rounding to the nearest cent, so you pay <strong>$54.11</strong>.</p>
+<p><strong>Backing tax out of that $54.11 receipt</strong> at 8.25%: $54.11 ÷ 1.0825 = $49.99 before tax, and the tax included is $54.11 − $49.99 = <strong>$4.12</strong>.</p>
+<p><strong>An invoice for $1,200 of taxable work at 6%:</strong> tax = $1,200 × 0.06 = $72.00, invoice total <strong>$1,272.00</strong>. If you bill clients, the <a href="../../tools/invoice-generator/">free invoice generator</a> puts the subtotal, tax line, and total on a PDF invoice in your browser, and the <a href="../../tools/freelance-rate/">freelance rate calculator</a> helps you set the pre-tax rate itself.</p>
+<p class="note">Rounding: this calculator rounds the tax to the nearest cent (half a cent rounds up), which is how most registers present it. Some jurisdictions and sellers round per item instead of per transaction, so a receipt can differ by a cent.</p>
 
 <h2>Quick examples on $100</h2>
-<table>
+<div class="tablewrap"><table>
 <tr><th>Tax rate</th><th>Tax</th><th>Total</th></tr>
 <tr><td>5%</td><td>$5.00</td><td>$105.00</td></tr>
 <tr><td>6%</td><td>$6.00</td><td>$106.00</td></tr>
 <tr><td>7.25%</td><td>$7.25</td><td>$107.25</td></tr>
 <tr><td>8.875%</td><td>$8.88</td><td>$108.88</td></tr>
 <tr><td>10%</td><td>$10.00</td><td>$110.00</td></tr>
-</table>
+</table></div>
+
+<h2>Sales tax rates by state (2026)</h2>
+<p>State rates as of July 1, 2026, with population-weighted average local rates as of January 1, 2026. The average combined rate is what a typical purchase in that state faces; your city or county can be higher or lower. Nationwide, the population-weighted average combined rate is 7.53%.</p>
+<div class="tablewrap"><table>
+<tr><th>State</th><th>State rate</th><th>Avg. local rate</th><th>Avg. combined rate</th><th>Tax on $100</th></tr>
+<tr><td>Alabama</td><td>4%</td><td>5.46%</td><td><strong>9.46%</strong></td><td>$9.46</td></tr>
+<tr><td>Alaska</td><td>0%</td><td>1.82%</td><td><strong>1.82%</strong></td><td>$1.82</td></tr>
+<tr><td>Arizona</td><td>5.6%</td><td>2.94%</td><td><strong>8.54%</strong></td><td>$8.54</td></tr>
+<tr><td>Arkansas</td><td>6.5%</td><td>2.98%</td><td><strong>9.48%</strong></td><td>$9.48</td></tr>
+<tr><td>California</td><td>7.25%</td><td>1.78%</td><td><strong>9.03%</strong></td><td>$9.03</td></tr>
+<tr><td>Colorado</td><td>2.9%</td><td>4.99%</td><td><strong>7.89%</strong></td><td>$7.89</td></tr>
+<tr><td>Connecticut</td><td>6.35%</td><td>0%</td><td><strong>6.35%</strong></td><td>$6.35</td></tr>
+<tr><td>Delaware</td><td>0%</td><td>0%</td><td><strong>0%</strong></td><td>$0.00</td></tr>
+<tr><td>District of Columbia</td><td>6%</td><td>0%</td><td><strong>6%</strong></td><td>$6.00</td></tr>
+<tr><td>Florida</td><td>6%</td><td>0.98%</td><td><strong>6.98%</strong></td><td>$6.98</td></tr>
+<tr><td>Georgia</td><td>4%</td><td>3.56%</td><td><strong>7.56%</strong></td><td>$7.56</td></tr>
+<tr><td>Hawaii</td><td>4%</td><td>0.5%</td><td><strong>4.5%</strong></td><td>$4.50</td></tr>
+<tr><td>Idaho</td><td>6%</td><td>0.03%</td><td><strong>6.03%</strong></td><td>$6.03</td></tr>
+<tr><td>Illinois</td><td>6.25%</td><td>2.73%</td><td><strong>8.98%</strong></td><td>$8.98</td></tr>
+<tr><td>Indiana</td><td>7%</td><td>0%</td><td><strong>7%</strong></td><td>$7.00</td></tr>
+<tr><td>Iowa</td><td>6%</td><td>0.94%</td><td><strong>6.94%</strong></td><td>$6.94</td></tr>
+<tr><td>Kansas</td><td>6.5%</td><td>2.21%</td><td><strong>8.71%</strong></td><td>$8.71</td></tr>
+<tr><td>Kentucky</td><td>6%</td><td>0%</td><td><strong>6%</strong></td><td>$6.00</td></tr>
+<tr><td>Louisiana</td><td>5%</td><td>5.13%</td><td><strong>10.13%</strong></td><td>$10.13</td></tr>
+<tr><td>Maine</td><td>5.5%</td><td>0%</td><td><strong>5.5%</strong></td><td>$5.50</td></tr>
+<tr><td>Maryland</td><td>6%</td><td>0%</td><td><strong>6%</strong></td><td>$6.00</td></tr>
+<tr><td>Massachusetts</td><td>6.25%</td><td>0%</td><td><strong>6.25%</strong></td><td>$6.25</td></tr>
+<tr><td>Michigan</td><td>6%</td><td>0%</td><td><strong>6%</strong></td><td>$6.00</td></tr>
+<tr><td>Minnesota</td><td>6.875%</td><td>1.26%</td><td><strong>8.14%</strong></td><td>$8.14</td></tr>
+<tr><td>Mississippi</td><td>7%</td><td>0.06%</td><td><strong>7.06%</strong></td><td>$7.06</td></tr>
+<tr><td>Missouri</td><td>4.225%</td><td>4.22%</td><td><strong>8.44%</strong></td><td>$8.44</td></tr>
+<tr><td>Montana</td><td>0%</td><td>0%</td><td><strong>0%</strong></td><td>$0.00</td></tr>
+<tr><td>Nebraska</td><td>5.5%</td><td>1.48%</td><td><strong>6.98%</strong></td><td>$6.98</td></tr>
+<tr><td>Nevada</td><td>6.85%</td><td>1.39%</td><td><strong>8.24%</strong></td><td>$8.24</td></tr>
+<tr><td>New Hampshire</td><td>0%</td><td>0%</td><td><strong>0%</strong></td><td>$0.00</td></tr>
+<tr><td>New Jersey</td><td>6.625%</td><td>−0.02%</td><td><strong>6.6%</strong></td><td>$6.60</td></tr>
+<tr><td>New Mexico</td><td>4.875%</td><td>2.8%</td><td><strong>7.68%</strong></td><td>$7.68</td></tr>
+<tr><td>New York</td><td>4%</td><td>4.54%</td><td><strong>8.54%</strong></td><td>$8.54</td></tr>
+<tr><td>North Carolina</td><td>4.75%</td><td>2.35%</td><td><strong>7.1%</strong></td><td>$7.10</td></tr>
+<tr><td>North Dakota</td><td>5%</td><td>2.09%</td><td><strong>7.09%</strong></td><td>$7.09</td></tr>
+<tr><td>Ohio</td><td>5.75%</td><td>1.54%</td><td><strong>7.29%</strong></td><td>$7.29</td></tr>
+<tr><td>Oklahoma</td><td>4.5%</td><td>4.56%</td><td><strong>9.06%</strong></td><td>$9.06</td></tr>
+<tr><td>Oregon</td><td>0%</td><td>0%</td><td><strong>0%</strong></td><td>$0.00</td></tr>
+<tr><td>Pennsylvania</td><td>6%</td><td>0.34%</td><td><strong>6.34%</strong></td><td>$6.34</td></tr>
+<tr><td>Rhode Island</td><td>7%</td><td>0%</td><td><strong>7%</strong></td><td>$7.00</td></tr>
+<tr><td>South Carolina</td><td>6%</td><td>1.49%</td><td><strong>7.49%</strong></td><td>$7.49</td></tr>
+<tr><td>South Dakota</td><td>4.2%</td><td>1.91%</td><td><strong>6.11%</strong></td><td>$6.11</td></tr>
+<tr><td>Tennessee</td><td>7%</td><td>2.61%</td><td><strong>9.61%</strong></td><td>$9.61</td></tr>
+<tr><td>Texas</td><td>6.25%</td><td>1.95%</td><td><strong>8.2%</strong></td><td>$8.20</td></tr>
+<tr><td>Utah</td><td>6.1%</td><td>1.32%</td><td><strong>7.42%</strong></td><td>$7.42</td></tr>
+<tr><td>Vermont</td><td>6%</td><td>0.43%</td><td><strong>6.43%</strong></td><td>$6.43</td></tr>
+<tr><td>Virginia</td><td>5.3%</td><td>0.47%</td><td><strong>5.77%</strong></td><td>$5.77</td></tr>
+<tr><td>Washington</td><td>6.5%</td><td>3.07%</td><td><strong>9.57%</strong></td><td>$9.57</td></tr>
+<tr><td>West Virginia</td><td>6%</td><td>0.6%</td><td><strong>6.6%</strong></td><td>$6.60</td></tr>
+<tr><td>Wisconsin</td><td>5%</td><td>0.72%</td><td><strong>5.72%</strong></td><td>$5.72</td></tr>
+<tr><td>Wyoming</td><td>4%</td><td>1.39%</td><td><strong>5.39%</strong></td><td>$5.39</td></tr>
+</table></div>
+<p class="note">Source: <a href="https://taxfoundation.org/data/all/state/2026-sales-tax-rates-midyear/" rel="noopener">Tax Foundation, State and Local Sales Tax Rates, Midyear 2026</a> (state rates as of July 1, 2026; local averages as of January 1, 2026), checked December 26, 2026. California, Utah, and Virginia include a mandatory statewide local add-on in the state rate shown. New Jersey's average local rate is slightly negative because some Urban Enterprise Zone sellers collect half the state rate. Hawaii's general excise tax, Arizona's transaction privilege tax, and New Mexico's gross receipts tax work differently from a conventional sales tax but are shown at their general state rates.</p>
 
 <h2>Which rate should you enter?</h2>
-<p>US sales tax is set by states, counties, and cities, so the combined rate depends on the exact place of purchase or delivery — there is no single national rate. Use the combined rate from your receipt, your state's revenue department, or your checkout screen. A few states charge no statewide sales tax, but local taxes can still apply in some of them.</p>
-<p class="note">This calculator is for estimation only. Actual tax can differ due to rounding rules, tax-exempt items, and local rate changes. It does not store anything you enter.</p>
+<p>US sales tax is set by states, counties, and cities, so the combined rate depends on the exact place of purchase or delivery — there is no single national rate. Five states (Alaska, Delaware, Montana, New Hampshire, and Oregon) have no statewide sales tax, but Alaska cities and boroughs can still charge a local tax. Use the combined rate from your receipt, your state's revenue department rate lookup, or your checkout screen whenever you have it; use the state averages above only as an estimate.</p>
+<p class="note">This calculator is for estimation only. Actual tax can differ due to rounding rules, tax-exempt items (groceries and clothing are exempt or reduced in many states), special district taxes, and local rate changes. It does not store anything you enter.</p>
 
-<p>Related: <a href="../vat.html">VAT calculator</a> · <a href="../salary.html">Salary calculator</a> · <a href="../">All calculators</a></p>
+<h2>Frequently asked questions</h2>
+<h3>How do I calculate sales tax on a price?</h3>
+<p>Multiply the pre-tax price by the tax rate. For example, $100 at 7.25% is $100 × 0.0725 = $7.25 tax, for a total of $107.25.</p>
+<h3>How do I remove sales tax from a total?</h3>
+<p>Divide the tax-inclusive total by 1 plus the rate. For example, $107.25 at 7.25% is $107.25 ÷ 1.0725 = $100.00 pre-tax, so the tax included in the total is $7.25.</p>
+<h3>What sales tax rate should I enter?</h3>
+<p>Use your combined state + county + city rate for the place of purchase or delivery. Combined rates vary by address, so check your state revenue department, a recent receipt, or your checkout screen for the exact rate. The state table on this page gives 2026 state rates and population-weighted average combined rates as a starting point.</p>
+<h3>Which states have no sales tax?</h3>
+<p>Alaska, Delaware, Montana, New Hampshire, and Oregon have no statewide sales tax. Of these, only Alaska lets cities and boroughs charge a local sales tax, so some Alaskan purchases are still taxed locally.</p>
+<h3>Which state has the highest sales tax?</h3>
+<p>By average combined state and local rate in 2026, Louisiana is highest at 10.13%, followed by Tennessee (9.61%) and Washington (9.57%). California has the highest state-only rate at 7.25%. Your actual rate depends on the exact address.</p>
+<h3>Is sales tax included in US prices?</h3>
+<p>Usually not. Shelf and menu prices in the US are normally shown before tax, and sales tax is added at checkout. That is why the same item can cost different totals in different cities. If a total already includes tax, use the remove-tax mode above.</p>
+
+<h2>Related free tools</h2>
+<p><a href="../../tools/invoice-generator/">Invoice generator</a> — add a tax line to a PDF invoice · <a href="../../tools/freelance-rate/">Freelance rate calculator</a> · <a href="../../tools/subscription-audit/">Subscription cost calculator</a> — see what subscriptions cost after tax and over time · <a href="../../tools/compound-interest/">Compound interest calculator</a> · <a href="../../tools/mortgage-payoff/">Mortgage payoff calculator</a> · <a href="../../tools/kr-tax-refund/">Korea tax refund estimator</a> · <a href="../vat.html">VAT calculator</a> · <a href="../../tools/">All free browser tools</a> · <a href="../">All calculators</a></p>
 </main>
 <script>
 (function(){
   var mode=document.getElementById('mode'),amount=document.getElementById('amount'),
       rate=document.getElementById('rate'),label=document.getElementById('amountLabel'),
-      out=document.getElementById('result');
-  function money(n){return '$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+      state=document.getElementById('state'),out=document.getElementById('result');
+  function money(cents){return '$'+(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function calc(){
     var a=parseFloat(amount.value),r=parseFloat(rate.value);
     label.textContent = mode.value==='add' ? 'Price before tax ($)' : 'Total including tax ($)';
     if(!(a>=0)||!(r>=0)){out.textContent='Enter a price and a tax rate to see the result.';return;}
-    var tax,total,pre;
-    if(mode.value==='add'){pre=a;tax=a*r/100;total=a+tax;}
-    else{total=a;pre=a/(1+r/100);tax=total-pre;}
-    out.innerHTML='Pre-tax price: <strong>'+money(pre)+'</strong><br>Sales tax ('+r+'%): <strong>'+money(tax)+'</strong><br>Total: <strong>'+money(total)+'</strong>';
+    var preC,taxC,totalC;
+    if(mode.value==='add'){
+      preC=Math.round(a*100);
+      taxC=Math.round(preC*r/100+1e-9);
+      totalC=preC+taxC;
+    }else{
+      totalC=Math.round(a*100);
+      preC=Math.round(totalC/(1+r/100));
+      taxC=totalC-preC;
+    }
+    out.innerHTML='Pre-tax price: <strong>'+money(preC)+'</strong><br>Sales tax ('+r+'%): <strong>'+money(taxC)+'</strong><br>Total: <strong>'+money(totalC)+'</strong>';
   }
+  state.addEventListener('change',function(){if(state.value){rate.value=state.value;calc();}});
   [mode,amount,rate].forEach(function(el){el.addEventListener('input',calc);el.addEventListener('change',calc);});
   calc();
 })();
