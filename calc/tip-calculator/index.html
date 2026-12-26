@@ -36,7 +36,7 @@
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much should I tip at a restaurant in the US?", "acceptedAnswer": {"@type": "Answer", "text": "A common range for sit-down restaurant service in the US is 15% to 20% of the pre-tax bill, with 20% typical for good service. Tip more for exceptional service, less only for genuinely poor service."}}, {"@type": "Question", "name": "Should I tip on the pre-tax or after-tax amount?", "acceptedAnswer": {"@type": "Answer", "text": "Most people tip on the pre-tax subtotal, which is what this calculator does by default. Tipping on the after-tax total is also common and slightly more generous; the difference on a typical bill is under a dollar."}}, {"@type": "Question", "name": "How do I split a bill with tax and tip?", "acceptedAnswer": {"@type": "Answer", "text": "Add tax to the subtotal, add the tip, then divide by the number of people. Example: an $86.40 bill with 8.25% tax and an 18% tip split 4 ways is ($86.40 + $7.13 + $15.55) / 4 = $27.27 per person."}}, {"@type": "Question", "name": "What if a service charge is already on the bill?", "acceptedAnswer": {"@type": "Answer", "text": "Check the receipt first. Many restaurants add an automatic gratuity for large parties, often 18% to 20%. If it is already included, you do not need to tip again on top unless you want to add extra."}}]}
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "How much should I tip at a restaurant in the US?", "acceptedAnswer": {"@type": "Answer", "text": "A common range for sit-down restaurant service in the US is 15% to 20% of the pre-tax bill, with 20% typical for good service. Tip more for exceptional service, less only for genuinely poor service."}}, {"@type": "Question", "name": "Should I tip on the pre-tax or after-tax amount?", "acceptedAnswer": {"@type": "Answer", "text": "Most people tip on the pre-tax subtotal, which is what this calculator does by default. Tipping on the after-tax total is also common and slightly more generous; the difference grows with the bill and tax rate."}}, {"@type": "Question", "name": "How do I split a bill with tax and tip?", "acceptedAnswer": {"@type": "Answer", "text": "Add tax to the subtotal, add the tip, then divide by the number of people. Example: an $86.40 bill with 8.25% tax and an 18% tip split 4 ways is ($86.40 + $7.13 + $15.55) / 4 = $27.27 per person."}}, {"@type": "Question", "name": "What if a service charge is already on the bill?", "acceptedAnswer": {"@type": "Answer", "text": "Check the receipt first. Many restaurants add an automatic gratuity for large parties, often 18% to 20%. If it is already included, you do not need to tip again on top unless you want to add extra."}}]}
 </script>
 <style>
 .wrap{max-width:760px;margin:0 auto;padding:24px 16px 64px}
@@ -50,7 +50,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{bor
 </head>
 <body>
 <main class="wrap">
-<p><a href="../">← All calculators</a> · <a href="../../tools/">Free browser tools</a></p>
+<p><a href="../us-sales-tax/">← US sales tax calculator</a> · <a href="../../tools/">Free browser tools</a></p>
 <h1>Tip Calculator</h1>
 <p>Enter the bill before tax, your local sales tax rate, the tip percent, and how many people are splitting. You get the tax, the tip, the grand total, and the exact amount each person pays — free, instant, no sign-up, and nothing you type is stored.</p>
 
@@ -105,7 +105,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{bor
 <h3>How much should I tip at a restaurant in the US?</h3>
 <p>A common range for sit-down restaurant service in the US is 15% to 20% of the pre-tax bill, with 20% typical for good service. Tip more for exceptional service, less only for genuinely poor service.</p>
 <h3>Should I tip on the pre-tax or after-tax amount?</h3>
-<p>Most people tip on the pre-tax subtotal, which is what this calculator does by default. Tipping on the after-tax total is also common and slightly more generous; the difference on a typical bill is under a dollar.</p>
+<p>Most people tip on the pre-tax subtotal, which is what this calculator does by default. Tipping on the after-tax total is also common and slightly more generous; the difference grows with the bill and tax rate.</p>
 <h3>How do I split a bill with tax and tip?</h3>
 <p>Add tax to the subtotal, add the tip, then divide by the number of people. Example: an $86.40 bill with 8.25% tax and an 18% tip split 4 ways is ($86.40 + $7.13 + $15.55) ÷ 4 = $27.27 per person.</p>
 <h3>What if a service charge is already on the bill?</h3>
@@ -121,9 +121,9 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{bor
       tipbase=document.getElementById('tipbase'),out=document.getElementById('result');
   function money(cents){return '$'+(cents/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
   function calc(){
-    var b=parseFloat(bill.value),tr=parseFloat(taxrate.value),tp=parseFloat(tip.value),n=parseInt(people.value,10);
-    if(!(b>=0)||!(tr>=0)||!(tp>=0)||!(n>=1)){out.textContent='Enter the bill, tax rate, tip percent and number of people to see the result.';return;}
-    var billC=Math.round(b*100);
+    var b=parseFloat(bill.value),tr=parseFloat(taxrate.value),tp=parseFloat(tip.value),n=Number(people.value);
+    if(!(b>=0)||!(tr>=0)||!(tp>=0)||!(Number.isInteger(n)&&n>=1)){out.textContent='Enter the bill, tax rate, tip percent and number of people to see the result.';return;}
+    var billC=Math.round(b*100+1e-9)||0;
     var taxC=Math.round(billC*tr/100+1e-9);
     var tipBaseC = tipbase.value==='post' ? billC+taxC : billC;
     var tipC=Math.round(tipBaseC*tp/100+1e-9);
