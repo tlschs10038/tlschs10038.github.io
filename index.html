@@ -356,6 +356,15 @@
   .legal p:last-child { margin-bottom: 0; }
   .legal a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
   .legal strong { font-weight: 650; }
+
+  /* Liquid glass (original implementation, no third-party assets) */
+  .card a{position:relative;overflow:hidden;background:linear-gradient(135deg,rgba(255,255,255,.55),rgba(255,255,255,.18));backdrop-filter:blur(14px) saturate(160%);-webkit-backdrop-filter:blur(14px) saturate(160%);border:1px solid rgba(255,255,255,.65);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 8px 24px rgba(30,50,90,.10);transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .35s}
+  .card a::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 48%,transparent 62%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
+  .card a:hover{transform:translateY(-2px) scale(1.01);box-shadow:inset 0 1px 0 #fff,0 14px 32px rgba(30,50,90,.16)}
+  .card a:hover::before{transform:translateX(120%)}
+  .card a:active{transform:scale(.985)}
+  @media (prefers-reduced-motion:reduce){.card a,.card a::before{transition:none}}
+  @supports not (backdrop-filter:blur(1px)){.card a{background:rgba(255,255,255,.92)}}
 </style>
 <script type="application/ld+json">
 {
