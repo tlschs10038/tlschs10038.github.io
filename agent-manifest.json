@@ -35,7 +35,7 @@
         "age and date calculator"
       ],
       "docs": "https://github.com/tlschs10038/korea-tools#ai-quick-tool-selection",
-      "receipt": "{note, source_page, receipt{id:'kt-xxxxxxxx', as_of:'YYYY-MM-DD'}}; cite as 'Korea Tools <tool> <as_of> <receipt.id> <source_page>'; every successful result also carries human_page (the human-facing page URL with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool>) — pass it to the human user, do not fetch it yourself",
+      "receipt": "{note, source_page, receipt{id:'kt-xxxxxxxx', as_of:'YYYY-MM-DD'}}; cite as 'Korea Tools <tool> <as_of> <receipt.id> <source_page>'; every result (success, and error responses since v0.8.19) also carries human_page (the human-facing page URL with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool>) — pass it to the human user, do not fetch it yourself",
       "input_conventions": "dates YYYY-MM-DD (Asia/Seoul); YYYYMMDD, YYYY/MM/DD, YYYY.MM.DD, Korean dates and non-padded dates are normalized for korea_severance, korea_date_calc, and korea_holidays (start_date/end_date and from/to); money as number in KRW without commas (_krw fields); enums case-insensitive; errors include allowed values/range and an example call; interests: array of keywords, comma string, or comma-joined array items (all split and echoed as interests)",
       "disambiguation": {
         "deadline_list": "korea_deadlines",
@@ -56,10 +56,11 @@
         "korea_gift_tax tax_basis explains no_tax: deduction_covers_all (taxable 0), below_threshold (under the 500000 KRW tax minimum) or taxable; ignored flags add warnings.",
         "korea_deadlines total_matched is the full count; items holds limit (default 10, offset/next_offset paging); returned and has_more show whether the list was cut; category accepts comma-separated OR, keyword uses space for AND and | for OR; compact:true returns title/deadline/url only.",
         "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
-        "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
+        "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date.",
+        "korea_income_tax human_page follows mode: year_end -> https://tlschs10038.github.io/calc/year-end-tax/ (success and error responses), comprehensive -> https://tlschs10038.github.io/calc/income-tax.html (v0.8.20; mode omitted or invalid -> /calc/income-tax.html); every error response (all 26 tools) also carries structuredContent.human_page and content text human_page: <URL> with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool> (v0.8.19)."
       ],
       "output_schema": "every tool (26/26) declares outputSchema incl. human_page; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones; batch up to 5 tools/call requests in one JSON-RPC array; POST body <= 16384 bytes; stateless, GET /mcp -> 405",
-      "version": "0.8.18"
+      "version": "0.8.20"
     },
     {
       "name": "global-format-tools",

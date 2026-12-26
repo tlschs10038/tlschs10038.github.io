@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-25",
+  "updated": "2026-12-26",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -112,7 +112,7 @@
       },
       {
         "name": "korea_income_tax",
-        "description": "Simplified year-end tax settlement / comprehensive income tax estimate"
+        "description": "Simplified year-end tax settlement (mode year_end -> human_page /calc/year-end-tax/) / comprehensive income tax estimate (mode comprehensive -> /calc/income-tax.html); human_page follows mode (v0.8.20)"
       },
       {
         "name": "korea_car_tax",
@@ -199,7 +199,7 @@
         "description": "Korean age, D-day and date difference, business days (both dates included, aligned with korea_holidays; 2026-2027 holidays incl. election day, milestones); end_date or add_days (not both)"
       }
     ],
-    "version": "0.8.18",
+    "version": "0.8.20",
     "output_schema": "every tool (26/26) declares outputSchema incl. human_page; the full result is in structuredContent; content text is full JSON for small results and a compact summary for large ones (v0.8.17)",
     "batch": "up to 5 tools/call requests in one JSON-RPC batch array (distinct ids); POST body <= 16384 bytes; stateless, GET /mcp -> 405",
     "receipt": {
@@ -210,7 +210,7 @@
       ],
       "receipt_shape": "{id: 'kt-xxxxxxxx', as_of: 'YYYY-MM-DD (Asia/Seoul)'}",
       "citation_format": "Korea Tools <tool> <as_of> <receipt.id> <source_page>",
-      "human_page": "every successful result (and outputSchema) carries human_page (the human-facing page URL with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool>); pass it to the human user and do not fetch it yourself (v0.8.13)",
+      "human_page": "every result (success, and error responses since v0.8.19) and outputSchema carries human_page (the human-facing page URL with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool>); korea_income_tax human_page follows mode: year_end -> /calc/year-end-tax/, comprehensive -> /calc/income-tax.html (v0.8.20); pass it to the human user and do not fetch it yourself (v0.8.13)",
       "stable_id": "same input returns the same receipt.id while data and rates are unchanged"
     },
     "input_conventions": {
@@ -257,7 +257,8 @@
       "korea_date_calc business_days takes either end_date or add_days (not both); end_date before start_date is an error; add_days in dday is ignored with a warning.",
       "Global Format Tools v0.1.23: status unsupported_country or not_applicable means valid_format is null (not judged) — never report such input as invalid; country_facts and postal_format_validate accept exact country names (case-insensitive, up to 40 chars; 'Korea' alone is ambiguous and hints at KR) and ISO numeric codes (410 -> KR, 840 -> US); postal_format_validate returns status unsupported_country with valid_format null, reason, hint and supported_country_codes when the country code is unknown, unsupported or ambiguous (e.g. ZZ, AB, XXX, ARG, North Korea, 999, 1, 12, 0, ABCD; 'Korea' -> country_code KOREA with a hint to use KR) instead of invalid_format (v0.1.19~v0.1.23); a country_code that is not ISO alpha-2, alpha-3, an exact country name or a 1-3 digit numeric code (e.g. 12345, 1234, A, U1, USA!, +1, 0410) returns unsupported_country with valid_format null (postal code not judged, v0.1.21+), except a calling code unique to one supported country resolves (+82 -> KR, so postal_format_validate country_code:+82 postal_code:06236 returns valid_format:true; +44 -> GB; shared +1 stays unsupported_country); business_days with country:KR returns unknown_argument whose error body redirects Korean-holiday queries to Korea Tools korea_holidays/korea_date_calc, and tool errors carry human_page (v0.1.23); phone rejects a national trunk leading 0 (Italy +39 exempt) and +1 numbers whose national part starts with 1; invalid digit-only postal codes add a string hint; business_days add_days:0 on a weekend adds warnings; email_format_validate checks syntax only, trims angle brackets from the domain (Park <a@b.com> -> domain b.com), returns domain:null when absent (outputSchema nullable) and cannot tell whether a mailbox exists or can receive mail; every response carries human_page (success v0.1.17, tool errors v0.1.23).",
       "v0.8.16 input checks: over-limit values are clamped with a warning (korea_deadlines limit<=50, korea_deadline_digest limit_per_bucket<=20, korea_benefit_match limit<=30, returned/has_more/next_offset/limit_clamped); korea_annual_leave omits unused_leave_pay_krw when it cannot be computed (pay_note kept); korea_holidays recomputes year from from/to with a warning; korea_car_tax warns on displacement_cc for ev; korea_lease_safety warns when deposit exceeds market price; a tools/call with no params returns a short missing_argument error.",
-      "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date."
+      "dependents counts total people including yourself (sole person=1, self+spouse=2) in korea_net_salary, korea_income_tax, korea_year_end_settlement and korea_grad_pay (also echoed in type-error messages); korea_holidays business-day count takes start_date/end_date.",
+      "korea_income_tax human_page follows mode: year_end -> https://tlschs10038.github.io/calc/year-end-tax/ (success and error responses), comprehensive -> https://tlschs10038.github.io/calc/income-tax.html (v0.8.20; mode omitted or invalid -> /calc/income-tax.html); every error response (all 26 tools) also carries structuredContent.human_page and content text human_page: <URL> with utm_source=mcp&utm_medium=ai_agent&utm_campaign=<tool> (v0.8.19)."
     ]
   },
   "companion_mcp": {
