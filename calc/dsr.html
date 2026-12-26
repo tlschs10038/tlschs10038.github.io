@@ -404,7 +404,7 @@
     set('out-review-rate', r.review.toFixed(2) + '%');
     set('out-monthly', won(r.monthly));
     set('out-cap40', won(income * 0.4));
-    set('out-existing', '−' + won(existing));
+    set('out-existing', existing > 0 ? '−' + won(existing) : won(0));
     set('out-avail', won(Math.max(0, r.avail40)));
     set('dt-stress', '스트레스 금리 가산 (' + regionLabel + ')');
     set('out-stress', '+' + r.add.toFixed(2) + '%p');
