@@ -81,6 +81,10 @@
     {
       "name": "출산·양육 지원금 총액 계산기",
       "url": "https://tlschs10038.github.io/calc/child-benefit.html"
+    },
+    {
+      "name": "DSR 대출한도 계산기",
+      "url": "https://tlschs10038.github.io/calc/dsr.html"
     }
   ],
   "mcp": {

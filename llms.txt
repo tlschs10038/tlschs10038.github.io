@@ -16,7 +16,7 @@
 
 ## 생활 계산기 (한국어 · /calc/)
 
-- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 23종.
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 24종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 4대보험·소득세를 반영한 월 실수령액과 이직 시 비교.
 - [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/): 회사 연말정산 환급·추가납부 계산. 총급여·카드·월세 기반 미리보기(/tax-refund/)와 다름.
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
@@ -28,6 +28,7 @@
 - [양도소득세 계산기](https://tlschs10038.github.io/calc/capital-gains-tax.html): 주택 양도 시 1세대1주택 비과세(12억원), 장기보유특별공제(최대 80%), 단기·다주택 중과세율과 지방소득세 계산. 2026년 양도분 기준.
 - [4대보험료 계산기](https://tlschs10038.github.io/calc/social-insurance.html): 월 보수로 국민연금·건강보험·장기요양·고용보험 근로자/사업주 부담 계산. 2026·2027년 요율, 직장가입자 기준.
 - [대출 이자](https://tlschs10038.github.io/calc/loan.html): 원리금균등·원금균등 월 납입액과 총이자 계산.
+- [DSR 대출한도 계산기](https://tlschs10038.github.io/calc/dsr.html): 연소득·기존대출 연간 원리금·금리·만기·지역·금리 유형으로 스트레스 DSR 반영 주담대 한도 역산. 은행 40%·2금융권 50% 비교, 수도권 스트레스 3.0%p·지방 0.75%p(2026년 하반기 현행값, 2027년 상반기 값은 12월 말 고시 예정이라 미확정). 연소득 5,000만원·4.5%·30년 변동이면 수도권 약 2억 3,836만원·지방 약 3억 182만원. LTV·정책한도·자체심사는 별도.
 - [예금·적금](https://tlschs10038.github.io/calc/savings.html): 예금·적금 만기 수령액과 세후 이자 계산.
 - [퇴직금](https://tlschs10038.github.io/calc/severance.html): 평균임금·근속기간으로 퇴직금 계산.
 - [시급·주휴수당](https://tlschs10038.github.io/calc/hourly.html): 최저임금·주휴수당 포함 알바 월급 환산.
