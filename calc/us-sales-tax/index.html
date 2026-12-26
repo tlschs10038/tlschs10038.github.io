@@ -29,6 +29,10 @@
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="US sales tax calculator — free browser tools">
 <meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="US Sales Tax Calculator — Add or Remove Tax">
+<meta name="twitter:description" content="Enter a price and tax rate to get the tax amount and total instantly, or reverse-calculate the pre-tax price from a total that already includes tax.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/og/tools.png">
+<meta name="twitter:image:alt" content="US sales tax calculator — free browser tools">
 <link rel="icon" href="../assets/img/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../assets/css/style.css">
 <script type="application/ld+json">
@@ -223,7 +227,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{bor
 <p>Usually not. Shelf and menu prices in the US are normally shown before tax, and sales tax is added at checkout. That is why the same item can cost different totals in different cities. If a total already includes tax, use the remove-tax mode above.</p>
 
 <h2>Related free tools</h2>
-<p><a href="../../tools/invoice-generator/">Invoice generator</a> — add a tax line to a PDF invoice · <a href="../../tools/freelance-rate/">Freelance rate calculator</a> · <a href="../../tools/subscription-audit/">Subscription cost calculator</a> — see what subscriptions cost after tax and over time · <a href="../../tools/compound-interest/">Compound interest calculator</a> · <a href="../../tools/mortgage-payoff/">Mortgage payoff calculator</a> · <a href="../../tools/kr-tax-refund/">Korea tax refund estimator</a> · <a href="../vat.html">VAT calculator</a> · <a href="../../tools/">All free browser tools</a> · <a href="../">All calculators</a></p>
+<p><a href="../../tools/invoice-generator/">Invoice generator</a> — add a tax line to a PDF invoice · <a href="../../tools/freelance-rate/">Freelance rate calculator</a> · <a href="../../tools/subscription-audit/">Subscription cost calculator</a> — see what subscriptions cost after tax and over time · <a href="../../tools/compound-interest/">Compound interest calculator</a> · <a href="../../tools/mortgage-payoff/">Mortgage payoff calculator</a> · <a href="../../tools/kr-tax-refund/">Korea tax refund estimator</a> · <a href="../../tools/">All free browser tools</a></p>
 </main>
 <script>
 (function(){
@@ -242,7 +246,7 @@ table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}th,td{bor
       totalC=preC+taxC;
     }else{
       totalC=Math.round(a*100);
-      preC=Math.round(totalC/(1+r/100));
+      preC=Math.round(totalC/(1+r/100)+1e-9);
       taxC=totalC-preC;
     }
     out.innerHTML='Pre-tax price: <strong>'+money(preC)+'</strong><br>Sales tax ('+r+'%): <strong>'+money(taxC)+'</strong><br>Total: <strong>'+money(totalC)+'</strong>';
