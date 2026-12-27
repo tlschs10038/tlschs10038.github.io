@@ -48,7 +48,7 @@ a{color:var(--accent)}
 <div>
 <button id="calc">계산하기</button>
 <button id="sample" class="sub">예시 넣기</button>
-<button id="copy" class="sub">결과 복사</button>
+<button id="copy" class="sub" aria-live="polite">결과 복사</button>
 </div>
 <p class="muted">결측치는 <code>-999</code>, <code>-9999</code>, <code>NaN</code>, 빈 칸으로 표시하면 그 행을 쌍으로 제외합니다(pairwise masking). 첫 줄이 제목(obs, sim 등)이면 자동으로 건너뜁니다.</p>
 </div>
@@ -148,9 +148,19 @@ document.getElementById('sample').addEventListener('click',function(){
 });
 document.getElementById('copy').addEventListener('click',function(){
   var btn=this;
-  if(lastText&&navigator.clipboard)navigator.clipboard.writeText(lastText).then(function(){
-    btn.textContent='복사됨'; setTimeout(function(){btn.textContent='결과 복사';},1500);
-  });
+  function done(){ btn.textContent='복사됨'; setTimeout(function(){btn.textContent='결과 복사';},1500); }
+  function fallback(){
+    var ta=document.createElement('textarea'); ta.value=lastText; ta.setAttribute('readonly','');
+    ta.style.position='fixed'; ta.style.left='-9999px';
+    document.body.appendChild(ta); ta.select();
+    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
+    document.body.removeChild(ta);
+    if(ok) done();
+    else { btn.textContent='복사 실패 — 직접 선택해 주세요'; setTimeout(function(){btn.textContent='결과 복사';},2200); }
+  }
+  if(!lastText){ btn.textContent='먼저 계산하세요'; setTimeout(function(){btn.textContent='결과 복사';},1500); return; }
+  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done).catch(fallback);
+  else fallback();
 });
 var ta=document.getElementById('data');
 ta.addEventListener('dragover',function(e){e.preventDefault();ta.classList.add('drop');});
