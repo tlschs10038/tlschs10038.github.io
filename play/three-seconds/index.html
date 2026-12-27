@@ -8,7 +8,7 @@
 <style>body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;background:#fbf9f4;color:#191813;line-height:1.7}main{max-width:760px;margin:auto;padding:24px 20px 60px}button,input{font:inherit;padding:14px;border-radius:12px;border:1px solid #c9c2ae}button{background:#14573f;color:#fff;border:0;cursor:pointer;min-height:52px}.big{font-size:64px;font-weight:800;text-align:center;margin:24px 0;font-variant-numeric:tabular-nums}.card{background:#fff;border:1px solid #e2dccd;border-radius:16px;padding:20px;margin:16px 0}a{color:#14573f}@media(prefers-color-scheme:dark){body{background:#151512;color:#ece8dc}.card{background:#1e1e19;border-color:#333}}</style><script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "3.000초에 멈춰라", "url": "https://tlschs10038.github.io/play/three-seconds/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "시작 버튼을 누르고 정확히 3.000초에 멈추는 무료 원버튼 타이머 게임. 오차를 밀리초로 채점합니다."}
 </script>
-<style>.guide-section{max-width:820px;margin:36px auto;padding:22px;border:1px solid rgba(127,127,127,.35);border-radius:14px;line-height:1.75}.guide-section h2{margin-top:0}.guide-section h3{margin-bottom:.4em}.guide-section p{margin:.6em 0}</style></head><body><main>
+</head><body><main>
 <h1>3.000초에 멈춰라</h1>
 <p>규칙은 하나입니다. 시작을 누르고, 마음속으로 셋을 세어 정확히 <strong>3.000초</strong>에 멈추세요. 화면의 숫자는 1초가 지나면 사라지므로, 나머지는 감각으로 버텨야 합니다. 오차는 밀리초(ms) 단위로 채점됩니다. 100ms 안쪽이면 훌륭하고, 30ms 안쪽이면 자랑해도 됩니다.</p>
 <div class="card"><div class="big" id="disp">3.000</div>
@@ -36,7 +36,7 @@ best=best===null?err:Math.min(best,err);share.hidden=false;share.onclick=async()
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();btn.click()}});
 </script><p><a href="/play/">← 게임 아케이드로</a> · <a href="/privacy.html">개인정보처리방침</a></p>
 <p>일부 시각 요소와 글 초안은 AI 도구를 활용해 만들었으며, 게시 전에 내용을 검수했습니다. 입력값은 서버로 전송·저장되지 않습니다.</p>
-<section class="guide-section" aria-labelledby="three-seconds-guide-title">
+<section aria-labelledby="three-seconds-guide-title">
   <h2 id="three-seconds-guide-title">3.000초에 가까워지는 연습법</h2>
   <p>이 게임은 시작 버튼을 누른 뒤 정확히 3.000초가 되는 순간 멈추는 원버튼 타이머 게임입니다. 처음 1초는 숫자가 보이지만 그 뒤에는 화면이 비어, 남은 2초를 몸의 감각으로 버텨야 합니다. 결과는 밀리초 단위 오차로 표시됩니다. 예를 들어 2.880초에 멈췄다면 120ms 이른 것이고, 3.045초에 멈췄다면 45ms 늦은 것입니다. 한 판의 기록보다 중요한 것은 오차가 어느 쪽으로 쏠리는지입니다. 계속 이르게 멈춘다면 마음속 박자가 실제보다 빠른 것이고, 계속 늦는다면 손가락이 결심보다 늦게 움직이는 것입니다.</p>
   <h3>다섯 판을 한 세트로 재세요</h3>
