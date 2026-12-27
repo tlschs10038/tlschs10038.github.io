@@ -8,24 +8,24 @@
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
 <title>수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS (CSV, 브라우저 계산)</title>
-<meta name="description" content="관측값·모의값 CSV를 붙여넣거나 끌어다 놓으면 NSE, KGE(Gupta 2009), RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음, 결측치(-999·NaN) pairwise 제외, 유효 n 표시.">
+<meta name="description" content="관측값·모의값 CSV를 붙여넣거나 끌어다 놓으면 NSE, KGE(Gupta 2009), RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음, 결측치(-999·-9999·NaN) pairwise 제외, 유효 n 표시.">
 <link rel="canonical" href="https://tlschs10038.github.io/tools/hydro-metrics.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS">
 <meta property="og:description" content="CSV를 넣으면 수문 모형 성능 지표를 브라우저에서 바로 계산합니다. 파일은 서버로 전송되지 않습니다.">
 <meta property="og:url" content="https://tlschs10038.github.io/tools/hydro-metrics.html">
 <style>
-:root{--bg:#fbf9f4;--card:#fff;--text:#1c1a17;--muted:#6b655c;--line:#e6e0d4;--accent:#0b6e99}
-@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#211e1a;--text:#f2ede4;--muted:#a89f92;--line:#3a352e;--accent:#5ec2e8}}
+:root{--bg:#fbf9f4;--card:#fff;--text:#1c1a17;--muted:#6b655c;--line:#e6e0d4;--accent:#0b6e99;--on-accent:#fff;--warn:#b45309}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#211e1a;--text:#f2ede4;--muted:#a89f92;--line:#3a352e;--accent:#5ec2e8;--on-accent:#0b1c24;--warn:#f5b453}}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
 main{max-width:860px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;line-height:1.3}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
 textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
 textarea.drop{outline:3px dashed var(--accent)}
-button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin:8px 8px 0 0}
+button{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin:8px 8px 0 0}
 button.sub{background:transparent;color:var(--accent);border:1px solid var(--accent)}
 table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}td.v{font-family:ui-monospace,monospace;text-align:right}
-.muted{color:var(--muted);font-size:.92rem}.warn{color:#b45309}canvas{width:100%;height:220px}
+.muted{color:var(--muted);font-size:.92rem}.warn{color:var(--warn)}canvas{width:100%;height:220px}
 a{color:var(--accent)}
 </style>
 <script type="application/ld+json">
@@ -46,7 +46,7 @@ a{color:var(--accent)}
 <button id="sample" class="sub">예시 넣기</button>
 <button id="copy" class="sub">결과 복사</button>
 </div>
-<p class="muted">결측치는 <code>-999</code>, <code>NaN</code>, 빈 칸으로 표시하면 그 행을 쌍으로 제외합니다(pairwise masking). 첫 줄이 제목(obs, sim 등)이면 자동으로 건너뜁니다.</p>
+<p class="muted">결측치는 <code>-999</code>, <code>-9999</code>, <code>NaN</code>, 빈 칸으로 표시하면 그 행을 쌍으로 제외합니다(pairwise masking). 첫 줄이 제목(obs, sim 등)이면 자동으로 건너뜁니다.</p>
 </div>
 
 <div class="card" id="resultCard" hidden>
@@ -72,18 +72,19 @@ a{color:var(--accent)}
 </main>
 <script>
 function parseData(text){
-  var pairs=[],skipped=0,total=0;
+  var pairs=[],series=[],skipped=0,total=0,first=true;
   text.split(/\r?\n/).forEach(function(line){
     line=line.trim(); if(!line)return;
     var parts=line.split(/[,\t; ]+/).filter(function(s){return s!=='';});
-    if(parts.length<2){skipped++;return;}
+    var isFirst=first; first=false;
+    if(parts.length<2){skipped++;series.push(null);return;}
     var a=Number(parts[0]),b=Number(parts[1]);
-    if(!isFinite(a)||!isFinite(b)){ if(total===0&&pairs.length===0){return;} skipped++; return; }
+    if(!isFinite(a)||!isFinite(b)){ if(isFirst){return;} skipped++; series.push(null); return; }
     total++;
-    if(a===-999||b===-999){skipped++;return;}
-    pairs.push([a,b]);
+    if(a===-999||b===-999||a===-9999||b===-9999){skipped++;series.push(null);return;}
+    pairs.push([a,b]); series.push([a,b]);
   });
-  return {pairs:pairs,skipped:skipped,total:total};
+  return {pairs:pairs,series:series,skipped:skipped,total:total};
 }
 function mean(xs){return xs.reduce(function(s,x){return s+x;},0)/xs.length;}
 function metrics(pairs){
@@ -105,16 +106,22 @@ function metrics(pairs){
   out.warns=warns; return out;
 }
 function fmt(x){return x===null||x===undefined?'N/A':(Math.round(x*10000)/10000).toString();}
-function draw(pairs){
+function draw(series){
   var c=document.getElementById('chart'),ctx=c.getContext('2d');
   ctx.clearRect(0,0,c.width,c.height);
-  var vals=[];pairs.forEach(function(p){vals.push(p[0],p[1]);});
+  var vals=[];series.forEach(function(p){if(p)vals.push(p[0],p[1]);});
+  if(!vals.length)return;
   var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); if(mx===mn){mx=mn+1;}
-  function X(i){return 10+i*(c.width-20)/Math.max(1,pairs.length-1);}
+  function X(i){return 10+i*(c.width-20)/Math.max(1,series.length-1);}
   function Y(v){return c.height-15-(v-mn)*(c.height-30)/(mx-mn);}
   [[0,'#0b6e99'],[1,'#e07b24']].forEach(function(cfg){
     ctx.strokeStyle=cfg[1];ctx.lineWidth=2;ctx.beginPath();
-    pairs.forEach(function(p,i){var x=X(i),y=Y(p[cfg[0]]); if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+    var pen=false;
+    series.forEach(function(p,i){
+      if(!p){pen=false;return;}
+      var x=X(i),y=Y(p[cfg[0]]);
+      if(!pen){ctx.moveTo(x,y);pen=true;}else ctx.lineTo(x,y);
+    });
     ctx.stroke();
   });
 }
@@ -128,7 +135,7 @@ function run(){
   document.getElementById('rows').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="v">'+fmt(r[1])+'</td></tr>';}).join('');
   document.getElementById('warns').textContent=(m.warns||[]).join(' ');
   lastText='n='+m.n+'\n'+rows.map(function(r){return r[0]+': '+fmt(r[1]);}).join('\n');
-  if(parsed.pairs.length>1)draw(parsed.pairs);
+  if(parsed.pairs.length>1)draw(parsed.series);
 }
 document.getElementById('calc').addEventListener('click',run);
 document.getElementById('sample').addEventListener('click',function(){
@@ -136,7 +143,10 @@ document.getElementById('sample').addEventListener('click',function(){
   run();
 });
 document.getElementById('copy').addEventListener('click',function(){
-  if(lastText&&navigator.clipboard)navigator.clipboard.writeText(lastText);
+  var btn=this;
+  if(lastText&&navigator.clipboard)navigator.clipboard.writeText(lastText).then(function(){
+    btn.textContent='복사됨'; setTimeout(function(){btn.textContent='결과 복사';},1500);
+  });
 });
 var ta=document.getElementById('data');
 ta.addEventListener('dragover',function(e){e.preventDefault();ta.classList.add('drop');});
