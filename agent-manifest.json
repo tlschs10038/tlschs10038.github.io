@@ -1,8 +1,8 @@
 {
-  "name": "Life Tools & Deadlines",
+  "name": "LifeCalc Notes (생활계산 노트)",
   "url": "https://tlschs10038.github.io/",
   "description": "Free no-login Korean calculators, benefit finders, deadline lists, plus MCP servers for AI agents.",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "site_index": "https://tlschs10038.github.io/site.json",

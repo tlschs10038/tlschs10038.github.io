@@ -1064,3 +1064,13 @@ table.data.schedule td:last-child { width: 27%; }
 .hubbar a { min-height: 36px; display: flex; align-items: center; }
 input[type="range"] { min-height: 32px; }
 
+
+/* 기준 확인 출처 줄 */
+.source-line {
+  max-width: 820px;
+  margin: 14px 0 0;
+  font-size: 0.78rem;
+  line-height: 1.6;
+  color: var(--muted, #6b6656);
+}
+.source-line a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
