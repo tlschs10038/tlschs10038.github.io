@@ -93,6 +93,30 @@
     {
       "name": "건강보험 피부양자 자격 판정기",
       "url": "https://tlschs10038.github.io/calc/health-dependent.html"
+    },
+    {
+      "name": "처음 쓰는 사람 가이드",
+      "url": "https://tlschs10038.github.io/guides/"
+    },
+    {
+      "name": "연말정산 준비 가이드",
+      "url": "https://tlschs10038.github.io/guides/year-end-tax-guide/"
+    },
+    {
+      "name": "급여 실수령액 읽는 법",
+      "url": "https://tlschs10038.github.io/guides/salary-guide/"
+    },
+    {
+      "name": "지원금 자격 확인 순서",
+      "url": "https://tlschs10038.github.io/guides/benefits-guide/"
+    },
+    {
+      "name": "공모전 요강 권리 확인법",
+      "url": "https://tlschs10038.github.io/guides/contest-rights-guide/"
+    },
+    {
+      "name": "이용약관",
+      "url": "https://tlschs10038.github.io/terms.html"
     }
   ],
   "mcp": {
