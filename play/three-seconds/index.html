@@ -8,7 +8,7 @@
 <style>body{font-family:-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;margin:0;background:#fbf9f4;color:#191813;line-height:1.7}main{max-width:760px;margin:auto;padding:24px 20px 60px}button,input{font:inherit;padding:14px;border-radius:12px;border:1px solid #c9c2ae}button{background:#14573f;color:#fff;border:0;cursor:pointer;min-height:52px}.big{font-size:64px;font-weight:800;text-align:center;margin:24px 0;font-variant-numeric:tabular-nums}.card{background:#fff;border:1px solid #e2dccd;border-radius:16px;padding:20px;margin:16px 0}a{color:#14573f}@media(prefers-color-scheme:dark){body{background:#151512;color:#ece8dc}.card{background:#1e1e19;border-color:#333}}</style><script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "3.000초에 멈춰라", "url": "https://tlschs10038.github.io/play/three-seconds/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "시작 버튼을 누르고 정확히 3.000초에 멈추는 무료 원버튼 타이머 게임. 오차를 밀리초로 채점합니다."}
 </script>
-</head><body><main>
+<style>.guide-section{max-width:820px;margin:36px auto;padding:22px;border:1px solid rgba(127,127,127,.35);border-radius:14px;line-height:1.75}.guide-section h2{margin-top:0}.guide-section h3{margin-bottom:.4em}.guide-section p{margin:.6em 0}</style></head><body><main>
 <h1>3.000초에 멈춰라</h1>
 <p>규칙은 하나입니다. 시작을 누르고, 마음속으로 셋을 세어 정확히 <strong>3.000초</strong>에 멈추세요. 화면의 숫자는 1초가 지나면 사라지므로, 나머지는 감각으로 버텨야 합니다. 오차는 밀리초(ms) 단위로 채점됩니다. 100ms 안쪽이면 훌륭하고, 30ms 안쪽이면 자랑해도 됩니다.</p>
 <div class="card"><div class="big" id="disp">3.000</div>
@@ -36,4 +36,18 @@ best=best===null?err:Math.min(best,err);share.hidden=false;share.onclick=async()
 addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();btn.click()}});
 </script><p><a href="/play/">← 게임 아케이드로</a> · <a href="/privacy.html">개인정보처리방침</a></p>
 <p>일부 시각 요소와 글 초안은 AI 도구를 활용해 만들었으며, 게시 전에 내용을 검수했습니다. 입력값은 서버로 전송·저장되지 않습니다.</p>
+<section class="guide-section" aria-labelledby="three-seconds-guide-title">
+  <h2 id="three-seconds-guide-title">3.000초에 가까워지는 연습법</h2>
+  <p>이 게임은 시작 버튼을 누른 뒤 정확히 3.000초가 되는 순간 멈추는 원버튼 타이머 게임입니다. 처음 1초는 숫자가 보이지만 그 뒤에는 화면이 비어, 남은 2초를 몸의 감각으로 버텨야 합니다. 결과는 밀리초 단위 오차로 표시됩니다. 예를 들어 2.880초에 멈췄다면 120ms 이른 것이고, 3.045초에 멈췄다면 45ms 늦은 것입니다. 한 판의 기록보다 중요한 것은 오차가 어느 쪽으로 쏠리는지입니다. 계속 이르게 멈춘다면 마음속 박자가 실제보다 빠른 것이고, 계속 늦는다면 손가락이 결심보다 늦게 움직이는 것입니다.</p>
+  <h3>다섯 판을 한 세트로 재세요</h3>
+  <p>한 판 기록은 우연의 비중이 큽니다. 다섯 판을 연속으로 하고 오차의 방향을 적어 보세요. 예를 들어 −80, −60, −110, −40, −70ms처럼 전부 이른 쪽이면, 다음 세트에서는 의식적으로 반 박자 늦게 누르는 것만으로 기록이 크게 좋아집니다. 반대로 이른 판과 늦은 판이 번갈아 나오면 박자 자체가 흔들리는 것이므로, 세는 방식을 고정하는 편이 낫습니다. 「하나, 둘, 셋」을 일정한 간격으로 세거나, 호흡 한 번의 길이에 3초를 맞추는 식으로 자기만의 기준을 만들면 흔들림이 줄어듭니다.</p>
+  <h3>기기와 환경도 기록에 영향을 줍니다</h3>
+  <p>터치 화면과 마우스, 스페이스바는 입력이 등록되는 속도가 조금씩 다릅니다. 같은 사람이 같은 감각으로 눌러도 기기가 바뀌면 오차가 달라질 수 있습니다. 그래서 도전 링크로 친구와 겨룰 때는 같은 기기에서 번갈아 하는 편이 공정하고, 기록을 비교할 때도 입력 방식을 맞춰 두는 것이 좋습니다. 또 이 게임의 수치는 오락용 참고값입니다. 반응속도나 시간 감각을 과학적으로 측정하는 검사가 아니므로, 기록이 나쁘다고 해서 실제 능력이 부족하다는 뜻은 아닙니다.</p>
+  <h3>도전 링크로 겨루는 법</h3>
+  <p>판이 끝나면 내 오차 기록이 담긴 도전 링크를 복사할 수 있습니다. 링크를 받은 사람은 그 기록보다 작은 오차를 만드는 것이 목표가 됩니다. 이름이나 개인정보는 링크에 들어가지 않으므로, 단체 채팅방에 올려 여럿이 같은 기록에 도전하는 방식으로도 쓸 수 있습니다. 다만 링크에 담긴 것은 오차 숫자뿐이라, 누가 언제 세운 기록인지는 표시되지 않습니다. 순위를 매기고 싶다면 각자 결과 화면을 캡처해 공유하는 편이 확실합니다.</p>
+  <h3>자주 묻는 질문</h3>
+  <p><strong>숫자가 왜 중간에 사라지나요?</strong> 끝까지 숫자를 보면 눈으로 보고 누르는 반응속도 게임이 되기 때문입니다. 이 게임은 보이지 않는 시간을 몸으로 재는 감각을 시험합니다.</p>
+  <p><strong>기록이 서버에 저장되나요?</strong> 아닙니다. 도전 링크를 만들 때만 오차 숫자가 주소에 담기고, 그 외 기록은 저장되지 않습니다.</p>
+  <p><strong>어떤 오차면 잘한 건가요?</strong> 100ms 안쪽이면 훌륭하고, 30ms 안쪽이면 자랑해도 되는 수준입니다. 다만 기기마다 입력 속도가 달라 절대 기준은 아닙니다.</p>
+</section>
 </main></body></html>

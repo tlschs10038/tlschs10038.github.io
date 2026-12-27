@@ -153,7 +153,7 @@
 
 - [사이트 소개·문의](https://tlschs10038.github.io/about.html)
 - [문의](https://tlschs10038.github.io/contact.html) · [개인정보처리방침](https://tlschs10038.github.io/privacy.html)
-- [계산기 방침](https://tlschs10038.github.io/calc/privacy.html) · [도구 방침](https://tlschs10038.github.io/tools/privacy.html) · [게임 방침](https://tlschs10038.github.io/play/privacy.html)
+- [개인정보처리방침](https://tlschs10038.github.io/privacy.html) · [도구 방침](https://tlschs10038.github.io/tools/privacy.html) · [게임 방침](https://tlschs10038.github.io/play/privacy.html)
 - [이용약관(계산기)](https://tlschs10038.github.io/calc/terms.html) · [도구](https://tlschs10038.github.io/tools/contact.html)
 - [사이트맵](https://tlschs10038.github.io/sitemap.xml)
 
@@ -165,3 +165,6 @@
 - 광고는 Google AdSense로 표시하며, 광고임을 화면에 적는다. 광고는 입력 폼이나 결과 영역 안에 넣지 않는다.
 - 계정·로그인이 없고, 사용자가 입력한 값과 파일은 서버로 전송되지 않는다. 서버는 GitHub Pages가 접속 기록을 남기는 것 외에 이 사이트가 운영하는 수집이 없다.
 - 인용할 때는 항목의 확인일(마지막 확인일)을 함께 밝히는 것을 권한다.
+
+- [처음 쓰는 사람 가이드](https://tlschs10038.github.io/guides/): 연말정산·실수령액·지원금 자격·공모전 권리 확인 순서
+- [이용약관](https://tlschs10038.github.io/terms.html)
