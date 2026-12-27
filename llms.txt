@@ -144,6 +144,8 @@
 - 게임 기록은 그 기기의 브라우저 저장소에만 남는다([게임 방침](https://tlschs10038.github.io/play/privacy.html)).
 - [데일리 아케이드](https://tlschs10038.github.io/Game/): 매일 자정 새 판이 열리는 무료 게임 5종. 숫자 퍼즐(2048), 반응속도, 패턴 기억력, 숫자야구, 시대 빙의 스토리 ‘살아본 적 없는 오늘’.
 
+- [수문 지표 계산기](https://tlschs10038.github.io/tools/hydro-metrics.html): 관측·모의 CSV로 NSE·KGE(Gupta 2009)·RMSE·MAE·Pearson r²·PBIAS 계산, 브라우저 로컬 연산·서버 업로드 없음, 결측 pairwise 제외.
+
 ## 실험
 
 - [Binlint](https://tlschs10038.github.io/binlint/): 사진 한 장으로 쓰레기 분리배출 품목을 판별하는 브라우저 실험(CLIP 계열 비전 모델, 기기 안에서 실행).

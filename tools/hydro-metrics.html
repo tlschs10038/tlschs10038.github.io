@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1HFLSVLFFR');</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
+<title>수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS (CSV, 브라우저 계산)</title>
+<meta name="description" content="관측값·모의값 CSV를 붙여넣거나 끌어다 놓으면 NSE, KGE(Gupta 2009), RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음, 결측치(-999·NaN) pairwise 제외, 유효 n 표시.">
+<link rel="canonical" href="https://tlschs10038.github.io/tools/hydro-metrics.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS">
+<meta property="og:description" content="CSV를 넣으면 수문 모형 성능 지표를 브라우저에서 바로 계산합니다. 파일은 서버로 전송되지 않습니다.">
+<meta property="og:url" content="https://tlschs10038.github.io/tools/hydro-metrics.html">
+<style>
+:root{--bg:#fbf9f4;--card:#fff;--text:#1c1a17;--muted:#6b655c;--line:#e6e0d4;--accent:#0b6e99}
+@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#211e1a;--text:#f2ede4;--muted:#a89f92;--line:#3a352e;--accent:#5ec2e8}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+main{max-width:860px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;line-height:1.3}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
+textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
+textarea.drop{outline:3px dashed var(--accent)}
+button{background:var(--accent);color:#fff;border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin:8px 8px 0 0}
+button.sub{background:transparent;color:var(--accent);border:1px solid var(--accent)}
+table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}td.v{font-family:ui-monospace,monospace;text-align:right}
+.muted{color:var(--muted);font-size:.92rem}.warn{color:#b45309}canvas{width:100%;height:220px}
+a{color:var(--accent)}
+</style>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"수문 지표 계산기","url":"https://tlschs10038.github.io/tools/hydro-metrics.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"관측값·모의값 CSV로 NSE, KGE, RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음."}
+</script>
+</head>
+<body>
+<main>
+<p class="muted"><a href="./">도구 모음</a> · <a href="../">홈</a></p>
+<h1>수문 지표 계산기 <span class="muted">NSE · KGE · RMSE · R² · PBIAS</span></h1>
+<p>관측값(observed)과 모의값(simulated) 두 열을 넣으면 수문 모형 성능 지표를 바로 계산합니다. <strong>파일과 입력값은 서버로 전송되지 않고 브라우저 안에서만 계산됩니다.</strong> (Nothing you enter is uploaded — all computation runs locally in your browser.)</p>
+
+<div class="card">
+<label for="data"><strong>데이터 입력</strong> — 한 줄에 <code>관측값, 모의값</code> (쉼표·탭·공백 구분, CSV 파일 끌어다 놓기 가능)</label>
+<textarea id="data" placeholder="obs,sim&#10;10,9&#10;20,22&#10;30,28"></textarea>
+<div>
+<button id="calc">계산하기</button>
+<button id="sample" class="sub">예시 넣기</button>
+<button id="copy" class="sub">결과 복사</button>
+</div>
+<p class="muted">결측치는 <code>-999</code>, <code>NaN</code>, 빈 칸으로 표시하면 그 행을 쌍으로 제외합니다(pairwise masking). 첫 줄이 제목(obs, sim 등)이면 자동으로 건너뜁니다.</p>
+</div>
+
+<div class="card" id="resultCard" hidden>
+<h2>결과</h2>
+<p id="summary" class="muted"></p>
+<table><tbody id="rows"></tbody></table>
+<p id="warns" class="warn"></p>
+<canvas id="chart" width="800" height="220" aria-label="관측값과 모의값 시계열 그래프"></canvas>
+<p class="muted">파란 선: 관측값 · 주황 선: 모의값 (결측 구간은 끊어 표시)</p>
+</div>
+
+<div class="card">
+<h2>지표 정의</h2>
+<ul>
+<li><strong>NSE</strong> (Nash–Sutcliffe): 1 − Σ(obs−sim)² / Σ(obs−mean(obs))². 1에 가까울수록 좋고, 0이면 관측 평균과 같은 수준, 음수면 평균보다 못합니다. 관측 분산이 0이면 N/A입니다.</li>
+<li><strong>KGE</strong> (Kling–Gupta, Gupta et al. 2009): 1 − √[(r−1)² + (σ<sub>sim</sub>/σ<sub>obs</sub>−1)² + (mean(sim)/mean(obs)−1)²]. 표준편차는 관측·모의 모두 같은 ddof를 쓰므로 비율에서 ddof 선택이 상쇄됩니다. KGE′(2012, 변동계수비 사용)와는 다른 정의입니다.</li>
+<li><strong>RMSE / MAE</strong>: 오차(sim−obs)의 제곱평균제곱근 / 절댓값 평균. 입력과 같은 단위입니다.</li>
+<li><strong>Pearson r²</strong>: 피어슨 상관계수의 제곱. 편향이 있어도 높을 수 있어 NSE와 함께 보세요.</li>
+<li><strong>PBIAS</strong>: 100 × Σ(sim−obs) / Σ(obs). <strong>양수면 과대모의, 음수면 과소모의</strong>입니다(일부 문헌은 부호가 반대이니 주의).</li>
+</ul>
+<p class="muted">유효 쌍이 2개 미만이거나 관측 평균·분산이 0인 지표는 N/A로 표시하고 원인을 함께 적습니다. 계산 결과는 참고값이며, 모형 채택·설계 판단은 원자료와 함께 검토하세요.</p>
+</div>
+</main>
+<script>
+function parseData(text){
+  var pairs=[],skipped=0,total=0;
+  text.split(/\r?\n/).forEach(function(line){
+    line=line.trim(); if(!line)return;
+    var parts=line.split(/[,\t; ]+/).filter(function(s){return s!=='';});
+    if(parts.length<2){skipped++;return;}
+    var a=Number(parts[0]),b=Number(parts[1]);
+    if(!isFinite(a)||!isFinite(b)){ if(total===0&&pairs.length===0){return;} skipped++; return; }
+    total++;
+    if(a===-999||b===-999){skipped++;return;}
+    pairs.push([a,b]);
+  });
+  return {pairs:pairs,skipped:skipped,total:total};
+}
+function mean(xs){return xs.reduce(function(s,x){return s+x;},0)/xs.length;}
+function metrics(pairs){
+  var n=pairs.length,warns=[];
+  var obs=pairs.map(function(p){return p[0];}),sim=pairs.map(function(p){return p[1];});
+  var out={n:n};
+  if(n<2){warns.push('유효 쌍이 2개 미만이라 지표를 계산할 수 없습니다.');out.warns=warns;return out;}
+  var mo=mean(obs),ms=mean(sim);
+  var sse=0,sst=0,sae=0,sbias=0,cov=0,vo=0,vs=0;
+  for(var i=0;i<n;i++){var e=sim[i]-obs[i];sse+=e*e;sae+=Math.abs(e);sbias+=e;sst+=(obs[i]-mo)*(obs[i]-mo);cov+=(obs[i]-mo)*(sim[i]-ms);vo+=(obs[i]-mo)*(obs[i]-mo);vs+=(sim[i]-ms)*(sim[i]-ms);}
+  out.meanObs=mo;out.meanSim=ms;out.rmse=Math.sqrt(sse/n);out.mae=sae/n;out.bias=sbias/n;
+  out.nse = sst>0 ? 1-sse/sst : null; if(sst===0)warns.push('관측 분산이 0이라 NSE는 N/A입니다.');
+  var r = (vo>0&&vs>0) ? cov/Math.sqrt(vo*vs) : null;
+  out.r=r; out.r2 = r===null?null:r*r; if(r===null)warns.push('관측 또는 모의 분산이 0이라 r·r²·KGE는 N/A입니다.');
+  out.kge = (r!==null&&mo!==0) ? 1-Math.sqrt(Math.pow(r-1,2)+Math.pow(Math.sqrt(vs/vo)-1,2)+Math.pow(ms/mo-1,2)) : null;
+  if(mo===0)warns.push('관측 평균이 0이라 KGE·PBIAS는 N/A입니다.');
+  var so=obs.reduce(function(s,x){return s+x;},0);
+  out.pbias = so!==0 ? 100*sbias/so : null;
+  out.warns=warns; return out;
+}
+function fmt(x){return x===null||x===undefined?'N/A':(Math.round(x*10000)/10000).toString();}
+function draw(pairs){
+  var c=document.getElementById('chart'),ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+  var vals=[];pairs.forEach(function(p){vals.push(p[0],p[1]);});
+  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); if(mx===mn){mx=mn+1;}
+  function X(i){return 10+i*(c.width-20)/Math.max(1,pairs.length-1);}
+  function Y(v){return c.height-15-(v-mn)*(c.height-30)/(mx-mn);}
+  [[0,'#0b6e99'],[1,'#e07b24']].forEach(function(cfg){
+    ctx.strokeStyle=cfg[1];ctx.lineWidth=2;ctx.beginPath();
+    pairs.forEach(function(p,i){var x=X(i),y=Y(p[cfg[0]]); if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);});
+    ctx.stroke();
+  });
+}
+var lastText='';
+function run(){
+  var parsed=parseData(document.getElementById('data').value);
+  var m=metrics(parsed.pairs);
+  var card=document.getElementById('resultCard');card.hidden=false;
+  document.getElementById('summary').textContent='유효 쌍 n='+m.n+' · 제외된 행 '+parsed.skipped+'개 (결측·형식 오류)';
+  var rows=[['NSE',m.nse],['KGE (Gupta 2009)',m.kge],['RMSE',m.rmse],['MAE',m.mae],['Pearson r',m.r],['Pearson r²',m.r2],['PBIAS (%) — 양수=과대, 음수=과소',m.pbias],['Bias (mean sim−obs)',m.bias],['관측 평균',m.meanObs],['모의 평균',m.meanSim]];
+  document.getElementById('rows').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="v">'+fmt(r[1])+'</td></tr>';}).join('');
+  document.getElementById('warns').textContent=(m.warns||[]).join(' ');
+  lastText='n='+m.n+'\n'+rows.map(function(r){return r[0]+': '+fmt(r[1]);}).join('\n');
+  if(parsed.pairs.length>1)draw(parsed.pairs);
+}
+document.getElementById('calc').addEventListener('click',run);
+document.getElementById('sample').addEventListener('click',function(){
+  document.getElementById('data').value='obs,sim\n10,9\n20,22\n30,28\n40,41\n50,-999\n60,57\n70,73\n80,78';
+  run();
+});
+document.getElementById('copy').addEventListener('click',function(){
+  if(lastText&&navigator.clipboard)navigator.clipboard.writeText(lastText);
+});
+var ta=document.getElementById('data');
+ta.addEventListener('dragover',function(e){e.preventDefault();ta.classList.add('drop');});
+ta.addEventListener('dragleave',function(){ta.classList.remove('drop');});
+ta.addEventListener('drop',function(e){
+  e.preventDefault();ta.classList.remove('drop');
+  var f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(!f)return;
+  var reader=new FileReader();
+  reader.onload=function(){ta.value=String(reader.result);run();};
+  reader.readAsText(f);
+});
+</script>
+</body>
+</html>
