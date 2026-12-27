@@ -38,7 +38,7 @@
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
-<nav class="hubbar" aria-label="사이트 전체 이동"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> tlschs10038 전체 도구·달력</a></nav>
+<nav class="hubbar" aria-label="사이트 전체 이동"><a href="/"><span class="hubbar-arrow" aria-hidden="true">←</span> 생활계산 노트 전체 도구·달력</a></nav>
 <header class="site-header"><div class="head-inner">
 <a class="brand" href="index.html" aria-label="생활 계산기 홈"><span>생활 <b>계산기</b></span></a>
 <nav class="site-nav" aria-label="계산기 목록">
@@ -123,7 +123,7 @@
 
 <section class="section" id="annual-prepay" aria-labelledby="annual-prepay-title"><div class="section-head"><h2 id="annual-prepay-title">자동차세 연납하면 얼마나 아낄까? (2027년 1월)</h2></div>
 <p>연납 공제율은 5%지만 1년 전체가 아니라 남은 기간에만 적용됩니다. 1월(1/16~1/31, 2027년은 2/1까지)에 내면 2~12월분(334일)에 5%가 적용돼 연세액의 약 <strong>4.58%</strong>가 줄어듭니다. 예: 연세액 519,480원이면 공제 약 23,768원, 납부액 약 495,712원. 3월·6월·9월 연납 공제도 아래에서 계산할 수 있습니다.</p>
-<label>연세액(지방교육세 포함, 원) <input id="ap-tax" type="number" min="0" inputmode="numeric" placeholder="519480"></label>
+<label>연세액(지방교육세 포함, 원) <input id="ap-tax" type="number" min="0" inputmode="numeric" value="519480"></label>
 <label>신청월 <select id="ap-month"><option>1</option><option>3</option><option>6</option><option>9</option></select>월</label>
 <button id="ap-btn" type="button">연납 공제 계산</button>
 <p id="ap-out" aria-live="polite"></p>
@@ -186,7 +186,7 @@ document.getElementById('ap-btn').addEventListener('click',function(){
 <a href="income-tax.html">종합소득세 계산기</a> · <a href="year-end-tax/">연말정산 환급액 미리보기</a> · <a href="salary-net/">연봉 실수령액 계산기</a> · <a href="loan.html">대출 이자 계산기</a> · <a href="jeonse.html">전월세 전환율 계산기</a>
 </p></div></section>
 
-<section class="legal" aria-labelledby="legal-h"><h2 id="legal-h">안내</h2>
+<p class="source-line">제가 기준을 확인한 곳: <a href="https://www.wetax.go.kr" target="_blank" rel="noopener">위택스</a> · <a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></p><section class="legal" aria-labelledby="legal-h"><h2 id="legal-h">안내</h2>
 <p>이 페이지는 비공식 참고용 모의계산입니다. 세율은 지방세법 제127조·제128조·제151조 기준이며, 지자체 조례에 따라 다를 수 있고 법령 개정에 따라 달라질 수 있습니다. 입력값은 브라우저 안에서만 계산되고 서버로 전송되지 않습니다. 실제 고지 금액과 연납 신청은 위택스 안내를 확인하세요.</p></section>
 </div>
 </main>
