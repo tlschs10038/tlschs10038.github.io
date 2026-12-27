@@ -2,7 +2,7 @@
   "name": "Life Tools & Deadlines",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-26",
+  "updated": "2026-12-27",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -85,6 +85,10 @@
     {
       "name": "DSR 대출한도 계산기",
       "url": "https://tlschs10038.github.io/calc/dsr.html"
+    },
+    {
+      "name": "수문 지표 계산기 (NSE·KGE·RMSE)",
+      "url": "https://tlschs10038.github.io/tools/hydro-metrics.html"
     }
   ],
   "mcp": {
