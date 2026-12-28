@@ -5,7 +5,7 @@
  *  - 소득세법 제47조(근로소득공제), 제50조(기본공제), 제51조(연금보험료공제),
  *    제52조(특별소득공제: 보험료), 제55조(기본세율), 제59조(근로소득세액공제),
  *    제59조의2(자녀세액공제), 제59조의3(연금계좌 세액공제), 제59조의4(표준세액공제)
- *  - 조세특례제한법 제126조의2(신용카드 등 소득공제, 2026년 사용분 한도),
+ *  - 조세특례제한법 제126조의2(신용카드 등 소득공제, 2026년 사용분 한도, 문화체육 30%·총급여 7,000만 원 이하),
  *    제95조의2(월세 세액공제), 제87조(주택청약종합저축 소득공제)
  *  - 2026년 4대보험 근로자 부담률: 국민연금 4.75%(기준소득월액 41만~659만, 1~6월 상한 637만),
  *    건강보험 3.595%(2026년 7.19%의 절반), 장기요양 건강보험료의 13.14%, 고용보험 0.9%
@@ -52,7 +52,9 @@
     creditRate: 0.15,
     debitRate: 0.3,
     marketRate: 0.4,
-    transitRate: 0.4
+    transitRate: 0.4,
+    cultureRate: 0.3,
+    cultureGrossCap: 70000000
   };
 
   var PENSION = {
@@ -91,6 +93,29 @@
     return Math.floor(Number(v) || 0);
   }
 
+  /* 정수 내림 나눗셈: floor(n / d)를 부동소수점 오차 없이 구한다. n·d는 정수. */
+  function floorDiv(n, d) {
+    var q = Math.floor(n / d);
+    if (q * d > n) q -= 1;
+    else if ((q + 1) * d <= n) q += 1;
+    return q;
+  }
+
+  /* 금액(원) × 비율 num/den을 정확히 내림한다.
+   * 예) 55,000,000 × 0.9%는 JS에서 494,999.999…가 돼 Math.floor가 1원 모자란다.
+   * 몫과 나머지로 나눠 곱해 큰 금액에서도 오차가 생기지 않게 한다. */
+  function floorRate(amount, num, den) {
+    var a = Math.floor(amount);
+    var q = floorDiv(a, den);
+    var r = a - q * den;
+    return q * num + floorDiv(r * num, den);
+  }
+
+  /* 금액 × 비율을 반올림한다(0.5 이상 올림, JS Math.round와 같은 방향). */
+  function roundRate(amount, num, den) {
+    return floorDiv(Math.floor(amount) * num + floorDiv(den, 2), den);
+  }
+
   function clampInt(v, min, max) {
     var n = Math.floor(Number(v) || 0);
     return Math.min(max, Math.max(min, n));
@@ -102,14 +127,14 @@
 
   /* ---------- 근로소득공제 ---------- */
   function earnedIncomeDeduction(gross) {
-    var g = num(gross);
+    var g = Math.floor(num(gross));
     var d;
-    if (g <= 5000000) d = g * 0.7;
-    else if (g <= 15000000) d = 3500000 + (g - 5000000) * 0.4;
-    else if (g <= 45000000) d = 7500000 + (g - 15000000) * 0.15;
-    else if (g <= 100000000) d = 12000000 + (g - 45000000) * 0.05;
-    else d = 14750000 + (g - 100000000) * 0.02;
-    return Math.floor(Math.min(d, 20000000, g));
+    if (g <= 5000000) d = floorRate(g, 70, 100);
+    else if (g <= 15000000) d = 3500000 + floorRate(g - 5000000, 40, 100);
+    else if (g <= 45000000) d = 7500000 + floorRate(g - 15000000, 15, 100);
+    else if (g <= 100000000) d = 12000000 + floorRate(g - 45000000, 5, 100);
+    else d = 14750000 + floorRate(g - 100000000, 2, 100);
+    return Math.min(d, 20000000, g);
   }
 
   /* ---------- 과세표준·산출세액 ---------- */
@@ -122,9 +147,10 @@
   }
 
   function taxOn(base) {
-    var t = Math.max(0, num(base));
+    var t = Math.floor(Math.max(0, num(base)));
     var b = bracketOf(t);
-    return Math.max(0, Math.floor(t * b.rate - b.progressive));
+    var pct = Math.round(b.rate * 100);
+    return Math.max(0, floorRate(t, pct, 100) - b.progressive);
   }
 
   function marginalRate(base) {
@@ -133,42 +159,47 @@
 
   /* ---------- 근로소득세액공제 ---------- */
   function wageCreditLimit(gross) {
-    var g = num(gross);
+    var g = Math.floor(num(gross));
     var limit;
     if (g <= 33000000) limit = 740000;
-    else if (g <= 70000000) limit = Math.max(660000, 740000 - (g - 33000000) * 0.008);
-    else if (g <= 120000000) limit = Math.max(500000, 660000 - (g - 70000000) * 0.5);
-    else limit = Math.max(200000, 500000 - (g - 120000000) * 0.5);
-    return Math.floor(limit);
+    else if (g <= 70000000) limit = Math.max(660000, floorDiv(740000 * 1000 - (g - 33000000) * 8, 1000));
+    else if (g <= 120000000) limit = Math.max(500000, floorDiv(660000 * 1000 - (g - 70000000) * 500, 1000));
+    else limit = Math.max(200000, floorDiv(500000 * 1000 - (g - 120000000) * 500, 1000));
+    return limit;
   }
 
   function wageTaxCredit(calculatedTax, gross) {
-    var t = num(calculatedTax);
-    var calc = t <= 1300000 ? t * 0.55 : 715000 + (t - 1300000) * 0.3;
-    return Math.floor(Math.min(calc, wageCreditLimit(gross)));
+    var t = Math.floor(num(calculatedTax));
+    var calc = t <= 1300000 ? floorRate(t, 55, 100) : 715000 + floorRate(t - 1300000, 30, 100);
+    return Math.min(calc, wageCreditLimit(gross));
   }
 
   /* ---------- 4대보험료 (연간, 근로자 부담분) ---------- */
   function socialInsurance(gross) {
-    var g = num(gross);
-    var pensionBase = 0;
+    var g = Math.floor(num(gross));
+    var pension = 0;
     var health = 0;
     var ltc = 0;
     var employment = 0;
     if (g > 0) {
-      // 2026년은 7월에 기준소득월액 상한이 637만 → 659만 원으로 바뀌어 상반기·하반기를 나눠 계산한다.
-      var month = g / 12;
-      var m1 = Math.min(Math.max(month, SOCIAL.pensionMonthMin), SOCIAL.pensionMonthMaxH1);
-      var m2 = Math.min(Math.max(month, SOCIAL.pensionMonthMin), SOCIAL.pensionMonthMax);
-      pensionBase = (m1 + m2) * 6;
-      health = Math.max(SOCIAL.healthMonthMin * 12, Math.min(g * SOCIAL.healthRate, SOCIAL.healthMonthMax * 12));
-      ltc = health * SOCIAL.ltcRatio;
-      employment = g * SOCIAL.employmentRate;
+      /* 2026년은 7월에 기준소득월액 상한이 637만 → 659만 원으로 바뀌어 상반기·하반기를 나눠 계산한다.
+         연간 기준소득월액(월 상·하한 × 12)으로 바꿔 정수로 비교한 뒤 두 기간 합의 절반이 연간 기준소득월액이다. */
+      var m1Year = Math.min(Math.max(g, SOCIAL.pensionMonthMin * 12), SOCIAL.pensionMonthMaxH1 * 12);
+      var m2Year = Math.min(Math.max(g, SOCIAL.pensionMonthMin * 12), SOCIAL.pensionMonthMax * 12);
+      /* 연금보험료 = (상반기+하반기 기준소득월액)÷2 × 6개월 × 4.75% = 합 × 19/800 */
+      pension = floorRate(m1Year + m2Year, 19, 800);
+      /* 건강보험료 = 연 보수 × 3.595%(= 719/20000), 하한 10,080×12 ~ 상한 4,591,740×12, 원 단위 절사 */
+      var healthNum = g * 719;
+      var healthMinNum = SOCIAL.healthMonthMin * 12 * 20000;
+      var healthMaxNum = SOCIAL.healthMonthMax * 12 * 20000;
+      if (healthNum < healthMinNum) healthNum = healthMinNum;
+      if (healthNum > healthMaxNum) healthNum = healthMaxNum;
+      health = floorDiv(healthNum, 20000);
+      /* 장기요양보험료 = 건강보험료 × 13.14%(= 0.9448% ÷ 7.19% = 2362/17975) */
+      ltc = floorRate(health, 2362, 17975);
+      /* 고용보험 실업급여 0.9% = 9/1000 */
+      employment = floorRate(g, 9, 1000);
     }
-    var pension = Math.floor(pensionBase * SOCIAL.pensionRate);
-    health = Math.floor(health);
-    ltc = Math.floor(ltc);
-    employment = Math.floor(employment);
     return {
       pension: pension,
       health: health,
@@ -187,51 +218,65 @@
   }
 
   function cardDeduction(input) {
-    var gross = num(input.gross);
-    var credit = num(input.credit);
-    var debit = num(input.debit);
-    var market = num(input.market);
-    var transit = num(input.transit);
-    var usage = credit + debit + market + transit;
-    var minUse = Math.floor(gross * CARD.threshold);
+    var gross = Math.floor(num(input.gross));
+    var credit = Math.floor(num(input.credit));
+    var debit = Math.floor(num(input.debit));
+    var market = Math.floor(num(input.market));
+    var transit = Math.floor(num(input.transit));
+    var culture = Math.floor(num(input.culture));
+    /* 문화체육사용분(도서·공연·영화·체육시설) 30% 공제는 총급여 7,000만 원 이하만 적용한다.
+       총급여가 7,000만 원을 넘으면 문화체육 사용분을 신용카드사용분(15%)에 합쳐 계산한다(조특법 제126조의2 제2항). */
+    var cultureEligible = gross > 0 && gross <= CARD.cultureGrossCap;
+    var cultureUse = cultureEligible ? culture : 0;
+    var creditUse = credit + (cultureEligible ? 0 : culture);
+    var usage = creditUse + debit + market + transit + cultureUse;
+    var minUse = floorRate(gross, 25, 100);
 
-    var grossDeduction =
-      credit * CARD.creditRate + debit * CARD.debitRate + market * CARD.marketRate + transit * CARD.transitRate;
+    var creditDed = floorRate(creditUse, 15, 100);
+    /* 체크·현금영수증과 문화체육은 둘 다 30%라 최저사용금액을 채울 때 한 묶음으로 본다. */
+    var debitDed = floorRate(debit + cultureUse, 30, 100);
+    var marketDed = floorRate(market, 40, 100);
+    var transitDed = floorRate(transit, 40, 100);
+    var grossDeduction = creditDed + debitDed + marketDed + transitDed;
 
-    /* 최저사용금액(총급여 25%)은 공제율이 낮은 신용카드 → 체크·현금 → 전통시장·대중교통 순으로 채운다. */
+    /* 최저사용금액(총급여 25%)은 공제율이 낮은 신용카드 → 체크·현금·문화체육 → 전통시장·대중교통 순으로 채운다. */
     var filled;
-    if (minUse <= credit) filled = minUse * CARD.creditRate;
-    else if (minUse <= credit + debit) filled = credit * CARD.creditRate + (minUse - credit) * CARD.debitRate;
-    else if (minUse <= usage)
-      filled = credit * CARD.creditRate + debit * CARD.debitRate + (minUse - credit - debit) * CARD.marketRate;
+    var afterCredit = creditUse;
+    var afterMid = creditUse + debit + cultureUse;
+    if (minUse <= afterCredit) filled = floorRate(minUse, 15, 100);
+    else if (minUse <= afterMid) filled = creditDed + floorRate(minUse - afterCredit, 30, 100);
+    else if (minUse <= usage) filled = creditDed + debitDed + floorRate(minUse - afterMid, 40, 100);
     else filled = grossDeduction;
 
     var raw = Math.max(0, grossDeduction - filled);
     var baseLimit = cardBaseLimit(gross, input.children);
-    var extraLimit = gross <= 70000000 ? 3000000 : 2000000;
-    var extraPool = Math.min(market * CARD.marketRate + transit * CARD.transitRate, extraLimit);
+    var extraLimit = gross <= CARD.cultureGrossCap ? 3000000 : 2000000;
+    /* 추가공제 한도(총급여 7,000만 원 이하 300만 원·초과 200만 원)는 전통시장·대중교통·문화체육이 함께 쓴다(제11항). */
+    var extraPool = Math.min(marketDed + transitDed + floorRate(cultureUse, 30, 100), extraLimit);
     var over = Math.max(0, raw - baseLimit);
     var extra = over > 0 ? Math.min(over, extraPool) : 0;
     var baseAmount = Math.min(raw, baseLimit);
 
     return {
-      usage: Math.floor(usage),
+      usage: usage,
       minUse: minUse,
-      raw: Math.floor(raw),
+      raw: raw,
       baseLimit: baseLimit,
-      baseAmount: Math.floor(baseAmount),
-      extra: Math.floor(extra),
-      amount: Math.floor(baseAmount + extra),
-      remaining: Math.max(0, Math.floor(baseLimit - baseAmount)),
-      thresholdShort: Math.max(0, minUse - Math.floor(usage)),
-      thresholdRate: CARD.threshold
+      baseAmount: baseAmount,
+      extra: extra,
+      amount: baseAmount + extra,
+      remaining: Math.max(0, baseLimit - baseAmount),
+      thresholdShort: Math.max(0, minUse - usage),
+      thresholdRate: CARD.threshold,
+      cultureEligible: cultureEligible,
+      cultureUse: cultureUse
     };
   }
 
   /* ---------- 연금계좌 세액공제: 소득세법 제59조의3 ---------- */
   function pensionBase(pension, irp) {
-    var p = Math.min(num(pension), PENSION.savingsCap);
-    var i = Math.min(num(irp), Math.max(0, PENSION.totalCap - p));
+    var p = Math.min(Math.floor(num(pension)), PENSION.savingsCap);
+    var i = Math.min(Math.floor(num(irp)), Math.max(0, PENSION.totalCap - p));
     return { pension: p, irp: i, base: p + i, room: PENSION.totalCap - (p + i) };
   }
 
@@ -241,8 +286,8 @@
 
   /* ---------- 월세 세액공제: 조특법 제95조의2 ---------- */
   function rentCredit(input) {
-    var gross = num(input.gross);
-    var yearly = Math.floor(num(input.monthly) * clampInt(input.months, 0, 12));
+    var gross = Math.floor(num(input.gross));
+    var yearly = Math.floor(num(input.monthly)) * clampInt(input.months, 0, 12);
     var eligible = !!input.homeless && gross > 0 && gross <= RENT.grossCap;
     var rate = gross <= RENT.highThreshold ? RENT.highRate : RENT.baseRate;
     var target = eligible ? Math.min(yearly, RENT.yearlyCap) : 0;
@@ -251,20 +296,20 @@
       eligible: eligible,
       rate: rate,
       target: target,
-      amount: eligible ? Math.round(target * rate) : 0,
+      amount: eligible ? roundRate(target, Math.round(rate * 100), 100) : 0,
       overCap: eligible && yearly > RENT.yearlyCap ? yearly - RENT.yearlyCap : 0
     };
   }
 
   /* ---------- 주택청약종합저축 소득공제: 조특법 제87조 ---------- */
   function savingsDeduction(input) {
-    var gross = num(input.gross);
+    var gross = Math.floor(num(input.gross));
     var eligible = !!input.homeless && gross > 0 && gross <= SAVINGS.grossCap;
-    var base = eligible ? Math.min(num(input.paid), SAVINGS.payCap) : 0;
+    var base = eligible ? Math.min(Math.floor(num(input.paid)), SAVINGS.payCap) : 0;
     return {
       eligible: eligible,
       base: base,
-      amount: Math.round(base * SAVINGS.rate),
+      amount: roundRate(base, 40, 100),
       room: Math.max(0, SAVINGS.payCap - base)
     };
   }
@@ -305,6 +350,7 @@
       debit: input.debit,
       market: input.market,
       transit: input.transit,
+      culture: input.culture,
       children: childrenCard
     });
     var savings = savingsDeduction({ gross: gross, paid: input.paid, homeless: input.homeless });
@@ -318,7 +364,7 @@
 
     var pen = pensionBase(input.pension, input.irp);
     var pRate = pensionRate(gross);
-    var penCredit = Math.round(pen.base * pRate);
+    var penCredit = roundRate(pen.base, Math.round(pRate * 100), 100);
 
     var rent = rentCredit({
       gross: gross,
@@ -334,7 +380,7 @@
     var creditTotal = wageCredit + penCredit + rent.amount + kidsCredit + standardCredit;
     var creditApplied = Math.min(creditTotal, calculatedTax);
     var determinedTax = calculatedTax - creditApplied;
-    var localDetermined = Math.round(determinedTax * LOCAL_RATE);
+    var localDetermined = roundRate(determinedTax, 10, 100);
 
     return {
       gross: gross,
@@ -395,7 +441,7 @@
     var manual = input.withheldMode === 'manual' && num(input.withheld) > 0;
     var withheld = manual ? Math.round(num(input.withheld)) : base.determinedTax;
     var taxDiff = withheld - sim.determinedTax;
-    var localDiff = Math.round(taxDiff * LOCAL_RATE);
+    var localDiff = roundRate(taxDiff, 10, 100);
 
     return {
       gross: sim.gross,

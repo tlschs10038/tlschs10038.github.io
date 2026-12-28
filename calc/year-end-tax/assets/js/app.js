@@ -24,6 +24,7 @@
     debit: '300',
     market: '0',
     transit: '0',
+    culture: '0',
     pension: '300',
     irp: '0',
     homeless: false,
@@ -99,6 +100,7 @@
       debit: toWon($('debit')),
       market: toWon($('market')),
       transit: toWon($('transit')),
+      culture: toWon($('culture')),
       pension: toWon($('pension')),
       irp: toWon($('irp')),
       homeless: state.homeless,
@@ -187,6 +189,9 @@
       cs.textContent = '25% 문턱(총급여의 25% = ' + man(r.card.minUse) + ')까지 ' + won(r.card.thresholdShort) + ' 남았습니다. 지금은 소득공제 0원.';
     } else {
       cs.textContent = '문턱 넘음 · 소득공제 ' + won(r.card.amount) + ' · 기본 한도 ' + man(r.card.baseLimit) + ' 중 ' + man(r.card.baseAmount) + ' 사용';
+    }
+    if (input.culture > 0 && r.gross > C.CARD.cultureGrossCap) {
+      cs.textContent += ' 문화체육 사용액은 총급여 7,000만 원을 넘어 신용카드 15%로 합쳐 계산했습니다.';
     }
 
     renderTable(r);
@@ -695,6 +700,7 @@
     $('debit').value = DEFAULTS.debit;
     $('market').value = DEFAULTS.market;
     $('transit').value = DEFAULTS.transit;
+    $('culture').value = DEFAULTS.culture;
     $('pension').value = DEFAULTS.pension;
     $('irp').value = DEFAULTS.irp;
     $('monthly').value = DEFAULTS.monthly;
