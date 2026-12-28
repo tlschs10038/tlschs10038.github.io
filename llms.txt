@@ -57,7 +57,7 @@
 - [날짜 계산기](https://tlschs10038.github.io/tools/date-calc/): 만 나이(행정기본법 제7조의2)·연 나이·띠·다음 생일, D-day·100일·1000일째, 주말과 2026~2027년 한국 관공서 공휴일(2026년 22일·2027년 24일)을 뺀 영업일 더하기·빼기. 2월 29일생 평년 보정.
 - [2027 황금연휴 연차 플래너](https://tlschs10038.github.io/tools/holiday-planner/): 2027년 공휴일·대체공휴일 7일과 주말에 연차 0~5개를 붙여 만들 수 있는 가장 긴 연속 휴가를 효율순·긴 연휴순·날짜순으로 계산. 추석 9월 13일·17일 연차 2개로 9월 11일~19일 9일, 설 연차 3개로 9일, 10월 연차 4개로 10일. 원하는 기간에 필요한 연차 일수와 .ics 캘린더 다운로드, 입력 미전송·미저장.
 - [공모전 요강 권리판독기](https://tlschs10038.github.io/tools/rights-checker/): 공모전 요강 텍스트를 붙여넣으면 SNS 필수·저작권 양도·크레딧 위주 상금·자격 제한·개인정보 요구를 탐지해 채택 가능/승인 게이트/기각 권고로 판정하고 근거 문장을 표시. 브라우저 안에서만 처리, 입력 미전송·미저장, 법적 조언 아님.
-- [수문 지표 계산기](https://tlschs10038.github.io/tools/hydro-metrics.html): 관측·모의 CSV로 NSE·KGE(Gupta 2009)·RMSE·MAE·Pearson r²·PBIAS 계산, 브라우저 로컬 연산·서버 업로드 없음, 결측 pairwise 제외.
+- [수문 지표 계산기 (영문)](https://tlschs10038.github.io/tools/hydro-metrics.html): 관측·모의 CSV 또는 내장 데이터셋 4종(균형·위상 지연·편향·-9999 결측)으로 NSE·KGE(Gupta 2009, r·α·β 분해)·RMSE·MAE·RSR·Pearson r²·PBIAS 등 13개 지표 계산. Moriasi et al.(2007·2015) 성능 등급표와 PBIAS 부호 규약(이 페이지는 양수=과대, Moriasi 2007 eq.2는 반대 부호) 안내, 브라우저 로컬 연산·서버 업로드 없음, 결측(-999·-9999·NaN) pairwise 제외.
 
 ## 한 가지 일을 끝내는 판정 페이지
 
