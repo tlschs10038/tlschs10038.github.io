@@ -847,7 +847,7 @@ details summary { padding: 6px 0; }
         <div class="card" data-cat="life" data-kw="수문 지표 NSE KGE RMSE R² R2 PBIAS 수문 모형 관측값 모의값 CSV 수문학">
           <a href="/tools/hydro-metrics.html">
             <span class="title">수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS</span>
-            <span class="desc">관측값과 모의값 두 열(또는 CSV)을 넣으면 수문 모형 성능 지표 NSE·KGE·RMSE·R²·PBIAS를 브라우저에서 바로 계산합니다.</span>
+            <span class="desc">관측값과 모의값 두 열(또는 CSV)을 넣으면 수문 모형 성능 지표 10종(NSE·KGE·RMSE·MAE·R²·PBIAS·RSR 등)과 Moriasi 등급 판정을 브라우저에서 바로 계산합니다.</span>
             <span class="url">/tools/hydro-metrics.html</span>
           </a>
         </div>
@@ -1061,7 +1061,7 @@ details summary { padding: 6px 0; }
           <a class="game-card" href="/Game/">
             <img class="thumb" src="/thumbs/arcade.webp" alt="" width="320" height="200" loading="lazy" decoding="async">
             <span class="title">데일리 아케이드</span>
-            <span class="desc">숫자 퍼즐(2048), 반응속도, 기억력, 숫자야구 — 가입 없이 즐기는 미니게임 4종.</span>
+            <span class="desc">숫자 퍼즐(2048), 반응속도, 기억력, 숫자야구 — 가입 없이 즐기는 게임 5종(미니게임 4종과 시대 빙의 스토리).</span>
             <span class="url">/Game/</span>
           </a>
         </div>
@@ -1165,7 +1165,7 @@ details summary { padding: 6px 0; }
       })
       .forEach(function (el) { list.appendChild(el); });
     var empty = document.getElementById('deadline-empty');
-    if (empty) empty.hidden = left > 0;
+    if (empty) empty.hidden = weekCount > 0;
   }
 
   /* support rows: fade the ones that have closed */
