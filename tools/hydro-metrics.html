@@ -1,191 +1,740 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="en">
 <head>
+<!-- Google tag (gtag.js) -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-1HFLSVLFFR"></script>
-<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-1HFLSVLFFR');</script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-1HFLSVLFFR');
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="google-adsense-account" content="ca-pub-3579535751257390">
 <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390" crossorigin="anonymous"></script>
-<title>수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS (CSV, 브라우저 계산)</title>
-<meta name="description" content="관측값·모의값 CSV를 붙여넣거나 끌어다 놓으면 NSE, KGE(Gupta 2009), RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음, 결측치(-999·-9999·NaN) pairwise 제외, 유효 n 표시.">
+<title>Hydrology Metrics Calculator — NSE, KGE, RMSE, R², PBIAS</title>
+<meta name="description" content="Paste observed and simulated pairs or drop a CSV to get NSE, KGE with r, alpha and beta, RMSE, MAE, RSR, R² and PBIAS in your browser. Nothing is uploaded.">
 <link rel="canonical" href="https://tlschs10038.github.io/tools/hydro-metrics.html">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/favicon.svg">
+<meta name="theme-color" content="#fbf9f4">
 <meta property="og:type" content="website">
-<meta property="og:title" content="수문 지표 계산기 — NSE·KGE·RMSE·R²·PBIAS">
-<meta property="og:description" content="CSV를 넣으면 수문 모형 성능 지표를 브라우저에서 바로 계산합니다. 파일은 서버로 전송되지 않습니다.">
+<meta property="og:site_name" content="LifeCalc Notes">
+<meta property="og:locale" content="en_US">
+<meta property="og:title" content="Hydrology Metrics Calculator — NSE, KGE, RMSE, R², PBIAS">
+<meta property="og:description" content="Compute NSE, KGE (2009) with its three components, RMSE, MAE, RSR, R² and PBIAS from observed and simulated pairs in the browser. Nothing is uploaded.">
 <meta property="og:url" content="https://tlschs10038.github.io/tools/hydro-metrics.html">
 <meta property="og:image" content="https://tlschs10038.github.io/og/tools.png">
 <meta property="og:image:type" content="image/png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<style>
-:root{--bg:#fbf9f4;--card:#fff;--text:#1c1a17;--muted:#6b655c;--line:#e6e0d4;--accent:#0b6e99;--on-accent:#fff;--warn:#b45309}
-@media(prefers-color-scheme:dark){:root{--bg:#171512;--card:#211e1a;--text:#f2ede4;--muted:#a89f92;--line:#3a352e;--accent:#5ec2e8;--on-accent:#0b1c24;--warn:#f5b453}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
-main{max-width:860px;margin:0 auto;padding:24px 16px 64px}h1{font-size:1.6rem;line-height:1.3}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin:16px 0}
-textarea{width:100%;min-height:160px;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--bg);color:var(--text);font-family:ui-monospace,monospace;font-size:.9rem}
-textarea.drop{outline:3px dashed var(--accent)}
-button{background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:12px 20px;font-size:1rem;cursor:pointer;margin:8px 8px 0 0}
-button.sub{background:transparent;color:var(--accent);border:1px solid var(--accent)}
-table{width:100%;border-collapse:collapse}th,td{border-bottom:1px solid var(--line);padding:8px;text-align:left}td.v{font-family:ui-monospace,monospace;text-align:right}
-.muted{color:var(--muted);font-size:.92rem}.warn{color:var(--warn)}canvas{width:100%;height:220px}
-a{color:var(--accent)}
-</style>
+<meta property="og:image:alt" content="LifeCalc Notes — free browser calculators and reference pages">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Hydrology Metrics Calculator — NSE, KGE, RMSE, R², PBIAS">
+<meta name="twitter:description" content="NSE, KGE with r, alpha and beta, RMSE, MAE, RSR, R² and PBIAS from observed and simulated pairs, computed in the browser.">
+<meta name="twitter:image" content="https://tlschs10038.github.io/og/tools.png">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebApplication","name":"수문 지표 계산기","url":"https://tlschs10038.github.io/tools/hydro-metrics.html","applicationCategory":"UtilitiesApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"관측값·모의값 CSV로 NSE, KGE, RMSE, MAE, Pearson r², PBIAS를 브라우저 안에서 계산합니다. 서버 업로드 없음."}
+{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Hydrology metrics calculator: NSE, KGE, RMSE, R² and PBIAS","url":"https://tlschs10038.github.io/tools/hydro-metrics.html","applicationCategory":"UtilitiesApplication","applicationSubCategory":"Hydrology","operatingSystem":"Web browser","inLanguage":"en","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"dateModified":"2026-12-28","featureList":["Nash–Sutcliffe efficiency (NSE)","Kling–Gupta efficiency (KGE, Gupta et al. 2009) with r, alpha and beta components","RMSE, MAE and RSR","Pearson r and R²","PBIAS and mean bias","Pairwise removal of -999, -9999, NaN and blank rows","Calculation in the browser with no upload"],"publisher":{"@type":"Organization","name":"LifeCalc Notes","url":"https://tlschs10038.github.io/"}}
 </script>
+<script type="application/ld+json" id="ld-faq">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Which metric should I report: NSE or KGE?", "acceptedAnswer": {"@type": "Answer", "text": "Report both when you can. NSE is the older score, widely used for comparison, and it is dominated by squared errors, so a missed peak costs a lot. KGE splits the comparison into correlation, variability and mean bias, which makes it easier to say what went wrong. Neither replaces the other, and their values are not on a common scale: NSE = 0 is the observed-mean forecast, while the same forecast gives KGE = 1 − √2 ≈ −0.41 (Knoben et al., 2019). State which KGE variant you used."}}, {"@type": "Question", "name": "Why can R² be 1.0 while NSE is negative?", "acceptedAnswer": {"@type": "Answer", "text": "Because R² here is the squared Pearson correlation, which ignores scale and bias. If the simulated values are exactly twice the observed values, the points lie on a straight line with slope 2, so r = R² = 1.0. Doubling makes every error equal to the observation, so Σ(sim − obs)² = Σobs²; unless the observed mean is near zero, that sum is larger than Σ(obs − mean(obs))² and NSE = 1 − Σ(sim − obs)² / Σ(obs − mean(obs))² becomes negative. For observed values 0, 2, 2, 4 and simulated values 0, 4, 4, 8, this page returns R² = 1.0000 and NSE = −2.0000. Use R² as a collinearity check, not as a performance score."}}, {"@type": "Question", "name": "Why does my NSE change when I leave -999 in the file?", "acceptedAnswer": {"@type": "Answer", "text": "Because -999 and -9999 are used as fill values in many hydrology files, and as numbers they dominate the sums. This page removes the whole row when either column is -999, -9999, NaN, blank or non-numeric, and reports how many rows were dropped. If a fill value stays in a column and the row is kept, the observed mean and variance shift by orders of magnitude and NSE can fall from about 0.99 to below zero. Check the excluded-row count under the results heading before reading any metric."}}, {"@type": "Question", "name": "Is positive PBIAS overestimation or underestimation?", "acceptedAnswer": {"@type": "Answer", "text": "On this page, positive PBIAS means the simulated values are on average too high (overestimation), because PBIAS = 100 × Σ(sim − obs) / Σ(obs). The R package hydroGOF, HEC-HMS and the USGS HyTEST benchmark use the same sign. Moriasi et al. (2007, eq. 2) wrote the numerator as Σ(obs − sim), which makes positive values mean underestimation; their rating thresholds use |PBIAS|, so the rating itself does not change. Write the formula next to the number in any report."}}, {"@type": "Question", "name": "Does this page compute KGE (2009) or the modified KGE (2012)?", "acceptedAnswer": {"@type": "Answer", "text": "The 2009 Kling–Gupta efficiency of Gupta et al. (2009): KGE = 1 − √[(r − 1)² + (α − 1)² + (β − 1)²], with α = σsim / σobs, β = μsim / μobs and weights of 1. Kling et al. (2012) proposed KGE′ with the coefficient of variation ratio γ = (σsim / μsim) / (σobs / μobs) in place of α, which gives different numbers. The page lists r, α and β in the results table so you can check the 2009 definition yourself."}}, {"@type": "Question", "name": "Is my data uploaded or stored anywhere?", "acceptedAnswer": {"@type": "Answer", "text": "No. Parsing, calculation and charting run in the browser in plain JavaScript. The page script has no form action, no upload endpoint and no fetch or XHR call. Nothing is kept in localStorage except your light or dark theme choice; closing the tab clears the rest. The only third-party scripts are the site's Google Analytics and AdSense tags, which load with the page and are not given the values you paste. The calculator keeps working if the network drops after the page loads."}}]}</script>
+<script>
+  (function () {
+    try {
+      var t = localStorage.getItem('hydro.theme');
+      if (t !== 'light' && t !== 'dark') {
+        t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+      }
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  })();
+</script>
+<style>
+:root{color-scheme:light;--paper:#fbf9f4;--paper-sunk:#f4f1e8;--surface:#ffffff;--ink:#191813;--ink-soft:#3c3a31;--muted:#5e594b;--faint:#6e6858;--line:#e2dccd;--line-strong:#c9c2ae;--accent:#14573f;--accent-soft:#e6efe8;--on-accent:#ffffff;--warn:#8a4a00;--warn-bg:#fff4e0;--obs:#0b6e99;--sim:#b45309;--chart-grid:#e2dccd;--chart-text:#5e594b;--radius:10px;--wrap:920px;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+html[data-theme="dark"]{color-scheme:dark;--paper:#151512;--paper-sunk:#1a1a16;--surface:#1e1e19;--ink:#ece8dc;--ink-soft:#cfcabb;--muted:#b0a999;--faint:#a39c8a;--line:#33322b;--line-strong:#4a483d;--accent:#8ed7b6;--accent-soft:#1d2a23;--on-accent:#0b1c14;--warn:#f5c26b;--warn-bg:#2b2315;--obs:#7ad0f0;--sim:#f5b453;--chart-grid:#33322b;--chart-text:#b0a999}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.65;overflow-wrap:break-word}
+a{color:var(--accent);text-underline-offset:3px;text-decoration-thickness:1px}
+.skip-link{position:absolute;left:-9999px;top:0;z-index:100;padding:10px 14px;background:var(--ink);color:var(--paper);font-weight:700}
+.skip-link:focus{left:8px;top:8px}
+.site-header{border-bottom:1px solid var(--line);background:var(--paper)}
+.head-inner{max-width:var(--wrap);margin:0 auto;padding:8px 18px;display:flex;align-items:center;gap:4px 14px;flex-wrap:wrap}
+.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:800;color:var(--ink);text-decoration:none;letter-spacing:-.02em}
+.site-nav{display:flex;flex-wrap:wrap;gap:0 16px;margin-left:auto;font-size:.9rem}
+.site-nav a{display:inline-flex;align-items:center;min-height:44px;color:var(--muted);text-decoration:none}
+.site-nav a:hover{color:var(--ink);text-decoration:underline}
+.theme-btn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);cursor:pointer;padding:0}
+.theme-btn svg{width:18px;height:18px}
+html[data-theme="light"] .icon-moon{display:none}
+html[data-theme="dark"] .icon-sun{display:none}
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 18px}
+.crumbs{font-size:.8rem;color:var(--faint);margin:18px 0 0}
+.crumbs a{color:var(--muted);text-decoration:none}
+.crumbs a:hover{text-decoration:underline}
+.crumbs span[aria-hidden]{margin:0 6px}
+.hero{padding:14px 0 4px}
+.kicker{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 6px;font-weight:700}
+h1{font-size:clamp(1.6rem,4.4vw,2.1rem);line-height:1.22;margin:0 0 12px;letter-spacing:-.02em}
+.lede{font-size:1.02rem;color:var(--ink-soft);max-width:70ch;margin:0 0 12px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.8rem;color:var(--faint);margin:0 0 14px}
+.toc{display:flex;flex-wrap:wrap;gap:4px 6px;align-items:center;padding:10px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);margin:10px 0 18px;font-size:.86rem}
+.toc-h{font-weight:700;color:var(--muted);margin-right:6px}
+.toc a{display:inline-flex;align-items:center;min-height:36px;padding:3px 10px;border-radius:999px;text-decoration:none;color:var(--accent)}
+.toc a:hover{background:var(--accent-soft)}
+h2{font-size:clamp(1.2rem,3.4vw,1.42rem);line-height:1.3;margin:34px 0 12px;padding-top:14px;border-top:1px solid var(--line);letter-spacing:-.015em}
+h3{font-size:1.06rem;line-height:1.4;margin:24px 0 8px}
+p{margin:0 0 1em}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:20px;margin:18px 0}
+.card h2{border-top:0;padding-top:0;margin-top:0}
+.field-label{display:block;margin-bottom:8px}
+textarea{width:100%;min-height:170px;border:1px solid var(--line-strong);border-radius:10px;padding:12px;background:var(--paper);color:var(--ink);font-family:var(--mono);font-size:.9rem;line-height:1.5;resize:vertical}
+textarea:focus-visible,button:focus-visible,a:focus-visible,summary:focus-visible,.tbl-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+textarea.drop{outline:3px dashed var(--accent);outline-offset:2px}
+button{background:var(--accent);color:var(--on-accent);border:1px solid var(--accent);border-radius:10px;padding:11px 18px;font-size:.95rem;font-weight:650;cursor:pointer;min-height:44px}
+button.sub{background:var(--surface);color:var(--accent);border:1px solid var(--accent)}
+button:hover{filter:brightness(1.05)}
+.btn-row,.preset-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center}
+.preset-label{font-size:.85rem;color:var(--muted);font-weight:600}
+button.preset{font-size:.85rem;padding:8px 12px;min-height:40px;border-radius:999px}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.tbl-wrap{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;margin:6px 0 16px;border-radius:8px}
+.tbl{width:100%;border-collapse:collapse;font-size:.9rem}
+.tbl.wide{min-width:720px}
+.tbl.mini{width:auto;min-width:220px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+.tbl thead th{background:var(--paper-sunk);font-size:.8rem;font-weight:700}
+.tbl tr.grp th{background:var(--paper-sunk);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);padding:7px 10px}
+.tbl td.v{font-family:var(--mono);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.result-tbl th[scope="row"]{font-weight:600}
+.math{font-family:var(--mono);font-size:.84rem}
+.warn{color:var(--warn);font-weight:600;min-height:1.2em;margin:6px 0}
+.warn:empty{display:none}
+.result-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px}
+.result-head h2{margin:0}
+.chart-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 14px;margin:14px 0 4px}
+.chart-title{font-size:.95rem;margin:0}
+.legend{display:flex;gap:14px;margin:0;font-size:.85rem;color:var(--ink-soft)}
+.lg{display:inline-flex;align-items:center;gap:6px}
+.sw{display:inline-block;width:18px;height:3px;border-radius:2px}
+.sw-obs{background:var(--obs)}
+.sw-sim{background:var(--sim)}
+.chart-box{width:100%}
+canvas#chart{display:block;width:100%;height:240px;background:transparent}
+.prose{max-width:100%}
+.prose p,.prose li{color:var(--ink-soft)}
+.prose ul,.prose ol{padding-left:1.3em;margin:0 0 1em}
+.prose li{margin-bottom:5px}
+.formula{font-family:var(--mono);font-size:.9rem;line-height:1.8;background:var(--paper-sunk);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:6px 0 14px;overflow-x:auto;color:var(--ink)}
+.related,.src-list{padding-left:1.3em}
+.related li{margin-bottom:8px}
+.related span{display:block;color:var(--muted);font-size:.86rem}
+.src-list li{margin-bottom:8px;font-size:.9rem}
+details.faq{border:1px solid var(--line);border-radius:10px;background:var(--surface);padding:0 14px;margin:8px 0}
+details.faq summary{cursor:pointer;font-weight:650;padding:12px 0;min-height:44px;line-height:1.45}
+details.faq p{padding:0 0 12px;margin:0;color:var(--ink-soft);font-size:.94rem}
+.legal{border-top:1px solid var(--line);margin-top:34px;padding-top:6px}
+.legal h2{border-top:0;padding-top:0}
+.legal p{font-size:.86rem;color:var(--muted)}
+.site-footer{border-top:1px solid var(--line);margin-top:30px;padding:22px 0 30px;background:var(--paper-sunk)}
+.foot-inner{display:flex;flex-direction:column;gap:8px}
+.foot-brand{margin:0;color:var(--ink-soft);font-size:.9rem}
+.foot-brand strong{color:var(--ink)}
+.foot-links{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.86rem}
+.foot-links a{display:inline-flex;align-items:center;min-height:36px;color:var(--accent)}
+.foot-copy{margin:0;font-size:.8rem;color:var(--muted)}
+@media (max-width:600px){
+  .wrap{padding:0 14px}
+  .head-inner{padding:6px 14px}
+  .card{padding:16px 14px;border-radius:12px}
+  canvas#chart{height:220px}
+  .tbl{font-size:.86rem}
+  .tbl th,.tbl td{padding:7px 8px}
+  h2{margin-top:28px}
+}
+</style>
 </head>
 <body>
-<main>
-<p class="muted"><a href="./">도구 모음</a> · <a href="../">홈</a></p>
-<h1>수문 지표 계산기 <span class="muted">NSE · KGE · RMSE · R² · PBIAS</span></h1>
-<p>관측값(observed)과 모의값(simulated) 두 열을 넣으면 수문 모형 성능 지표를 바로 계산합니다. <strong>파일과 입력값은 서버로 전송되지 않고 브라우저 안에서만 계산됩니다.</strong> (Nothing you enter is uploaded — all computation runs locally in your browser.)</p>
+<a class="skip-link" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="head-inner">
+    <a class="brand" href="/">LifeCalc Notes</a>
+    <nav class="site-nav" aria-label="Site">
+      <a href="/tools/">Tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+    </nav>
+    <button class="theme-btn" type="button" data-theme-toggle aria-label="Switch to dark mode" title="Switch to dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.4M12 19.1v2.4M4.6 4.6l1.7 1.7M17.7 17.7l1.7 1.7M2.5 12h2.4M19.1 12h2.4M4.6 19.4l1.7-1.7M17.7 6.3l1.7-1.7"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.6A8.6 8.6 0 1 1 9.4 3.5a6.9 6.9 0 0 0 11.1 11.1z"/></svg>
+    </button>
+  </div>
+</header>
 
-<div class="card">
-<label for="data"><strong>데이터 입력</strong> — 한 줄에 <code>관측값, 모의값</code> (쉼표·탭·공백 구분, CSV 파일 끌어다 놓기 가능)</label>
-<textarea id="data" placeholder="obs,sim&#10;10,9&#10;20,22&#10;30,28"></textarea>
-<div>
-<button id="calc">계산하기</button>
-<button id="sample" class="sub">예시 넣기</button>
-<button id="copy" class="sub" aria-live="polite">결과 복사</button>
-</div>
-<p class="muted">결측치는 <code>-999</code>, <code>-9999</code>, <code>NaN</code>, 빈 칸으로 표시하면 그 행을 쌍으로 제외합니다(pairwise masking). 첫 줄이 제목(obs, sim 등)이면 자동으로 건너뜁니다.</p>
-</div>
+<main id="main">
+  <div class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="/">Home</a><span aria-hidden="true">/</span><a href="/tools/">Tools</a><span aria-hidden="true">/</span><span aria-current="page">Hydrology metrics calculator</span>
+    </nav>
+  </div>
 
-<div class="card" id="resultCard" hidden>
-<h2>결과</h2>
-<p id="summary" class="muted"></p>
-<table><tbody id="rows"></tbody></table>
-<p id="warns" class="warn"></p>
-<canvas id="chart" width="800" height="220" aria-label="관측값과 모의값 시계열 그래프"></canvas>
-<p class="muted">파란 선: 관측값 · 주황 선: 모의값 (결측 구간은 끊어 표시)</p>
-</div>
+  <article class="wrap">
+    <header class="hero">
+      <p class="kicker">Model evaluation · browser tool</p>
+      <h1>Hydrology metrics calculator: NSE, KGE, RMSE, R² and PBIAS</h1>
+      <p class="lede">Paste observed and simulated values, or drop a CSV, and read the usual hydrology goodness-of-fit scores in the browser. I use this page to screen a model run before its numbers go into a report: NSE, KGE with its three components, RMSE, MAE, RSR, R², PBIAS and both means, all computed from the same paired rows. Nothing is uploaded.</p>
+      <p class="meta"><span>Reviewed <time datetime="2026-12-28">2026-12-28</time></span><span>10 metrics, KGE components and RSR</span><span>Runs in the page · no upload</span></p>
+    </header>
 
-<div class="card">
-<h2>지표 정의</h2>
-<ul>
-<li><strong>NSE</strong> (Nash–Sutcliffe): 1 − Σ(obs−sim)² / Σ(obs−mean(obs))². 1에 가까울수록 좋고, 0이면 관측 평균과 같은 수준, 음수면 평균보다 못합니다. 관측 분산이 0이면 N/A입니다.</li>
-<li><strong>KGE</strong> (Kling–Gupta, Gupta et al. 2009): 1 − √[(r−1)² + (σ<sub>sim</sub>/σ<sub>obs</sub>−1)² + (mean(sim)/mean(obs)−1)²]. 표준편차는 관측·모의 모두 같은 ddof를 쓰므로 비율에서 ddof 선택이 상쇄됩니다. KGE′(2012, 변동계수비 사용)와는 다른 정의입니다.</li>
-<li><strong>RMSE / MAE</strong>: 오차(sim−obs)의 제곱평균제곱근 / 절댓값 평균. 입력과 같은 단위입니다.</li>
-<li><strong>Pearson r²</strong>: 피어슨 상관계수의 제곱. 편향이 있어도 높을 수 있어 NSE와 함께 보세요.</li>
-<li><strong>PBIAS</strong>: 100 × Σ(sim−obs) / Σ(obs). <strong>양수면 과대모의, 음수면 과소모의</strong>입니다(일부 문헌은 부호가 반대이니 주의).</li>
-</ul>
-<p class="muted">유효 쌍이 2개 미만이거나 관측 평균·분산이 0인 지표는 N/A로 표시하고 원인을 함께 적습니다. 계산 결과는 참고값이며, 모형 채택·설계 판단은 원자료와 함께 검토하세요.</p>
-</div>
-<section aria-labelledby="hydro-guide-title">
-  <h2 id="hydro-guide-title">지표를 함께 읽는 법 — 작은 예제로 확인하기</h2>
-  <p>예를 들어 관측값 10·20·30, 모의값 12·18·33인 세 쌍을 넣어 보겠습니다. 오차는 +2·−2·+3이라 RMSE는 약 2.38, MAE 약 2.33, PBIAS +5.0%가 나옵니다. 전체적으로는 과대모의 쪽이지만 가운데 값에서는 과소모의가 있었습니다. 양과 음의 오차가 상쇄되면 PBIAS가 작게 나올 수 있습니다.</p>
-  <h3>같은 예제의 효율 지표 해석</h3>
-  <p>위 예제에서 NSE 약 0.915, r² 약 0.942, KGE 약 0.900이 나옵니다. 세 지표 모두 높지만 의미는 다릅니다. r²는 두 열이 함께 오르내리는 정도만 보므로, 모의값이 일정하게 부풀려져 있어도 높게 나올 수 있습니다. NSE는 관측 평균으로 예측하는 기준선과 비교하므로 편향과 분산 오차가 함께 반영됩니다. KGE는 상관, 변동성 비율, 평균 비율을 나누어 보므로, 어느 성분이 점수를 깎는지 따져 보기 좋습니다.</p>
-  <h3>데이터를 넣기 전에 확인할 것</h3>
-  <p>첫째, 두 열의 시간 정렬이 맞아야 합니다. 하루씩 밀린 자료는 모형이 좋아도 지표가 나쁘게 나옵니다. 둘째, 단위가 같아야 합니다. 관측과 모의의 단위가 다르면 오차 지표는 물론 효율 지표까지 의미를 잃습니다. 셋째, 결측 처리입니다. 결측치를 -999, -9999, NaN, 빈 칸으로 표시하면 그 행은 쌍으로 제외됩니다. 넷째, 기간 선택입니다. 홍수기만 넣은 지표와 갈수기까지 포함한 지표는 서로 비교할 수 없으므로, 비교 대상끼리는 같은 기간과 같은 결측 규칙을 써야 합니다.</p>
-  <h3>지표가 좋아도 놓치는 것</h3>
-  <p>첨두가 하루 늦게 나타나는 모형은 총량과 상관이 좋아도 NSE가 크게 떨어질 수 있고, 반대로 저유량을 계속 과대모의하는 모형은 고유량 구간 덕분에 지표가 좋아 보일 수 있습니다. 그래서 시계열 그래프와 유황곡선을 눈으로 꼼꼼하게 확인하는 과정이 필요합니다. 이 계산기는 입력값을 서버로 보내지 않으므로 미공개 자료도 브라우저 안에서만 처리할 수 있지만, 결과는 참고값입니다. 모형 채택이나 설계 판단은 원자료의 품질과 출처, 보정·검증 기간 분리, 목적에 맞는 지표 선택까지를 함께 검토한 뒤 내리세요.</p>
-  <h3>자주 묻는 질문</h3>
-  <p><strong>PBIAS 부호가 논문과 반대입니다.</strong> 이 도구는 양수를 과대모의로 정의합니다. 일부 문헌은 관측에서 모의를 빼는 반대 정의를 쓰므로, 보고서에 옮길 때 정의를 함께 적으세요.</p>
-  <p><strong>계산할 수 없는 지표는 어떻게 표시되나요?</strong> 유효한 쌍이 부족하거나 관측 평균·분산이 영인 지표는 계산할 수 없다고 표시하고 원인을 함께 적습니다. 자료를 더 넣거나 결측 표기를 바로잡으면 다시 계산할 수 있습니다.</p>
-  <p><strong>비슷한 이름의 지표와 같은가요?</strong> 아닙니다. 이 도구는 원래 정의를 계산하며, 변동계수비를 쓰는 개정 지표와는 정의가 다릅니다. 논문에 옮길 때는 어떤 정의를 썼는지 함께 적어야 다른 연구와 비교할 수 있습니다.</p>
-</section>
+    <nav class="toc" aria-label="On this page">
+      <span class="toc-h">On this page</span>
+      <a href="#calculator">Calculator</a>
+      <a href="#metrics">Metric reference</a>
+      <a href="#kge">KGE components</a>
+      <a href="#ratings">Rating tables</a>
+      <a href="#mistakes">Common mistakes</a>
+      <a href="#faq">FAQ</a>
+      <a href="#sources">Sources</a>
+    </nav>
+
+    <section class="card" id="calculator" aria-labelledby="calc-title">
+      <h2 id="calc-title">Calculator</h2>
+      <label for="data" class="field-label"><strong>Observed and simulated pairs</strong> — one row per time step, <code>observed, simulated</code></label>
+      <textarea id="data" spellcheck="false" autocomplete="off" aria-describedby="data-help" placeholder="obs,sim&#10;4.2,4.5&#10;4.0,4.2&#10;4.3,4.0"></textarea>
+      <p id="data-help" class="muted small">Separators can be commas, tabs, semicolons or spaces. Paste a CSV or drop the file on the box; a first line that is not numeric is skipped as a header. A row is dropped pairwise when either column is <code>-999</code>, <code>-9999</code>, <code>NaN</code>, blank or not a number.</p>
+      <div class="preset-row" role="group" aria-label="Load an example dataset">
+        <span class="preset-label">Load a dataset:</span>
+        <button type="button" class="sub preset" data-preset="good">Good fit (dry-to-peak)</button>
+        <button type="button" class="sub preset" data-preset="lag">Timing / phase lag</button>
+        <button type="button" class="sub preset" data-preset="bias">Systematic bias (−25%)</button>
+        <button type="button" class="sub preset" data-preset="missing">With −9999 missing</button>
+      </div>
+      <div class="btn-row">
+        <button type="button" id="calc">Calculate</button>
+        <button type="button" id="sample" class="sub">Sample data</button>
+        <button type="button" id="copy" class="sub" aria-live="polite">Copy results</button>
+      </div>
+      <p class="muted small">All arithmetic runs in this page. The script makes no network call, and your values stay in this tab.</p>
+    </section>
+
+    <section class="card" id="resultCard" aria-labelledby="result-title" hidden>
+      <div class="result-head">
+        <h2 id="result-title">Results</h2>
+        <p id="summary" class="muted" aria-live="polite"></p>
+      </div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Metric results">
+        <table class="tbl result-tbl"><caption class="sr-only">Computed hydrology metrics for the current input</caption><tbody id="rows"></tbody></table>
+      </div>
+      <p id="warns" class="warn" role="status"></p>
+      <div class="chart-head">
+        <h3 class="chart-title">Observed and simulated series</h3>
+        <p class="legend"><span class="lg"><i class="sw sw-obs" aria-hidden="true"></i>Obs</span><span class="lg"><i class="sw sw-sim" aria-hidden="true"></i>Sim</span></p>
+      </div>
+      <div class="chart-box"><canvas id="chart" width="800" height="240" role="img" aria-label="Observed (blue) and simulated (orange) series over the input rows; lines break at excluded rows and isolated valid points appear as dots">Chart of observed and simulated values</canvas></div>
+      <p class="muted small">Lines break at excluded rows. A valid point with excluded neighbours on both sides is drawn as a dot so it cannot disappear. The x-axis counts input rows from 1 to N.</p>
+    </section>
+
+    <section id="metrics" class="prose" aria-labelledby="metrics-title">
+      <h2 id="metrics-title">The ten metrics: formulas, ranges and when to use them</h2>
+      <p>Every number in the results table comes from the same valid pairs and the same sample size n. In the formulas below, <em>obs</em> is the observed value, <em>sim</em> is the simulated value, μ and σ are the mean and standard deviation over the valid pairs. Change n by dropping or keeping one row and every score moves, so report n alongside the scores.</p>
+      <noscript><p class="warn">The calculator needs JavaScript. The reference tables below still work.</p></noscript>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Metric formulas and interpretation">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Metric</th><th scope="col">Formula</th><th scope="col">Range</th><th scope="col">What it tells you, and when to use it</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">NSE<br><span class="muted small">Nash–Sutcliffe efficiency</span></th><td class="math">1 − Σ(sim − obs)² / Σ(obs − μ<sub>obs</sub>)²</td><td>−∞ to 1</td><td>Squared-error skill against the observed mean. 1 is perfect, 0 is no better than predicting the mean, and a negative value is worse than the mean. Use it as the headline score for daily or monthly streamflow, and read it next to PBIAS and the hydrograph: one missed peak can dominate the sum.</td></tr>
+            <tr><th scope="row">KGE<br><span class="muted small">Kling–Gupta efficiency, 2009</span></th><td class="math">1 − √[(r − 1)² + (α − 1)² + (β − 1)²]<br>α = σ<sub>sim</sub> / σ<sub>obs</sub>, β = μ<sub>sim</sub> / μ<sub>obs</sub></td><td>−∞ to 1</td><td>Distance from the ideal point r = α = β = 1, split into correlation, flow variability and mean bias. Use it when you need to see which kind of error is costing performance. KGE has no natural zero: the mean-flow benchmark is 1 − √2 ≈ −0.41 (Knoben et al., 2019).</td></tr>
+            <tr><th scope="row">Pearson r</th><td class="math">cov(obs, sim) / (σ<sub>obs</sub> σ<sub>sim</sub>)</td><td>−1 to 1</td><td>Linear association and its direction only. Blind to bias and to scale: doubling sim leaves r at 1. Use it as a timing and shape check, not as a score on its own.</td></tr>
+            <tr><th scope="row">Pearson r²</th><td class="math">r²</td><td>0 to 1</td><td>Share of linear variance. Also blind to bias: a model that is twice too high scores 1.0 (mistake ①). Moriasi et al. (2015) read R² together with the slope and intercept of the regression line for this reason.</td></tr>
+            <tr><th scope="row">RMSE<br><span class="muted small">root mean squared error</span></th><td class="math">√[Σ(sim − obs)² / n]</td><td>0 to ∞, flow units</td><td>Typical error size in m³/s or mm/day, with large misses weighted more. Scale-dependent: compare it with σ<sub>obs</sub>, or report RSR to make it portable across basins.</td></tr>
+            <tr><th scope="row">MAE<br><span class="muted small">mean absolute error</span></th><td class="math">Σ|sim − obs| / n</td><td>0 to ∞, flow units</td><td>Average absolute miss. Less swayed by one flood day than RMSE, and never larger than RMSE. Good for a plain report of error size.</td></tr>
+            <tr><th scope="row">PBIAS<br><span class="muted small">percent bias</span></th><td class="math">100 × Σ(sim − obs) / Σ(obs)</td><td>−∞ to ∞, %</td><td>Volume bias over the period. Positive means simulated values are too high (overestimation); negative means too low. Rating tables apply to |PBIAS|. Check the sign convention before copying a value from another tool (mistake ④).</td></tr>
+            <tr><th scope="row">Bias (ME)<br><span class="muted small">mean error</span></th><td class="math">Σ(sim − obs) / n</td><td>−∞ to ∞, flow units</td><td>Average signed error. Positive means sim runs high. Upward and downward days cancel, so read it next to MAE or PBIAS.</td></tr>
+            <tr><th scope="row">Observed mean</th><td class="math">Σobs / n</td><td>flow units</td><td>The level the model has to match; the denominator of β and PBIAS. Check units and period before trusting any ratio.</td></tr>
+            <tr><th scope="row">Simulated mean</th><td class="math">Σsim / n</td><td>flow units</td><td>Compare with the observed mean: the ratio is β, and the difference times n is the total volume error.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Three more rows appear in the results table so you can check the KGE decomposition and the rating tables by hand:</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Derived columns shown with the results">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Extra column</th><th scope="col">Formula</th><th scope="col">Range</th><th scope="col">What it tells you</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">α (KGE component)</th><td class="math">σ<sub>sim</sub> / σ<sub>obs</sub></td><td>0 to ∞ for non-negative flows; 1 is ideal</td><td>Variability ratio. Below 1 means the model smooths peaks; above 1 means it exaggerates them. Both standard deviations use the same divisor, so the choice of ddof cancels.</td></tr>
+            <tr><th scope="row">β (KGE component)</th><td class="math">μ<sub>sim</sub> / μ<sub>obs</sub></td><td>−∞ to ∞; 1 is ideal</td><td>Mean (volume) ratio. The same information as PBIAS in ratio form: β = 1 + PBIAS / 100.</td></tr>
+            <tr><th scope="row">RSR</th><td class="math">RMSE / σ<sub>obs</sub></td><td>0 to ∞; 0 is ideal</td><td>RMSE scaled by the observed standard deviation (sample SD, n − 1), the form used in Moriasi et al. (2007). Lower is better.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <h3>Reading the table without mixing up the scores</h3>
+      <p><strong>NSE is an error score; r and r² are correlation scores.</strong> NSE compares the squared error of the model with the squared error of predicting the observed mean. It changes when the model is too high, too low, too flat or late. Pearson r and r² only measure how closely the points follow a straight line, in either direction, with any slope. That is why r² can be 1.0000 for a model with NSE = −2.0000 (mistake ①). In hydrology the two symbols are sometimes used loosely for each other; this page keeps them apart and calls the squared correlation “Pearson r²”.</p>
+      <p><strong>RMSE and MAE are in flow units.</strong> An RMSE of 5 m³/s is excellent on a large river and poor on a small catchment. Divide by σ<sub>obs</sub> to get RSR, or compare with the observed mean, before you compare errors across basins or periods. RMSE ≥ MAE always; a wide gap between them means a few large misses are doing the damage.</p>
+      <p><strong>PBIAS, Bias and the two means describe volume in different ways.</strong> Bias is the average signed error in flow units; PBIAS is its total-volume form in percent; β is the ratio of means. They are algebraically linked: β = 1 + PBIAS / 100 and Bias = PBIAS / 100 × observed mean. Positive and negative days cancel in all three, so a small PBIAS does not mean the hydrograph is right, only that the totals match.</p>
+      <p><strong>Standard deviations.</strong> The KGE ratio α is unchanged whether σ uses n or n − 1, because the divisor cancels. RSR does not cancel, so this page uses the n − 1 sample standard deviation, the same as R's <code>sd()</code> and hydroGOF's <code>rsr()</code>. For n above 500 the difference between the two divisors is under 0.1%.</p>
+    </section>
+
+    <section id="kge" class="prose" aria-labelledby="kge-title">
+      <h2 id="kge-title">Reading a KGE score from its three components</h2>
+      <p>Kling–Gupta efficiency, as published by Gupta et al. (2009), is the Euclidean distance from the point (r, α, β) to the ideal point (1, 1, 1), subtracted from 1:</p>
+      <div class="formula" role="math" aria-label="KGE equals 1 minus the square root of the sum of squared deviations of r, alpha and beta from 1">
+        KGE = 1 − √[(r − 1)² + (α − 1)² + (β − 1)²]<br>
+        r = Pearson correlation &nbsp;·&nbsp; α = σ<sub>sim</sub> / σ<sub>obs</sub> &nbsp;·&nbsp; β = μ<sub>sim</sub> / μ<sub>obs</sub>
+      </div>
+      <p>Each term pulls the score in a different direction. The correlation term (r − 1)² is large when peaks and recessions arrive at the wrong time or the shape is wrong. The variability term (α − 1)² is large when the model under- or over-states the spread of flows: a smooth hydrograph gives α below 1, an exaggerated one gives α above 1. The bias term (β − 1)² is large when total volume is off, and it is just PBIAS in ratio form, since β = 1 + PBIAS / 100.</p>
+      <p>Load the <em>Timing / phase lag</em> preset above and the results table gives KGE = 0.6437 with r = 0.6450, α = 1.0194 and β = 0.9760. The three deviations from 1 are 0.3550, 0.0194 and 0.0240. Their squares sum to 0.1270, the square root is 0.3563, and 1 − 0.3563 = 0.6437. Almost all of the distance sits in the correlation term; the volume and the spread are nearly right. KGE alone would say the run is mediocre but not why. The components point at timing.</p>
+      <p><strong>KGE has no natural zero.</strong> NSE = 0 has a clear meaning because the observed mean is the reference forecast, and NSE below 0 means the model is worse than that mean. The same mean-flow forecast scores KGE = 1 − √2 ≈ −0.41 (Knoben et al., 2019). So a KGE of 0.2 is not “slightly better than nothing” in the way NSE = 0.2 is, and KGE and NSE values should not be compared or interchanged; there is no one-to-one relationship between them. Gupta et al. (2009) also offered weights on the three terms; this page uses 1, 1, 1, the unweighted formula.</p>
+      <p><strong>2009 or 2012?</strong> This page computes the original 2009 KGE, with the standard deviation ratio α = σ<sub>sim</sub> / σ<sub>obs</sub>. Kling et al. (2012) proposed KGE′ to remove cross-correlation between the bias and variability terms; it replaces α with γ = (σ<sub>sim</sub> / μ<sub>sim</sub>) / (σ<sub>obs</sub> / μ<sub>obs</sub>), the ratio of coefficients of variation. The two give different numbers on the same data, so name the variant in a table or report. This page also does not log-transform flows; if low flows decide the question, evaluate log-transformed values separately with NSE.</p>
+    </section>
+
+    <section id="ratings" class="prose" aria-labelledby="ratings-title">
+      <h2 id="ratings-title">Performance ratings: Moriasi et al. (2007) and (2015)</h2>
+      <p>Two papers from the ASABE give the rating scales most often quoted in watershed modelling. They are conventions for judging a score, not physical limits, and both papers say to tighten or relax the thresholds for the purpose of the study and the quality of the measured data. Each rating is tied to a time step and an output variable, so a score is only meaningful next to both.</p>
+      <h3 id="moriasi-2007">Moriasi et al. (2007), Table 4 — monthly time step</h3>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Moriasi 2007 performance ratings">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Performance rating</th><th scope="col">RSR</th><th scope="col">NSE</th><th scope="col">PBIAS (%), streamflow</th><th scope="col">PBIAS (%), sediment</th><th scope="col">PBIAS (%), N and P</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Very good</th><td>0.00–0.50</td><td>0.75–1.00</td><td>&lt; ±10</td><td>&lt; ±15</td><td>&lt; ±25</td></tr>
+            <tr><th scope="row">Good</th><td>0.50–0.60</td><td>0.65–0.75</td><td>±10 to ±15</td><td>±15 to ±30</td><td>±25 to ±40</td></tr>
+            <tr><th scope="row">Satisfactory</th><td>0.60–0.70</td><td>0.50–0.65</td><td>±15 to ±25</td><td>±30 to ±55</td><td>±40 to ±70</td></tr>
+            <tr><th scope="row">Unsatisfactory</th><td>&gt; 0.70</td><td>&lt; 0.50</td><td>&gt; ±25</td><td>&gt; ±55</td><td>&gt; ±70</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">Values from Table 4 of the paper, which is headed “general performance ratings for recommended statistics for a monthly time step”. The paper prints strict inequalities (for example 0.00 &lt; RSR &lt; 0.50); an exact boundary value sits between classes. PBIAS is judged on its magnitude, |PBIAS|. The paper says the ratings can be adjusted for project-specific considerations.</p>
+      <p>Read as: for monthly streamflow, the paper calls a model <em>satisfactory</em> when NSE &gt; 0.50, RSR &lt; 0.70 and |PBIAS| ≤ 25%. NSE and RSR ratings are the same for every constituent; only the PBIAS thresholds differ, because the paper set them from the measurement uncertainty of streamflow, sediment and nutrients.</p>
+
+      <h3 id="moriasi-2015">Moriasi et al. (2015), Table 9 — watershed-scale flow, daily to annual</h3>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Moriasi 2015 watershed-scale flow performance criteria">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Performance rating</th><th scope="col">R²</th><th scope="col">NSE</th><th scope="col">PBIAS (%)</th><th scope="col">RSR*</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Very good</th><td>&gt; 0.85</td><td>&gt; 0.80</td><td>&lt; ±5</td><td>0.00–0.50</td></tr>
+            <tr><th scope="row">Good</th><td>0.75–0.85</td><td>0.70–0.80</td><td>±5 to ±10</td><td>0.50–0.60</td></tr>
+            <tr><th scope="row">Satisfactory</th><td>0.60–0.75</td><td>0.50–0.70</td><td>±10 to ±15</td><td>0.60–0.70</td></tr>
+            <tr><th scope="row">Not satisfactory</th><td>≤ 0.60</td><td>≤ 0.50</td><td>≥ ±15</td><td>&gt; 0.70</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="muted small">* RSR thresholds are from Moriasi et al. (2007); the 2015 paper recommends using them until new RSR criteria are developed. The 2015 table gives the same flow criteria for daily, monthly and annual series (D–M–A).</p>
+      <p>For watershed-scale flow the 2015 paper applies one set of R², NSE and PBIAS thresholds to daily, monthly and annual series. Compared with 2007, the top two NSE classes moved up: very good now starts above 0.80 (0.75 in 2007) and good above 0.70 (0.65 in 2007). The PBIAS thresholds tightened at every time step: ±5, ±10 and ±15% replace ±10, ±15 and ±25%.</p>
+      <p>The 2015 criteria come from a meta-analysis of published runs of SWAT, HSPF, WARMF and ADAPT. The authors recommend them primarily for those models and with caution for others, and say they can be adjusted for data quality, scale and project scope. R² in that table is the coefficient of determination, which the paper reads together with the gradient and intercept of the regression of simulated on observed values; r² alone does not show a slope of 2 or an offset. In its discussion the paper also names levels it considers unacceptable: NSE below 0, PBIAS at or beyond ±30% for flow, and d below 0.60.</p>
+      <p>The same 2015 table gives watershed-scale monthly criteria for water quality. R² for sediment and phosphorus: &gt; 0.80, 0.65–0.80, 0.40–0.65, ≤ 0.40; R² for nitrogen: &gt; 0.70, 0.60–0.70, 0.30–0.60, ≤ 0.30. NSE for sediment: &gt; 0.80, 0.70–0.80, 0.45–0.70, ≤ 0.45; NSE for nitrogen and phosphorus: &gt; 0.65, 0.50–0.65, 0.35–0.50, ≤ 0.35. PBIAS for sediment: &lt; ±10, ±10 to ±15, ±15 to ±20, ≥ ±20; PBIAS for nitrogen and phosphorus: &lt; ±15, ±15 to ±20, ±20 to ±30, ≥ ±30. In each list the four bands are very good, good, satisfactory and not satisfactory, in that order. Field-scale flow at a monthly step is rated on R² (&gt; 0.85, 0.75–0.85, 0.70–0.75, ≤ 0.70) and d (&gt; 0.90, 0.85–0.90, 0.75–0.85, ≤ 0.75); d, the index of agreement, is not calculated on this page.</p>
+
+      <h3 id="ratings-quote">Quoting a rating without misquoting the paper</h3>
+      <ul>
+        <li>Name the time step (daily, monthly, annual) and the variable (flow, sediment, N, P). A monthly flow rating does not carry over to daily water quality.</li>
+        <li>Say which thresholds you used. The 2007 and 2015 tables differ at the top of the NSE and PBIAS scales.</li>
+        <li>PBIAS ratings use the absolute value; the sign gives direction only. State your sign convention (mistake ④).</li>
+        <li>Neither paper gives a rating scale for KGE. Do not derive one from the NSE bands; report KGE, its components and the paper it came from.</li>
+        <li>Report n, the evaluation period, and whether the series was used for calibration or validation. The validation score is the one to quote when claiming performance.</li>
+      </ul>
+    </section>
+
+    <section id="mistakes" class="prose" aria-labelledby="mistakes-title">
+      <h2 id="mistakes-title">Four mistakes I see in model-evaluation tables</h2>
+      <p>Each example below uses the same formulas as the calculator. I recomputed every value independently in NumPy before publishing this page; the numbers are rounded to four decimals, as in the results table.</p>
+
+      <h3 id="mistake-r2">① R² = 1.0 while NSE = −2.0: the model that is twice too high</h3>
+      <p>Take four observed values and double them:</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Example data for the doubled model">
+        <table class="tbl mini">
+          <thead><tr><th scope="col">obs</th><th scope="col">sim = 2 × obs</th></tr></thead>
+          <tbody><tr><td>0</td><td>0</td></tr><tr><td>2</td><td>4</td></tr><tr><td>2</td><td>4</td></tr><tr><td>4</td><td>8</td></tr></tbody>
+        </table>
+      </div>
+      <p>The four points fall on a straight line, so Pearson r = 1.0000 and R² = 1.0000. The squared errors are 0, 4, 4 and 16; their sum is 24. The observed values sit around a mean of 2 with squared deviations 4, 0, 0 and 4, a sum of 8. NSE = 1 − 24 / 8 = −2.0000. KGE is −0.4142, with r = 1, α = 2 and β = 2; PBIAS is +100%, RMSE is 2.4495, MAE is 2.0000, Bias is +2.0000 and RSR is 1.5. A table that showed only R² would call this a perfect fit. R² answers how closely the points follow a straight line; it says nothing about whether the slope is 1 or the line passes through the origin.</p>
+
+      <h3 id="mistake-sentinel">② A −999 or −9999 flag left in the file</h3>
+      <p>Ten daily pairs, with the fifth observed value missing and stored as −999:</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Example data with a -999 flag">
+        <table class="tbl mini">
+          <thead><tr><th scope="col">obs</th><th scope="col">sim</th></tr></thead>
+          <tbody><tr><td>12.4</td><td>12.8</td></tr><tr><td>12.9</td><td>12.2</td></tr><tr><td>15.8</td><td>16.5</td></tr><tr><td>22.6</td><td>21.4</td></tr><tr><td>−999</td><td>36.9</td></tr><tr><td>61.2</td><td>63.8</td></tr><tr><td>52.7</td><td>50.1</td></tr><tr><td>31.5</td><td>33.2</td></tr><tr><td>18.2</td><td>17.4</td></tr><tr><td>13.6</td><td>14.1</td></tr></tbody>
+        </table>
+      </div>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Effect of keeping a sentinel value">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Treatment</th><th scope="col">n</th><th scope="col">NSE</th><th scope="col">KGE</th><th scope="col">RMSE</th><th scope="col">PBIAS (%)</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Row 5 dropped pairwise (this page)</th><td>9</td><td>0.9925</td><td>0.9839</td><td>1.4862</td><td>+0.2491</td></tr>
+            <tr><th scope="row">−999 kept as a flow value</th><td>10</td><td>−0.1300</td><td>−1.0083</td><td>327.5834</td><td>−136.7234</td></tr>
+            <tr><th scope="row">−9999 kept as a flow value</th><td>10</td><td>−0.1133</td><td>−0.8506</td><td>3173.6306</td><td>−102.8530</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>The flag is not a small outlier; it is orders of magnitude larger than a normal day. One −999 turns the observed mean negative (−75.81 in this example) and drags NSE from 0.9925 to −0.1300; a −9999 pushes RMSE past 3,000 in the units of the input. This page drops any row whose observed or simulated value is −999, −9999, NaN, blank or non-numeric, and prints the number of excluded rows under the results heading. If your file uses a different fill value (for example −99, or 0 for a dry day), convert it before pasting: 0 is a real flow and is kept.</p>
+
+      <h3 id="mistake-lag">③ A one-day peak delay with the volume almost right</h3>
+      <p>A ten-day hydrograph, with the simulated series shifted one day late (the first simulated value repeats the first observed value):</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="Example data for a one-day phase lag">
+        <table class="tbl mini">
+          <thead><tr><th scope="col">obs</th><th scope="col">sim (lag +1 day)</th></tr></thead>
+          <tbody><tr><td>5.0</td><td>5.0</td></tr><tr><td>5.5</td><td>5.0</td></tr><tr><td>6.5</td><td>5.5</td></tr><tr><td>9.0</td><td>6.5</td></tr><tr><td>16.0</td><td>9.0</td></tr><tr><td>32.0</td><td>16.0</td></tr><tr><td>64.0</td><td>32.0</td></tr><tr><td>40.0</td><td>64.0</td></tr><tr><td>20.0</td><td>40.0</td></tr><tr><td>10.0</td><td>20.0</td></tr></tbody>
+        </table>
+      </div>
+      <p>Both series carry nearly the same volume (PBIAS −2.4038%) and KGE is 0.6437, a middling number. NSE is 0.2751, RMSE is 15.5322 and RSR is 0.8077, all in the unsatisfactory band of the 2007 monthly streamflow ratings. The KGE components show where the loss sits: r = 0.6450, α = 1.0194, β = 0.9760. Spread and mean are close to 1; the correlation term (r − 1)² = 0.126 takes almost all of the 0.127 sum of squares. The observed peak of 64 is at day 7 and the simulated peak at day 8. A PBIAS-only check would pass this run while an NSE check rejects it, and both are describing the same ten days. Read KGE and NSE together rather than as substitutes.</p>
+
+      <h3 id="mistake-pbias">④ PBIAS sign conventions differ between packages and papers</h3>
+      <p>Observed 10, 20, 30, 40 with simulated 8, 16, 24, 32 is 20% low. This page returns PBIAS = −20.0000%: Σ(sim − obs) = −20 and Σ(obs) = 100. Moriasi et al. (2007, eq. 2) write the same quantity with the numerator reversed, Σ(obs − sim), and state that positive values mean underestimation, so the same data return +20% under their formula. Both are called PBIAS; the magnitude is the same and the rating bands use |PBIAS|, but a report that prints “+20%” without the formula says the opposite of what happened.</p>
+      <div class="tbl-wrap" tabindex="0" role="region" aria-label="PBIAS sign conventions by source">
+        <table class="tbl wide">
+          <thead><tr><th scope="col">Source or tool</th><th scope="col">Formula</th><th scope="col">A positive value means</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">This page; hydroGOF <code>pbias(sim, obs)</code>; HEC-HMS; USGS HyTEST</th><td class="math">100 × Σ(sim − obs) / Σ(obs)</td><td>Simulated values too high (overestimation)</td></tr>
+            <tr><th scope="row">Moriasi et al. (2007), eq. 2, after Gupta et al. (1999)</th><td class="math">100 × Σ(obs − sim) / Σ(obs)</td><td>Simulated values too low (underestimation)</td></tr>
+            <tr><th scope="row">hydroeval (Python package)</th><td class="math">100 × Σ(obs − sim) / Σ(obs)</td><td>Simulated values too low (opposite sign to hydroGOF)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Two practical details. hydroGOF's R function takes its arguments in the order <code>pbias(sim, obs)</code>, simulated first, while the input box on this page expects observed first; pass them the wrong way round and the sign flips. The USGS HyTEST benchmark notes that its own <code>pbias(obs, sim)</code> follows hydroGOF's numerator while the Python <code>hydroeval</code> package uses the opposite ordering, so the two libraries return the same magnitude with different signs. Write the formula, or at least the sign convention, next to any PBIAS value you quote.</p>
+    </section>
+
+    <section id="faq" class="prose" aria-labelledby="faq-title">
+      <h2 id="faq-title">FAQ</h2>
+      <details class="faq">
+        <summary>Which metric should I report: NSE or KGE?</summary>
+        <p>Report both when you can. NSE is the older score, widely used for comparison, and it is dominated by squared errors, so a missed peak costs a lot. KGE splits the comparison into correlation, variability and mean bias, which makes it easier to say what went wrong. Neither replaces the other, and their values are not on a common scale: NSE = 0 is the observed-mean forecast, while the same forecast gives KGE = 1 − √2 ≈ −0.41 (Knoben et al., 2019). State which KGE variant you used.</p>
+      </details>
+      <details class="faq">
+        <summary>Why can R² be 1.0 while NSE is negative?</summary>
+        <p>Because R² here is the squared Pearson correlation, which ignores scale and bias. If the simulated values are exactly twice the observed values, the points lie on a straight line with slope 2, so r = R² = 1.0. Doubling makes every error equal to the observation, so Σ(sim − obs)² = Σobs²; unless the observed mean is near zero, that sum is larger than Σ(obs − mean(obs))² and NSE = 1 − Σ(sim − obs)² / Σ(obs − mean(obs))² becomes negative. For observed values 0, 2, 2, 4 and simulated values 0, 4, 4, 8, this page returns R² = 1.0000 and NSE = −2.0000. Use R² as a collinearity check, not as a performance score.</p>
+      </details>
+      <details class="faq">
+        <summary>Why does my NSE change when I leave -999 in the file?</summary>
+        <p>Because -999 and -9999 are used as fill values in many hydrology files, and as numbers they dominate the sums. This page removes the whole row when either column is -999, -9999, NaN, blank or non-numeric, and reports how many rows were dropped. If a fill value stays in a column and the row is kept, the observed mean and variance shift by orders of magnitude and NSE can fall from about 0.99 to below zero. Check the excluded-row count under the results heading before reading any metric.</p>
+      </details>
+      <details class="faq">
+        <summary>Is positive PBIAS overestimation or underestimation?</summary>
+        <p>On this page, positive PBIAS means the simulated values are on average too high (overestimation), because PBIAS = 100 × Σ(sim − obs) / Σ(obs). The R package hydroGOF, HEC-HMS and the USGS HyTEST benchmark use the same sign. Moriasi et al. (2007, eq. 2) wrote the numerator as Σ(obs − sim), which makes positive values mean underestimation; their rating thresholds use |PBIAS|, so the rating itself does not change. Write the formula next to the number in any report.</p>
+      </details>
+      <details class="faq">
+        <summary>Does this page compute KGE (2009) or the modified KGE (2012)?</summary>
+        <p>The 2009 Kling–Gupta efficiency of Gupta et al. (2009): KGE = 1 − √[(r − 1)² + (α − 1)² + (β − 1)²], with α = σsim / σobs, β = μsim / μobs and weights of 1. Kling et al. (2012) proposed KGE′ with the coefficient of variation ratio γ = (σsim / μsim) / (σobs / μobs) in place of α, which gives different numbers. The page lists r, α and β in the results table so you can check the 2009 definition yourself.</p>
+      </details>
+      <details class="faq">
+        <summary>Is my data uploaded or stored anywhere?</summary>
+        <p>No. Parsing, calculation and charting run in the browser in plain JavaScript. The page script has no form action, no upload endpoint and no fetch or XHR call. Nothing is kept in localStorage except your light or dark theme choice; closing the tab clears the rest. The only third-party scripts are the site's Google Analytics and AdSense tags, which load with the page and are not given the values you paste. The calculator keeps working if the network drops after the page loads.</p>
+      </details>
+    </section>
+
+    <section id="sources" class="prose" aria-labelledby="sources-title">
+      <h2 id="sources-title">Sources and verification date</h2>
+      <p class="muted small">Links and DOIs were checked on <time datetime="2026-12-28">2026-12-28</time>. Rating values were compared with the published PDFs of the two Moriasi papers, and every worked example on this page was recomputed in NumPy against the calculator output to four decimal places.</p>
+      <ol class="src-list">
+        <li>Nash, J. E., &amp; Sutcliffe, J. V. (1970). River flow forecasting through conceptual models part I — A discussion of principles. <em>Journal of Hydrology</em>, 10(3), 282–290. <a href="https://doi.org/10.1016/0022-1694(70)90255-6" target="_blank" rel="noopener noreferrer">doi:10.1016/0022-1694(70)90255-6</a></li>
+        <li>Gupta, H. V., Kling, H., Yılmaz, K. K., &amp; Martinez, G. F. (2009). Decomposition of the mean squared error and NSE performance criteria: Implications for improving hydrological modelling. <em>Journal of Hydrology</em>, 377(1–2), 80–91. <a href="https://doi.org/10.1016/j.jhydrol.2009.08.003" target="_blank" rel="noopener noreferrer">doi:10.1016/j.jhydrol.2009.08.003</a></li>
+        <li>Kling, H., Fuchs, M., &amp; Paulin, M. (2012). Runoff conditions in the upper Danube basin under an ensemble of climate change scenarios. <em>Journal of Hydrology</em>, 424–425, 264–277. <a href="https://doi.org/10.1016/j.jhydrol.2012.01.011" target="_blank" rel="noopener noreferrer">doi:10.1016/j.jhydrol.2012.01.011</a></li>
+        <li>Moriasi, D. N., Arnold, J. G., Van Liew, M. W., Bingner, R. L., Harmel, R. D., &amp; Veith, T. L. (2007). Model evaluation guidelines for systematic quantification of accuracy in watershed simulations. <em>Transactions of the ASABE</em>, 50(3), 885–900. <a href="https://doi.org/10.13031/2013.23153" target="_blank" rel="noopener noreferrer">doi:10.13031/2013.23153</a> · <a href="https://swat.tamu.edu/media/1312/moriasimodeleval.pdf" target="_blank" rel="noopener noreferrer">full-text PDF</a></li>
+        <li>Moriasi, D. N., Gitau, M. W., Pai, N., &amp; Daggupati, P. (2015). Hydrologic and water quality models: Performance measures and evaluation criteria. <em>Transactions of the ASABE</em>, 58(6), 1763–1785. <a href="https://doi.org/10.13031/trans.58.10715" target="_blank" rel="noopener noreferrer">doi:10.13031/trans.58.10715</a> · <a href="https://web.ics.purdue.edu/~mgitau/pdf/Moriasi%20et%20al%202015.pdf" target="_blank" rel="noopener noreferrer">PDF copy</a></li>
+        <li>Knoben, W. J. M., Freer, J. E., &amp; Woods, R. A. (2019). Technical note: Inherent benchmark or not? Comparing Nash–Sutcliffe and Kling–Gupta efficiency scores. <em>Hydrology and Earth System Sciences</em>, 23(10), 4323–4331. <a href="https://doi.org/10.5194/hess-23-4323-2019" target="_blank" rel="noopener noreferrer">doi:10.5194/hess-23-4323-2019</a></li>
+        <li>Zambrano-Bigiarini, M. <em>hydroGOF: Goodness-of-fit functions for comparison of simulated and observed hydrological time series</em> (R package, CRAN). Reference pages: <a href="https://search.r-project.org/CRAN/refmans/hydroGOF/html/pbias.html" target="_blank" rel="noopener noreferrer">pbias</a>, <a href="https://search.r-project.org/CRAN/refmans/hydroGOF/html/NSE.html" target="_blank" rel="noopener noreferrer">NSE</a>, <a href="https://search.r-project.org/CRAN/refmans/hydroGOF/html/KGE.html" target="_blank" rel="noopener noreferrer">KGE</a>, <a href="https://search.r-project.org/CRAN/refmans/hydroGOF/html/rsr.html" target="_blank" rel="noopener noreferrer">rsr</a>; <a href="https://cran.r-project.org/web/packages/hydroGOF/refman/hydroGOF.html" target="_blank" rel="noopener noreferrer">package manual</a>.</li>
+        <li>USGS HyTEST Project. <a href="https://hytest-org.github.io/hytest/evaluation/Metrics_StdSuite_v1.html" target="_blank" rel="noopener noreferrer">Standard Suite (v1) Metrics — Percent Bias</a> (note on the hydroGOF and hydroeval sign conventions).</li>
+        <li>US Army Corps of Engineers, HEC-HMS documentation. <a href="https://www.hec.usace.army.mil/confluence/hmsdocs/hmstrm/calibration/calibration-summary-statistics" target="_blank" rel="noopener noreferrer">Calibration Summary Statistics</a> (PBIAS sign convention opposite to Moriasi et al., 2007).</li>
+        <li>Hallouin, T. <em>hydroeval</em> (Python package). <a href="https://thibhlln.github.io/hydroeval/functions/hydroeval.pbias.html" target="_blank" rel="noopener noreferrer">hydroeval.pbias</a> (formula with evaluation minus simulations).</li>
+      </ol>
+      <p class="muted small">This page is a calculation aid, not modelling advice. Ratings are conventions from the cited papers; whether a model is fit for a decision depends on the purpose, data quality, the calibration and validation split, and the period evaluated. Report n, period, metric definitions and sign convention with any score.</p>
+    </section>
+
+    <section id="related" class="prose" aria-labelledby="related-title">
+      <h2 id="related-title">Related pages</h2>
+      <ul class="related">
+        <li><a href="/tools/">All browser tools</a><span>Calculators and file tools that run in the page.</span></li>
+        <li><a href="/guides/">Guides</a><span>Step-by-step guides on Korean taxes, benefits and contests.</span></li>
+        <li><a href="/about.html">About LifeCalc Notes</a><span>How the site is run and what it does not promise.</span></li>
+      </ul>
+    </section>
+
+    <section class="legal" aria-labelledby="legal-title">
+      <h2 id="legal-title">Disclaimer</h2>
+      <p>This is an independent free tool. It is not affiliated with, endorsed by or acting for any agency, software vendor, publisher or university. Metric definitions follow the cited papers; ratings are conventions, not standards. Calculations are provided for reference and analysis; you are responsible for checking them against your own data and for any modelling or engineering decision. Full terms are in the <a href="/terms.html">terms of use</a>, and cookies and advertising are explained in the <a href="/privacy.html">privacy policy</a>.</p>
+    </section>
+  </article>
 </main>
+
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <p class="foot-brand"><strong>LifeCalc Notes</strong> — free calculators and reference pages that run in your browser.</p>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="/">Home</a>
+      <a href="/tools/">All tools</a>
+      <a href="/guides/">Guides</a>
+      <a href="/about.html">About</a>
+      <a href="/privacy.html">Privacy</a>
+      <a href="/terms.html">Terms</a>
+      <a href="/contact.html">Contact</a>
+      <a href="/sitemap.xml">Sitemap</a>
+    </nav>
+    <p class="foot-copy">© 2026 LifeCalc Notes. Results are reference values, not modelling advice. Independent site; not affiliated with any agency, software vendor or publisher.</p>
+  </div>
+</footer>
+
 <script>
-function parseData(text){
-  var pairs=[],series=[],skipped=0,total=0,first=true;
-  text.split(/\r?\n/).forEach(function(line){
-    line=line.trim(); if(!line)return;
-    var parts=line.split(/[,\t; ]+/).filter(function(s){return s!=='';});
-    var isFirst=first; first=false;
-    if(parts.length<2){skipped++;series.push(null);return;}
-    var a=Number(parts[0]),b=Number(parts[1]);
-    if(!isFinite(a)||!isFinite(b)){ if(isFirst){return;} skipped++; series.push(null); return; }
-    total++;
-    if(a===-999||b===-999||a===-9999||b===-9999){skipped++;series.push(null);return;}
-    pairs.push([a,b]); series.push([a,b]);
-  });
-  return {pairs:pairs,series:series,skipped:skipped,total:total};
-}
-function mean(xs){return xs.reduce(function(s,x){return s+x;},0)/xs.length;}
-function metrics(pairs){
-  var n=pairs.length,warns=[];
-  var obs=pairs.map(function(p){return p[0];}),sim=pairs.map(function(p){return p[1];});
-  var out={n:n};
-  if(n<2){warns.push('유효 쌍이 2개 미만이라 지표를 계산할 수 없습니다.');out.warns=warns;return out;}
-  var mo=mean(obs),ms=mean(sim);
-  var sse=0,sst=0,sae=0,sbias=0,cov=0,vo=0,vs=0;
-  for(var i=0;i<n;i++){var e=sim[i]-obs[i];sse+=e*e;sae+=Math.abs(e);sbias+=e;sst+=(obs[i]-mo)*(obs[i]-mo);cov+=(obs[i]-mo)*(sim[i]-ms);vo+=(obs[i]-mo)*(obs[i]-mo);vs+=(sim[i]-ms)*(sim[i]-ms);}
-  out.meanObs=mo;out.meanSim=ms;out.rmse=Math.sqrt(sse/n);out.mae=sae/n;out.bias=sbias/n;
-  out.nse = sst>0 ? 1-sse/sst : null; if(sst===0)warns.push('관측 분산이 0이라 NSE는 N/A입니다.');
-  var r = (vo>0&&vs>0) ? cov/Math.sqrt(vo*vs) : null;
-  out.r=r; out.r2 = r===null?null:r*r; if(r===null)warns.push('관측 또는 모의 분산이 0이라 r·r²·KGE는 N/A입니다.');
-  out.kge = (r!==null&&mo!==0) ? 1-Math.sqrt(Math.pow(r-1,2)+Math.pow(Math.sqrt(vs/vo)-1,2)+Math.pow(ms/mo-1,2)) : null;
-  if(mo===0)warns.push('관측 평균이 0이라 KGE·PBIAS는 N/A입니다.');
-  var so=obs.reduce(function(s,x){return s+x;},0);
-  out.pbias = so!==0 ? 100*sbias/so : null;
-  out.warns=warns; return out;
-}
-function fmt(x){return x===null||x===undefined?'N/A':(Math.round(x*10000)/10000).toString();}
-function draw(series){
-  var c=document.getElementById('chart'),ctx=c.getContext('2d');
-  ctx.clearRect(0,0,c.width,c.height);
-  var vals=[];series.forEach(function(p){if(p)vals.push(p[0],p[1]);});
-  if(!vals.length)return;
-  var mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals); if(mx===mn){mx=mn+1;}
-  function X(i){return 10+i*(c.width-20)/Math.max(1,series.length-1);}
-  function Y(v){return c.height-15-(v-mn)*(c.height-30)/(mx-mn);}
-  [[0,'#0b6e99'],[1,'#e07b24']].forEach(function(cfg){
-    ctx.strokeStyle=cfg[1];ctx.lineWidth=2;ctx.beginPath();
-    var pen=false;
-    series.forEach(function(p,i){
-      if(!p){pen=false;return;}
-      var x=X(i),y=Y(p[cfg[0]]);
-      if(!pen){ctx.moveTo(x,y);pen=true;}else ctx.lineTo(x,y);
+(function () {
+  'use strict';
+
+  function parseData(text) {
+    var pairs = [], series = [], skipped = 0, total = 0, first = true;
+    text.split(/\r?\n/).forEach(function (line) {
+      line = line.trim(); if (!line) return;
+      var parts = line.split(/[,\t; ]+/).filter(function (s) { return s !== ''; });
+      var isFirst = first; first = false;
+      if (parts.length < 2) { skipped++; series.push(null); return; }
+      var a = Number(parts[0]), b = Number(parts[1]);
+      if (!isFinite(a) || !isFinite(b)) { if (isFirst) { return; } skipped++; series.push(null); return; }
+      total++;
+      if (a === -999 || b === -999 || a === -9999 || b === -9999) { skipped++; series.push(null); return; }
+      pairs.push([a, b]); series.push([a, b]);
     });
-    ctx.stroke();
-  });
-}
-var lastText='';
-function run(){
-  var parsed=parseData(document.getElementById('data').value);
-  var m=metrics(parsed.pairs);
-  var card=document.getElementById('resultCard');card.hidden=false;
-  document.getElementById('summary').textContent='유효 쌍 n='+m.n+' · 제외된 행 '+parsed.skipped+'개 (결측·형식 오류)';
-  var rows=[['NSE',m.nse],['KGE (Gupta 2009)',m.kge],['RMSE',m.rmse],['MAE',m.mae],['Pearson r',m.r],['Pearson r²',m.r2],['PBIAS (%) — 양수=과대, 음수=과소',m.pbias],['Bias (mean sim−obs)',m.bias],['관측 평균',m.meanObs],['모의 평균',m.meanSim]];
-  document.getElementById('rows').innerHTML=rows.map(function(r){return '<tr><td>'+r[0]+'</td><td class="v">'+fmt(r[1])+'</td></tr>';}).join('');
-  document.getElementById('warns').textContent=(m.warns||[]).join(' ');
-  lastText='n='+m.n+'\n'+rows.map(function(r){return r[0]+': '+fmt(r[1]);}).join('\n');
-  if(parsed.pairs.length>1)draw(parsed.series);
-}
-document.getElementById('calc').addEventListener('click',run);
-document.getElementById('sample').addEventListener('click',function(){
-  document.getElementById('data').value='obs,sim\n10,9\n20,22\n30,28\n40,41\n50,-999\n60,57\n70,73\n80,78';
-  run();
-});
-document.getElementById('copy').addEventListener('click',function(){
-  var btn=this;
-  function done(){ btn.textContent='복사됨'; setTimeout(function(){btn.textContent='결과 복사';},1500); }
-  function fallback(){
-    var ta=document.createElement('textarea'); ta.value=lastText; ta.setAttribute('readonly','');
-    ta.style.position='fixed'; ta.style.left='-9999px';
-    document.body.appendChild(ta); ta.select();
-    var ok=false; try{ ok=document.execCommand('copy'); }catch(e){}
-    document.body.removeChild(ta);
-    if(ok) done();
-    else { btn.textContent='복사 실패 — 직접 선택해 주세요'; setTimeout(function(){btn.textContent='결과 복사';},2200); }
+    return { pairs: pairs, series: series, skipped: skipped, total: total };
   }
-  if(!lastText){ btn.textContent='먼저 계산하세요'; setTimeout(function(){btn.textContent='결과 복사';},1500); return; }
-  if(navigator.clipboard&&navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done).catch(fallback);
-  else fallback();
-});
-var ta=document.getElementById('data');
-ta.addEventListener('dragover',function(e){e.preventDefault();ta.classList.add('drop');});
-ta.addEventListener('dragleave',function(){ta.classList.remove('drop');});
-ta.addEventListener('drop',function(e){
-  e.preventDefault();ta.classList.remove('drop');
-  var f=e.dataTransfer.files&&e.dataTransfer.files[0]; if(!f)return;
-  var reader=new FileReader();
-  reader.onload=function(){ta.value=String(reader.result);run();};
-  reader.readAsText(f);
-});
+
+  function mean(xs) { return xs.reduce(function (s, x) { return s + x; }, 0) / xs.length; }
+
+  function metrics(pairs) {
+    var n = pairs.length, warns = [];
+    var obs = pairs.map(function (p) { return p[0]; }), sim = pairs.map(function (p) { return p[1]; });
+    var out = { n: n };
+    if (n < 2) { warns.push('Fewer than 2 valid pairs, so no metric can be computed.'); out.warns = warns; return out; }
+    var mo = mean(obs), ms = mean(sim);
+    var sse = 0, sst = 0, sae = 0, sbias = 0, cov = 0, vo = 0, vs = 0;
+    for (var i = 0; i < n; i++) {
+      var e = sim[i] - obs[i];
+      sse += e * e; sae += Math.abs(e); sbias += e;
+      sst += (obs[i] - mo) * (obs[i] - mo);
+      cov += (obs[i] - mo) * (sim[i] - ms);
+      vo += (obs[i] - mo) * (obs[i] - mo);
+      vs += (sim[i] - ms) * (sim[i] - ms);
+    }
+    out.meanObs = mo; out.meanSim = ms;
+    out.rmse = Math.sqrt(sse / n); out.mae = sae / n; out.bias = sbias / n;
+    out.nse = sst > 0 ? 1 - sse / sst : null;
+    if (sst === 0) warns.push('Observed variance is 0, so NSE and RSR are N/A.');
+    var r = (vo > 0 && vs > 0) ? cov / Math.sqrt(vo * vs) : null;
+    out.r = r; out.r2 = r === null ? null : r * r;
+    if (r === null) warns.push('Observed or simulated variance is 0, so r, r² and KGE are N/A.');
+    out.alpha = vo > 0 ? Math.sqrt(vs / vo) : null;
+    out.beta = mo !== 0 ? ms / mo : null;
+    out.kge = (r !== null && mo !== 0) ? 1 - Math.sqrt(Math.pow(r - 1, 2) + Math.pow(out.alpha - 1, 2) + Math.pow(out.beta - 1, 2)) : null;
+    if (mo === 0) warns.push('Observed mean is 0, so KGE, β and PBIAS are N/A.');
+    var so = obs.reduce(function (s, x) { return s + x; }, 0);
+    out.pbias = so !== 0 ? 100 * sbias / so : null;
+    out.rsr = sst > 0 ? out.rmse / Math.sqrt(sst / (n - 1)) : null;
+    out.warns = warns; return out;
+  }
+
+  function fmt(x) {
+    if (x === null || x === undefined || !isFinite(x)) return 'N/A';
+    return (Math.round(x * 10000) / 10000).toString();
+  }
+
+  var ROWS = [
+    ['grp', 'Efficiency'],
+    ['nse', 'NSE (Nash–Sutcliffe)'],
+    ['kge', 'KGE (Gupta et al. 2009)'],
+    ['grp', 'KGE components'],
+    ['r', 'r (Pearson; KGE component)'],
+    ['alpha', 'α (σsim / σobs)'],
+    ['beta', 'β (μsim / μobs)'],
+    ['grp', 'Error and bias'],
+    ['rmse', 'RMSE'],
+    ['mae', 'MAE'],
+    ['rsr', 'RSR (RMSE / σobs)'],
+    ['pbias', 'PBIAS (%) — positive = over, negative = under'],
+    ['bias', 'Bias (mean sim − obs)'],
+    ['grp', 'Correlation and levels'],
+    ['r2', 'Pearson r²'],
+    ['meanObs', 'Observed mean'],
+    ['meanSim', 'Simulated mean']
+  ];
+
+  var lastText = '';
+  var lastSeries = null;
+  var resizeTimer = null;
+
+  function cssVar(name, fallback) {
+    try {
+      var v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+      return v || fallback;
+    } catch (e) { return fallback; }
+  }
+
+  function tickFmt(v) {
+    var a = Math.abs(v);
+    if (a === 0) return '0';
+    if (a >= 100) return String(Math.round(v));
+    if (a >= 10) return String(Math.round(v * 10) / 10);
+    return String(Math.round(v * 100) / 100);
+  }
+
+  function draw(series) {
+    lastSeries = series;
+    var c = document.getElementById('chart');
+    if (!c || !c.getContext) return;
+    var ctx = c.getContext('2d');
+    var rect = c.getBoundingClientRect();
+    var cssW = Math.max(200, Math.round(rect.width || c.clientWidth || 760));
+    var cssH = Math.max(160, Math.round(rect.height || c.clientHeight || 240));
+    var dpr = window.devicePixelRatio || 1;
+    var bw = Math.round(cssW * dpr), bh = Math.round(cssH * dpr);
+    if (c.width !== bw || c.height !== bh) { c.width = bw; c.height = bh; }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, cssW, cssH);
+    var vals = [];
+    series.forEach(function (p) { if (p) { vals.push(p[0], p[1]); } });
+    if (!vals.length) return;
+    var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+    if (mx === mn) { mx = mn + 1; }
+    var padL = 46, padR = 12, padT = 12, padB = 22;
+    var plotW = cssW - padL - padR, plotH = cssH - padT - padB;
+    function X(i) { return series.length <= 1 ? padL + plotW / 2 : padL + i * plotW / (series.length - 1); }
+    function Y(v) { return padT + (1 - (v - mn) / (mx - mn)) * plotH; }
+    var grid = cssVar('--chart-grid', '#e2dccd');
+    var txt = cssVar('--chart-text', '#5e594b');
+    var cObs = cssVar('--obs', '#0b6e99');
+    var cSim = cssVar('--sim', '#b45309');
+    var surf = cssVar('--surface', '#ffffff');
+    ctx.font = '11px system-ui, -apple-system, "Segoe UI", sans-serif';
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'right';
+    [0, 0.5, 1].forEach(function (f) {
+      var v = mn + (mx - mn) * f, y = Y(v);
+      ctx.strokeStyle = grid; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+      ctx.fillStyle = txt; ctx.fillText(tickFmt(v), padL - 6, y);
+    });
+    ctx.textBaseline = 'alphabetic'; ctx.fillStyle = txt;
+    ctx.textAlign = 'left'; ctx.fillText('1', padL, cssH - 6);
+    ctx.textAlign = 'right'; ctx.fillText(String(series.length), padL + plotW, cssH - 6);
+    [[0, cObs], [1, cSim]].forEach(function (cfg) {
+      var color = cfg[1], idx = cfg[0];
+      ctx.strokeStyle = color; ctx.lineWidth = 2; ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+      ctx.beginPath();
+      var pen = false;
+      for (var i = 0; i < series.length; i++) {
+        var p = series[i];
+        if (!p) { pen = false; continue; }
+        var x = X(i), y = Y(p[idx]);
+        if (!pen) { ctx.moveTo(x, y); pen = true; } else { ctx.lineTo(x, y); }
+      }
+      ctx.stroke();
+      for (var j = 0; j < series.length; j++) {
+        var q = series[j]; if (!q) continue;
+        var prev = j > 0 ? series[j - 1] : null;
+        var next = j < series.length - 1 ? series[j + 1] : null;
+        if (!prev && !next) {
+          var px = X(j), py = Y(q[idx]);
+          ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2);
+          ctx.fillStyle = color; ctx.fill();
+          ctx.lineWidth = 2; ctx.strokeStyle = surf; ctx.stroke();
+        }
+      }
+    });
+  }
+
+  var PRESETS = {
+    good: 'obs,sim\n4.2,4.5\n4.0,4.2\n4.3,4.0\n4.8,5.1\n6.1,6.6\n9.5,10.2\n17.8,16.9\n34.6,36.1\n58.2,55.4\n71.5,73.8\n62.4,60.2\n43.1,45.0\n24.7,23.1\n12.9,13.6',
+    lag: 'obs,sim\n5.0,5.0\n5.5,5.0\n6.5,5.5\n9.0,6.5\n16.0,9.0\n32.0,16.0\n64.0,32.0\n40.0,64.0\n20.0,40.0\n10.0,20.0',
+    bias: 'obs,sim\n4.2,3.15\n4.0,3.0\n4.3,3.225\n4.8,3.6\n6.1,4.575\n9.5,7.125\n17.8,13.35\n34.6,25.95\n58.2,43.65\n71.5,53.625\n62.4,46.8\n43.1,32.325\n24.7,18.525\n12.9,9.675',
+    missing: 'obs,sim\n5.0,5.3\n5.4,5.0\n7.2,7.8\n12.8,11.9\n-9999,25.0\n26.5,25.0\n48.0,50.4\n39.5,37.2\n22.0,-999\n22.0,23.4\n11.5,10.8\n7.8,8.1'
+  };
+
+  var dataEl = document.getElementById('data');
+  var rowsEl = document.getElementById('rows');
+  var summaryEl = document.getElementById('summary');
+  var warnsEl = document.getElementById('warns');
+  var resultCard = document.getElementById('resultCard');
+
+  function run() {
+    var parsed = parseData(dataEl.value);
+    var m = metrics(parsed.pairs);
+    resultCard.hidden = false;
+    summaryEl.textContent = 'Valid pairs n=' + m.n + ' · excluded rows ' + parsed.skipped + ' (missing or malformed)';
+    var html = '';
+    ROWS.forEach(function (row) {
+      if (row[0] === 'grp') {
+        html += '<tr class="grp"><th colspan="2" scope="colgroup">' + row[1] + '</th></tr>';
+      } else {
+        html += '<tr><th scope="row">' + row[1] + '</th><td class="v" data-k="' + row[0] + '">' + fmt(m[row[0]]) + '</td></tr>';
+      }
+    });
+    rowsEl.innerHTML = html;
+    warnsEl.textContent = (m.warns || []).join(' ');
+    lastText = 'n=' + m.n + '\n' + ROWS.filter(function (row) { return row[0] !== 'grp'; }).map(function (row) {
+      return row[1] + ': ' + fmt(m[row[0]]);
+    }).join('\n');
+    draw(parsed.series);
+  }
+
+  document.getElementById('calc').addEventListener('click', run);
+
+  document.getElementById('sample').addEventListener('click', function () {
+    dataEl.value = 'obs,sim\n10,9\n20,22\n30,28\n40,41\n50,-999\n60,57\n70,73\n80,78';
+    run();
+  });
+
+  Array.prototype.forEach.call(document.querySelectorAll('[data-preset]'), function (btn) {
+    btn.addEventListener('click', function () {
+      var key = btn.getAttribute('data-preset');
+      if (!PRESETS[key]) return;
+      dataEl.value = PRESETS[key];
+      run();
+    });
+  });
+
+  document.getElementById('copy').addEventListener('click', function () {
+    var btn = this;
+    function done() { btn.textContent = 'Copied'; setTimeout(function () { btn.textContent = 'Copy results'; }, 1500); }
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = lastText; ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed'; ta.style.left = '-9999px';
+      document.body.appendChild(ta); ta.select();
+      var ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(ta);
+      if (ok) done();
+      else { btn.textContent = 'Copy failed — select the table and copy'; setTimeout(function () { btn.textContent = 'Copy results'; }, 2400); }
+    }
+    if (!lastText) { btn.textContent = 'Press Calculate first'; setTimeout(function () { btn.textContent = 'Copy results'; }, 1500); return; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(lastText).then(done).catch(fallback);
+    else fallback();
+  });
+
+  dataEl.addEventListener('dragover', function (e) { e.preventDefault(); dataEl.classList.add('drop'); });
+  dataEl.addEventListener('dragleave', function () { dataEl.classList.remove('drop'); });
+  dataEl.addEventListener('drop', function (e) {
+    e.preventDefault(); dataEl.classList.remove('drop');
+    var f = e.dataTransfer.files && e.dataTransfer.files[0]; if (!f) return;
+    var reader = new FileReader();
+    reader.onload = function () { dataEl.value = String(reader.result); run(); };
+    reader.readAsText(f);
+  });
+
+  window.addEventListener('resize', function () {
+    if (!lastSeries) return;
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(function () { draw(lastSeries); }, 120);
+  });
+
+  var themeBtn = document.querySelector('[data-theme-toggle]');
+  function themeLabel() {
+    var dark = document.documentElement.getAttribute('data-theme') === 'dark';
+    var label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+    themeBtn.setAttribute('aria-label', label);
+    themeBtn.setAttribute('title', label);
+  }
+  if (themeBtn) {
+    themeLabel();
+    themeBtn.addEventListener('click', function () {
+      var next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      try { localStorage.setItem('hydro.theme', next); } catch (e) {}
+      themeLabel();
+      if (lastSeries) draw(lastSeries);
+    });
+  }
+})();
 </script>
 </body>
 </html>
