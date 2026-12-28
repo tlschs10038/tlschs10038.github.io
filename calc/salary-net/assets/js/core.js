@@ -39,7 +39,7 @@
     healthRate: 0.03595,
     healthMonthMax: 4591740,
     healthMonthMin: 10080, // 2026년 보험료 하한 20,160원의 절반
-    ltcRatio: 0.9994 / 7.19,
+    ltcRatio: 0.139, // 노인장기요양보험법 제9조: 건강보험료율 대비 비율을 소수점 이하 다섯째자리에서 반올림 → 0.9994 ÷ 7.19 = 0.1390
     employmentRate: 0.009
   };
 
@@ -113,16 +113,19 @@
     return floorInt(Math.min(calc, wageCreditLimit(gross)));
   }
 
-  /* 월 급여에서 근로자 부담 4대보험료 */
+  /* 월 급여에서 근로자 부담 4대보험료
+   * 법정 끝수는 10원 미만 절사다(국민연금법 제117조·국민건강보험법 제107조 → 국고금 관리법 제47조 제1항).
+   * 국민연금·건강보험·장기요양·고용보험 모두 10원 미만을 버려 4대보험료 계산기(social-insurance.html)와 맞춘다. */
   function monthlyInsurance(taxableMonthly) {
     var base = num(taxableMonthly);
     var pensionBase = base > 0 ? Math.min(Math.max(base, SOCIAL.pensionMonthMin), SOCIAL.pensionMonthMax) : 0;
     var pension = floor10(pensionBase * SOCIAL.pensionRate);
-    var health = base > 0
-      ? floorInt(Math.max(SOCIAL.healthMonthMin, Math.min(base * SOCIAL.healthRate, SOCIAL.healthMonthMax)))
+    var healthRaw = base > 0
+      ? Math.max(SOCIAL.healthMonthMin, Math.min(base * SOCIAL.healthRate, SOCIAL.healthMonthMax))
       : 0;
-    var ltc = floorInt(health * SOCIAL.ltcRatio);
-    var employment = floorInt(base * SOCIAL.employmentRate);
+    var health = floor10(healthRaw);
+    var ltc = floor10(health * SOCIAL.ltcRatio);
+    var employment = floor10(base * SOCIAL.employmentRate);
     return {
       pension: pension,
       health: health,
