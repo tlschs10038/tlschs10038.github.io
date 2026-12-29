@@ -30,6 +30,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"지금 여긴 몇 년도?","url":"https://tlschs10038.github.io/play/timeguess/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":"ko","offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"1980~2024년 한국의 장면을 보고 연도와 지역을 맞히는 무료 추리 웹게임."}
 </script>
+<link rel="stylesheet" href="../assets/premium.css">
 </head>
 <body>
 <a class="skip" href="#app">본문으로 건너뛰기</a>
@@ -367,5 +368,29 @@
 <script src="assets/js/share.js?v=20261216b"></script>
 <script src="assets/js/app.js?v=20261217"></script>
 <nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="../assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'timeguess',tip:'장면을 보고 연도와 지역을 맞히세요. 콤보가 쌓이면 보너스 감각이 살아나요.'});
+(function(){var combo=document.getElementById('comboChip'),end=document.getElementById('screenEnd'),total=document.getElementById('endTotal');
+ if(combo){var last='';new MutationObserver(function(){var t=combo.textContent.trim();
+   if(t&&t!==last){last=t;if(/[3-9]콤보|콤보\s*[3-9]|x[3-9]/i.test(t)){PlayPremium.success();PlayPremium.toast(t+' — 흐름이 좋아요!');}}
+  }).observe(combo,{childList:true,characterData:true,subtree:true,attributes:true});}
+ if(end&&total){var done=false;new MutationObserver(function(){
+   var vis=end.offsetParent!==null;if(!vis){done=false;return;}if(done)return;done=true;
+   var v=parseFloat(total.textContent.replace(/[^0-9.]/g,''))||0;
+   if(v>0){var r=PlayPremium.recordBest('timeguess',v);
+    PlayPremium.toast('최종 '+v.toLocaleString('ko-KR')+'점'+(r&&r.isNew?' — 신기록이에요!':' (최고 '+((r&&r.best)??v).toLocaleString('ko-KR')+'점)'));
+    if(v>=30000)PlayPremium.celebrate();else PlayPremium.success();}
+  }).observe(end,{attributes:true,attributeFilter:['class','style','hidden']});}
+ var yr=document.getElementById('yearRange'),out=document.getElementById('yearOut');
+ if(yr&&out){document.addEventListener('keydown',function(e){
+   if(e.target&&/INPUT|TEXTAREA/.test(e.target.tagName)&&e.target!==yr)return;
+   if(e.key==='ArrowLeft'||e.key==='ArrowRight'){/* native slider handles focus case; nudge when unfocused */
+    if(document.activeElement!==yr){yr.value=+yr.value+(e.key==='ArrowRight'?1:-1);
+     yr.dispatchEvent(new Event('input',{bubbles:true}));yr.dispatchEvent(new Event('change',{bubbles:true}));}}});}
+})();
+});
+</script>
 </body>
 </html>

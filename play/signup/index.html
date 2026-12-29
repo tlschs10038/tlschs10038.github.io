@@ -55,6 +55,7 @@
 </script>
 
 <link rel="stylesheet" href="assets/css/style.css?v=20261221">
+<link rel="stylesheet" href="../assets/premium.css">
 </head>
 <body>
 
@@ -270,5 +271,27 @@
 <script defer src="assets/js/card.js?v=20261216b"></script>
 <script defer src="assets/js/app.js?v=20261217"></script>
 <nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="../assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'signup',tip:'12단계를 통과하면 가입 완료. 우상단 공유 버튼으로 이 게임을 보낼 수 있어요.'});
+(function(){var pill=document.getElementById('stepPill'),ov=document.getElementById('ov');if(!pill)return;
+ var el=PlayPremium.chip('');var maxStep=PlayPremium.lsGet('best:signup-step',1);
+ function render(){var m=pill.textContent.match(/(\d+)\s*\/\s*(\d+)/);if(!m){el.innerHTML='<b>가입 퍼즐</b> 진행 중';return;}
+  var cur=+m[1],tot=+m[2];if(cur>maxStep){maxStep=cur;PlayPremium.lsSet('best:signup-step',cur);}
+  var pct=Math.round(cur/tot*100);
+  el.innerHTML='<b>진행률 '+pct+'%</b> ('+cur+'/'+tot+'단계) · 최고 도달 '+maxStep+'단계'
+   +'<div style="height:10px;border:2px solid currentColor;margin-top:6px"><div style="height:100%;width:'+pct+'%;background:#b33a2b;transition:width .4s ease"></div></div>'
+   +(cur===tot?'<br>마지막 단계예요. 거의 다 왔어요!':cur>=9?'<br>후반부예요. 포기하지 마세요.':'');}
+ render();new MutationObserver(render).observe(pill,{childList:true,characterData:true,subtree:true});
+ if(ov){var celebrated=false;new MutationObserver(function(){
+   var vis=ov.offsetParent!==null||ov.classList.contains('show')||ov.style.display==='flex'||ov.style.display==='grid';
+   if(vis&&!celebrated){celebrated=true;PlayPremium.recordBest('signup',12);PlayPremium.celebrate();
+    PlayPremium.toast('가입 성공! 12단계를 모두 통과했어요.');}
+   if(!vis)celebrated=false;
+  }).observe(ov,{attributes:true,attributeFilter:['class','style','hidden']});}
+})();
+});
+</script>
 </body>
 </html>

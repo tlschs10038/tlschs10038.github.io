@@ -31,6 +31,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":"WebApplication","name":"작은 생태계","url":"https://tlschs10038.github.io/play/terrarium/","applicationCategory":"GameApplication","operatingSystem":"Web","inLanguage":["ko","en"],"offers":{"@type":"Offer","price":"0","priceCurrency":"KRW"},"description":"유리병 속 한국 생물을 모으고 키우는 무료 테라리움 웹게임. 날씨·먹이·소품 조합으로 92종의 생물을 관찰합니다."}
 </script>
+<link rel="stylesheet" href="../assets/premium.css">
 </head>
 <body>
 <a class="skip" href="#main">본문으로 건너뛰기</a>
@@ -325,5 +326,27 @@
 <script src="assets/js/card.js?v=20261216b"></script>
 <script src="assets/js/app.js?v=20261217"></script>
 <nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="../assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'terrarium',pause:true,tip:'오늘의 관찰 목표가 왼쪽 아래에 떠요. 해냈으면 완료 버튼을 눌러 기록하세요.'});
+(function(){var goals=['물방울(이슬)을 한 번 뿌려 보기','먹이를 떨어뜨려 누가 오는지 관찰하기','날씨를 바꿔 생물 반응 보기','지하 동굴까지 내려가 보기','도감에서 새 생물 한 종 확인하기','밤으로 바꿔 야행성 생물 찾기','소품을 하나 놓고 주변 변화 보기'];
+ var today=new Date();var key=today.getFullYear()+'-'+(today.getMonth()+1)+'-'+today.getDate();
+ var idx=(today.getFullYear()*372+(today.getMonth()+1)*31+today.getDate())%goals.length;
+ var done=PlayPremium.lsGet('goal:terrarium:'+key,false);
+ var streak=PlayPremium.lsGet('goal:terrarium:streak',0);
+ var el=PlayPremium.chip('');
+ function render(){el.innerHTML='<b>오늘의 관찰 목표</b><br>'+goals[idx]
+  +(done?'<br>완료했어요. 연속 달성 '+streak+'일':'<br><button type="button" id="pp-goal-done">해냈어요</button>');
+  var b=document.getElementById('pp-goal-done');
+  if(b)b.onclick=function(){done=true;streak+=1;PlayPremium.lsSet('goal:terrarium:'+key,true);
+   PlayPremium.lsSet('goal:terrarium:streak',streak);PlayPremium.recordBest('terrarium',streak);
+   render();PlayPremium.celebrate();};}
+ render();
+ var t0=Date.now();setInterval(function(){var m=Math.floor((Date.now()-t0)/60000);
+  if(m>0&&m%10===0)PlayPremium.toast('관찰 '+m+'분째예요. 생태계가 조금씩 풍성해지고 있어요.');},60000);
+})();
+});
+</script>
 </body>
 </html>

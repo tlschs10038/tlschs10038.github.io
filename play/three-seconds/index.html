@@ -9,6 +9,7 @@
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "3.000초에 멈춰라", "url": "https://tlschs10038.github.io/play/three-seconds/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "시작 버튼을 누르고 정확히 3.000초에 멈추는 무료 원버튼 타이머 게임. 오차를 밀리초로 채점합니다."}
 </script>
 <link rel="stylesheet" href="/assets/ledger.css">
+<link rel="stylesheet" href="../assets/premium.css">
 </head><body><main>
 <h1>3.000초에 멈춰라</h1>
 <p>규칙은 하나입니다. 시작을 누르고, 마음속으로 셋을 세어 정확히 <strong>3.000초</strong>에 멈추세요. 화면의 숫자는 1초가 지나면 사라지므로, 나머지는 감각으로 버텨야 합니다. 오차는 밀리초(ms) 단위로 채점됩니다. 100ms 안쪽이면 훌륭하고, 30ms 안쪽이면 자랑해도 됩니다.</p>
@@ -52,4 +53,25 @@ addEventListener('keydown',e=>{if(e.code==='Space'){e.preventDefault();btn.click
   <p><strong>어떤 오차면 잘한 건가요?</strong> 100ms 안쪽이면 훌륭하고, 30ms 안쪽이면 자랑해도 되는 수준입니다. 다만 기기마다 입력 속도가 달라 절대 기준은 아닙니다.</p>
 </section>
 </main><nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="../assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'three-seconds',tip:'스페이스바나 큰 버튼으로 시작·정지. R 키로 바로 다시 시작할 수 있어요.'});
+(function(){var msg=document.getElementById('msg'),btn=document.getElementById('btn');if(!msg||!btn)return;
+var hist=PlayPremium.lsGet('hist:three-seconds',[]),streak=0;
+var el=PlayPremium.chip('');function render(extra){var best=PlayPremium.getBest('three-seconds');
+ el.innerHTML='<b>기록</b> '+(best===null?'아직 없음':'최고 오차 '+best+'ms')+(hist.length?'<br>최근 오차: '+hist.slice(-5).join(' · ')+'ms':'')+(streak>=2?'<br>100ms 이내 <b>'+streak+'연속</b>!':'')+(extra?'<br>'+extra:'');}
+render();
+new MutationObserver(function(){var m=msg.textContent.match(/오차\s*(\d+)ms/);if(!m)return;var err=+m[1];
+ if(hist[hist.length-1]===err&&btn.textContent!=='다시 하기')return;
+ hist.push(err);hist=hist.slice(-20);PlayPremium.lsSet('hist:three-seconds',hist);
+ streak=err<=100?streak+1:0;var r=PlayPremium.recordBest('three-seconds',err,'min');
+ var grade=err<=10?'S등급 — 거의 완벽해요':err<=30?'A등급 — 자랑해도 되는 기록':err<=100?'B등급 — 훌륭해요':err<=200?'C등급 — 감이 잡히고 있어요':'D등급 — 반 박자 조절해 보세요';
+ render(grade+(r&&r.isNew?' · <b>신기록!</b>':''));
+ if(err<=50)PlayPremium.celebrate();else if(err<=100)PlayPremium.success();else PlayPremium.fail();
+}).observe(msg,{childList:true,characterData:true,subtree:true});
+document.addEventListener('keydown',function(e){if((e.key==='r'||e.key==='R')&&btn.textContent==='다시 하기')btn.click();});
+})();
+});
+</script>
 </body></html>

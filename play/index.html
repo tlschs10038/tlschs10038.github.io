@@ -126,6 +126,7 @@
 </script>
 <style>/* TOUCH_TARGETS_20261221 */ details summary { padding: 6px 0; } .brand { min-height: 44px; display: inline-flex; align-items: center; }</style>
 <link rel="stylesheet" href="/assets/ledger.css">
+<link rel="stylesheet" href="assets/premium.css">
 </head>
 <body>
 <header class="site-header">
@@ -290,5 +291,50 @@
   </div>
 </footer>
 <nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'hub',tip:'필터로 원하는 게임을 골라 보세요. 최고 기록은 이 브라우저에 저장된 것만 카드에 표시돼요.'});
+(function(){var META={
+ '/play/terrarium/':['쉬움','여유롭게','terrarium',function(v){return '관찰 목표 연속 '+v+'일';}],
+ '/play/signup/':['보통','약 3~5분','signup-step',function(v){return '최고 도달 '+v+'단계';}],
+ '/play/spend-100b/':['보통','5분 제한','spend-100b',function(v){return '최고 소진율 '+v+'%';}],
+ '/play/timeguess/':['보통','약 2~3분','timeguess',function(v){return '최고 '+Number(v).toLocaleString('ko-KR')+'점';}],
+ '/Game/':['쉬움~보통','한 판 1~5분',null,null],
+ '/Game/possession/':['쉬움','약 5분',null,null],
+ '/play/three-seconds/':['쉬움','10초','three-seconds',function(v){return '최고 오차 '+v+'ms';}],
+ '/play/chosung-quiz/':['쉬움','1분 제작','chosung-quiz',function(v){return '최고 '+v+'점';}],
+ '/play/daily-spelling/':['쉬움','약 1분','daily-spelling',function(v){return '최고 '+v+'/5';}]};
+ var cards=[].slice.call(document.querySelectorAll('.cards .card'));
+ cards.forEach(function(card){var a=card.querySelector('a[href]');if(!a)return;
+  var href=a.getAttribute('href');var m=META[href];if(!m)return;
+  card.dataset.ppHref=href;
+  var meta=document.createElement('span');meta.className='pp-meta';
+  var best=m[2]?PlayPremium.getBest(m[2]):null;
+  meta.innerHTML='난이도 '+m[0]+' · '+m[1]+(best!==null&&m[3]?' · <span class="pp-best">'+m[3](best)+'</span>':'');
+  a.appendChild(meta);});
+ var list=document.querySelector('section[aria-label="웹게임 목록"]');
+ if(list&&cards.length){var bar=document.createElement('div');bar.className='pp-filters';
+  bar.setAttribute('aria-label','게임 필터');
+  var FILTERS=[['전체',function(){return true;}],
+   ['1분 안에',function(h){return /three-seconds|daily-spelling|chosung/.test(h);}],
+   ['매일 새 판',function(h){return h==='/Game/'||/possession|daily-spelling/.test(h);}],
+   ['힐링·관찰',function(h){return /terrarium|possession/.test(h);}],
+   ['추리·퍼즐',function(h){return /signup|timeguess|chosung|daily-spelling/.test(h);}]];
+  FILTERS.forEach(function(f,i){var b=document.createElement('button');b.type='button';b.textContent=f[0];
+   b.setAttribute('aria-pressed',String(i===0));
+   b.onclick=function(){bar.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed','false');});
+    b.setAttribute('aria-pressed','true');
+    cards.forEach(function(c){c.style.display=f[1](c.dataset.ppHref||'')?'':'none';});};
+   bar.appendChild(b);});
+  var rnd=document.createElement('button');rnd.type='button';rnd.textContent='아무거나 골라줘';
+  rnd.onclick=function(){var vis=cards.filter(function(c){return c.style.display!=='none';});
+   var pick=vis[Math.floor(Math.random()*vis.length)];var a=pick&&pick.querySelector('a[href]');
+   if(a)location.href=a.getAttribute('href');};
+  bar.appendChild(rnd);
+  list.insertBefore(bar,list.firstChild);}
+})();
+});
+</script>
 </body>
 </html>

@@ -61,6 +61,7 @@ button{font:inherit;cursor:pointer;border-radius:14px}
 {"@context": "https://schema.org", "@type": "WebApplication", "name": "오늘의 맞춤법 5", "url": "https://tlschs10038.github.io/play/daily-spelling/", "applicationCategory": "GameApplication", "operatingSystem": "Web", "inLanguage": "ko", "offers": {"@type": "Offer", "price": "0", "priceCurrency": "KRW"}, "description": "매일 자정(KST) 새 문제로 바뀌는 무료 맞춤법 퀴즈. 5문항 즉시 채점과 해설, 연속 출석 스트릭."}
 </script>
 <link rel="stylesheet" href="/assets/ledger.css">
+<link rel="stylesheet" href="../assets/premium.css">
 </head>
 <body>
 <main>
@@ -339,5 +340,23 @@ if(typeof document!=='undefined'){
 }
 </script>
 <nav aria-label="사이트 안내" style="margin:2rem auto;max-width:760px;padding:1rem;text-align:center;font-size:.92rem"><a href="/">생활계산 노트</a> · <a href="/about.html">소개</a> · <a href="/contact.html">문의</a> · <a href="/privacy.html">개인정보처리방침</a> · <a href="/terms.html">이용약관</a></nav>
+<script src="../assets/premium.js" defer></script>
+<script>
+window.addEventListener("DOMContentLoaded",function(){if(!window.PlayPremium)return;
+PlayPremium.init({gameId:'daily-spelling',pause:true,tip:'보기 두 개 중 맞는 표기를 고르세요. 숫자키 1·2로도 답할 수 있어요.'});
+(function(){var choices=document.getElementById('choices'),scoreEl=document.getElementById('score-text'),result=document.getElementById('result');
+ if(!choices)return;
+ document.addEventListener('keydown',function(e){if(e.key!=='1'&&e.key!=='2')return;
+  var b=choices.children[+e.key-1];if(b&&!b.disabled)b.click();});
+ var done=false;
+ function check(){if(done||!scoreEl)return;var m=scoreEl.textContent.match(/(\d+)\s*\/\s*5/);if(!m)return;
+  var visible=result&&result.offsetParent!==null;if(!visible)return;done=true;var score=+m[1];
+  var r=PlayPremium.recordBest('daily-spelling',score);
+  PlayPremium.toast('오늘 점수 '+score+'/5'+(r&&r.isNew?' — 이 브라우저 최고 기록이에요!':' (최고 '+((r&&r.best)??score)+'/5)'));
+  if(score===5)PlayPremium.celebrate();else if(score>=3)PlayPremium.success();}
+ new MutationObserver(check).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','style','class']});
+})();
+});
+</script>
 </body>
 </html>
