@@ -589,3 +589,77 @@ select:hover { border-color: #b9b19d; }
   .toast-host { bottom: 86px; }
   .foot-nav { margin-left: 0; }
 }
+
+/* 생활계산 노트 — 장부 신문 디자인 시스템 (2026-12-29)
+   브리프: 검색으로 와서 30초 안에 계산하고 나가는 사람. 실행+읽기.
+   규칙: 종이+잉크+주홍 1색 / 그라데이션·글래스·소프트섀도 금지 /
+   각진 모서리 / 굵은 괘선 / 명조 제목 / 모노 숫자 / 카드 대신 행 */
+:root{
+  --paper:#f6f1e3!important;--paper-sunk:#efe7d2!important;--surface:#fffdf4!important;
+  --ink:#17150f!important;--ink-soft:#33301f!important;--muted:#5d5741!important;--faint:#6b6450!important;
+  --line:#d8cfb4!important;--line-strong:#17150f!important;
+  --accent:#b3351b!important;--accent-ink:#fff8ec!important;--accent-soft:#f7e3d3!important;
+  --warn:#8a4a12!important;--warn-soft:#f3e5c8!important;
+  --blue:#17150f!important;--blue-soft:#efe7d2!important;
+  --radius:2px!important;--radius-sm:2px!important;
+  --serif:"Noto Serif KR","Nanum Myeongjo",Georgia,"Times New Roman",serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#141310!important;--paper-sunk:#1c1a15!important;--surface:#1e1c16!important;
+  --ink:#f0e9d6!important;--ink-soft:#ddd5bd!important;--muted:#b3ab92!important;--faint:#a89f85!important;
+  --line:#3a372b!important;--line-strong:#f0e9d6!important;
+  --accent:#e0684a!important;--accent-soft:#3a241c!important;--warn-soft:#33291a!important;--blue-soft:#26231b!important;
+}}
+html[data-theme="dark"]{
+  --paper:#141310!important;--paper-sunk:#1c1a15!important;--surface:#1e1c16!important;
+  --ink:#f0e9d6!important;--ink-soft:#ddd5bd!important;--muted:#b3ab92!important;--faint:#a89f85!important;
+  --line:#3a372b!important;--line-strong:#f0e9d6!important;
+  --accent:#e0684a!important;--accent-soft:#3a241c!important;
+}
+body{background:var(--paper)!important;color:var(--ink)!important;
+  background-image:repeating-linear-gradient(to bottom,transparent 0 31px,rgba(23,21,15,.045) 31px 32px)!important;}
+h1,h2,.brand,.page-head h1{font-family:var(--serif)!important;letter-spacing:-.02em!important;font-weight:800!important;}
+h1{font-size:clamp(2rem,6vw,3.4rem)!important;line-height:1.08!important;}
+h2{border-top:3px solid var(--ink)!important;padding-top:.55em!important;margin-top:1.6em!important;}
+a{color:var(--ink)!important;text-decoration-color:var(--accent)!important;text-decoration-thickness:2px!important;text-underline-offset:3px;}
+a:hover{color:var(--accent)!important;}
+::selection{background:var(--accent);color:#fff8ec;}
+:focus-visible{outline:3px solid var(--accent)!important;outline-offset:2px!important;}
+/* 마스트헤드 */
+.site-header,header.site-header{background:var(--ink)!important;color:var(--paper)!important;border-bottom:4px solid var(--accent)!important;backdrop-filter:none!important;}
+.site-header a,.site-header .brand{color:var(--paper)!important;text-decoration:none!important;}
+.site-header .brand{font-size:1.35rem!important;}
+.site-header .brand::after{content:" 印";color:var(--accent);font-size:.8em;}
+/* 카드 → 장부 행 */
+.card,.game-card,.tool-card,.item,.panel,.box,.note-box{
+  background:transparent!important;border:none!important;border-top:1px solid var(--line-strong)!important;
+  border-radius:0!important;box-shadow:none!important;backdrop-filter:none!important;padding:14px 2px!important;}
+.card:hover,.game-card:hover{background:var(--accent-soft)!important;transform:none!important;}
+.card .title,.card h3{font-family:var(--serif)!important;font-size:1.12rem!important;font-weight:800!important;}
+.cards{gap:0!important;}
+.eyebrow,.chip,.badge,.tag,.new{font-family:var(--mono,ui-monospace,monospace)!important;text-transform:uppercase;letter-spacing:.08em;
+  background:transparent!important;color:var(--accent)!important;border:1.5px solid var(--accent)!important;border-radius:2px!important;}
+/* 입력·버튼: 각진 장부 칸 */
+input,select,textarea{background:var(--surface)!important;color:var(--ink)!important;
+  border:2px solid var(--ink)!important;border-radius:2px!important;box-shadow:none!important;
+  font-variant-numeric:tabular-nums;min-height:44px;}
+button,.btn,[type="submit"]{background:var(--ink)!important;color:var(--paper)!important;
+  border:2px solid var(--ink)!important;border-radius:2px!important;box-shadow:none!important;
+  font-weight:700!important;min-height:44px;cursor:pointer;}
+button:hover,.btn:hover{background:var(--accent)!important;border-color:var(--accent)!important;color:#fff8ec!important;}
+/* 숫자·표 */
+table{border-collapse:collapse!important;font-variant-numeric:tabular-nums;}
+th{border-top:3px solid var(--ink)!important;border-bottom:2px solid var(--ink)!important;
+  font-family:var(--mono,ui-monospace,monospace)!important;font-size:.82em;letter-spacing:.05em;text-align:left;}
+td{border-bottom:1px solid var(--line)!important;}
+.result,.amount,.total,.big-number{font-family:var(--serif)!important;font-variant-numeric:tabular-nums;font-weight:800!important;}
+footer{border-top:3px solid var(--ink)!important;}
+img{border-radius:2px!important;}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+/* 2차 진단 수정: 잔여 그라데이션·알약·둥근 컨테이너 제거 */
+*{border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
+section,main,.wrap,.hero,.page-head,.quick a,.chip,.pill{background-image:none!important;}
+.quick a,.pill{border:2px solid var(--ink)!important;background:var(--surface)!important;color:var(--ink)!important;}
+.section,.group{background:transparent!important;border:none!important;}
+body::before,body::after,.card a::before,.card a::after{background:none!important;content:none!important;}
+body{background-color:var(--paper)!important;}
