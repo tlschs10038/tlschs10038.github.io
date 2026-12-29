@@ -1291,3 +1291,7 @@ section,main,.wrap,.hero,.page-head,.quick a,.chip,.pill{background-image:none!i
 .section,.group{background:transparent!important;border:none!important;}
 body::before,body::after,.card a::before,.card a::after,.summary::before,.summary::after,.hero::before,.hero::after{background:none!important;content:none!important;}
 body{background-color:var(--paper)!important;}
+
+/* QA F-20261229-018 P1: 먹색 스폰서 판 위 인라인 링크(Notices)가 라이트 --ink에 덮여 1.0:1이던 것 복원 */
+.sponsor-strip a{color:#fffdf7!important;text-decoration-color:#f0bc72!important;}
+.sponsor-strip a:hover{color:#fffdf7!important;text-decoration-color:#fffdf7!important;}

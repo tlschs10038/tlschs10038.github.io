@@ -1195,3 +1195,14 @@ section,main,.wrap,.hero,.page-head,.quick a,.chip,.pill{background-image:none!i
 .section,.group{background:transparent!important;border:none!important;}
 body::before,body::after,.card a::before,.card a::after,.summary::before,.summary::after,.hero::before,.hero::after{background:none!important;content:none!important;}
 body{background-color:var(--paper)!important;}
+
+/* QA F-20261229-018 P1: season 표·박스 고정 흰/파랑 배경을 테마 토큰으로 교체 (다크 크림 글씨 판독) */
+.season-table{background:var(--surface)!important;}
+.season-table thead th{background:var(--surface-2)!important;color:var(--ink)!important;}
+.season-table tbody th{color:var(--ink-2)!important;}
+.season-table tbody td{color:var(--ink)!important;}
+.season-etc{background:var(--surface)!important;}
+.season-service{background:var(--surface-2)!important;border-color:var(--line)!important;}
+.season-service-head p,.season-timeline li{color:var(--ink-2)!important;}
+.season-timeline time{color:var(--accent-ink)!important;}
+.season-service .season-note{border-top-color:var(--line)!important;color:var(--ink-3)!important;}
