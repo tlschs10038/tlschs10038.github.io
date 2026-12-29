@@ -1,9 +1,9 @@
 {
   "schema_version": 1,
   "site": "https://tlschs10038.github.io/radar/",
-  "last_verified": "2026-12-28",
-  "last_verified_at": "2026-12-28T04:29:30+09:00",
-  "next_check": "2026-12-29",
+  "last_verified": "2026-12-29",
+  "last_verified_at": "2026-12-29T04:27:29+09:00",
+  "next_check": "2026-12-30",
   "categories": [
     {
       "id": "research",
@@ -23,27 +23,6 @@
   ],
   "items": [
     {
-      "id": "woonhae-2027-2",
-      "category": "research",
-      "status": "open",
-      "title": "운해장학재단 2027년 제2기 학술연구지원사업",
-      "summary": "방위산업·자동차(부품)·발전설비 같은 국가 기간산업 분야의 자유 주제 연구. 대학원생 1인이 1년 동안 1억 원 규모로 수행한다.",
-      "eligibility": "국내 대학원에 재학 중인 대학원생(전공 제한 없음)",
-      "amount": "과제당 1억 원(제세공과금 8.8% 공제 후, 선정 시 50%·완료 시 50%)",
-      "conditions": "KCI 등재지 이상 게재, 결과보고서와 연구비 정산서 제출 필수. 다른 기관 지원을 받는 같은 주제는 신청 불가.",
-      "deadline": "2026-12-28",
-      "deadline_note": "12월 28일까지 이메일 접수(khlee@hisnt.com). 우편 접수 없음.",
-      "date": "2026-11-30",
-      "source": "운해장학재단",
-      "url": "http://woonhaefoundation.org/kor/information/scholarship_notice.html?bbsData=bm89MTY4MDQ%3D%7C%7C&code=sub04_01&mode=view&p=&page=1&subcode=",
-      "tags": [
-        "대학원생",
-        "연구비",
-        "국가기간산업"
-      ],
-      "verified_at": "2026-12-16"
-    },
-    {
       "id": "google-ai-plus-student",
       "category": "credits",
       "status": "open",
@@ -62,7 +41,7 @@
         "학생인증",
         "AI"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "rda-agri-2027-1",
@@ -84,7 +63,7 @@
         "IRIS",
         "AI"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "kosaf-national-2027-1",
@@ -105,7 +84,7 @@
         "국가장학금",
         "학부"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "kosaf-work-2027-1",
@@ -126,7 +105,7 @@
         "학부",
         "등록금"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "msra-2027-joint-research",
@@ -148,7 +127,7 @@
         "AI",
         "공동연구"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "github-student-pack",
@@ -170,7 +149,7 @@
         "개발도구",
         "크레딧"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "azure-for-students",
@@ -191,7 +170,7 @@
         "클라우드",
         "크레딧"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "rust-1-101",
@@ -212,7 +191,7 @@
         "언어",
         "릴리스"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "python-3-15-3",
@@ -233,7 +212,7 @@
         "유지보수",
         "릴리스"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "node-24-24-0-lts",
@@ -254,7 +233,7 @@
         "LTS",
         "보안"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     },
     {
       "id": "kubernetes-1-38-0",
@@ -275,7 +254,7 @@
         "RC",
         "인프라"
       ],
-      "verified_at": "2026-12-28"
+      "verified_at": "2026-12-29"
     }
   ]
 }

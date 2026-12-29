@@ -171,3 +171,7 @@
 - [2027년 1월 세금 달력](https://tlschs10038.github.io/guides/january-tax-calendar/): 1월 11일 원천세·1월 15일 간소화 개통 예정·1월 16일~2월 1일 자동차세 연납(약 4.58% 공제)·1월 19일 일괄제공 동의·1월 25일 부가가치세 확정신고를 날짜순 표와 대상별 체크리스트로 정리. 국세청 2026-12-16 보도참고자료·지방세법 제128조 기준, 2026-12-28 확인.
 - [이용약관](https://tlschs10038.github.io/terms.html)
 - [변경 이력](https://tlschs10038.github.io/changelog.html): 날짜별 업데이트 기록
+
+## Host Relationship
+
+- LifeCalc Notes (생활계산 노트, https://tlschs10038.github.io/) and the MCP endpoints korea-tools.tlschs10038.workers.dev / global-format-tools.tlschs10038.workers.dev are operated by the same owner. No sign-up, zero server upload: calculators run in the browser. Korea Tools MCP v0.8.20, Global Format Tools MCP v0.1.23.

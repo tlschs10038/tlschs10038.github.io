@@ -1,0 +1,29 @@
+{
+  "schema_version": 1,
+  "note": "마감이 지난 항목을 목록에서 내려 보관합니다. 지우지 않습니다(radar/UPDATE.md 규칙 5). 같은 사업의 다음 회차는 feed.json에 새 id로 올립니다.",
+  "items": [
+    {
+      "id": "woonhae-2027-2",
+      "category": "research",
+      "status": "open",
+      "title": "운해장학재단 2027년 제2기 학술연구지원사업",
+      "summary": "방위산업·자동차(부품)·발전설비 같은 국가 기간산업 분야의 자유 주제 연구. 대학원생 1인이 1년 동안 1억 원 규모로 수행한다.",
+      "eligibility": "국내 대학원에 재학 중인 대학원생(전공 제한 없음)",
+      "amount": "과제당 1억 원(제세공과금 8.8% 공제 후, 선정 시 50%·완료 시 50%)",
+      "conditions": "KCI 등재지 이상 게재, 결과보고서와 연구비 정산서 제출 필수. 다른 기관 지원을 받는 같은 주제는 신청 불가.",
+      "deadline": "2026-12-28",
+      "deadline_note": "12월 28일까지 이메일 접수(khlee@hisnt.com). 우편 접수 없음.",
+      "date": "2026-11-30",
+      "source": "운해장학재단",
+      "url": "http://woonhaefoundation.org/kor/information/scholarship_notice.html?bbsData=bm89MTY4MDQ%3D%7C%7C&code=sub04_01&mode=view&p=&page=1&subcode=",
+      "tags": [
+        "대학원생",
+        "연구비",
+        "국가기간산업"
+      ],
+      "verified_at": "2026-12-16",
+      "archived_at": "2026-12-29",
+      "archived_reason": "마감일 2026-12-28 경과. 운해장학재단 공지사항(2026-12-29 브라우저 확인) 최신 공지 4건 모두 2026-11-30 등록으로 연장·재공고 없음."
+    }
+  ]
+}

@@ -3,7 +3,7 @@
  *   node tests/ui.test.js [--shots]
  *
  * 확인: 파일 4종 200 · 콘솔/페이지 오류 0 · 가로 스크롤 0(390/1280) ·
- *       항목 12건 · 분류 필터 · 검색 · 정렬 · 북마크 저장 · .ics 내보내기 ·
+ *       항목 수(feed.json 계산) · 분류 필터 · 검색 · 정렬 · 북마크 저장 · .ics 내보내기 ·
  *       마감 D-day 계산. --shots를 주면 tests/screens에 스크린샷을 남긴다.
  */
 import http from 'node:http';
@@ -68,10 +68,15 @@ try {
   const res = await desktop.goto(base + '/radar/', { waitUntil: 'networkidle' });
   check('200 /radar/', res.status() === 200, String(res.status()));
 
-  check('항목 12건 렌더', (await desktop.locator('.row').count()) === 12, String(await desktop.locator('.row').count()));
+  /* 기대값은 feed.json에서 계산한다 (항목이 들고 날 때마다 하드코딩이 깨진다) */
+  const feed = JSON.parse(await readFile(path.join(SITE, 'radar/data/feed.json'), 'utf8'));
+  const byCat = (c) => feed.items.filter((i) => i.category === c).length;
+  const soonest = feed.items.filter((i) => i.deadline).sort((a, b) => a.deadline.localeCompare(b.deadline))[0];
+
+  check(`항목 ${feed.items.length}건 렌더`, (await desktop.locator('.row').count()) === feed.items.length, String(await desktop.locator('.row').count()));
 
   const firstId = await desktop.locator('.row').first().getAttribute('data-id');
-  check('기본 정렬 = 마감 임박(운해 12/28 먼저)', firstId === 'woonhae-2027-2', firstId);
+  check(`기본 정렬 = 마감 임박(${soonest.id} ${soonest.deadline} 먼저)`, firstId === soonest.id, firstId);
 
   const dday = await desktop.locator('.row[data-id="google-ai-plus-student"] .dday').innerText();
   /* 12/31 마감이므로 오늘 날짜에서 계산한다 (날짜 고정값을 쓰면 하루만 지나도 깨진다) */
@@ -88,13 +93,13 @@ try {
 
   // 필터
   await desktop.click('.chip[data-cat="research"]');
-  check('연구지원 필터 5건', (await desktop.locator('.row:not([hidden])').count()) === 5,
+  check(`연구지원 필터 ${byCat('research')}건`, (await desktop.locator('.row:not([hidden])').count()) === byCat('research'),
     String(await desktop.locator('.row:not([hidden])').count()));
   await desktop.click('.chip[data-cat="credits"]');
-  check('크레딧 필터 3건', (await desktop.locator('.row:not([hidden])').count()) === 3,
+  check(`크레딧 필터 ${byCat('credits')}건`, (await desktop.locator('.row:not([hidden])').count()) === byCat('credits'),
     String(await desktop.locator('.row:not([hidden])').count()));
   await desktop.click('.chip[data-cat="oss"]');
-  check('릴리스 필터 4건', (await desktop.locator('.row:not([hidden])').count()) === 4,
+  check(`릴리스 필터 ${byCat('oss')}건`, (await desktop.locator('.row:not([hidden])').count()) === byCat('oss'),
     String(await desktop.locator('.row:not([hidden])').count()));
   await desktop.click('.chip[data-cat="all"]');
 
@@ -113,7 +118,6 @@ try {
   await desktop.selectOption('#sort', 'recent');
   const recentFirst = await desktop.locator('.row').first().getAttribute('data-date');
   /* 기대값은 feed.json의 가장 최근 date에서 계산한다 (하드코딩하면 새 소식이 들어올 때마다 깨진다) */
-  const feed = JSON.parse(await readFile(path.join(SITE, 'radar/data/feed.json'), 'utf8'));
   const newest = feed.items.map((i) => i.date).filter(Boolean).sort().pop();
   check(`최근 소식순 첫 항목 = 최신 소식(${newest})`, recentFirst === newest, recentFirst);
   await desktop.selectOption('#sort', 'deadline');
@@ -156,7 +160,7 @@ try {
 
   // 접근성: 제목·링크에 빈 값 없음
   const emptyLinks = await desktop.$$eval('.row-title a', (as) => as.filter((a) => !a.textContent.trim() || !a.href).length);
-  check('원문 링크 12개 모두 유효', (await desktop.locator('.row-title a').count()) === 12 && emptyLinks === 0);
+  check(`원문 링크 ${feed.items.length}개 모두 유효`, (await desktop.locator('.row-title a').count()) === feed.items.length && emptyLinks === 0);
 
   await desktop.close();
 
@@ -174,7 +178,7 @@ try {
   check('칩 터치 영역 ≥ 32px', tap.height >= 32, `${Math.round(tap.height)}px`);
 
   await mobile.click('.chip[data-cat="credits"]');
-  check('모바일 필터 동작', (await mobile.locator('.row:not([hidden])').count()) === 3);
+  check('모바일 필터 동작', (await mobile.locator('.row:not([hidden])').count()) === byCat('credits'));
   await mobile.click('.chip[data-cat="all"]');
 
   if (wantShots) {
