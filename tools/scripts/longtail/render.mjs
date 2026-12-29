@@ -427,7 +427,7 @@ export function renderPage(page, siblings, ctx) {
     '  <div class="wrap">',
     '    <aside class="ad" aria-label="Advertisement">',
     '      <span class="ad-label">Advertisement</span>',
-    '      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-3579535751257390" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>',
+    '      <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-6280154217024235" data-ad-slot="0000000000" data-ad-format="auto" data-full-width-responsive="true"></ins>',
     '    </aside>',
     '  </div>'
   ].join('\n');
@@ -437,7 +437,7 @@ export function renderPage(page, siblings, ctx) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="google-adsense-account" content="ca-pub-3579535751257390">
+<meta name="google-adsense-account" content="ca-pub-6280154217024235">
 <title>${escapeHtml(p.title)}</title>
 <meta name="description" content="${escapeHtml(p.description)}">
 <link rel="canonical" href="${url}">

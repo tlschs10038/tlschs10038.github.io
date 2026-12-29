@@ -86,7 +86,7 @@ try {
     check(`${label} no request leaves the site`, external.length === 0, external.join(' | ').slice(0, 160));
 
     const adsMeta = await page.getAttribute('meta[name="google-adsense-account"]', 'content');
-    check(`${label} AdSense account meta`, adsMeta === 'ca-pub-3579535751257390', String(adsMeta));
+    check(`${label} AdSense account meta`, adsMeta === 'ca-pub-6280154217024235', String(adsMeta));
     check(`${label} hidden ad placeholders`, (await page.locator('ins.adsbygoogle[data-ad-slot="0000000000"]').count()) >= 1);
     check(`${label} no eager ad script`, (await page.locator('script[src*="adsbygoogle.js"]').count()) === 0);
 

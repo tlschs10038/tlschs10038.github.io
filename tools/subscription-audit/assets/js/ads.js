@@ -42,7 +42,7 @@
   var s = document.createElement('script');
   s.async = true;
   s.crossOrigin = 'anonymous';
-  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3579535751257390';
+  s.src = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6280154217024235';
   s.addEventListener('error', collapseAll);
   s.addEventListener('load', function () {
     pushable.forEach(function (ins) {

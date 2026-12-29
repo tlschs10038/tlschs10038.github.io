@@ -76,8 +76,8 @@ try {
   await page.waitForTimeout(120);
   check('50세 이상 12년 → 270일', (await readOut('days')) === '270일', await readOut('days'));
   const adsUn = await page.evaluate(() => ({
-    meta: !!document.querySelector('meta[name="google-adsense-account"][content="ca-pub-3579535751257390"]'),
-    script: !!document.querySelector('script[src*="adsbygoogle"][src*="ca-pub-3579535751257390"]'),
+    meta: !!document.querySelector('meta[name="google-adsense-account"][content="ca-pub-6280154217024235"]'),
+    script: !!document.querySelector('script[src*="adsbygoogle"][src*="ca-pub-6280154217024235"]'),
   }));
   check('실업급여 애드센스 메타·스크립트', adsUn.meta && adsUn.script, JSON.stringify(adsUn));
   if (wantShots) await page.screenshot({ path: path.join(SHOTS, 'calc-unemployment-mobile.png'), fullPage: false });
