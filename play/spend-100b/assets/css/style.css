@@ -915,7 +915,7 @@ details summary{padding:4px 0;cursor:pointer}
    각진 모서리 / 명조 제목 / 주홍 도장색 / 그라데이션·글래스·소프트섀도 금지.
    게임 장면(다크 히어로·캔버스·스프라이트) 자체 색과 글자색은 기능이라 유지 —
    body 색을 강제하면 다크 히어로 위 글자가 안 읽혀 캡처 검증에서 제외했다. */
-:root{--accent:#b3351b!important;--serif:"Noto Serif KR","Nanum Myeongjo",Georgia,serif!important;}
+:root{--accent:#b3351b!important;--serif:"Noto Serif KR","Noto Serif CJK KR","Nanum Myeongjo","AppleMyungjo","Batang",Georgia,serif!important;}
 h1,h2,.title,.game-title{font-family:var(--serif)!important;letter-spacing:-.02em!important;font-weight:800!important;}
 *{border-radius:2px!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;}
 button,.btn,[type="submit"]{border-radius:2px!important;font-weight:700!important;min-height:44px;}
