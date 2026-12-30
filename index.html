@@ -200,6 +200,7 @@
   .nr-tags button:hover { border-color: var(--ink); color: var(--ink); }
 
   .section { padding-top: 34px; }
+  section[hidden] { display: none; }
   .section-head {
     display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 12px;
     border-top: 1px solid var(--ink); padding-top: 12px; margin-bottom: 14px;
@@ -359,7 +360,8 @@
     radial-gradient(36vmax 36vmax at 78% 82%,rgba(255,190,64,.58),rgba(255,190,64,0) 70%),
     radial-gradient(32vmax 32vmax at 16% 88%,rgba(72,225,168,.55),rgba(72,225,168,0) 70%),
     radial-gradient(26vmax 26vmax at 52% 48%,rgba(150,120,255,.34),rgba(150,120,255,0) 72%)}
-  .site-header,.findbar{background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+  .site-header{background:rgba(255,255,255,.72);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
+  .findbar{background:rgba(255,255,255,.96);backdrop-filter:blur(18px) saturate(180%);-webkit-backdrop-filter:blur(18px) saturate(180%)}
   .card a,.deadline,.summary div,.quick a,.chip,.find-input{
     background:linear-gradient(135deg,rgba(255,255,255,.52),rgba(255,255,255,.14) 55%,rgba(255,255,255,.30));
     backdrop-filter:blur(16px) saturate(190%) brightness(1.06);
@@ -381,7 +383,8 @@
       radial-gradient(34vmax 34vmax at 88% 18%,rgba(255,70,160,.42),transparent 70%),
       radial-gradient(36vmax 36vmax at 78% 82%,rgba(255,150,30,.40),transparent 70%),
       radial-gradient(32vmax 32vmax at 16% 88%,rgba(0,210,150,.42),transparent 70%)}
-    .site-header,.findbar{background:rgba(18,20,26,.82)}
+    .site-header{background:rgba(18,20,26,.82)}
+    .findbar{background:rgba(18,20,26,.97)}
     .card a,.deadline,.summary div,.quick a,.chip,.find-input{background:linear-gradient(135deg,rgba(30,32,38,.78),rgba(24,26,32,.68) 55%,rgba(30,32,38,.74));border-color:rgba(255,255,255,.42)}
     .card .desc{color:#e2dccb}.card .url{color:#cfc9b8}
     .summary .k,.dday .date,.deadline .meta,.group-note,.eyebrow,.head-inner .updated,.section-head .note,.chip .n,.find-field svg{color:#cfc9b8}
@@ -390,7 +393,7 @@
   }
   @media (prefers-reduced-motion:reduce){.card a,.card a::before{transition:none}.card a:hover,.card a:active{transform:none}}
   @media (prefers-reduced-transparency:reduce){body::before{display:none}.card a,.deadline,.summary div,.quick a,.chip,.find-input,.site-header,.findbar{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--surface)}}
-  @supports not (backdrop-filter:blur(1px)){.card a,.deadline,.summary div,.quick a,.chip,.find-input{background:rgba(255,255,255,.96)}@media (prefers-color-scheme:dark){.card a,.deadline,.summary div,.quick a,.chip,.find-input,.site-header,.findbar{background:rgba(30,32,38,.97)}}}
+  @supports not (backdrop-filter:blur(1px)){.card a,.deadline,.summary div,.quick a,.chip,.find-input,.site-header,.findbar{background:rgba(255,255,255,.96)}@media (prefers-color-scheme:dark){.card a,.deadline,.summary div,.quick a,.chip,.find-input,.site-header,.findbar{background:rgba(30,32,38,.97)}}}
 </style>
 <script type="application/ld+json">
 {
@@ -471,7 +474,7 @@ details summary { padding: 6px 0; }
     </div>
   </div>
 
-  <section aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
+  <section id="season" aria-labelledby="start-h" style="border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:18px;background:var(--surface)">
     <h2 id="start-h" style="margin:0 0 6px">지금 시즌 — 12월·1월에 챙길 계산</h2>
     <p style="margin:0 0 10px">연말정산·부가세 확정신고·자동차세 연납이 몰리는 시기입니다. 가입·설치 없이 숫자만 넣으면 됩니다.</p>
     <p class="start-links">
@@ -486,7 +489,7 @@ details summary { padding: 6px 0; }
 
   <p class="note-box" id="contest-note" role="note" style="margin-top:18px">공모전·경품·지원금 목록은 비공식 정리입니다. 신청 전 주최 기관 공식 공고를 확인하세요. 자세한 면책은 <a href="#legal-h">아래 안내</a>를 보세요.</p>
 
-  <section class="section" aria-labelledby="intro-h">
+  <section class="section" id="intro" aria-labelledby="intro-h">
     <div class="section-head"><h2 id="intro-h">안녕하세요, 제가 직접 운영하는 사이트예요</h2></div><div class="prose"><p>저는 월급에서 얼마가 빠지는지, 지원금을 받을 수 있는지처럼 생활에서 자주 헷갈리는 숫자를 찾아보고, 회원가입 없이 바로 쓸 수 있는 계산기로 하나씩 정리하고 있습니다. 전문가라고 내세울 경력은 없습니다. 대신 계산 기준은 공식 자료에서 확인하고, 어디서 확인했는지 페이지에 적어 두려고 합니다.</p><p>지원금·공모전·경품 목록도 제가 공개된 공고를 보고 마감일 순으로 정리한 것입니다. 주최 기관의 공식 페이지가 아니니, 신청 전에는 꼭 공식 공고에서 자격과 마감일을 다시 확인해 주세요. 틀린 곳을 발견하시면 알려 주세요. 확인해서 고치겠습니다.</p>
       <p>자주 찾는 곳: <a href="/grants/">AI 크레딧·스타트업 그랜트 목록</a> · <a href="/radar/">연구·개발 레이더</a> · <a href="/play/terrarium/">작은 생태계 테라리움</a> · <a href="/about.html">사이트 소개와 운영 원칙</a></p>
     </div>
@@ -1195,6 +1198,9 @@ details summary { padding: 6px 0; }
   var cards = Array.prototype.slice.call(document.querySelectorAll('#tools .card[data-cat]'));
   var groups = Array.prototype.slice.call(document.querySelectorAll('#tools .group'));
   var deadlines = document.getElementById('deadlines');
+  var season = document.getElementById('season');
+  var intro = document.getElementById('intro');
+  var january = document.getElementById('january');
   var support = document.getElementById('support');
   var contestNote = document.getElementById('contest-note');
   var catalog = document.getElementById('tools');
@@ -1287,10 +1293,13 @@ details summary { padding: 6px 0; }
     });
 
     var filtering = !!raw || state.cat !== 'all';
-    var hideSide = !!raw || ['life', 'english', 'game'].indexOf(state.cat) !== -1;
+    var hideSide = !!raw || ['life', 'english', 'game', 'radar'].indexOf(state.cat) !== -1;
     if (deadlines) deadlines.hidden = hideSide;
     if (support) support.hidden = hideSide;
     if (contestNote) contestNote.hidden = hideSide;
+    if (season) season.hidden = hideSide;
+    if (intro) intro.hidden = hideSide;
+    if (january) january.hidden = hideSide;
     if (catalog) catalog.hidden = visible === 0;
 
     if (clearBtn) clearBtn.classList.toggle('is-on', !!raw);
@@ -1335,8 +1344,12 @@ details summary { padding: 6px 0; }
       b.setAttribute('aria-pressed', String(b === btn));
     });
     apply();
-    var y = input.getBoundingClientRect();
-    if (y.top < 0) input.scrollIntoView({ block: 'center' });
+    if (state.cat !== 'all' && catalog) {
+      catalog.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    } else {
+      var y = input.getBoundingClientRect();
+      if (y.top < 0) input.scrollIntoView({ block: 'center' });
+    }
   });
   noResult.addEventListener('click', function (e) {
     var btn = e.target.closest('[data-suggest]');
