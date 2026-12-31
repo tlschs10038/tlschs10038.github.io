@@ -8,49 +8,8 @@ X-WR-TIMEZONE:Asia/Seoul
 REFRESH-INTERVAL;VALUE=DURATION:P1D
 X-PUBLISHED-TTL:P1D
 BEGIN:VEVENT
-UID:google-ai-plus-student@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
-DTSTART;VALUE=DATE:20261231
-DTEND;VALUE=DATE:20270101
-SUMMARY:[마감] Google AI Plus 학생 요금제 1년 무료
-DESCRIPTION:월 7\,500원 요금제 1년 무료(약 9만 원 상당) / 만
-  18세 이상 대학(원)생. 개인 Gmail 계정과 SheerID 학생 인
- 증이 필요하다.\n원문: https://gemini.google/kr/students/?hl=ko\n
- 비공식 정리입니다. 신청 전 원문에서 마감·자격을 반
- 드시 확인하세요.\n전체 목록: https://tlschs10038.github.io/rad
- ar/?utm_source=ics&utm_medium=calendar&utm_campaign=deadlines
-URL:https://gemini.google/kr/students/?hl=ko
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:내일 마감: Google AI Plus 학생 요금제 1년 무료
-TRIGGER:-P1D
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
-UID:google-one-ai-student@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
-DTSTART;VALUE=DATE:20261231
-DTEND;VALUE=DATE:20270101
-SUMMARY:[마감] Google One AI plan — 12 months free for students
-DESCRIPTION:12 months at no charge (the plan included depends on your coun
- try) / 18 or over\, enrolled at a higher-education institution\, personal
-  Google account\, SheerID student verification and a Google Payments acco
- unt with a qualifying payment method.\n원문: https://one.google.com/off
- er/studentoffer8\n비공식 정리입니다. 신청 전 원문에서 마
- 감·자격을 반드시 확인하세요.\n전체 목록: https://tlschs1
- 0038.github.io/radar/?utm_source=ics&utm_medium=calendar&utm_campaign=dea
- dlines
-URL:https://one.google.com/offer/studentoffer8
-BEGIN:VALARM
-ACTION:DISPLAY
-DESCRIPTION:내일 마감: Google One AI plan — 12 months free for stude
- nts
-TRIGGER:-P1D
-END:VALARM
-END:VEVENT
-BEGIN:VEVENT
 UID:nlnet-open-call@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270103
 DTEND;VALUE=DATE:20270104
 SUMMARY:[마감] NLnet — €5\,000 to €50\,000 for open projects
@@ -71,7 +30,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:kaggle-agent-harness@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:[마감] Google Agent Harness — $400\,000 prize on Kaggle
@@ -92,7 +51,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:rda-agri-2027-1@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270105
 DTEND;VALUE=DATE:20270106
 SUMMARY:[마감] 2027년 농촌진흥청 농업과학기술 연구개발
@@ -114,7 +73,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:kosaf-national-2027-1@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[마감] 2027학년도 1학기 국가장학금 1차 신청
@@ -137,7 +96,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:kosaf-work-2027-1@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270107
 DTEND;VALUE=DATE:20270108
 SUMMARY:[마감] 2027년 1학기 1차 국가근로장학금 신청
@@ -160,7 +119,7 @@ END:VALARM
 END:VEVENT
 BEGIN:VEVENT
 UID:msra-2027-joint-research@tlschs10038.github.io
-DTSTAMP:20261230T150000Z
+DTSTAMP:20261231T150000Z
 DTSTART;VALUE=DATE:20270115
 DTEND;VALUE=DATE:20270116
 SUMMARY:[마감] 2027년 마이크로소프트연구소 공동연구 프
