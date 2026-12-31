@@ -141,7 +141,7 @@
     frag.appendChild(row('국민연금', '5.0% · 기준소득월액 상한 659만', r.pension, '', 'minus'));
     frag.appendChild(row('건강보험', '3.595% (총 7.19%의 절반)', r.health, '', 'minus'));
     frag.appendChild(row('장기요양보험', '건강보험료의 13.90%', r.ltc, '', 'minus'));
-    frag.appendChild(row('고용보험', '실업급여 0.9%', r.employment, '', 'minus'));
+    frag.appendChild(row('고용보험', '실업급여 1.0% (총 2.0%)', r.employment, '', 'minus'));
     frag.appendChild(row('소득세', '간이세액 기준 추정', r.incomeTax, '', 'minus'));
     frag.appendChild(row('지방소득세', '소득세의 10%', r.localTax, '', 'minus'));
     frag.appendChild(row('공제 합계', '', r.monthlyDeduction, 'total', 'minus'));
