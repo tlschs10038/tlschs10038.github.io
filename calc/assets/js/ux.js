@@ -160,10 +160,14 @@
     var sync = function () {
       var r = pick(), box = r.closest('.result, .result-main');
       var lab = box && box.querySelector('.result-label');
-      bar.textContent = ((lab && lab.textContent.trim()) || '결과') + '  ' + r.textContent.trim() + '  ↑ 결과 보기';
+      var next = ((lab && lab.textContent.trim()) || '결과') + '  ' + r.textContent.trim() + '  ↑ 결과 보기';
+      if (bar.textContent !== next) bar.textContent = next;
     };
     sync();
-    new MutationObserver(sync).observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
+    new MutationObserver(function (muts) {
+      var relevant = muts.some(function (m) { return m.target !== bar && !bar.contains(m.target); });
+      if (relevant) sync();
+    }).observe(document.body, { childList: true, characterData: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class', 'style'] });
     var visible = {};
     var io = new IntersectionObserver(function (ens) {
       ens.forEach(function (en) { visible[results.indexOf(en.target)] = en.isIntersecting; });

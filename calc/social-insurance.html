@@ -180,7 +180,7 @@ function calc(){
  document.getElementById('out-emp').textContent=pair(r.emp);
  document.getElementById('out-extra').textContent=won(r.extra);
  document.getElementById('out-sums').textContent=won(r.worker)+' / '+won(r.employer);
- var note=(pay>0?'':'월 보수를 입력하면 보험료가 계산됩니다. ')+year+'년 요율 기준입니다. 국민연금 기준소득월액은 '+won(r.base)+'로 적용됐고, 산재보험료는 제외했습니다.';
+ var note=(pay>0?'':'월 보수를 입력하면 보험료가 계산됩니다. ')+year+'년 요율 기준입니다. 국민연금 기준소득월액은 '+won(r.base)+'으로 적용됐고, 산재보험료는 제외했습니다.';
  if(year===2027){note+=' 고용보험은 총 2.0%(각 1.0%, 대통령령 제37053호)로 계산했습니다.';}
  document.getElementById('out-note').textContent=note;
 }
