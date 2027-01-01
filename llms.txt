@@ -16,9 +16,10 @@
 
 ## 생활 계산기 (한국어 · /calc/)
 
-- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 25종.
+- [생활 계산기 모음](https://tlschs10038.github.io/calc/): 아래 26종.
 - [연봉 실수령액](https://tlschs10038.github.io/calc/salary-net/): 2027년 4대보험(고용보험 근로자 1.0%)·소득세를 반영한 월 실수령액과 이직 시 비교.
 - [연말정산 환급액](https://tlschs10038.github.io/calc/year-end-tax/): 회사 연말정산 환급·추가납부 계산. 총급여·카드·월세 기반 미리보기(/tax-refund/)와 다름.
+- [월세 세액공제 계산기](https://tlschs10038.github.io/calc/rent-tax-credit.html): 월세·납부 개월·총급여·지급연도로 월세 세액공제액 계산. 2026년 귀속(2027년 1~2월 정산) 한도 연 1,000만원, 2027년 1월 1일 이후 지급분부터 한도 1,400만원·청년 17% 특례(2027~2029년 지급분, 청년 나이 기준 시행령 확정 전). 공제율 15%, 총급여 5,500만원 이하 17%, 총급여 8,000만원 초과 제외, 부부 합산 한도, 전용 85㎡/기준시가 4억원, 서류 3종·경정청구 5년. 조세특례제한법 제95조의2(법률 제22152호·부칙 제55조) 기준.
 - [종합소득세](https://tlschs10038.github.io/calc/income-tax.html): 과세표준·세액공제·기납부세액으로 5월 종합소득세 간이 계산.
 - [자동차세](https://tlschs10038.github.io/calc/car-tax.html): 배기량·차령·차종으로 연간 자동차세와 1월 연납 할인 계산.
 - [취득세](https://tlschs10038.github.io/calc/acquisition-tax.html): 주택·차량 취득세와 농어촌특별세·지방교육세 계산.
