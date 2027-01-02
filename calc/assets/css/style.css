@@ -1168,7 +1168,7 @@ a:hover{color:var(--accent)!important;}
 .chip[aria-pressed="true"]{background:var(--ink)!important;color:var(--paper)!important;}
 .chip .n{color:inherit!important;}
 /* 입력·버튼: 각진 장부 칸 */
-input,select,textarea{background:var(--surface)!important;color:var(--ink)!important;
+input,select,textarea{background-color:var(--surface)!important;color:var(--ink)!important;
   border:2px solid var(--ink)!important;border-radius:2px!important;box-shadow:none!important;
   font-variant-numeric:tabular-nums;min-height:44px;}
 button,.btn,[type="submit"]{background:var(--ink)!important;color:var(--paper)!important;
