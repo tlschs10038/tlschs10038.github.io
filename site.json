@@ -2,7 +2,7 @@
   "name": "생활계산 노트 (LifeCalc Notes)",
   "url": "https://tlschs10038.github.io/",
   "description": "Free, no-login Korean calculators, public-benefit finders, and contest/grant deadline lists. Everything runs in the browser; inputs are not stored on a server.",
-  "updated": "2026-12-28",
+  "updated": "2027-01-02",
   "llms_txt": "https://tlschs10038.github.io/llms.txt",
   "sitemap": "https://tlschs10038.github.io/sitemap.xml",
   "feeds": [
@@ -121,6 +121,18 @@
     {
       "name": "변경 이력",
       "url": "https://tlschs10038.github.io/changelog.html"
+    },
+    {
+      "name": "신용카드 등 소득공제",
+      "url": "https://tlschs10038.github.io/calc/card-deduction.html"
+    },
+    {
+      "name": "월세 세액공제",
+      "url": "https://tlschs10038.github.io/calc/rent-tax-credit.html"
+    },
+    {
+      "name": "2027년 2월 세금 달력",
+      "url": "https://tlschs10038.github.io/guides/february-tax-calendar/"
     }
   ],
   "mcp": {

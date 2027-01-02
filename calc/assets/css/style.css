@@ -1221,3 +1221,12 @@ section,main,.wrap,.hero,.page-head,.quick a,.chip,.pill{background-image:none!i
 .section,.group{background:transparent!important;border:none!important;}
 body::before,body::after,.card a::before,.card a::after,.summary::before,.summary::after,.hero::before,.hero::after{background:none!important;content:none!important;}
 body{background-color:var(--paper)!important;}
+
+/* 실전 사례(프리셋) 레이아웃 — 제목·설명·버튼 간격 */
+.preset{margin:0 0 14px;}
+.preset-head{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;margin:0 0 8px;}
+.preset-head strong{font-weight:800;}
+.preset-head span{color:var(--muted);font-size:.88rem;}
+.preset-btns{display:flex;flex-wrap:wrap;gap:8px;}
+.preset-btn{padding:8px 12px;text-align:left;}
+.preset-status{margin:8px 0 0;font-size:.88rem;color:var(--muted);}
